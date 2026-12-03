@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Stimmgerät",
   "short_name": "Stimmgerät",
-  "description": "Werbefreies Stimmgerät für Gitarre, Bass, Geige und Saxophon.",
+  "description": "Werbefreies Stimmgerät und Metronom für Gitarre, Bass, Geige und Saxophon.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

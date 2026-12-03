@@ -31,16 +31,25 @@
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
 body {
+  display: flex; flex-direction: column;
   background: var(--bg); color: var(--fg);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased; overflow: hidden; user-select: none; -webkit-user-select: none;
 }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.views { flex: 1; min-height: 0; position: relative; }
 .app {
-  height: 100%; display: flex; flex-direction: column; align-items: center;
-  padding: calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 24px);
+  position: relative; height: 100%; display: flex; flex-direction: column; align-items: center;
+  padding: calc(env(safe-area-inset-top) + 20px) 16px 16px;
   max-width: 480px; margin: 0 auto;
 }
+.app[hidden] { display: none; }
+
+/* bottom tabs */
+.tabs { display: flex; justify-content: center; gap: 8px; padding: 6px 16px calc(env(safe-area-inset-bottom) + 6px); border-top: 1px solid var(--soft); background: var(--bg); }
+.tabs button { flex: 1; max-width: 160px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.tabs button svg { width: 26px; height: 26px; }
+.tabs button[aria-selected="true"] { color: var(--fg); }
 
 /* instrument switch */
 .seg { display: flex; width: 100%; max-width: 380px; background: var(--soft); border-radius: 20px; padding: 4px; gap: 2px; }
@@ -103,11 +112,11 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 
 .foot { display: flex; gap: 8px; margin-top: 18px; }
 .pill { padding: 7px 13px; border-radius: 999px; background: var(--soft); font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
-#update { background: var(--fg); color: var(--bg); }
+#update { position: fixed; top: calc(env(safe-area-inset-top) + 6px); left: 50%; transform: translateX(-50%); z-index: 12; background: var(--fg); color: var(--bg); box-shadow: var(--shadow); }
 #update[hidden] { display: none; }
 
 /* start overlay */
-#gate { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 32px; text-align: center; z-index: 5; }
+#gate { position: absolute; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 32px; text-align: center; z-index: 5; }
 #gate[hidden] { display: none; }
 #gate .mic { display: block; width: 64px; height: 64px; margin: 0 auto 20px; color: var(--fg); }
 #gateBtn { background: var(--fg); color: var(--bg); font-size: 17px; font-weight: 600; padding: 15px 30px; border-radius: 999px; }
@@ -120,6 +129,79 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 }
 @media (max-height: 600px) {
   .refs-label, .sub-info { display: none; }
+}
+/* ---------- metronome ---------- */
+.setbar { display: flex; align-items: center; gap: 8px; width: 100%; }
+.icon-btn { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--soft); display: grid; place-items: center; color: var(--fg); }
+.icon-btn:disabled { opacity: .35; }
+.icon-btn svg { width: 20px; height: 20px; }
+.setname { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: 999px; background: var(--soft); font-size: 14px; font-weight: 600; padding: 0 14px; }
+.setname svg { width: 18px; height: 18px; flex: none; }
+.setname span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.beats { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; margin-top: 26px; min-height: 52px; width: 100%; }
+.beats.many { gap: 4px 6px; }
+.beat { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; height: 46px; }
+.beat i { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--tick); transition: background .06s, transform .06s; }
+.beat.one i { width: 26px; height: 26px; }
+.beat.mid i { width: 22px; height: 22px; }
+.beat.sub i { width: 10px; height: 10px; }
+.beats.many .beat i { width: 13px; height: 13px; } .beats.many .beat.one i { width: 19px; height: 19px; } .beats.many .beat.sub i { width: 8px; height: 8px; }
+.beat.on i { background: var(--fg); transform: scale(1.2); }
+.beat.one.on i { background: var(--ok); }
+.beat small { font-size: 11px; font-weight: 700; color: var(--muted); height: 13px; line-height: 13px; }
+.bpmwrap { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.bpm { font-size: min(130px, 16vh); font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.bpm-sub { color: var(--muted); font-size: 15px; margin-top: 6px; }
+.slider-row { display: flex; align-items: center; gap: 12px; width: 100%; }
+.round { width: 46px; height: 46px; flex: none; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); font-size: 26px; font-weight: 500; line-height: 1; }
+input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 6px; border-radius: 3px; background: var(--soft); outline: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: var(--fg); border: 0; }
+input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--fg); border: 0; }
+.chips { display: flex; gap: 6px; width: 100%; margin-top: 16px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; padding: 7px 13px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--muted); border: 1px solid var(--soft); font-variant-numeric: tabular-nums; }
+.chips button[aria-checked="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+#grooves { margin-top: 8px; }
+#grooves button { display: flex; align-items: center; gap: 6px; }
+#grooves button svg { width: 16px; height: 16px; }
+.opt:disabled { opacity: .35; }
+.opts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; margin-top: 10px; }
+.opt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px 7px; border-radius: 14px; background: var(--soft); color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.opt svg { width: 22px; height: 22px; }
+.opt[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.transport { display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: 16px; }
+.big { width: 70px; height: 70px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); font-size: 15px; font-weight: 700; transition: background .1s, color .1s, transform .1s; }
+.big:active, .big.hit { background: var(--fg); color: var(--bg); transform: scale(.95); }
+.play { width: 86px; height: 86px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; transition: transform .1s; }
+.play:active { transform: scale(.95); }
+.play svg { width: 34px; height: 34px; }
+#flash, #frame, .edge { position: fixed; pointer-events: none; z-index: 15; opacity: 0; }
+#flash { top: 0; bottom: 0; left: 0; right: 0; background: var(--fg); }
+#frame { inset: 0; border: 12px solid var(--fg); }
+.edge { top: 0; bottom: 0; width: 18px; background: var(--fg); }
+#edgeL { left: 0; } #edgeR { right: 0; }
+#sheet { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; }
+#sheet[hidden] { display: none; }
+.sheet { width: 100%; max-width: 480px; max-height: 82%; margin: 0 auto; background: var(--bg); border-radius: 22px 22px 0 0; padding: 14px 16px calc(env(safe-area-inset-bottom) + 16px); display: flex; flex-direction: column; gap: 12px; }
+.sheet-head { display: flex; gap: 6px; align-items: center; }
+.sheet-head select { flex: 1; min-width: 0; height: 40px; border-radius: 12px; border: 0; background: var(--soft); color: var(--fg); padding: 0 10px; font: inherit; font-size: 15px; font-weight: 600; }
+.items { flex: 1; min-height: 60px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px; }
+.item { display: flex; align-items: center; background: var(--card); border-radius: 14px; box-shadow: var(--shadow); }
+.item.cur { box-shadow: 0 0 0 2px var(--fg); }
+.item .load { flex: 1; min-width: 0; text-align: left; padding: 10px 12px; }
+.item .load b { display: block; font-size: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.item .load span { font-size: 12.5px; color: var(--muted); }
+.item .mini { width: 38px; height: 44px; display: grid; place-items: center; color: var(--muted); flex: none; }
+.item .mini svg { width: 18px; height: 18px; }
+.empty { color: var(--muted); font-size: 14px; text-align: center; padding: 18px 8px; line-height: 1.4; }
+.add { display: flex; gap: 8px; }
+.add input { flex: 1; min-width: 0; height: 44px; border-radius: 12px; border: 1px solid var(--soft); background: var(--card); color: var(--fg); padding: 0 12px; font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text; }
+.add button, .wide { height: 44px; padding: 0 14px; border-radius: 12px; background: var(--fg); color: var(--bg); font-weight: 600; font-size: 14px; }
+.wide { background: var(--soft); color: var(--fg); }
+.wide[hidden] { display: none; }
+@media (max-height: 640px) {
+  .beats { margin-top: 12px; } .chips { margin-top: 10px; } .transport { margin-top: 10px; }
+  .big { width: 60px; height: 60px; } .play { width: 72px; height: 72px; }
 }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
@@ -153,10 +235,48 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
     <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
       <rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>
     </symbol>
+    <symbol id="i-fork" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 2.5V9a3 3 0 0 0 6 0V2.5"/><path d="M12 12v9.5"/>
+    </symbol>
+    <symbol id="i-metro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.6 3h4.8l3.6 18H6z"/><path d="M12 16.5 17.5 6"/><path d="M8.5 16.5h7"/>
+    </symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6" fill="currentColor"/><circle cx="4.5" cy="12" r=".6" fill="currentColor"/><circle cx="4.5" cy="18" r=".6" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-eighths" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8.5 17.5V5.5l10-2v12"/><path d="M8.5 8.5l10-2" stroke-width="2.4"/>
+      <ellipse cx="6" cy="17.8" rx="2.6" ry="2" fill="currentColor"/><ellipse cx="16" cy="15.8" rx="2.6" ry="2" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-rl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12h7M3 12l3-3M3 12l3 3"/><path d="M21 12h-7M21 12l-3-3M21 12l-3 3"/>
+    </symbol>
+    <symbol id="i-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 5l7 3.5L4 12"/><path d="M15.5 9.5 18 8v12"/>
+    </symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5"/></symbol>
+    <symbol id="i-drum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="12" cy="10" rx="8" ry="3"/><path d="M4 10v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="m9 6.5-4-4M15 6.5l4-4"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 6-6 6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
   </defs>
 </svg>
 
-<main class="app">
+<div class="views">
+<main class="app" id="viewTuner">
   <div class="seg" role="radiogroup" aria-label="Instrument" id="inst">
     <button type="button" role="radio" data-inst="guitar"><svg aria-hidden="true"><use href="#i-guitar"/></svg>Gitarre</button>
     <button type="button" role="radio" data-inst="bass"><svg aria-hidden="true"><use href="#i-bass"/></svg>Bass</button>
@@ -194,15 +314,72 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 
   <div class="foot">
     <button class="pill" id="refSwitch" type="button" aria-label="Kammerton umschalten">A = 440 Hz</button>
-    <button class="pill" id="update" type="button" hidden>Neue Version – tippen</button>
+  </div>
+
+  <div id="gate" hidden>
+    <div>
+      <svg class="mic" aria-hidden="true"><use href="#i-mic"/></svg>
+      <button id="gateBtn" type="button">Tippen zum Starten</button>
+      <p id="gateMsg">Das Stimmgerät braucht dein Mikrofon, um dein Instrument zu hören.</p>
+    </div>
   </div>
 </main>
 
-<div id="gate" hidden>
-  <div>
-    <svg class="mic" aria-hidden="true"><use href="#i-mic"/></svg>
-    <button id="gateBtn" type="button">Tippen zum Starten</button>
-    <p id="gateMsg">Das Stimmgerät braucht dein Mikrofon, um dein Instrument zu hören.</p>
+<section class="app" id="viewMetro" hidden aria-label="Metronom">
+  <div class="setbar">
+    <button class="icon-btn" id="setPrev" type="button" aria-label="Vorheriger Eintrag"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+    <button class="setname" id="setOpen" type="button"><svg aria-hidden="true"><use href="#i-list"/></svg><span id="setLabel">Setliste</span></button>
+    <button class="icon-btn" id="setNext" type="button" aria-label="Nächster Eintrag"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+  </div>
+  <div class="beats" id="beats" aria-hidden="true"></div>
+  <div class="bpmwrap">
+    <div class="bpm" id="bpm">100</div>
+    <div class="bpm-sub">BPM · <span id="tempoName">Andante</span></div>
+  </div>
+  <div class="slider-row">
+    <button class="round" id="bpmMinus" type="button" aria-label="Langsamer">−</button>
+    <input type="range" id="bpmRange" min="20" max="300" step="1" aria-label="Tempo">
+    <button class="round" id="bpmPlus" type="button" aria-label="Schneller">+</button>
+  </div>
+  <div class="chips" id="sigs" role="radiogroup" aria-label="Taktart"></div>
+  <div class="chips" id="grooves" role="radiogroup" aria-label="Begleitung"></div>
+  <div class="opts">
+    <button class="opt" id="optSub" type="button"><svg aria-hidden="true"><use href="#i-eighths"/></svg>Achtel</button>
+    <button class="opt" id="optRL" type="button"><svg aria-hidden="true"><use href="#i-rl"/></svg>Rechts-Links</button>
+    <button class="opt" id="optAccent" type="button"><svg aria-hidden="true"><use href="#i-accent"/></svg>1 betont</button>
+    <button class="opt" id="optSound" type="button"><svg aria-hidden="true"><use href="#i-speaker"/></svg><span>Holz</span></button>
+    <button class="opt" id="optVisual" type="button"><svg aria-hidden="true"><use href="#i-eye"/></svg><span>Visuell aus</span></button>
+  </div>
+  <div class="transport">
+    <button class="big" id="tapBtn" type="button" aria-label="Tempo antippen">Tap</button>
+    <button class="play" id="playBtn" type="button" aria-label="Start"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+    <button class="big" id="oneBtn" type="button" aria-label="Takt neu auf die 1 setzen">Auf 1</button>
+  </div>
+</section>
+</div>
+
+<nav class="tabs" role="tablist">
+  <button type="button" role="tab" data-view="tuner"><svg aria-hidden="true"><use href="#i-fork"/></svg>Stimmen</button>
+  <button type="button" role="tab" data-view="metro"><svg aria-hidden="true"><use href="#i-metro"/></svg>Metronom</button>
+</nav>
+<button class="pill" id="update" type="button" hidden>Neue Version – tippen</button>
+<div id="flash"></div><div id="frame"></div><div class="edge" id="edgeL"></div><div class="edge" id="edgeR"></div>
+
+<div id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-label="Setlisten">
+    <div class="sheet-head">
+      <select id="listSel" aria-label="Setliste wählen"></select>
+      <button class="icon-btn" id="listNew" type="button" aria-label="Neue Liste"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+      <button class="icon-btn" id="listRename" type="button" aria-label="Liste umbenennen"><svg aria-hidden="true"><use href="#i-pen"/></svg></button>
+      <button class="icon-btn" id="listDelete" type="button" aria-label="Liste löschen"><svg aria-hidden="true"><use href="#i-trash"/></svg></button>
+      <button class="icon-btn" id="sheetClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="items" id="items"></div>
+    <button class="wide" id="itemUpdate" type="button" hidden>Ausgewählten Eintrag mit aktuellen Einstellungen überschreiben</button>
+    <form class="add" id="addForm">
+      <input id="addName" type="text" placeholder="Name, z. B. Songtitel" autocomplete="off" maxlength="60">
+      <button type="submit">Speichern</button>
+    </form>
   </div>
 </div>
 
@@ -441,6 +618,7 @@ async function start() {
   try {
     // Safari 17+: keep playback on the loudspeaker while the microphone is open
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+    micAsked = true;
     if (!audioContext() || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setHint('Mikrofon braucht eine sichere (https) Adresse', 'warn');
       showGate('Das Mikrofon funktioniert nur, wenn die Seite über eine sichere (https) Adresse geöffnet wird.', 'Erneut versuchen');
@@ -503,6 +681,7 @@ async function lockScreen() {
 $('gateBtn').addEventListener('click', start);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') { stopTone(); return; }
+  if (view === 'metro' && mOn) lockScreen();
   lockScreen();
   if (ctx && ctx.state !== 'running' && stream) {
     ctx.resume().then(() => { if (ctx.state === 'running') { running = true; hideGate(); } else showGate('Tippe, um weiter zuzuhören.'); }).catch(() => showGate('Tippe, um weiter zuzuhören.'));
@@ -652,7 +831,8 @@ function render(t) {
 
 function frame(t) {
   requestAnimationFrame(frame);
-  if (running && analyser && !tone && t - lastDetect >= 36) {
+  metroVisual();
+  if (view === 'tuner' && running && analyser && !tone && t - lastDetect >= 36) {
     lastDetect = t;
     analyser.getFloatTimeDomainData(buf);
     const fs = ctx.sampleRate;
@@ -730,11 +910,426 @@ try { if (localStorage.getItem('tuner.ref') === '432') setReference(432, false);
   }).catch(() => {});
 })();
 
+
+/* ================================================================
+   Views: tuner / metronome
+   ================================================================ */
+let view = 'tuner', micAsked = false;
+try { if (localStorage.getItem('app.view') === 'metro') view = 'metro'; } catch (e) {}
+function showView(v) {
+  view = v;
+  $('viewTuner').hidden = v !== 'tuner';
+  $('viewMetro').hidden = v !== 'metro';
+  for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.view === v ? 'true' : 'false');
+  try { localStorage.setItem('app.view', v); } catch (e) {}
+  if (v === 'tuner') { metroStop(); if (!micAsked) start(); }
+  else { stopTone(); resetTrack(); }
+}
+document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.view !== view) showView(b.dataset.view); });
+
+/* ================================================================
+   Metronome
+   Clicks are scheduled ahead on the audio clock (lookahead scheduler),
+   the lights follow the same clock in the animation loop.
+   ================================================================ */
+const SIGS = [['2/4', 2, 4], ['3/4', 3, 4], ['4/4', 4, 4], ['5/4', 5, 4], ['6/8', 6, 8], ['7/8', 7, 8], ['9/8', 9, 8], ['12/8', 12, 8]];
+const M = { bpm: 100, sig: '4/4', sub: false, rl: false, accent: true, sound: 'wood', visual: 'off', groove: 'click' };
+try { Object.assign(M, JSON.parse(localStorage.getItem('metro.state') || '{}')); } catch (e) {}
+if (M.sound === true) M.sound = 'wood'; else if (M.sound === false) M.sound = 'off';
+const SOUNDS = { wood: 'Holz', soft: 'Weich', bell: 'Glocke', beep: 'Digital', off: 'Klang aus' };
+const SOUND_ORDER = ['wood', 'soft', 'bell', 'beep', 'off'];
+if (!SOUNDS[M.sound]) M.sound = 'wood';
+/* Accompaniment grooves. Each line is one bar on a grid of `grid` steps per beat. */
+const GROOVES = {
+  click:   { name: 'Klick' },
+  rock:    { name: 'Rock', sig: '4/4', grid: 4, tracks: {
+             kick:  'x.......x.x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.' } },
+  shuffle: { name: 'Shuffle', sig: '4/4', grid: 3, tracks: {
+             kick:  'x.....x.....', snare: '...x.....x..', hat: 'x.xx.xx.xx.x' } },
+  swing:   { name: 'Swing', sig: '4/4', grid: 3, tracks: {
+             ride:  'x..x.xx..x.x', pedal: '...x.....x..', kick: 'x.....x.....' } },
+  bossa:   { name: 'Bossa Nova', sig: '4/4', grid: 4, tracks: {
+             kick:  'x..xx..xx..xx..x', rim: 'x..x..x...x..x..', hat: 'x.x.x.x.x.x.x.x.' } },
+  latin:   { name: 'Latin', sig: '4/4', grid: 4, tracks: {
+             kick:  'x.....x.x.....x.', rim: 'x..x..x...x.x...', shaker: 'xxxxxxxxxxxxxxxx', bell: 'x.x.x.xxx.x.x.xx' } },
+  waltz:   { name: 'Walzer', sig: '3/4', grid: 2, tracks: {
+             kick:  'x.....', snare: '..x.x.', hat: 'x.x.x.' } },
+};
+if (!GROOVES[M.groove]) M.groove = 'click';
+const groove = () => GROOVES[M.groove];
+const saveM = () => { try { localStorage.setItem('metro.state', JSON.stringify(M)); } catch (e) {} };
+const sigInfo = () => SIGS.find((x) => x[0] === M.sig) || SIGS[2];
+const perBeat = () => (groove().grid || (M.sub ? 2 : 1));
+// secondary accents: compound meters in groups of 3, 5/4 as 3+2, 7/8 as 2+2+3
+function secondary(b) {
+  const [, n, d] = sigInfo();
+  if (b === 0) return false;
+  if (d === 8 && n % 3 === 0) return b % 3 === 0;
+  if (n === 5) return b === 3;
+  if (n === 7) return b === 2 || b === 4;
+  return false;
+}
+const TEMPO_NAMES = [[60, 'Largo'], [66, 'Larghetto'], [76, 'Adagio'], [108, 'Andante'], [120, 'Moderato'], [168, 'Allegro'], [200, 'Presto'], [1e9, 'Prestissimo']];
+
+let mOn = false, nextT = 0, mStep = 0, clickN = 0, mTimer = null;
+const mQueue = [];     // clicks waiting to be shown
+const pending = [];    // scheduled oscillators that may still need cancelling
+let dots = [], litDot = null;
+
+let noiseBuf = null;
+function noise() {
+  if (!noiseBuf) {
+    noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.5), ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const n = ctx.createBufferSource(); n.buffer = noiseBuf; return n;
+}
+// small helpers: an envelope gain, an output (optionally panned), and source bookkeeping for cancelling
+function env(time, peak, decay, attack = 0.002) {
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, time);
+  g.gain.linearRampToValueAtTime(peak, time + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, time + attack + decay);
+  return g;
+}
+function out(node, pan) {
+  if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; node.connect(p); p.connect(ctx.destination); }
+  else node.connect(ctx.destination);
+}
+function play(src, time, len) { src.start(time); src.stop(time + len); pending.push({ o: src, t: time }); }
+function toneAt(time, f, peak, decay, type, pan) {
+  const o = ctx.createOscillator(); o.type = type || 'sine'; o.frequency.value = f;
+  const g = env(time, peak, decay); o.connect(g); out(g, pan); play(o, time, decay + 0.02);
+}
+function hiss(time, peak, decay, ftype, f, q, pan) {
+  const n = noise(), flt = ctx.createBiquadFilter(); flt.type = ftype; flt.frequency.value = f; if (q) flt.Q.value = q;
+  const g = env(time, peak, decay, 0.001); n.connect(flt); flt.connect(g); out(g, pan); play(n, time, decay + 0.02);
+}
+function clickSound(time, kind, pan) {
+  const lvl = { accent: 1, mid: 0.8, beat: 0.62, sub: 0.38 }[kind];
+  switch (M.sound) {
+    case 'wood': {     // wood block: a resonant knock
+      const f = { accent: 1750, mid: 1450, beat: 1250, sub: 1050 }[kind];
+      hiss(time, 1.6 * lvl, 0.03, 'bandpass', f, 9, pan);
+      toneAt(time, f, 0.35 * lvl, 0.045, 'sine', pan);
+      break;
+    }
+    case 'soft': {     // round, low and short
+      const f = { accent: 1046, mid: 880, beat: 784, sub: 659 }[kind];
+      toneAt(time, f, 0.5 * lvl, 0.08, 'sine', pan);
+      toneAt(time, f * 2, 0.08 * lvl, 0.03, 'sine', pan);
+      break;
+    }
+    case 'bell': {     // small bell with a gentle ring
+      const f = { accent: 1568, mid: 1319, beat: 1175, sub: 988 }[kind];
+      toneAt(time, f, 0.32 * lvl, 0.28, 'sine', pan);
+      toneAt(time, f * 2.76, 0.1 * lvl, 0.12, 'sine', pan);
+      break;
+    }
+    case 'beep': {
+      const f = { accent: 1760, mid: 1320, beat: 1100, sub: 820 }[kind];
+      toneAt(time, f, 0.55 * lvl, kind === 'sub' ? 0.035 : 0.055, kind === 'accent' ? 'triangle' : 'sine', pan);
+      break;
+    }
+  }
+}
+const DRUMS = {
+  kick(t) {
+    const o = ctx.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+    const g = env(t, 1, 0.32); o.connect(g); out(g); play(o, t, 0.36);
+  },
+  snare(t) { hiss(t, 0.55, 0.16, 'highpass', 1200); toneAt(t, 190, 0.3, 0.08, 'triangle'); },
+  hat(t, acc) { hiss(t, acc ? 0.22 : 0.13, 0.04, 'highpass', 7500); },
+  pedal(t) { hiss(t, 0.16, 0.05, 'highpass', 6000); },
+  ride(t, acc) { hiss(t, acc ? 0.16 : 0.11, 0.35, 'highpass', 6500); toneAt(t, 5100, 0.04, 0.3, 'sine'); },
+  rim(t) { hiss(t, 1.2, 0.02, 'bandpass', 2200, 8); toneAt(t, 1900, 0.25, 0.025, 'sine'); },
+  shaker(t, acc) { hiss(t, acc ? 0.12 : 0.06, 0.045, 'bandpass', 6000, 1.5); },
+  bell(t) { toneAt(t, 800, 0.12, 0.18, 'square'); toneAt(t, 540, 0.1, 0.18, 'square'); },
+};
+function schedule() {
+  if (!mOn) return;
+  const total = sigInfo()[1] * perBeat();
+  const dt = 60 / M.bpm / perBeat();
+  while (nextT < ctx.currentTime + 0.12) {
+    if (mStep >= total) mStep = 0;
+    const beat = Math.floor(mStep / perBeat()), off = mStep % perBeat();
+    const kind = off ? 'sub' : (beat === 0 && M.accent) ? 'accent' : secondary(beat) ? 'mid' : 'beat';
+    const G = groove();
+    if (G.tracks) {
+      for (const k in G.tracks) if (G.tracks[k][mStep] === 'x') DRUMS[k](nextT, off === 0);
+      if (!off) mQueue.push({ t: nextT, step: beat, kind, rl: beat % 2 ? 'L' : 'R', dt: dt * G.grid });
+    } else {
+      const rl = clickN % 2 ? 'L' : 'R';
+      if (M.sound !== 'off') clickSound(nextT, kind, M.rl ? (rl === 'R' ? 0.85 : -0.85) : 0);
+      mQueue.push({ t: nextT, step: mStep, kind, rl, dt });
+    }
+    nextT += dt; mStep++; clickN++;
+  }
+  while (pending.length && pending[0].t < ctx.currentTime - 0.2) pending.shift();
+}
+function cancelScheduled() {
+  const now = ctx.currentTime;
+  for (const p of pending) if (p.t > now) { try { p.o.stop(0); } catch (e) {} }
+  pending.length = 0; mQueue.length = 0;
+}
+async function metroStart() {
+  if (!audioContext()) return;
+  try { if (navigator.audioSession && !(stream && stream.active)) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))]); } catch (e) {} }
+  mOn = true; mStep = 0; clickN = 0; mQueue.length = 0;
+  nextT = ctx.currentTime + 0.05;
+  schedule();
+  clearInterval(mTimer); mTimer = setInterval(schedule, 25);
+  lockScreen(); renderPlay();
+}
+function metroStop() {
+  if (!mOn) return;
+  mOn = false; clearInterval(mTimer); mTimer = null;
+  if (ctx) cancelScheduled();
+  lightDot(null); renderPlay();
+}
+function restartBar() {     // "Auf 1": the next click is beat one, right now
+  if (!mOn) { metroStart(); return; }
+  cancelScheduled();
+  mStep = 0; clickN = 0; nextT = ctx.currentTime + 0.02;
+  schedule();
+}
+function renderPlay() {
+  $('playBtn').querySelector('use').setAttribute('href', mOn ? '#i-stop' : '#i-play');
+  $('playBtn').setAttribute('aria-label', mOn ? 'Stopp' : 'Start');
+}
+
+function buildBeats() {
+  const box = $('beats');
+  box.textContent = ''; dots = []; litDot = null;
+  const n = sigInfo()[1], pb = groove().tracks ? 1 : perBeat();
+  for (let b = 0; b < n; b++) for (let o = 0; o < pb; o++) {
+    const d = document.createElement('div');
+    d.className = 'beat' + (o ? ' sub' : (b === 0 && M.accent) ? ' one' : secondary(b) ? ' mid' : '');
+    d.innerHTML = '<i></i><small></small>';
+    d.lastChild.textContent = M.rl ? (dots.length % 2 ? 'L' : 'R') : '';
+    box.appendChild(d); dots.push(d);
+  }
+  box.classList.toggle('many', dots.length > 9);
+}
+function lightDot(ev) {
+  if (litDot) litDot.classList.remove('on');
+  litDot = ev ? dots[ev.step] : null;
+  if (!litDot) return;
+  litDot.classList.add('on');
+  if (M.rl) litDot.lastChild.textContent = ev.rl;
+}
+function pulse(ev) {
+  const color = ev.kind === 'accent' ? 'var(--ok)' : 'var(--fg)';
+  const strength = ev.kind === 'sub' ? 0.35 : ev.kind === 'beat' ? 0.7 : 0.9;
+  const dur = Math.max(60, Math.min(220, ev.dt * 700));
+  let el;
+  if (M.visual === 'frame') {
+    el = M.rl ? $(ev.rl === 'R' ? 'edgeR' : 'edgeL') : $('frame');
+    el.style.borderColor = color; el.style.background = M.rl ? color : 'transparent';
+  } else {
+    el = $('flash'); el.style.background = color;
+    el.style.left = M.rl && ev.rl === 'R' ? '50%' : '0';
+    el.style.right = M.rl && ev.rl === 'L' ? '50%' : '0';
+  }
+  if (el.animate) el.animate([{ opacity: strength }, { opacity: 0 }], { duration: dur, easing: 'ease-out' });
+}
+function metroVisual() {
+  if (!mOn || !ctx) return;
+  const now = ctx.currentTime;
+  let ev = null;
+  while (mQueue.length && mQueue[0].t <= now) ev = mQueue.shift();
+  if (!ev) return;
+  lightDot(ev);
+  if (M.visual !== 'off') pulse(ev);
+}
+
+function setBpm(v, save = true) {
+  M.bpm = Math.max(20, Math.min(300, Math.round(v)));
+  $('bpm').textContent = M.bpm;
+  $('bpmRange').value = M.bpm;
+  $('tempoName').textContent = TEMPO_NAMES.find(([lim]) => M.bpm < lim)[1];
+  if (save) saveM();
+}
+function syncOpts() {
+  $('optSub').setAttribute('aria-pressed', M.sub ? 'true' : 'false');
+  $('optRL').setAttribute('aria-pressed', M.rl ? 'true' : 'false');
+  $('optAccent').setAttribute('aria-pressed', M.accent ? 'true' : 'false');
+  const drums = !!groove().tracks;
+  $('optSound').setAttribute('aria-pressed', M.sound !== 'off' ? 'true' : 'false');
+  $('optSound').querySelector('use').setAttribute('href', M.sound !== 'off' ? '#i-speaker' : '#i-mute');
+  $('optSound').querySelector('span').textContent = SOUNDS[M.sound];
+  for (const id of ['optSub', 'optSound']) $(id).disabled = drums;
+  for (const b of $('grooves').children) b.setAttribute('aria-checked', b.dataset.g === M.groove ? 'true' : 'false');
+  $('optVisual').setAttribute('aria-pressed', M.visual !== 'off' ? 'true' : 'false');
+  $('optVisual').querySelector('span').textContent = { off: 'Visuell aus', frame: 'Rahmen', flash: 'Blinken' }[M.visual];
+  for (const b of $('sigs').children) b.setAttribute('aria-checked', b.textContent === M.sig ? 'true' : 'false');
+}
+function changed(rebuild) {
+  saveM(); syncOpts();
+  if (rebuild) { buildBeats(); if (mOn) restartBar(); }
+}
+(function buildSigs() {
+  for (const [name] of SIGS) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'radio'); b.textContent = name;
+    b.addEventListener('click', () => {
+      M.sig = name;
+      if (groove().sig && groove().sig !== name) M.groove = 'click';   // grooves have a fixed meter
+      changed(true);
+    });
+    $('sigs').appendChild(b);
+  }
+  for (const [key, G] of Object.entries(GROOVES)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.g = key;
+    b.innerHTML = `<svg aria-hidden="true"><use href="#${key === 'click' ? 'i-metro' : 'i-drum'}"/></svg>`;
+    b.append(G.name);
+    b.addEventListener('click', () => { M.groove = key; if (G.sig) M.sig = G.sig; changed(true); });
+    $('grooves').appendChild(b);
+  }
+})();
+$('optSub').addEventListener('click', () => { M.sub = !M.sub; changed(true); });
+$('optRL').addEventListener('click', () => { M.rl = !M.rl; changed(true); });
+$('optAccent').addEventListener('click', () => { M.accent = !M.accent; changed(true); });
+$('optSound').addEventListener('click', () => {
+  M.sound = SOUND_ORDER[(SOUND_ORDER.indexOf(M.sound) + 1) % SOUND_ORDER.length];
+  changed(false);
+  if (M.sound !== 'off' && audioContext() && !mOn) {     // preview the new sound
+    ctx.resume(); clickSound(ctx.currentTime + 0.03, 'accent'); clickSound(ctx.currentTime + 0.33, 'beat');
+  }
+});
+$('optVisual').addEventListener('click', () => { M.visual = { off: 'frame', frame: 'flash', flash: 'off' }[M.visual] || 'off'; changed(false); });
+$('playBtn').addEventListener('click', () => { if (mOn) metroStop(); else metroStart(); });
+$('oneBtn').addEventListener('click', restartBar);
+$('bpmRange').addEventListener('input', (e) => setBpm(+e.target.value));
+
+// +/- with press-and-hold
+for (const [id, d] of [['bpmMinus', -1], ['bpmPlus', 1]]) {
+  const b = $(id); let hold = null, rep = null;
+  const stop = () => { clearTimeout(hold); clearInterval(rep); hold = rep = null; };
+  b.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); setBpm(M.bpm + d);
+    hold = setTimeout(() => { rep = setInterval(() => setBpm(M.bpm + d * (M.bpm % 5 === 0 ? 5 : 1)), 90); }, 450);
+  });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+  b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setBpm(M.bpm + d); } });
+}
+
+// tap tempo: average of the last taps, a pause of 2 s starts over
+let taps = [];
+$('tapBtn').addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  const now = performance.now();
+  if (taps.length && now - taps[taps.length - 1] > 2000) taps = [];
+  taps.push(now);
+  if (taps.length > 6) taps.shift();
+  if (taps.length >= 2) setBpm(60000 / ((taps[taps.length - 1] - taps[0]) / (taps.length - 1)));
+  const b = $('tapBtn'); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 90);
+});
+
+/* ---------------- setlists (saved on this device) ---------------- */
+let SL = { lists: [{ id: 'l1', name: 'Meine Setliste', items: [] }], cur: 'l1', idx: -1 };
+try { const x = JSON.parse(localStorage.getItem('metro.lists')); if (x && x.lists && x.lists.length) SL = x; } catch (e) {}
+const saveSL = () => { try { localStorage.setItem('metro.lists', JSON.stringify(SL)); } catch (e) {} };
+const curList = () => SL.lists.find((l) => l.id === SL.cur) || SL.lists[0];
+const meta = (it) => `${it.bpm} BPM · ${it.sig}` + (GROOVES[it.groove] && it.groove !== 'click' ? ` · ${GROOVES[it.groove].name}` : it.sub ? ' · Achtel' : '');
+
+function applyItem(i) {
+  const it = curList().items[i];
+  if (!it) return;
+  SL.idx = i; saveSL();
+  M.sig = it.sig; M.sub = !!it.sub; M.groove = GROOVES[it.groove] ? it.groove : 'click'; setBpm(it.bpm);
+  changed(true); renderSet();
+}
+function renderSet() {
+  const L = curList(), n = L.items.length, it = L.items[SL.idx];
+  $('setLabel').textContent = it ? `${it.name} · ${SL.idx + 1}/${n}` : (n ? `${L.name} (${n})` : 'Setliste');
+  $('setPrev').disabled = !n || SL.idx <= 0;
+  $('setNext').disabled = !n || SL.idx >= n - 1;
+  if (!$('sheet').hidden) renderSheet();
+}
+function renderSheet() {
+  const sel = $('listSel'); sel.textContent = '';
+  for (const l of SL.lists) { const o = document.createElement('option'); o.value = l.id; o.textContent = l.name; o.selected = l.id === curList().id; sel.appendChild(o); }
+  const box = $('items'); box.textContent = '';
+  const L = curList();
+  if (!L.items.length) {
+    const p = document.createElement('p'); p.className = 'empty';
+    p.textContent = 'Noch keine Einträge. Stell Tempo und Taktart ein, gib unten einen Namen ein und tippe auf „Speichern“.';
+    box.appendChild(p);
+  }
+  L.items.forEach((it, i) => {
+    const row = document.createElement('div'); row.className = 'item' + (i === SL.idx ? ' cur' : '');
+    const load = document.createElement('button'); load.type = 'button'; load.className = 'load';
+    const b = document.createElement('b'); b.textContent = it.name;
+    const sp = document.createElement('span'); sp.textContent = meta(it);
+    load.append(b, sp); load.addEventListener('click', () => { applyItem(i); closeSheet(); });
+    const up = document.createElement('button'); up.type = 'button'; up.className = 'mini'; up.setAttribute('aria-label', 'Nach oben');
+    up.innerHTML = '<svg aria-hidden="true"><use href="#i-up"/></svg>'; up.disabled = i === 0; if (i === 0) up.style.visibility = 'hidden';
+    up.addEventListener('click', () => {
+      [L.items[i - 1], L.items[i]] = [L.items[i], L.items[i - 1]];
+      if (SL.idx === i) SL.idx = i - 1; else if (SL.idx === i - 1) SL.idx = i;
+      saveSL(); renderSet(); renderSheet();
+    });
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'mini'; del.setAttribute('aria-label', `${it.name} löschen`);
+    del.innerHTML = '<svg aria-hidden="true"><use href="#i-x"/></svg>';
+    del.addEventListener('click', () => {
+      L.items.splice(i, 1);
+      if (SL.idx === i) SL.idx = -1; else if (SL.idx > i) SL.idx--;
+      saveSL(); renderSet(); renderSheet();
+    });
+    row.append(load, up, del); box.appendChild(row);
+  });
+  $('itemUpdate').hidden = !L.items[SL.idx];
+}
+function openSheet() { $('sheet').hidden = false; renderSheet(); }
+function closeSheet() { $('sheet').hidden = true; }
+$('setOpen').addEventListener('click', openSheet);
+$('sheetClose').addEventListener('click', closeSheet);
+$('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) closeSheet(); });
+$('setPrev').addEventListener('click', () => applyItem(SL.idx - 1));
+$('setNext').addEventListener('click', () => applyItem(SL.idx + 1));
+$('listSel').addEventListener('change', (e) => { SL.cur = e.target.value; SL.idx = -1; saveSL(); renderSet(); renderSheet(); });
+$('listNew').addEventListener('click', () => {
+  const name = (prompt('Name der neuen Setliste:', '') || '').trim();
+  if (!name) return;
+  const id = 'l' + Date.now().toString(36);
+  SL.lists.push({ id, name, items: [] }); SL.cur = id; SL.idx = -1;
+  saveSL(); renderSet(); renderSheet();
+});
+$('listRename').addEventListener('click', () => {
+  const L = curList(); const name = (prompt('Neuer Name der Setliste:', L.name) || '').trim();
+  if (!name) return; L.name = name; saveSL(); renderSet(); renderSheet();
+});
+$('listDelete').addEventListener('click', () => {
+  const L = curList();
+  if (!confirm(`Setliste „${L.name}“ mit ${L.items.length} Einträgen löschen?`)) return;
+  SL.lists = SL.lists.filter((l) => l !== L);
+  if (!SL.lists.length) SL.lists.push({ id: 'l1', name: 'Meine Setliste', items: [] });
+  SL.cur = SL.lists[0].id; SL.idx = -1; saveSL(); renderSet(); renderSheet();
+});
+$('addForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const L = curList();
+  const name = $('addName').value.trim() || `Tempo ${L.items.length + 1}`;
+  L.items.push({ name, bpm: M.bpm, sig: M.sig, sub: M.sub, groove: M.groove });
+  SL.idx = L.items.length - 1; $('addName').value = '';
+  saveSL(); renderSet(); renderSheet();
+});
+$('itemUpdate').addEventListener('click', () => {
+  const it = curList().items[SL.idx]; if (!it) return;
+  Object.assign(it, { bpm: M.bpm, sig: M.sig, sub: M.sub, groove: M.groove }); saveSL(); renderSet(); renderSheet();
+});
+
+setBpm(M.bpm, false); buildBeats(); syncOpts(); renderSet(); renderPlay();
+
 /* ================================================================ */
 syncSwitches();
 buildRefs();
 requestAnimationFrame(frame);
-start();
+showView(view);
 
 })();
 </script>
