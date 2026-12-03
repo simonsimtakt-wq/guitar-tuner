@@ -217,7 +217,7 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .dialwrap { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
 .dial { position: relative; width: min(300px, 82vw, 40vh); aspect-ratio: 1; touch-action: none; cursor: grab; outline: none; user-select: none; -webkit-user-select: none; }
 .dial.drag { cursor: grabbing; }
-.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dial > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .dial-track, .dial-fill { fill: none; stroke-width: 14; stroke-linecap: round; }
 .dial-track { stroke: var(--soft); }
 .dial-fill { stroke: var(--tempo); }
@@ -229,10 +229,29 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .dial-mid { position: absolute; inset: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
 .dial .bpm { font-size: min(84px, 11vh); }
 .dial .bpm-sub { margin-top: 0; font-size: 13px; font-weight: 700; letter-spacing: .12em; }
+.roll { display: inline-flex; }
+.roll i { position: relative; display: inline-grid; font-style: normal; overflow: hidden; }
+.roll b { grid-area: 1 / 1; font-weight: inherit; }
+@keyframes knobpop { 40% { r: 21; } }
+.dial-knob.pop { animation: knobpop .22s cubic-bezier(.3,1.6,.5,1); }
+#dialTicks line { transition: stroke .15s; }
+@keyframes sheetup { from { transform: translateY(100%); } }
+@keyframes fadein { from { opacity: 0; } }
+.sheet-bg:not([hidden]) { animation: fadein .2s ease-out; }
+.sheet-bg:not([hidden]) .sheet { animation: sheetup .34s cubic-bezier(.2,.95,.3,1.05); }
+.beat i { transition: background .08s, transform .18s cubic-bezier(.3,1.6,.5,1), box-shadow .2s; }
+.segs button, .chips button, #sigs button { transition: background .2s, color .2s, box-shadow .2s, transform .12s; }
+.chips button:active, #sigs button:active, .segs button:active { transform: scale(.95); }
+.nudge, .dial-mute { transition: transform .12s, background .2s, color .2s, box-shadow .2s; }
+.nudge:active { transform: scale(.9); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .tempo-name { margin-top: 8px; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--tempo-soft); color: var(--tempo); transition: color .3s, background .3s; }
 .nudge { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--soft); font-size: 22px; line-height: 1; color: var(--fg); }
 .dial .nudge { position: absolute; bottom: 2%; width: 44px; height: 44px; background: var(--card); box-shadow: var(--shadow); }
 .dial-minus { left: 4%; } .dial-plus { right: 4%; }
+.dial-mute { left: 50%; margin-left: -22px; color: var(--muted); display: grid; place-items: center; }
+.dial-mute svg { width: 22px; height: 22px; }
+.dial-mute[aria-pressed="true"] { background: var(--tempo); color: #fff; box-shadow: 0 0 0 4px var(--tempo-soft); }
 .summary { width: 100%; margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); font-size: 15px; font-weight: 600; }
 .summary span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .summary svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
@@ -245,6 +264,10 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .sheet-title b { font-size: 18px; }
 .group label { display: block; margin: 0 0 7px 2px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 #cfg .chips { margin-top: 0; flex-wrap: wrap; overflow: visible; }
+#cfg #sigs { display: grid; grid-template-columns: repeat(15, 1fr); gap: 6px; }
+#sigs button { grid-column: span 3; padding: 8px 0; text-align: center; }
+#sigs button.common { grid-column: span 5; padding: 14px 0; font-size: 20px; font-weight: 800; color: var(--fg); border-radius: 16px; background: var(--card); border-color: transparent; box-shadow: var(--shadow); }
+#sigs button.common[aria-checked="true"] { background: var(--fg); color: var(--bg); }
 .segs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--soft); }
 .segs button { flex: 1; padding: 9px 2px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .segs button[aria-checked="true"] { background: var(--card); color: var(--fg); box-shadow: var(--shadow); }
@@ -324,6 +347,8 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
       <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>
     </symbol>
     <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5"/></symbol>
     <symbol id="i-drum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <ellipse cx="12" cy="10" rx="8" ry="3"/><path d="M4 10v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="m9 6.5-4-4M15 6.5l4-4"/>
@@ -402,12 +427,13 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
         <circle class="dial-knob" id="dialKnob" cx="150" cy="26" r="15"/>
       </svg>
       <div class="dial-mid">
-        <div class="bpm" id="bpm">100</div>
+        <div class="bpm"><span class="sr" id="bpm">100</span><span class="roll" id="bpmRoll" aria-hidden="true"></span></div>
         <div class="bpm-sub">BPM</div>
         <div class="tempo-name" id="tempoName">Andante</div>
       </div>
       <button class="nudge dial-minus" id="bpmMinus" type="button" aria-label="Langsamer">−</button>
       <button class="nudge dial-plus" id="bpmPlus" type="button" aria-label="Schneller">+</button>
+      <button class="nudge dial-mute" id="muteBtn" type="button" aria-label="Ton aus" aria-pressed="false"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
     </div>
   </div>
   <button class="summary" id="cfgOpen" type="button" aria-label="Einstellungen"><span id="cfgText">4/4</span><svg aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -1008,8 +1034,9 @@ document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.t
    Clicks are scheduled ahead on the audio clock (lookahead scheduler),
    the lights follow the same clock in the animation loop.
    ================================================================ */
+const COMMON_SIGS = ['4/4', '3/4', '6/8'];   // shown big, first
 const SIGS = [['2/4', 2, 4], ['3/4', 3, 4], ['4/4', 4, 4], ['5/4', 5, 4], ['6/8', 6, 8], ['7/8', 7, 8], ['9/8', 9, 8], ['12/8', 12, 8]];
-const M = { bpm: 100, sig: '4/4', sub: false, rl: false, accent: true, sound: 'wood', visual: 'off', groove: 'click' };
+const M = { bpm: 100, sig: '4/4', sub: false, rl: false, accent: true, sound: 'wood', visual: 'off', groove: 'click', mute: false };
 try { Object.assign(M, JSON.parse(localStorage.getItem('metro.state') || '{}')); } catch (e) {}
 if (M.sound === true) M.sound = 'wood'; else if (M.sound === false) M.sound = 'off';
 const SOUNDS = { wood: 'Holz', soft: 'Weich', bell: 'Glocke', beep: 'Digital', off: 'Klang aus' };
@@ -1069,9 +1096,14 @@ function env(time, peak, decay, attack = 0.002) {
   g.gain.exponentialRampToValueAtTime(0.0001, time + attack + decay);
   return g;
 }
+let mBus = null;            // metronome master gain: mute turns it to 0, the visuals keep running
+function bus() {
+  if (!mBus || mBus.context !== ctx) { mBus = ctx.createGain(); mBus.gain.value = M.mute ? 0 : 1; mBus.connect(ctx.destination); }
+  return mBus;
+}
 function out(node, pan) {
-  if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; node.connect(p); p.connect(ctx.destination); }
-  else node.connect(ctx.destination);
+  if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; node.connect(p); p.connect(bus()); }
+  else node.connect(bus());
 }
 function play(src, time, len) { src.start(time); src.stop(time + len); pending.push({ o: src, t: time }); }
 function toneAt(time, f, peak, decay, type, pan) {
@@ -1224,6 +1256,7 @@ function metroVisual() {
 function setBpm(v, save = true) {
   M.bpm = Math.max(20, Math.min(300, Math.round(v)));
   $('bpm').textContent = M.bpm;
+  rollDigits(M.bpm);
   placeDial();
   $('dial').setAttribute('aria-valuenow', M.bpm);
   $('tempoName').textContent = TEMPO_NAMES.find(([lim]) => M.bpm < lim)[1];
@@ -1261,6 +1294,7 @@ function changed(rebuild) {
       if (groove().sig && groove().sig !== name) M.groove = 'click';   // grooves have a fixed meter
       changed(true);
     });
+    if (COMMON_SIGS.includes(name)) { b.className = 'common'; b.style.order = COMMON_SIGS.indexOf(name) - 3; }
     $('sigs').appendChild(b);
   }
   for (const [key, G] of Object.entries(GROOVES)) {
@@ -1275,6 +1309,15 @@ function changed(rebuild) {
 $('optSub').addEventListener('click', () => { M.sub = !M.sub; changed(true); });
 $('optRL').addEventListener('click', () => { M.rl = !M.rl; changed(true); });
 $('optAccent').addEventListener('click', () => { M.accent = !M.accent; changed(true); });
+function renderMute() {
+  const b = $('muteBtn');
+  b.setAttribute('aria-pressed', M.mute ? 'true' : 'false');
+  b.setAttribute('aria-label', M.mute ? 'Ton an' : 'Ton aus');
+  b.querySelector('use').setAttribute('href', M.mute ? '#i-mute' : '#i-sound');
+  if (mBus) mBus.gain.setTargetAtTime(M.mute ? 0 : 1, mBus.context.currentTime, 0.01);
+}
+$('muteBtn').addEventListener('click', () => { M.mute = !M.mute; renderMute(); saveM(); });
+renderMute();
 function segButtons(box, map, onPick) {
   for (const [v, name] of Object.entries(map)) {
     const b = document.createElement('button');
@@ -1298,6 +1341,7 @@ $('oneBtn').addEventListener('click', restartBar);
 // tempo dial: a 270° ring from 20 to 300 BPM, drag the ring or the number
 const DIAL_R = 124, DIAL_C = 2 * Math.PI * DIAL_R, DIAL_SWEEP = 270, BPM_MIN = 20, BPM_MAX = 300;
 const bpmToDeg = (v) => (v - BPM_MIN) / (BPM_MAX - BPM_MIN) * DIAL_SWEEP;   // 0 = bottom left
+const dialTickEls = [];
 (function buildDial() {
   const g = $('dialTicks'), ns = 'http://www.w3.org/2000/svg';
   for (let v = 20; v <= 300; v += 10) {
@@ -1307,22 +1351,78 @@ const bpmToDeg = (v) => (v - BPM_MIN) / (BPM_MAX - BPM_MIN) * DIAL_SWEEP;   // 0
     l.setAttribute('x1', 150 + r1 * Math.cos(a)); l.setAttribute('y1', 150 + r1 * Math.sin(a));
     l.setAttribute('x2', 150 + r2 * Math.cos(a)); l.setAttribute('y2', 150 + r2 * Math.sin(a));
     if (big) l.setAttribute('class', 'big');
-    g.appendChild(l);
+    g.appendChild(l); dialTickEls.push({ el: l, a, r2, bpm: v });
   }
   const arc = (DIAL_SWEEP / 360 * DIAL_C).toFixed(1);
   for (const el of [document.querySelector('.dial-track'), $('dialFill')]) el.setAttribute('transform', 'rotate(135 150 150)');
   document.querySelector('.dial-track').style.strokeDasharray = `${arc} ${DIAL_C}`;
 })();
 function tempoHue(v) { return Math.round(175 + (Math.min(240, Math.max(40, v)) - 40) / 200 * 210) % 360; }  // teal → indigo → pink → orange
-function placeDial() {
-  const deg = bpmToDeg(M.bpm), len = deg / 360 * DIAL_C;
+// the dial eases toward the tempo instead of jumping, and the ticks near the knob swell
+let dialShown = null, dialRaf = 0;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawDial(v) {
+  const deg = bpmToDeg(v), len = deg / 360 * DIAL_C;
   $('dialFill').style.strokeDasharray = `${Math.max(0.01, len).toFixed(1)} ${DIAL_C}`;
   const a = (135 + deg) * Math.PI / 180;
   $('dialKnob').setAttribute('cx', (150 + DIAL_R * Math.cos(a)).toFixed(1));
   $('dialKnob').setAttribute('cy', (150 + DIAL_R * Math.sin(a)).toFixed(1));
-  const h = tempoHue(M.bpm);
+  for (const l of dialTickEls) {
+    const d = Math.abs(l.bpm - v) / 14, k = Math.max(0, 1 - d * d);
+    const r2 = l.r2 - k * 9;
+    l.el.setAttribute('x2', (150 + r2 * Math.cos(l.a)).toFixed(1)); l.el.setAttribute('y2', (150 + r2 * Math.sin(l.a)).toFixed(1));
+    l.el.style.opacity = 0.75 + k * 0.25; l.el.style.stroke = k > 0.15 ? 'var(--tempo)' : '';
+  }
+  const h = tempoHue(v);
   document.documentElement.style.setProperty('--tempo', `hsl(${h} 72% 52%)`);
   document.documentElement.style.setProperty('--tempo-soft', `hsl(${h} 72% 52% / .15)`);
+}
+function placeDial() {
+  if (dialShown === null || reduceMotion) { dialShown = M.bpm; drawDial(M.bpm); return; }
+  if (dialRaf) return;
+  const step = () => {
+    dialShown += (M.bpm - dialShown) * 0.28;
+    if (Math.abs(M.bpm - dialShown) < 0.05) dialShown = M.bpm;
+    drawDial(dialShown);
+    dialRaf = dialShown === M.bpm ? 0 : requestAnimationFrame(step);
+  };
+  dialRaf = requestAnimationFrame(step);
+}
+// rolling digits: a changed digit slides in from below (faster) or above (slower)
+let rollPrev = '';
+function rollDigits(v) {
+  const box = $('bpmRoll'), txt = String(v);
+  if (txt === rollPrev) return;
+  const up = +txt > +rollPrev;
+  if (reduceMotion || !rollPrev || txt.length !== rollPrev.length || !box.animate) {
+    box.innerHTML = [...txt].map((c) => `<i><b>${c}</b></i>`).join('');
+  } else {
+    [...txt].forEach((c, i) => {
+      if (c === rollPrev[i]) return;
+      const slot = box.children[i], old = slot.lastElementChild, nb = document.createElement('b');
+      nb.textContent = c; slot.appendChild(nb);
+      for (const b of slot.querySelectorAll('b')) if (b !== nb && b !== old) b.remove();
+      const opt = { duration: 220, easing: 'cubic-bezier(.2,.9,.25,1.2)' };
+      nb.animate([{ transform: `translateY(${up ? 60 : -60}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], opt);
+      const an = old.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${up ? -60 : 60}%)`, opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
+      an.onfinish = () => old.remove();
+    });
+  }
+  rollPrev = txt;
+}
+// detents: the dial sticks a little at common tempi and at the tempi of the current setlist
+const SNAP_COMMON = [60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 180, 200];
+let snapped = null;
+function snapBpm(v) {
+  const L = curList(), pts = SNAP_COMMON.concat(L ? L.items.map((it) => it.bpm) : []);
+  let best = null;
+  for (const t of pts) if (Math.abs(v - t) <= 2.5 && (best === null || Math.abs(v - t) < Math.abs(v - best))) best = t;
+  if (best !== null && best !== snapped) {
+    try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
+    const k = $('dialKnob'); k.classList.remove('pop'); void k.getBoundingClientRect(); k.classList.add('pop');
+  }
+  snapped = best;
+  return best !== null ? best : v;
 }
 (function dialDrag() {
   const d = $('dial'); let mode = null, y0 = 0, b0 = 0, last = 0;
@@ -1350,7 +1450,7 @@ function placeDial() {
       if (Math.abs(v - last) > 140) v = last;            // no jumping across the gap
       last = v;
     } else v = b0 + (y0 - e.clientY) / 4;
-    v = Math.max(BPM_MIN, Math.min(BPM_MAX, v));
+    v = snapBpm(Math.max(BPM_MIN, Math.min(BPM_MAX, v)));
     if (Math.round(v) !== M.bpm) setBpm(v, false);
   });
   const end = () => { if (mode) { mode = null; d.classList.remove('drag'); saveM(); } };
