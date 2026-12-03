@@ -296,10 +296,27 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .hint-sm svg { width: 13px; height: 13px; vertical-align: -2px; }
 .group label { display: block; margin: 0 0 7px 2px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 #cfg .chips { margin-top: 0; flex-wrap: wrap; overflow: visible; }
-#cfg #sigs { display: grid; grid-template-columns: repeat(15, 1fr); gap: 6px; }
-#sigs button { grid-column: span 3; padding: 8px 0; text-align: center; }
-#sigs button.common { grid-column: span 5; padding: 14px 0; font-size: 20px; font-weight: 800; color: var(--fg); border-radius: 16px; background: var(--card); border-color: transparent; box-shadow: var(--shadow); }
-#sigs button.common[aria-checked="true"] { background: var(--fg); color: var(--bg); }
+/* meters: one calm segmented grid, the common ones first and a little stronger */
+#sigs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 3px; margin-top: 0; border-radius: 12px; background: var(--soft); overflow: visible; }
+#sigs button { padding: 10px 0; border: 0; border-radius: 9px; text-align: center; font-size: 15px; font-weight: 600; color: var(--muted); }
+#sigs button.common { font-size: 17px; font-weight: 800; color: var(--fg); }
+#sigs button[aria-checked="true"] { background: var(--card); color: var(--fg); box-shadow: var(--shadow); }
+/* accompaniment: a list in two columns */
+.chips#grooves { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 0; overflow: visible; }
+#grooves button { justify-content: flex-start; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 0; background: var(--card); box-shadow: var(--shadow); color: var(--fg); font-size: 14.5px; font-weight: 600; text-align: left; }
+#grooves button svg { color: var(--muted); }
+#grooves button small { margin-left: auto; font-size: 11.5px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+#grooves button[aria-checked="true"] { background: var(--fg); color: var(--bg); }
+#grooves button[aria-checked="true"] svg, #grooves button[aria-checked="true"] small { color: inherit; opacity: .75; }
+/* colour: current colour, the swatches fold out */
+.curcolor { flex: 1; display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 12px; background: var(--soft); font-size: 14px; }
+.curcolor i { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); }
+.curcolor b { flex: 1; text-align: left; font-weight: 600; }
+.curcolor svg { width: 14px; height: 14px; color: var(--muted); transform: rotate(90deg); transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.curcolor[aria-expanded="true"] svg { transform: rotate(-90deg); }
+.swatchwrap { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s cubic-bezier(.2,.8,.2,1), opacity .25s; }
+.swatchwrap.open { grid-template-rows: 1fr; opacity: 1; }
+.row span small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }
 .segs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--soft); }
 .segs button { flex: 1; padding: 9px 2px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .segs button[aria-checked="true"] { background: var(--card); color: var(--fg); box-shadow: var(--shadow); }
@@ -674,19 +691,20 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
     <div class="group" data-g="vol"><div class="ghead"><label>Lautstärke</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div>
       <div class="vol"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Gesamt</span><input type="range" id="volRange" min="10" max="100" step="5" aria-label="Lautstärke"><b id="volVal"></b></div>
     </div>
-    <div class="group" data-g="vis"><div class="ghead"><label>Visuell</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div><div class="segs" id="visSeg" role="radiogroup" aria-label="Visuelles Metronom"></div>
+    <div class="group" data-g="vis"><div class="ghead"><label>Sichtbares Metronom</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div><div class="segs" id="visSeg" role="radiogroup" aria-label="Sichtbares Metronom"></div>
       <div class="visopts" id="visOpts">
-        <div class="vrow"><span>Farbe</span><div class="swatches" id="visColorSeg" role="radiogroup" aria-label="Farbe des optischen Klicks"></div></div>
+        <div class="vrow"><span>Farbe</span><button class="curcolor" id="visColorBtn" type="button" aria-expanded="false" aria-controls="swatchWrap"><i id="visColorCur"></i><b id="visColorName"></b><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
+        <div class="swatchwrap" id="swatchWrap"><div class="gbody-in"><div class="swatches" id="visColorSeg" role="radiogroup" aria-label="Farbe des sichtbaren Metronoms"></div></div></div>
         <div class="vrow"><span>Stärke</span><div class="segs" id="visStrSeg" role="radiogroup" aria-label="Stärke"></div></div>
         <div class="vrow" id="frameRow"><span>Rahmen</span><div class="segs" id="frameSeg" role="radiogroup" aria-label="Rahmenbreite"></div></div>
-        <div class="rows"><button class="row" id="optVisOne" type="button"><svg aria-hidden="true"><use href="#i-accent"/></svg><span>Nur auf der 1</span><i class="sw"></i></button></div>
+        <div class="rows"><button class="row" id="optVisOne" type="button"><svg aria-hidden="true"><use href="#i-accent"/></svg><span>Nur den Taktanfang zeigen<small>Leuchtet nur auf der 1</small></span><i class="sw"></i></button></div>
       </div>
     </div>
-    <div class="group" data-g="opts"><div class="ghead"><label>Optionen</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div><div class="rows">
+    <div class="group" data-g="opts"><div class="ghead"><label>Rhythmus</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div><div class="rows">
       <div class="vrow subrow" id="optSub"><span>Unterteilung</span><div class="segs" id="subSeg" role="radiogroup" aria-label="Unterteilung"></div></div>
       <div class="vol in-rows" id="subVolRow"><svg aria-hidden="true"><use href="#i-eighths"/></svg><span>Lautstärke</span><input type="range" id="subVolRange" min="0" max="150" step="5" aria-label="Lautstärke der Unterteilung"><b id="subVolVal"></b></div>
-      <button class="row" id="optRL" type="button"><svg aria-hidden="true"><use href="#i-rl"/></svg><span>Rechts-Links (auch Stereo)</span><i class="sw"></i></button>
-      <button class="row" id="optAccent" type="button"><svg aria-hidden="true"><use href="#i-accent"/></svg><span>1 betonen</span><i class="sw"></i></button>
+      <button class="row" id="optRL" type="button"><svg aria-hidden="true"><use href="#i-rl"/></svg><span>Links-Rechts-Wechsel<small>Klicks abwechselnd links und rechts, mit Kopfhörern hörbar</small></span><i class="sw"></i></button>
+      <button class="row" id="optAccent" type="button"><svg aria-hidden="true"><use href="#i-accent"/></svg><span>Taktanfang betonen<small>Die 1 klingt heller und lauter</small></span><i class="sw"></i></button>
     </div></div>
     </div>
     <p class="hint-sm">Titel antippen zum Auf- und Zuklappen, am Griff <svg aria-hidden="true"><use href="#i-grip"/></svg> verschieben.</p>
@@ -1099,15 +1117,30 @@ const DRUM_SRC = {
     for (let i = 0; i < n; i++) { const t = i / sr; m[i] *= Math.exp(-t / dec); }
     return SYN.fade(SYN.norm(m), sr);
   },
-  ride(sr) {
-    const n = Math.floor(sr * 1.4), m = SYN.metal(n, sr, HAT_F.map((f) => f * 0.8)), nz = SYN.noise(n);
-    for (let i = 0; i < n; i++) m[i] = m[i] * 0.6 + nz[i] * 0.4;
-    SYN.biquad(SYN.biquad(m, sr, 'hp', 4200), sr, 'lp', 12000);
-    for (let i = 0; i < n; i++) {
-      const t = i / sr;
-      m[i] = m[i] * (0.65 * Math.exp(-t / 0.05) + 0.35 * Math.exp(-t / 0.5)) + 0.22 * Math.sin(2 * Math.PI * 3150 * t) * Math.exp(-t / 0.45);
+  ride(sr) {   // many inharmonic partials with their own decay, plus the stick
+    const n = Math.floor(sr * 1.8), x = new Float32Array(n);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < 70; k++) {
+      const f = 380 * Math.pow(28, rnd()), a = (0.4 + rnd()) / Math.sqrt(f / 380), d = 0.25 + 1.1 * rnd() * Math.pow(500 / f, 0.35), w = 2 * Math.PI * f / sr, ph = rnd() * 6.28;
+      for (let i = 0; i < n; i++) x[i] += a * Math.sin(w * i + ph) * Math.exp(-i / sr / d);
     }
-    return SYN.fade(SYN.norm(m), sr, 40);
+    const ping = SYN.biquad(SYN.noise(Math.floor(sr * 0.02)), sr, 'bp', 5200, 1.2);
+    let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v));
+    for (let i = 0; i < ping.length; i++) x[i] = x[i] / pk + ping[i] * 1.6 * Math.exp(-i / sr / 0.003);
+    SYN.biquad(x, sr, 'hp', 350);
+    for (let i = 0; i < n; i++) x[i] *= Math.min(1, i / sr / 0.0008);
+    return SYN.fade(SYN.norm(x), sr, 80);
+  },
+  swish(sr) {   // brush sweep: slow swell of filtered noise
+    const n = Math.floor(sr * 0.5), x = SYN.biquad(SYN.biquad(SYN.noise(n), sr, 'bp', 3200, 0.6), sr, 'lp', 6500);
+    for (let i = 0; i < n; i++) { const t = i / sr; x[i] *= Math.sin(Math.PI * Math.min(1, t / 0.45)) ** 2; }
+    return SYN.fade(SYN.norm(x), sr);
+  },
+  skank(sr) {   // muted off-beat guitar chop: short, mid-range "chk"
+    const n = Math.floor(sr * 0.09), nz = SYN.biquad(SYN.biquad(SYN.noise(n), sr, 'bp', 1800, 0.9), sr, 'lp', 5000), x = new Float32Array(n);
+    const F = [196, 247, 294, 392];   // a soft, muted chord body underneath
+    for (let i = 0; i < n; i++) { const t = i / sr; let v = 0; for (const f of F) v += Math.sin(2 * Math.PI * f * t); x[i] = (nz[i] * 0.8 + v * 0.12) * Math.min(1, t / 0.002) * Math.exp(-t / 0.028); }
+    return SYN.fade(SYN.norm(x), sr);
   },
   shaker(sr) {
     const n = Math.floor(sr * 0.11), x = SYN.biquad(SYN.biquad(SYN.noise(n), sr, 'hp', 4000), sr, 'lp', 11000);
@@ -1126,7 +1159,7 @@ const DRUM_SRC = {
     return SYN.fade(SYN.norm(x), sr);
   },
 };
-const DRUM_MIX = { kick: 1, snare: 0.8, rim: 0.55, hat: 0.32, pedal: 0.26, open: 0.3, ride: 0.3, shaker: 0.22, brush: 0.4, bell: 0.35 };
+const DRUM_MIX = { kick: 1, snare: 0.8, rim: 0.55, hat: 0.32, pedal: 0.3, open: 0.3, ride: 0.42, shaker: 0.22, brush: 0.4, swish: 0.22, skank: 0.45, bell: 0.35 };
 const drumBufs = {};
 function drumBuf(k) {
   if (!drumBufs[k] || drumBufs[k].sampleRate !== ctx.sampleRate) drumBufs[k] = SYN.buffer(DRUM_SRC[k](ctx.sampleRate));
@@ -1700,7 +1733,7 @@ const GROOVES = {
   shuffle: { name: 'Shuffle', sig: '4/4', grid: 3, tracks: {
              kick:  'x.....x.....', snare: '...x.....x..', hat: 'x.xx.xx.xx.x' } },
   swing:   { name: 'Swing', sig: '4/4', grid: 3, tracks: {
-             ride:  'x..x.xx..x.x', pedal: '...x.....x..', kick: 'x.....x.....' } },
+             ride:  'x..X.ox..X.o', pedal: '...x.....x..', kick: 'g..g..g..g..', snare: '.........g..' } },
   bossa:   { name: 'Bossa Nova', sig: '4/4', grid: 4, tracks: {
              kick:  'x..xx..xx..xx..x', rim: 'x..x..x...x..x..', hat: 'x.x.x.x.x.x.x.x.' } },
   latin:   { name: 'Latin', sig: '4/4', grid: 4, tracks: {
@@ -1708,9 +1741,9 @@ const GROOVES = {
   waltz:   { name: 'Walzer', sig: '3/4', grid: 2, tracks: {
              kick:  'x.....', snare: '..x.x.', hat: 'x.x.x.' } },
   ballad:  { name: 'Ballade', sig: '4/4', grid: 4, tracks: {
-             kick:  'x.........x.....', rim: '....x.......x...', brush: 'x.x.x.x.x.x.x.x.' } },
+             kick:  'x.........o.....', rim: '....x.......x...', hat: 'o.g.o.g.o.g.o.g.', swish: 'x.......x.......' } },
   ballad68:{ name: 'Ballade 6/8', sig: '6/8', grid: 2, tracks: {
-             kick:  'x.........x.', rim: '......x.....', brush: 'x.x.x.x.x.x.' } },
+             kick:  'x.........o.', rim: '......x.....', hat: 'o.g.g.o.g.g.', swish: 'x.....x.....' } },
   pop:     { name: 'Pop', sig: '4/4', grid: 4, tracks: {
              kick:  'x.....x.x.......', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', shaker: '..x...x...x...x.' } },
   funk:    { name: 'Funk', sig: '4/4', grid: 4, tracks: {
@@ -1718,7 +1751,7 @@ const GROOVES = {
   disco:   { name: 'Disco', sig: '4/4', grid: 4, tracks: {
              kick:  'x...x...x...x...', snare: '....x.......x...', open: '..x...x...x...x.', hat: 'x...x...x...x...' } },
   reggae:  { name: 'Reggae', sig: '4/4', grid: 4, tracks: {
-             kick:  '........x.......', rim: '........x.......', hat: 'x.x.x.x.x.x.x.x.' } },
+             kick:  '........X.......', rim: '........X.......', hat: 'g.o.g.o.g.o.g.o.', skank: '..x...x...x...x.' } },
 };
 if (!GROOVES[M.groove]) M.groove = 'click';
 const groove = () => GROOVES[M.groove];
@@ -1813,7 +1846,9 @@ function clickVoice(time, kind, pan, lvl) {
   src.connect(g); out(g, pan); play(src, time, src.buffer.duration);
 }
 const DRUMS = {};
-for (const k of Object.keys(DRUM_SRC)) if (k[0] !== '_') DRUMS[k] = (t, acc) => drumHit(k, t, acc ? 1 : 0.72);
+// x: full on the beat, a bit softer between; X accent; o soft; g ghost
+const VEL = { X: 1, o: 0.42, g: 0.2 };
+for (const k of Object.keys(DRUM_SRC)) if (k[0] !== '_') DRUMS[k] = (t, acc, c) => drumHit(k, t, VEL[c] || (acc ? 1 : 0.72));
 function schedule() {
   if (!mOn) return;
   const total = sigInfo()[1] * perBeat();
@@ -1824,7 +1859,7 @@ function schedule() {
     const kind = off ? 'sub' : (beat === 0 && M.accent) ? 'accent' : secondary(beat) ? 'mid' : 'beat';
     const G = groove();
     if (G.tracks) {
-      for (const k in G.tracks) if (G.tracks[k][mStep] === 'x') DRUMS[k](nextT, off === 0);
+      for (const k in G.tracks) { const c = G.tracks[k][mStep]; if (c && c !== '.') DRUMS[k](nextT, off === 0, c); }
       if (!off) mQueue.push({ t: nextT, step: beat, kind, rl: beat % 2 ? 'L' : 'R', dt: dt * G.grid });
     } else {
       const rl = clickN % 2 ? 'L' : 'R';
@@ -1848,6 +1883,7 @@ async function metroStart() {
   if (!audioContext()) return;
   try { if (navigator.audioSession && !(stream && stream.active)) navigator.audioSession.type = 'playback'; } catch (e) {}
   if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))]); } catch (e) {} }
+  { const G = groove(); if (G.tracks) for (const k in G.tracks) drumBuf(k); }   // render samples before timing starts
   mOn = true; mStep = 0; clickN = 0; mQueue.length = 0;
   nextT = ctx.currentTime + 0.05;
   schedule();
@@ -1933,13 +1969,15 @@ function setBpm(v, save = true) {
   $('tempoName').textContent = TEMPO_NAMES.find(([lim]) => M.bpm < lim)[1];
   if (save) saveM();
 }
-const VISUALS = { off: 'Aus', frame: 'Rahmen', flash: 'Blinken' };
+const VISUALS = { off: 'Aus', frame: 'Rahmen', flash: 'Blinken' };   // shown as "Sichtbares Metronom"
 function syncOpts() {
   const drums = !!groove().tracks;
   for (const b of $('subSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.sub ? 'true' : 'false');
   $('optRL').setAttribute('aria-pressed', M.rl ? 'true' : 'false');
   $('optAccent').setAttribute('aria-pressed', M.accent ? 'true' : 'false');
   $('optVisOne').setAttribute('aria-pressed', M.visOne ? 'true' : 'false');
+  $('visColorCur').style.background = M.visColor === 'tempo' ? 'var(--tempo)' : VIS_HEX[M.visColor];
+  $('visColorName').textContent = VIS_COLORS[M.visColor];
   for (const [id, val] of [['visColorSeg', M.visColor], ['visStrSeg', M.visStr], ['frameSeg', M.frameW]])
     for (const b of $(id).children) b.setAttribute('aria-checked', b.dataset.v === val ? 'true' : 'false');
   $('visOpts').classList.toggle('off', M.visual === 'off');
@@ -1949,7 +1987,7 @@ function syncOpts() {
   for (const b of $('soundSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.sound ? 'true' : 'false');
   for (const b of $('visSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.visual ? 'true' : 'false');
   $('visBtn').setAttribute('aria-pressed', M.visual !== 'off' ? 'true' : 'false');
-  $('visBtn').querySelector('span').textContent = M.visual === 'off' ? 'Optik aus' : VISUALS[M.visual];
+  $('visBtn').querySelector('span').textContent = M.visual === 'off' ? 'Sichtbar aus' : VISUALS[M.visual];
   for (const b of $('grooves').children) b.setAttribute('aria-checked', b.dataset.g === M.groove ? 'true' : 'false');
   for (const b of $('sigs').children) b.setAttribute('aria-checked', b.textContent === M.sig ? 'true' : 'false');
   const parts = [M.sig];
@@ -1981,6 +2019,7 @@ function changed(rebuild) {
     b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.g = key;
     b.innerHTML = `<svg aria-hidden="true"><use href="#${key === 'click' ? 'i-metro' : 'i-drum'}"/></svg>`;
     b.append(G.name);
+    const m = document.createElement('small'); m.textContent = G.sig || 'alle'; b.append(m);
     b.addEventListener('click', () => { M.groove = key; if (G.sig) M.sig = G.sig; changed(true); });
     $('grooves').appendChild(b);
   }
@@ -2029,9 +2068,14 @@ for (const [v, name] of Object.entries(VIS_COLORS)) {
   const b = document.createElement('button');
   b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = v; b.setAttribute('aria-label', name); b.title = name;
   b.style.background = v === 'tempo' ? 'var(--tempo)' : VIS_HEX[v];
-  b.addEventListener('click', () => { M.visColor = v; changed(false); previewVis(); });
+  b.addEventListener('click', () => { M.visColor = v; changed(false); previewVis(); setTimeout(() => toggleColors(false), 250); });
   $('visColorSeg').appendChild(b);
 }
+function toggleColors(open) {
+  open = open ?? !$('swatchWrap').classList.contains('open');
+  $('swatchWrap').classList.toggle('open', open); $('visColorBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+$('visColorBtn').addEventListener('click', () => toggleColors());
 segButtons($('visStrSeg'), VIS_STR, (v) => { M.visStr = v; changed(false); previewVis(); });
 segButtons($('frameSeg'), FRAME_W, (v) => { M.frameW = v; changed(false); previewVis(); });
 $('optVisOne').addEventListener('click', () => { M.visOne = !M.visOne; changed(false); });
