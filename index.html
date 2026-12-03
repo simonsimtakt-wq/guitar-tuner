@@ -1012,6 +1012,17 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+// master safety limiter: everything the app plays ends here, so nothing clips on the speaker
+let masterIn = null;
+function master() {
+  if (!masterIn || masterIn.context !== ctx) {
+    masterIn = ctx.createGain();
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
+    masterIn.connect(lim); lim.connect(ctx.destination);
+  }
+  return masterIn;
+}
 /* ================================================================
    Sound design: samples rendered once in JS (string, drums, clicks)
    ================================================================ */
@@ -1257,7 +1268,7 @@ function toggleTone(midi, btn) {
     g.gain.setValueAtTime(0.32, now + dur - 0.35);
     g.gain.linearRampToValueAtTime(0, now + dur);
   }
-  osc.connect(lp); lp.connect(g); g.connect(ctx.destination);
+  osc.connect(lp); lp.connect(g); g.connect(master());
   osc.start(now); osc.stop(now + dur + 0.05);
   btn.classList.add('playing');
   const t = {
@@ -1652,7 +1663,7 @@ function chPlay(gap) {
     const o = ctx.createBufferSource(); o.buffer = stringBuf(fr, 3.5, 0.5);
     const g = ctx.createGain(); g.gain.value = 0.5;
     const p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-    o.connect(g); if (p) { p.pan.value = (i - 2.5) * 0.12; g.connect(p); p.connect(ctx.destination); } else g.connect(ctx.destination);
+    o.connect(g); if (p) { p.pan.value = (i - 2.5) * 0.12; g.connect(p); p.connect(master()); } else g.connect(master());
     o.start(t); chVoices.push(o);
   });
   const btn = gap > 0.1 ? $('chArp') : $('chStrum');
@@ -1750,7 +1761,7 @@ let mBus = null;            // metronome master gain: mute turns it to 0, the vi
 let outLevel = 1, mChains = {};
 function bus() {
   if (!mBus || mBus.context !== ctx) {
-    mBus = ctx.createGain(); mBus.gain.value = M.mute ? 0 : M.vol; mBus.connect(ctx.destination); mChains = {};
+    mBus = ctx.createGain(); mBus.gain.value = M.mute ? 0 : M.vol; mBus.connect(master()); mChains = {};
   }
   const key = outLevel.toFixed(2);
   if (!mChains[key]) {
