@@ -20,6 +20,7 @@
   --bg: #f6f6f4; --fg: #111; --muted: #8a8a86; --soft: #e9e9e5; --card: #fff;
   --tick: #d6d6d2; --ok: #16a34a; --ok-soft: #dcfce7; --ok-ink: #15803d;
   --warn: #e0861a; --shadow: 0 1px 4px rgba(0,0,0,.08);
+  --tempo: hsl(170 80% 40%); --tempo-soft: hsl(170 80% 40% / .14);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -138,17 +139,10 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .setname { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: 999px; background: var(--soft); font-size: 14px; font-weight: 600; padding: 0 14px; }
 .setname svg { width: 18px; height: 18px; flex: none; }
 .setname span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.beats { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; margin-top: 26px; min-height: 52px; width: 100%; }
-.beats.many { gap: 4px 6px; }
-.beat { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; height: 46px; }
-.beat i { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--tick); transition: background .06s, transform .06s; }
-.beat.one i { width: 26px; height: 26px; }
-.beat.mid i { width: 22px; height: 22px; }
-.beat.sub i { width: 10px; height: 10px; }
-.beats.many .beat i { width: 13px; height: 13px; } .beats.many .beat.one i { width: 19px; height: 19px; } .beats.many .beat.sub i { width: 8px; height: 8px; }
-.beat.on i { background: var(--fg); transform: scale(1.2); }
-.beat.one.on i { background: var(--ok); }
-.beat small { font-size: 11px; font-weight: 700; color: var(--muted); height: 13px; line-height: 13px; }
+.beats { display: flex; align-items: center; justify-content: center; width: 100%; }
+.beat { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.beat i { display: block; background: var(--tick); transition: background .06s, transform .06s; }
+.beat small { font-size: 11px; font-weight: 700; color: var(--muted); }
 .bpmwrap { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .bpm { font-size: min(130px, 16vh); font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .bpm-sub { color: var(--muted); font-size: 15px; margin-top: 6px; }
@@ -180,9 +174,9 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 #frame { inset: 0; border: 12px solid var(--fg); }
 .edge { top: 0; bottom: 0; width: 18px; background: var(--fg); }
 #edgeL { left: 0; } #edgeR { right: 0; }
-#sheet { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; }
-#sheet[hidden] { display: none; }
-.sheet { width: 100%; max-width: 480px; max-height: 82%; margin: 0 auto; background: var(--bg); border-radius: 22px 22px 0 0; padding: 14px 16px calc(env(safe-area-inset-bottom) + 16px); display: flex; flex-direction: column; gap: 12px; }
+.sheet-bg { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; }
+.sheet-bg[hidden] { display: none; }
+.sheet { width: 100%; max-width: 480px; max-height: 88%; overflow-y: auto; margin: 0 auto; background: var(--bg); border-radius: 22px 22px 0 0; padding: 14px 16px calc(env(safe-area-inset-bottom) + 16px); display: flex; flex-direction: column; gap: 12px; }
 .sheet-head { display: flex; gap: 6px; align-items: center; }
 .sheet-head select { flex: 1; min-width: 0; height: 40px; border-radius: 12px; border: 0; background: var(--soft); color: var(--fg); padding: 0 10px; font: inherit; font-size: 15px; font-weight: 600; }
 .items { flex: 1; min-height: 60px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px; }
@@ -199,10 +193,115 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .add button, .wide { height: 44px; padding: 0 14px; border-radius: 12px; background: var(--fg); color: var(--bg); font-weight: 600; font-size: 14px; }
 .wide { background: var(--soft); color: var(--fg); }
 .wide[hidden] { display: none; }
+/* calmer metronome layout */
+.setbar .icon-btn { background: none; color: var(--muted); }
+.setbar .icon-btn[hidden] { display: grid; visibility: hidden; }
+.setname { flex: 0 1 auto; margin: 0 auto; background: var(--card); box-shadow: var(--shadow); color: var(--fg); font-weight: 600; padding: 0 8px 0 14px; }
+.setname svg { color: var(--tempo); }
+.setname em { font-style: normal; font-size: 12px; font-weight: 700; min-width: 26px; height: 24px; padding: 0 8px; border-radius: 12px; display: grid; place-items: center; background: var(--tempo-soft); color: var(--tempo); font-variant-numeric: tabular-nums; }
+.setname em[hidden] { display: none; }
+.setname:not(:has(em:not([hidden]))) { padding-right: 14px; }
+.beats { gap: 6px; flex-wrap: nowrap; margin-top: 22px; min-height: 40px; }
+.beats.many { gap: 4px; }
+.beat { flex: 1; max-width: 56px; height: 36px; gap: 4px; }
+.beat i { width: 100%; height: 10px; border-radius: 5px; }
+.beat.one i { height: 16px; border-radius: 8px; }
+.beat.mid i { height: 13px; border-radius: 7px; }
+.beat.sub i { height: 6px; border-radius: 3px; }
+.beat.sub { max-width: 34px; }
+.beat.one i { background: var(--tempo-soft); }
+.beat.on i { background: var(--tempo); transform: scaleY(1.25); }
+.beat.one.on i { background: var(--tempo); box-shadow: 0 0 14px var(--tempo); }
+.beat small { height: 12px; line-height: 12px; }
+.beat.on small { color: var(--tempo); }
+.dialwrap { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.dial { position: relative; width: min(300px, 82vw, 40vh); aspect-ratio: 1; touch-action: none; cursor: grab; outline: none; user-select: none; -webkit-user-select: none; }
+.dial.drag { cursor: grabbing; }
+.dial > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dial-track, .dial-fill { fill: none; stroke-width: 14; stroke-linecap: round; }
+.dial-track { stroke: var(--soft); }
+.dial-fill { stroke: var(--tempo); }
+.dial-knob { fill: var(--knob, var(--card)); stroke: var(--tempo); stroke-width: 5; filter: drop-shadow(0 2px 4px rgba(0,0,0,.18)); }
+.dial.drag .dial-knob { r: 18; }
+#dialTicks line { stroke: var(--tick); stroke-width: 2; stroke-linecap: round; }
+#dialTicks line.big { stroke: var(--muted); }
+.dial:focus-visible .dial-track { stroke: var(--tick); }
+.dial-mid { position: absolute; inset: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.dial .bpm { font-size: min(84px, 11vh); }
+.dial .bpm-sub { margin-top: 0; font-size: 13px; font-weight: 700; letter-spacing: .12em; }
+.roll { display: inline-flex; }
+.roll i { position: relative; display: inline-grid; font-style: normal; overflow: hidden; }
+.roll b { grid-area: 1 / 1; font-weight: inherit; }
+@keyframes knobpop { 40% { r: 21; } }
+.dial-knob.pop { animation: knobpop .22s cubic-bezier(.3,1.6,.5,1); }
+#dialTicks line { transition: stroke .15s; }
+@keyframes sheetup { from { transform: translateY(100%); } }
+@keyframes fadein { from { opacity: 0; } }
+.sheet-bg:not([hidden]) { animation: fadein .2s ease-out; }
+.sheet-bg:not([hidden]) .sheet { animation: sheetup .34s cubic-bezier(.2,.95,.3,1.05); }
+.beat i { transition: background .08s, transform .18s cubic-bezier(.3,1.6,.5,1), box-shadow .2s; }
+.segs button, .chips button, #sigs button { transition: background .2s, color .2s, box-shadow .2s, transform .12s; }
+.chips button:active, #sigs button:active, .segs button:active { transform: scale(.95); }
+.nudge, .dial-mute { transition: transform .12s, background .2s, color .2s, box-shadow .2s; }
+.nudge:active { transform: scale(.9); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.tempo-name { margin-top: 8px; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--tempo-soft); color: var(--tempo); transition: color .3s, background .3s; }
+.nudge { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--soft); font-size: 22px; line-height: 1; color: var(--fg); }
+.dial .nudge { position: absolute; bottom: 2%; width: 44px; height: 44px; background: var(--card); box-shadow: var(--shadow); }
+.dial-minus { left: 4%; } .dial-plus { right: 4%; }
+.dial-mute { left: 50%; margin-left: -22px; color: var(--muted); display: grid; place-items: center; }
+.dial-mute svg { width: 22px; height: 22px; }
+.dial-mute[aria-pressed="true"] { background: var(--tempo); color: #fff; box-shadow: 0 0 0 4px var(--tempo-soft); }
+.summary { width: 100%; margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); font-size: 15px; font-weight: 600; }
+.summary span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.summary svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
+.transport { width: 100%; gap: 10px; margin-top: 14px; }
+.pillbtn { flex: 1; height: 58px; border-radius: 999px; background: var(--soft); font-size: 16px; font-weight: 700; transition: background .1s, color .1s, transform .1s; }
+.pillbtn:active, .pillbtn.hit { background: var(--fg); color: var(--bg); transform: scale(.97); }
+.play { flex: 1.5; width: auto; height: 58px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 700; }
+.play svg { width: 20px; height: 20px; }
+.sheet-title { display: flex; align-items: center; justify-content: space-between; }
+.sheet-title b { font-size: 18px; }
+.group label { display: block; margin: 0 0 7px 2px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+#cfg .chips { margin-top: 0; flex-wrap: wrap; overflow: visible; }
+#cfg #sigs { display: grid; grid-template-columns: repeat(15, 1fr); gap: 6px; }
+#sigs button { grid-column: span 3; padding: 8px 0; text-align: center; }
+#sigs button.common { grid-column: span 5; padding: 14px 0; font-size: 20px; font-weight: 800; color: var(--fg); border-radius: 16px; background: var(--card); border-color: transparent; box-shadow: var(--shadow); }
+#sigs button.common[aria-checked="true"] { background: var(--fg); color: var(--bg); }
+.segs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--soft); }
+.segs button { flex: 1; padding: 9px 2px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.segs button[aria-checked="true"] { background: var(--card); color: var(--fg); box-shadow: var(--shadow); }
+.segs.off { opacity: .4; pointer-events: none; }
+.rows { display: flex; flex-direction: column; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); }
+.row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; font-size: 15px; font-weight: 500; }
+.row + .row { border-top: 1px solid var(--soft); }
+.row svg { width: 20px; height: 20px; flex: none; color: var(--muted); }
+.row span { flex: 1; }
+.row:disabled { opacity: .4; }
+.sw { position: relative; width: 44px; height: 26px; flex: none; border-radius: 13px; background: var(--tick); transition: background .2s; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .2s; }
+.row[aria-pressed="true"] .sw { background: var(--ok); }
+.row[aria-pressed="true"] .sw::after { transform: translateX(18px); }
 @media (max-height: 640px) {
+  .pillbtn, .play { height: 50px; } .summary { margin-top: 10px; padding: 11px 14px; }
   .beats { margin-top: 12px; } .chips { margin-top: 10px; } .transport { margin-top: 10px; }
-  .big { width: 60px; height: 60px; } .play { width: 72px; height: 72px; }
+
 }
+.foot { display: flex; gap: 8px; justify-content: center; }
+.pill.pal { display: grid; place-items: center; padding: 0 11px; }
+.pill.pal svg { width: 18px; height: 18px; }
+body { background-color: var(--bg); background-image: var(--bgimg, none); background-attachment: fixed; }
+.tabs { background: var(--tabs, var(--bg)); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+#themeSheet .sheet { gap: 16px; }
+.themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.theme { display: flex; flex-direction: column; align-items: stretch; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.theme .sw-prev { position: relative; height: 64px; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(127,127,127,.25); transition: transform .15s, box-shadow .2s; }
+.theme .sw-prev i { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 8px; border-radius: 4px; }
+.theme .sw-prev b { position: absolute; left: 10px; top: 9px; width: 20px; height: 20px; border-radius: 50%; }
+.theme .sw-prev u { position: absolute; right: 10px; top: 13px; width: 26px; height: 6px; border-radius: 3px; opacity: .5; }
+.theme[aria-checked="true"] { color: var(--fg); }
+.theme[aria-checked="true"] .sw-prev { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--tempo); }
+.theme:active .sw-prev { transform: scale(.95); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 </head>
@@ -241,6 +340,8 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
     <symbol id="i-metro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M9.6 3h4.8l3.6 18H6z"/><path d="M12 16.5 17.5 6"/><path d="M8.5 16.5h7"/>
     </symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.2 0-1 .8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7.3" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7.3" r="1.2" fill="currentColor"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
       <path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6" fill="currentColor"/><circle cx="4.5" cy="12" r=".6" fill="currentColor"/><circle cx="4.5" cy="18" r=".6" fill="currentColor"/>
     </symbol>
@@ -263,6 +364,8 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
       <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>
     </symbol>
     <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5"/></symbol>
     <symbol id="i-drum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <ellipse cx="12" cy="10" rx="8" ry="3"/><path d="M4 10v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="m9 6.5-4-4M15 6.5l4-4"/>
@@ -328,44 +431,69 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 <section class="app" id="viewMetro" hidden aria-label="Metronom">
   <div class="setbar">
     <button class="icon-btn" id="setPrev" type="button" aria-label="Vorheriger Eintrag"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
-    <button class="setname" id="setOpen" type="button"><svg aria-hidden="true"><use href="#i-list"/></svg><span id="setLabel">Setliste</span></button>
+    <button class="setname" id="setOpen" type="button"><svg aria-hidden="true"><use href="#i-list"/></svg><span id="setLabel">Setliste</span><em id="setPos" hidden></em></button>
     <button class="icon-btn" id="setNext" type="button" aria-label="Nächster Eintrag"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
   <div class="beats" id="beats" aria-hidden="true"></div>
-  <div class="bpmwrap">
-    <div class="bpm" id="bpm">100</div>
-    <div class="bpm-sub">BPM · <span id="tempoName">Andante</span></div>
+  <div class="dialwrap">
+    <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Tempo" aria-valuemin="20" aria-valuemax="300">
+      <svg viewBox="0 0 300 300" aria-hidden="true">
+        <g id="dialTicks"></g>
+        <circle class="dial-track" cx="150" cy="150" r="124"/>
+        <circle class="dial-fill" id="dialFill" cx="150" cy="150" r="124"/>
+        <circle class="dial-knob" id="dialKnob" cx="150" cy="26" r="15"/>
+      </svg>
+      <div class="dial-mid">
+        <div class="bpm"><span class="sr" id="bpm">100</span><span class="roll" id="bpmRoll" aria-hidden="true"></span></div>
+        <div class="bpm-sub">BPM</div>
+        <div class="tempo-name" id="tempoName">Andante</div>
+      </div>
+      <button class="nudge dial-minus" id="bpmMinus" type="button" aria-label="Langsamer">−</button>
+      <button class="nudge dial-plus" id="bpmPlus" type="button" aria-label="Schneller">+</button>
+      <button class="nudge dial-mute" id="muteBtn" type="button" aria-label="Ton aus" aria-pressed="false"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
+    </div>
   </div>
-  <div class="slider-row">
-    <button class="round" id="bpmMinus" type="button" aria-label="Langsamer">−</button>
-    <input type="range" id="bpmRange" min="20" max="300" step="1" aria-label="Tempo">
-    <button class="round" id="bpmPlus" type="button" aria-label="Schneller">+</button>
-  </div>
-  <div class="chips" id="sigs" role="radiogroup" aria-label="Taktart"></div>
-  <div class="chips" id="grooves" role="radiogroup" aria-label="Begleitung"></div>
-  <div class="opts">
-    <button class="opt" id="optSub" type="button"><svg aria-hidden="true"><use href="#i-eighths"/></svg>Achtel</button>
-    <button class="opt" id="optRL" type="button"><svg aria-hidden="true"><use href="#i-rl"/></svg>Rechts-Links</button>
-    <button class="opt" id="optAccent" type="button"><svg aria-hidden="true"><use href="#i-accent"/></svg>1 betont</button>
-    <button class="opt" id="optSound" type="button"><svg aria-hidden="true"><use href="#i-speaker"/></svg><span>Holz</span></button>
-    <button class="opt" id="optVisual" type="button"><svg aria-hidden="true"><use href="#i-eye"/></svg><span>Visuell aus</span></button>
-  </div>
+  <button class="summary" id="cfgOpen" type="button" aria-label="Einstellungen"><span id="cfgText">4/4</span><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   <div class="transport">
-    <button class="big" id="tapBtn" type="button" aria-label="Tempo antippen">Tap</button>
-    <button class="play" id="playBtn" type="button" aria-label="Start"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
-    <button class="big" id="oneBtn" type="button" aria-label="Takt neu auf die 1 setzen">Auf 1</button>
+    <button class="pillbtn" id="tapBtn" type="button" aria-label="Tempo antippen">Tap</button>
+    <button class="play" id="playBtn" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Start</span></button>
+    <button class="pillbtn" id="oneBtn" type="button" aria-label="Takt neu auf die 1 setzen">Auf 1</button>
   </div>
 </section>
+</div>
+
+<div class="sheet-bg" id="themeSheet" hidden>
+  <div class="sheet" role="dialog" aria-label="Einstellungen">
+    <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="themeClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
+    <div class="group"><label>Kammerton</label><div class="segs" id="refSeg" role="radiogroup" aria-label="Kammerton"><button type="button" role="radio" data-hz="440">A = 440 Hz</button><button type="button" role="radio" data-hz="432">A = 432 Hz</button></div></div>
+  </div>
 </div>
 
 <nav class="tabs" role="tablist">
   <button type="button" role="tab" data-view="tuner"><svg aria-hidden="true"><use href="#i-fork"/></svg>Stimmen</button>
   <button type="button" role="tab" data-view="metro"><svg aria-hidden="true"><use href="#i-metro"/></svg>Metronom</button>
+  <button type="button" id="themeOpen" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-gear"/></svg>Einstellungen</button>
 </nav>
 <button class="pill" id="update" type="button" hidden>Neue Version – tippen</button>
 <div id="flash"></div><div id="frame"></div><div class="edge" id="edgeL"></div><div class="edge" id="edgeR"></div>
 
-<div id="sheet" hidden>
+<div id="cfg" class="sheet-bg" hidden>
+  <div class="sheet" role="dialog" aria-label="Metronom-Einstellungen">
+    <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="cfgClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="group"><label>Taktart</label><div class="chips" id="sigs" role="radiogroup" aria-label="Taktart"></div></div>
+    <div class="group"><label>Begleitung</label><div class="chips" id="grooves" role="radiogroup" aria-label="Begleitung"></div></div>
+    <div class="group"><label>Klang</label><div class="segs" id="soundSeg" role="radiogroup" aria-label="Klang"></div></div>
+    <div class="group"><label>Visuell</label><div class="segs" id="visSeg" role="radiogroup" aria-label="Visuelles Metronom"></div></div>
+    <div class="rows">
+      <button class="row" id="optSub" type="button"><svg aria-hidden="true"><use href="#i-eighths"/></svg><span>Achtel</span><i class="sw"></i></button>
+      <button class="row" id="optRL" type="button"><svg aria-hidden="true"><use href="#i-rl"/></svg><span>Rechts-Links (auch Stereo)</span><i class="sw"></i></button>
+      <button class="row" id="optAccent" type="button"><svg aria-hidden="true"><use href="#i-accent"/></svg><span>1 betonen</span><i class="sw"></i></button>
+    </div>
+  </div>
+</div>
+
+<div id="sheet" class="sheet-bg" hidden>
   <div class="sheet" role="dialog" aria-label="Setlisten">
     <div class="sheet-head">
       <select id="listSel" aria-label="Setliste wählen"></select>
@@ -872,9 +1000,11 @@ function setReference(hz, save) {
     A4 = hz;
   }
   refSwitch.textContent = `A = ${hz} Hz`;
+  for (const b of document.querySelectorAll('#refSeg button')) b.setAttribute('aria-checked', +b.dataset.hz === hz ? 'true' : 'false');
   if (save) { try { localStorage.setItem('tuner.ref', String(hz)); } catch (e) {} }
 }
 refSwitch.addEventListener('click', () => setReference(A4 === 440 ? 432 : 440, true));
+for (const b of document.querySelectorAll('#refSeg button')) b.addEventListener('click', () => setReference(+b.dataset.hz, true));
 try { if (localStorage.getItem('tuner.ref') === '432') setReference(432, false); } catch (e) {}
 
 /* ================================================================
@@ -923,17 +1053,18 @@ function showView(v) {
   for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.view === v ? 'true' : 'false');
   try { localStorage.setItem('app.view', v); } catch (e) {}
   if (v === 'tuner') { metroStop(); if (!micAsked) start(); }
-  else { stopTone(); resetTrack(); }
+  else { stopTone(); resetTrack(); placeDial(); }
 }
-document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.view !== view) showView(b.dataset.view); });
+document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.view && b.dataset.view !== view) showView(b.dataset.view); });
 
 /* ================================================================
    Metronome
    Clicks are scheduled ahead on the audio clock (lookahead scheduler),
    the lights follow the same clock in the animation loop.
    ================================================================ */
+const COMMON_SIGS = ['4/4', '3/4', '6/8'];   // shown big, first
 const SIGS = [['2/4', 2, 4], ['3/4', 3, 4], ['4/4', 4, 4], ['5/4', 5, 4], ['6/8', 6, 8], ['7/8', 7, 8], ['9/8', 9, 8], ['12/8', 12, 8]];
-const M = { bpm: 100, sig: '4/4', sub: false, rl: false, accent: true, sound: 'wood', visual: 'off', groove: 'click' };
+const M = { bpm: 100, sig: '4/4', sub: false, rl: false, accent: true, sound: 'wood', visual: 'off', groove: 'click', mute: false };
 try { Object.assign(M, JSON.parse(localStorage.getItem('metro.state') || '{}')); } catch (e) {}
 if (M.sound === true) M.sound = 'wood'; else if (M.sound === false) M.sound = 'off';
 const SOUNDS = { wood: 'Holz', soft: 'Weich', bell: 'Glocke', beep: 'Digital', off: 'Klang aus' };
@@ -993,9 +1124,14 @@ function env(time, peak, decay, attack = 0.002) {
   g.gain.exponentialRampToValueAtTime(0.0001, time + attack + decay);
   return g;
 }
+let mBus = null;            // metronome master gain: mute turns it to 0, the visuals keep running
+function bus() {
+  if (!mBus || mBus.context !== ctx) { mBus = ctx.createGain(); mBus.gain.value = M.mute ? 0 : 1; mBus.connect(ctx.destination); }
+  return mBus;
+}
 function out(node, pan) {
-  if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; node.connect(p); p.connect(ctx.destination); }
-  else node.connect(ctx.destination);
+  if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; node.connect(p); p.connect(bus()); }
+  else node.connect(bus());
 }
 function play(src, time, len) { src.start(time); src.stop(time + len); pending.push({ o: src, t: time }); }
 function toneAt(time, f, peak, decay, type, pan) {
@@ -1097,7 +1233,7 @@ function restartBar() {     // "Auf 1": the next click is beat one, right now
 }
 function renderPlay() {
   $('playBtn').querySelector('use').setAttribute('href', mOn ? '#i-stop' : '#i-play');
-  $('playBtn').setAttribute('aria-label', mOn ? 'Stopp' : 'Start');
+  $('playBtn').querySelector('span').textContent = mOn ? 'Stopp' : 'Start';
 }
 
 function buildBeats() {
@@ -1121,7 +1257,7 @@ function lightDot(ev) {
   if (M.rl) litDot.lastChild.textContent = ev.rl;
 }
 function pulse(ev) {
-  const color = ev.kind === 'accent' ? 'var(--ok)' : 'var(--fg)';
+  const color = ev.kind === 'accent' ? 'var(--tempo)' : 'var(--fg)';
   const strength = ev.kind === 'sub' ? 0.35 : ev.kind === 'beat' ? 0.7 : 0.9;
   const dur = Math.max(60, Math.min(220, ev.dt * 700));
   let el;
@@ -1148,23 +1284,30 @@ function metroVisual() {
 function setBpm(v, save = true) {
   M.bpm = Math.max(20, Math.min(300, Math.round(v)));
   $('bpm').textContent = M.bpm;
-  $('bpmRange').value = M.bpm;
+  rollDigits(M.bpm);
+  placeDial();
+  $('dial').setAttribute('aria-valuenow', M.bpm);
   $('tempoName').textContent = TEMPO_NAMES.find(([lim]) => M.bpm < lim)[1];
   if (save) saveM();
 }
+const VISUALS = { off: 'Aus', frame: 'Rahmen', flash: 'Blinken' };
 function syncOpts() {
+  const drums = !!groove().tracks;
   $('optSub').setAttribute('aria-pressed', M.sub ? 'true' : 'false');
   $('optRL').setAttribute('aria-pressed', M.rl ? 'true' : 'false');
   $('optAccent').setAttribute('aria-pressed', M.accent ? 'true' : 'false');
-  const drums = !!groove().tracks;
-  $('optSound').setAttribute('aria-pressed', M.sound !== 'off' ? 'true' : 'false');
-  $('optSound').querySelector('use').setAttribute('href', M.sound !== 'off' ? '#i-speaker' : '#i-mute');
-  $('optSound').querySelector('span').textContent = SOUNDS[M.sound];
-  for (const id of ['optSub', 'optSound']) $(id).disabled = drums;
+  $('optSub').disabled = drums;
+  $('soundSeg').classList.toggle('off', drums);
+  for (const b of $('soundSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.sound ? 'true' : 'false');
+  for (const b of $('visSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.visual ? 'true' : 'false');
   for (const b of $('grooves').children) b.setAttribute('aria-checked', b.dataset.g === M.groove ? 'true' : 'false');
-  $('optVisual').setAttribute('aria-pressed', M.visual !== 'off' ? 'true' : 'false');
-  $('optVisual').querySelector('span').textContent = { off: 'Visuell aus', frame: 'Rahmen', flash: 'Blinken' }[M.visual];
   for (const b of $('sigs').children) b.setAttribute('aria-checked', b.textContent === M.sig ? 'true' : 'false');
+  const parts = [M.sig];
+  if (drums) parts.push(groove().name);
+  else parts.push(M.sub ? 'Achtel' : 'Viertel', SOUNDS[M.sound]);
+  if (M.rl) parts.push('R/L');
+  if (M.visual !== 'off') parts.push(VISUALS[M.visual]);
+  $('cfgText').textContent = parts.join(' · ');
 }
 function changed(rebuild) {
   saveM(); syncOpts();
@@ -1179,6 +1322,7 @@ function changed(rebuild) {
       if (groove().sig && groove().sig !== name) M.groove = 'click';   // grooves have a fixed meter
       changed(true);
     });
+    if (COMMON_SIGS.includes(name)) { b.className = 'common'; b.style.order = COMMON_SIGS.indexOf(name) - 3; }
     $('sigs').appendChild(b);
   }
   for (const [key, G] of Object.entries(GROOVES)) {
@@ -1193,17 +1337,216 @@ function changed(rebuild) {
 $('optSub').addEventListener('click', () => { M.sub = !M.sub; changed(true); });
 $('optRL').addEventListener('click', () => { M.rl = !M.rl; changed(true); });
 $('optAccent').addEventListener('click', () => { M.accent = !M.accent; changed(true); });
-$('optSound').addEventListener('click', () => {
-  M.sound = SOUND_ORDER[(SOUND_ORDER.indexOf(M.sound) + 1) % SOUND_ORDER.length];
-  changed(false);
-  if (M.sound !== 'off' && audioContext() && !mOn) {     // preview the new sound
+function renderMute() {
+  const b = $('muteBtn');
+  b.setAttribute('aria-pressed', M.mute ? 'true' : 'false');
+  b.setAttribute('aria-label', M.mute ? 'Ton an' : 'Ton aus');
+  b.querySelector('use').setAttribute('href', M.mute ? '#i-mute' : '#i-sound');
+  if (mBus) mBus.gain.setTargetAtTime(M.mute ? 0 : 1, mBus.context.currentTime, 0.01);
+}
+$('muteBtn').addEventListener('click', () => { M.mute = !M.mute; renderMute(); saveM(); });
+renderMute();
+function segButtons(box, map, onPick) {
+  for (const [v, name] of Object.entries(map)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = v; b.textContent = name;
+    b.addEventListener('click', () => onPick(v));
+    box.appendChild(b);
+  }
+}
+segButtons($('soundSeg'), { wood: 'Holz', soft: 'Weich', bell: 'Glocke', beep: 'Digital', off: 'Aus' }, (v) => {
+  M.sound = v; changed(false);
+  if (v !== 'off' && audioContext() && !mOn) {     // preview the sound
     ctx.resume(); clickSound(ctx.currentTime + 0.03, 'accent'); clickSound(ctx.currentTime + 0.33, 'beat');
   }
 });
-$('optVisual').addEventListener('click', () => { M.visual = { off: 'frame', frame: 'flash', flash: 'off' }[M.visual] || 'off'; changed(false); });
+segButtons($('visSeg'), VISUALS, (v) => { M.visual = v; changed(false); });
+$('cfgOpen').addEventListener('click', () => { $('cfg').hidden = false; });
+$('cfgClose').addEventListener('click', () => { $('cfg').hidden = true; });
+$('cfg').addEventListener('click', (e) => { if (e.target === $('cfg')) $('cfg').hidden = true; });
 $('playBtn').addEventListener('click', () => { if (mOn) metroStop(); else metroStart(); });
 $('oneBtn').addEventListener('click', restartBar);
-$('bpmRange').addEventListener('input', (e) => setBpm(+e.target.value));
+// colour themes: "system" follows light/dark, the rest set their own palette and tempo colours
+const THEMES = {
+  system: { name: 'System' },
+  sand: { name: 'Sand', color: '#f3eee5', hue: [18, 32], sl: '68% 50%',
+    v: { bg: '#f3eee5', fg: '#2a2420', muted: '#8c8173', soft: '#e8e0d3', card: '#fbf8f3', tick: '#d7cdbd', ok: '#3f8f5a', 'ok-soft': '#dcebdc', 'ok-ink': '#2f6f45', warn: '#c8662e', shadow: '0 1px 4px rgba(60,40,20,.10)' } },
+  rose: { name: 'Rosé', color: '#fbf1f1', hue: [335, 50], sl: '70% 58%',
+    v: { bg: '#fbf1f1', fg: '#2d1b22', muted: '#a0808a', soft: '#f2e2e3', card: '#ffffff', tick: '#e6cfd2', ok: '#2f9e6b', 'ok-soft': '#dcf2e6', 'ok-ink': '#1f7a51', warn: '#e07a3a', shadow: '0 1px 4px rgba(90,30,50,.10)' } },
+  ozean: { name: 'Ozean', color: '#edf4f7', hue: [178, 70], sl: '75% 42%',
+    v: { bg: '#edf4f7', fg: '#0d2230', muted: '#6b8796', soft: '#dce8ee', card: '#ffffff', tick: '#c4d6df', ok: '#0f9d76', 'ok-soft': '#d4f1e7', 'ok-ink': '#0b7a5b', warn: '#e08a1a', shadow: '0 1px 4px rgba(10,50,70,.10)' } },
+  nacht: { name: 'Nacht', color: '#0b1020', dark: true, hue: [195, 140], sl: '88% 64%',
+    v: { bg: '#0b1020', fg: '#eef2ff', muted: '#8590b0', soft: '#182038', card: '#141b2f', tick: '#2a3352', ok: '#34d399', 'ok-soft': '#0f3b2f', 'ok-ink': '#6ee7b7', warn: '#fbbf24', shadow: '0 1px 4px rgba(0,0,0,.5)' } },
+  aurora: { name: 'Aurora', color: '#0d0a1a', dark: true, hue: [160, 150], sl: '80% 64%',
+    v: { bg: '#0d0a1a', fg: '#ffffff', muted: '#a59cc4', soft: 'rgba(255,255,255,.09)', card: 'rgba(255,255,255,.08)', tick: 'rgba(255,255,255,.18)', ok: '#34d399', 'ok-soft': 'rgba(52,211,153,.16)', 'ok-ink': '#6ee7b7', warn: '#fbbf24', shadow: '0 1px 0 rgba(255,255,255,.06) inset, 0 4px 14px rgba(0,0,0,.35)', knob: '#ffffff', tabs: 'rgba(13,10,26,.55)',
+      bgimg: 'radial-gradient(circle at 15% 10%, rgba(124,58,237,.55) 0, transparent 45%), radial-gradient(circle at 90% 60%, rgba(14,165,233,.40) 0, transparent 45%), radial-gradient(circle at 40% 105%, rgba(16,185,129,.40) 0, transparent 40%)' } },
+  wald: { name: 'Wald', color: '#0f1914', dark: true, hue: [150, -105], sl: '68% 55%',
+    v: { bg: '#0f1914', fg: '#eaf3ec', muted: '#86a091', soft: '#1b2a22', card: '#17241d', tick: '#2b3d33', ok: '#4ade80', 'ok-soft': '#173a25', 'ok-ink': '#86efac', warn: '#f2b84b', shadow: '0 1px 4px rgba(0,0,0,.45)' } },
+  graphit: { name: 'Graphit', color: '#111111', dark: true, hue: [45, -40], sl: '95% 58%',
+    v: { bg: '#111111', fg: '#f5f5f4', muted: '#8f8f8c', soft: '#1f1f1f', card: '#1a1a1a', tick: '#333333', ok: '#a3e635', 'ok-soft': '#2a3a12', 'ok-ink': '#bef264', warn: '#fb923c', shadow: '0 1px 4px rgba(0,0,0,.6)' } },
+};
+const THEME_VARS = ['knob', 'bg', 'fg', 'muted', 'soft', 'card', 'tick', 'ok', 'ok-soft', 'ok-ink', 'warn', 'shadow', 'tabs', 'bgimg'];
+let theme = 'system';
+try { theme = localStorage.getItem('app.theme') || 'system'; } catch (e) {}
+if (!THEMES[theme]) theme = 'system';
+function themePreview(key) {
+  const T = THEMES[key], v = T.v, dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const bg = v ? v.bg : (dark ? '#0f0f10' : '#f6f6f4'), card = v ? v.card : (dark ? '#242428' : '#fff');
+  const hue = T.hue || [175, 210], sl = T.sl || '72% 52%';
+  const a = `hsl(${hue[0]} ${sl})`, b2 = `hsl(${(hue[0] + hue[1] + 360) % 360} ${sl})`;
+  return `<span class="sw-prev" style="background:${v && v.bgimg ? v.bgimg + ',' : ''}${bg}"><b style="background:${a}"></b><u style="background:${v ? v.fg : (dark ? '#f4f4f2' : '#111')}"></u><i style="background:linear-gradient(90deg,${a},${b2})"></i><em style="position:absolute;inset:auto 10px 24px 40px;height:14px;border-radius:5px;background:${card}"></em></span>`;
+}
+function applyTheme(key) {
+  theme = key;
+  const T = THEMES[key], st = document.documentElement.style;
+  for (const n of THEME_VARS) st.removeProperty('--' + n);
+  if (T.v) for (const [n, val] of Object.entries(T.v)) st.setProperty('--' + n, val);
+  document.documentElement.style.colorScheme = T.v ? (T.dark ? 'dark' : 'light') : '';
+  for (const m of document.querySelectorAll('meta[name=theme-color]')) {
+    if (!m.dataset.orig) m.dataset.orig = m.content;
+    m.content = T.v ? T.v.bg : m.dataset.orig;
+  }
+  for (const box of document.querySelectorAll('[data-themes]')) for (const b of box.children) b.setAttribute('aria-checked', b.dataset.t === key ? 'true' : 'false');
+  try { localStorage.setItem('app.theme', key); } catch (e) {}
+  try { if (dialShown !== null) drawDial(dialShown); } catch (e) {}   // dial not built yet on first run
+}
+for (const box of document.querySelectorAll('[data-themes]')) {
+  for (const key of Object.keys(THEMES)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'theme'; b.dataset.t = key; b.setAttribute('role', 'radio');
+    b.innerHTML = themePreview(key) + `<span>${THEMES[key].name}</span>`;
+    b.addEventListener('click', () => applyTheme(key));
+    box.appendChild(b);
+  }
+}
+applyTheme(theme);
+$('themeOpen').addEventListener('click', () => { $('themeSheet').hidden = false; });
+$('themeClose').addEventListener('click', () => { $('themeSheet').hidden = true; });
+$('themeSheet').addEventListener('click', (e) => { if (e.target === $('themeSheet')) $('themeSheet').hidden = true; });
+
+// tempo dial: a 270° ring from 20 to 300 BPM, drag the ring or the number
+const DIAL_R = 124, DIAL_C = 2 * Math.PI * DIAL_R, DIAL_SWEEP = 270, BPM_MIN = 20, BPM_MAX = 300;
+const bpmToDeg = (v) => (v - BPM_MIN) / (BPM_MAX - BPM_MIN) * DIAL_SWEEP;   // 0 = bottom left
+const dialTickEls = [];
+(function buildDial() {
+  const g = $('dialTicks'), ns = 'http://www.w3.org/2000/svg';
+  for (let v = 20; v <= 300; v += 10) {
+    const a = (135 + bpmToDeg(v)) * Math.PI / 180, big = v % 40 === 0 || v === 300 || v === 20;
+    const r1 = 102, r2 = big ? 92 : 97;
+    const l = document.createElementNS(ns, 'line');
+    l.setAttribute('x1', 150 + r1 * Math.cos(a)); l.setAttribute('y1', 150 + r1 * Math.sin(a));
+    l.setAttribute('x2', 150 + r2 * Math.cos(a)); l.setAttribute('y2', 150 + r2 * Math.sin(a));
+    if (big) l.setAttribute('class', 'big');
+    g.appendChild(l); dialTickEls.push({ el: l, a, r2, bpm: v });
+  }
+  const arc = (DIAL_SWEEP / 360 * DIAL_C).toFixed(1);
+  for (const el of [document.querySelector('.dial-track'), $('dialFill')]) el.setAttribute('transform', 'rotate(135 150 150)');
+  document.querySelector('.dial-track').style.strokeDasharray = `${arc} ${DIAL_C}`;
+})();
+function tempoHue(v) { const h = THEMES[theme].hue || [175, 210]; return (Math.round(h[0] + (Math.min(240, Math.max(40, v)) - 40) / 200 * h[1]) + 360) % 360; }  // per theme; system: teal → indigo → pink → orange
+// the dial eases toward the tempo instead of jumping, and the ticks near the knob swell
+let dialShown = null, dialRaf = 0;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawDial(v) {
+  const deg = bpmToDeg(v), len = deg / 360 * DIAL_C;
+  $('dialFill').style.strokeDasharray = `${Math.max(0.01, len).toFixed(1)} ${DIAL_C}`;
+  const a = (135 + deg) * Math.PI / 180;
+  $('dialKnob').setAttribute('cx', (150 + DIAL_R * Math.cos(a)).toFixed(1));
+  $('dialKnob').setAttribute('cy', (150 + DIAL_R * Math.sin(a)).toFixed(1));
+  for (const l of dialTickEls) {
+    const d = Math.abs(l.bpm - v) / 14, k = Math.max(0, 1 - d * d);
+    const r2 = l.r2 - k * 9;
+    l.el.setAttribute('x2', (150 + r2 * Math.cos(l.a)).toFixed(1)); l.el.setAttribute('y2', (150 + r2 * Math.sin(l.a)).toFixed(1));
+    l.el.style.opacity = 0.75 + k * 0.25; l.el.style.stroke = k > 0.15 ? 'var(--tempo)' : '';
+  }
+  const h = tempoHue(v);
+  const sl = THEMES[theme].sl || '72% 52%';
+  document.documentElement.style.setProperty('--tempo', `hsl(${h} ${sl})`);
+  document.documentElement.style.setProperty('--tempo-soft', `hsl(${h} ${sl} / .16)`);
+}
+function placeDial() {
+  if (dialShown === null || reduceMotion) { dialShown = M.bpm; drawDial(M.bpm); return; }
+  if (dialRaf) return;
+  const step = () => {
+    dialShown += (M.bpm - dialShown) * 0.28;
+    if (Math.abs(M.bpm - dialShown) < 0.05) dialShown = M.bpm;
+    drawDial(dialShown);
+    dialRaf = dialShown === M.bpm ? 0 : requestAnimationFrame(step);
+  };
+  dialRaf = requestAnimationFrame(step);
+}
+// rolling digits: a changed digit slides in from below (faster) or above (slower)
+let rollPrev = '';
+function rollDigits(v) {
+  const box = $('bpmRoll'), txt = String(v);
+  if (txt === rollPrev) return;
+  const up = +txt > +rollPrev;
+  if (reduceMotion || !rollPrev || txt.length !== rollPrev.length || !box.animate) {
+    box.innerHTML = [...txt].map((c) => `<i><b>${c}</b></i>`).join('');
+  } else {
+    [...txt].forEach((c, i) => {
+      if (c === rollPrev[i]) return;
+      const slot = box.children[i], old = slot.lastElementChild, nb = document.createElement('b');
+      nb.textContent = c; slot.appendChild(nb);
+      for (const b of slot.querySelectorAll('b')) if (b !== nb && b !== old) b.remove();
+      const opt = { duration: 220, easing: 'cubic-bezier(.2,.9,.25,1.2)' };
+      nb.animate([{ transform: `translateY(${up ? 60 : -60}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], opt);
+      const an = old.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${up ? -60 : 60}%)`, opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
+      an.onfinish = () => old.remove();
+    });
+  }
+  rollPrev = txt;
+}
+// detents: the dial sticks a little at common tempi and at the tempi of the current setlist
+const SNAP_COMMON = [60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 180, 200];
+let snapped = null;
+function snapBpm(v) {
+  const L = curList(), pts = SNAP_COMMON.concat(L ? L.items.map((it) => it.bpm) : []);
+  let best = null;
+  for (const t of pts) if (Math.abs(v - t) <= 2.5 && (best === null || Math.abs(v - t) < Math.abs(v - best))) best = t;
+  if (best !== null && best !== snapped) {
+    try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
+    const k = $('dialKnob'); k.classList.remove('pop'); void k.getBoundingClientRect(); k.classList.add('pop');
+  }
+  snapped = best;
+  return best !== null ? best : v;
+}
+(function dialDrag() {
+  const d = $('dial'); let mode = null, y0 = 0, b0 = 0, last = 0;
+  const angleBpm = (e) => {
+    const r = d.getBoundingClientRect();
+    let deg = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+    deg = (deg - 135 + 720) % 360;                       // 0 at the start of the ring
+    if (deg > DIAL_SWEEP) deg = deg > DIAL_SWEEP + 45 ? 0 : DIAL_SWEEP;  // the gap at the bottom
+    return BPM_MIN + deg / DIAL_SWEEP * (BPM_MAX - BPM_MIN);
+  };
+  d.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    const r = d.getBoundingClientRect();
+    const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) / (r.width / 2);
+    mode = dist > 0.62 ? 'ring' : 'num';                 // outer ring: turn it; middle: drag up/down
+    y0 = e.clientY; b0 = M.bpm; last = M.bpm;
+    d.setPointerCapture(e.pointerId); d.classList.add('drag');
+    if (mode === 'ring') { const v = angleBpm(e); last = v; setBpm(v, false); }
+  });
+  d.addEventListener('pointermove', (e) => {
+    if (!mode) return;
+    let v;
+    if (mode === 'ring') {
+      v = angleBpm(e);
+      if (Math.abs(v - last) > 140) v = last;            // no jumping across the gap
+      last = v;
+    } else v = b0 + (y0 - e.clientY) / 4;
+    v = snapBpm(Math.max(BPM_MIN, Math.min(BPM_MAX, v)));
+    if (Math.round(v) !== M.bpm) setBpm(v, false);
+  });
+  const end = () => { if (mode) { mode = null; d.classList.remove('drag'); saveM(); } };
+  d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
+  d.addEventListener('keydown', (e) => {
+    const k = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
+    if (k) { e.preventDefault(); setBpm(M.bpm + k); }
+  });
+})();
 
 // +/- with press-and-hold
 for (const [id, d] of [['bpmMinus', -1], ['bpmPlus', 1]]) {
@@ -1245,9 +1588,13 @@ function applyItem(i) {
 }
 function renderSet() {
   const L = curList(), n = L.items.length, it = L.items[SL.idx];
-  $('setLabel').textContent = it ? `${it.name} · ${SL.idx + 1}/${n}` : (n ? `${L.name} (${n})` : 'Setliste');
+  $('setLabel').textContent = it ? it.name : (n ? L.name : 'Setliste');
+  $('setPos').hidden = !n;
+  $('setPos').textContent = it ? `${SL.idx + 1}/${n}` : n;
+  $('setOpen').classList.toggle('has', !!it);
   $('setPrev').disabled = !n || SL.idx <= 0;
   $('setNext').disabled = !n || SL.idx >= n - 1;
+  $('setPrev').hidden = $('setNext').hidden = !n;
   if (!$('sheet').hidden) renderSheet();
 }
 function renderSheet() {
