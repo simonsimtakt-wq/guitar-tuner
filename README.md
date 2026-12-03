@@ -20,6 +20,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Begleitung: Rock, Shuffle, Swing, Bossa Nova, Latin, Walzer, Ballade, Ballade 6/8, Pop, Funk, Disco, Reggae
 - Optischer Klick (Rahmen oder Blinken) mit Farbe, Stärke, Rahmenbreite und „nur auf der 1“
 - Lautlos-Taste, Setlisten mit Titel, Tempo und Taktart
+- Fächermenü zwischen Ton und Sichtbar: springt direkt zu Taktart, Begleitung, Klang, Lautstärke, Sichtbar oder Rhythmus
 - Einstellungen lassen sich verschieben und auf- und zuklappen
 - Tablet: Einstellungen dauerhaft eingeblendet, im Querformat zusätzlich die Setliste
 
@@ -30,7 +31,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 
 ### Allgemein
 - 8 Farbschemata, heller und dunkler Modus
-- Untere Leiste sortierbar (gedrückt halten und ziehen)
+- Schwebende untere Leiste, die Markierung federt unter den aktiven Bereich; sortierbar (gedrückt halten und ziehen)
 - Alle Einstellungen bleiben auf dem Gerät gespeichert, es gibt kein Konto und kein Tracking
 
 ## Installieren

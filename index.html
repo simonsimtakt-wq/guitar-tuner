@@ -554,6 +554,33 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .ch-clear:active { color: var(--fg); }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* floating bottom bar: a plate with a soft blob that springs under the active tab */
+.tabs { position: relative; margin: 4px 12px calc(env(safe-area-inset-bottom) + 8px); padding: 6px; gap: 4px; border: 0; border-radius: 24px; background: var(--card); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.08), 0 10px 26px -12px rgba(0,0,0,.3); align-self: center; width: calc(100% - 24px); max-width: 560px; }
+.tabs::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: 0; width: var(--bw, 0); border-radius: 18px; background: var(--fg); box-shadow: 0 1px 1px rgba(0,0,0,.18), 0 6px 14px -6px rgba(0,0,0,.45); transform: translateX(var(--bx, 0)); opacity: var(--bo, 0); transition: transform .52s cubic-bezier(.34,1.56,.64,1), width .52s cubic-bezier(.34,1.56,.64,1), opacity .2s; pointer-events: none; }
+.tabs.sorting::before { transition: none; }
+.tabs button { position: relative; z-index: 1; padding: 7px 4px 6px; border-radius: 18px; transition: color .28s, transform .28s cubic-bezier(.34,1.56,.64,1); }
+.tabs button[aria-selected="true"] { color: var(--bg); transform: translateY(-1px); }
+.tabs button.lift { color: var(--tempo); }
+
+/* fan menu: one round button that fans the settings groups out in an arc */
+.quick { position: relative; align-items: center; }
+.fan-core { position: relative; z-index: 31; flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--card); color: var(--fg); box-shadow: 0 0 0 1.5px var(--tempo-soft), var(--shadow); transition: transform .3s cubic-bezier(.34,1.56,.64,1), background .25s, color .25s, box-shadow .25s; }
+.fan-core svg { width: 24px; height: 24px; }
+.fan.open .fan-core { transform: rotate(135deg); background: var(--tempo); color: #fff; box-shadow: 0 0 0 4px var(--tempo-soft), 0 8px 24px -8px var(--tempo); }
+.fan { position: relative; flex: none; display: grid; place-items: center; }
+.fan-petal { position: absolute; z-index: 30; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--card); color: var(--fg); box-shadow: 0 0 0 1px var(--soft), 0 8px 20px -10px rgba(0,0,0,.4); font-size: 10px; font-weight: 700; opacity: 0; visibility: hidden; pointer-events: none; transform: translate(0,0) scale(.2);
+  transition: transform .46s cubic-bezier(.34,1.56,.64,1) var(--d-out, 0ms), opacity .22s ease var(--d-out, 0ms), visibility 0s linear calc(.46s + var(--d-out, 0ms)), color .2s, box-shadow .2s; }
+.fan-petal svg { width: 22px; height: 22px; color: var(--tempo); }
+.fan-petal b { font-size: 16px; line-height: 22px; color: var(--tempo); }
+.fan.open .fan-petal { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(var(--x), var(--y)) scale(1); transition: transform .46s cubic-bezier(.34,1.56,.64,1) var(--d-in, 0ms), opacity .22s ease var(--d-in, 0ms), visibility 0s, color .2s, box-shadow .2s; }
+.fan-petal:active { box-shadow: 0 0 0 2px var(--tempo), 0 8px 20px -10px rgba(0,0,0,.4); }
+.fan-scrim { position: fixed; inset: 0; z-index: 29; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.fan-scrim.on { opacity: 1; pointer-events: auto; }
+#viewMetro.wide .fan-core { width: 64px; height: 64px; }
+@media (max-width: 380px) { .qbtn { font-size: 14px; gap: 6px; } .qbtn svg { width: 22px; height: 22px; } .fan-core { width: 50px; height: 50px; } }
+@keyframes flashg { 0% { box-shadow: 0 0 0 0 var(--tempo-soft); } 30% { box-shadow: 0 0 0 6px var(--tempo-soft); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.group.flashg { animation: flashg 1.1s ease .25s; border-radius: 16px; }
 </style>
 </head>
 <body>
@@ -708,6 +735,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
   </div>
   <div class="quick">
     <button class="qbtn mute" id="muteBtn" type="button" aria-label="Ton aus" aria-pressed="false"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Ton an</span></button>
+    <div class="fan" id="fan"><button class="fan-core" id="fanCore" type="button" aria-label="Schnellzugriff Einstellungen" aria-expanded="false"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></div>
     <button class="qbtn vis" id="visBtn" type="button" aria-label="Optischer Klick"><svg aria-hidden="true"><use href="#i-eye"/></svg><span>Optik aus</span></button>
   </div>
   <button class="summary" id="cfgOpen" type="button" aria-label="Metronom-Einstellungen"><i class="sum-ic"><svg aria-hidden="true"><use href="#i-sliders"/></svg></i><span class="sum-txt"><small>Takt · Klang · Begleitung</small><span id="cfgText">4/4</span></span><svg aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -2784,9 +2812,70 @@ setBpm(M.bpm, false); buildBeats(); syncOpts(); renderSet(); renderPlay();
 syncSwitches();
 buildRefs();
 requestAnimationFrame(frame);
+// bottom bar blob follows the active tab
+function placeTabBlob() {
+  const bar = document.querySelector('.tabs'), b = bar.querySelector('button[aria-selected="true"]');
+  if (!b) { bar.style.setProperty('--bo', 0); return; }
+  bar.style.setProperty('--bx', b.offsetLeft + 'px'); bar.style.setProperty('--bw', b.offsetWidth + 'px'); bar.style.setProperty('--bo', 1);
+}
+addEventListener('resize', placeTabBlob);
+new MutationObserver(placeTabBlob).observe(document.querySelector('.tabs'), { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+requestAnimationFrame(placeTabBlob);
+
+// open one settings group, wherever the settings live right now
+function goCfgGroup(key) {
+  const g = document.querySelector(`#cfgGroups [data-g="${key}"]`);
+  let wait = 60;
+  if ($('viewMetro').classList.contains('wide')) {
+    if (DOCK.rail) { DOCK.rail = false; if (DOCK.w < DOCK_MIN + 40) DOCK.w = 380; applyDock(); saveDock(); wait = 380; }
+  } else $('cfg').hidden = false;
+  if (g) setTimeout(() => {
+    if (g.classList.contains('closed')) g.querySelector('.gtoggle').click();
+    g.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    g.classList.remove('flashg'); void g.offsetWidth; g.classList.add('flashg');
+  }, wait);
+}
+
+// fan menu around the round button between "Ton" and "Optik"
+(function fanMenu() {
+  const fan = $('fan'), core = $('fanCore');
+  const items = [['sig', '<b id="fanSig">' + M.sig + '</b>', 'Takt'], ['groove', '<svg aria-hidden="true"><use href="#i-drum"/></svg>', 'Groove'], ['sound', '<svg aria-hidden="true"><use href="#i-metro"/></svg>', 'Klang'],
+    ['vol', '<svg aria-hidden="true"><use href="#i-sound"/></svg>', 'Lautst.'], ['vis', '<svg aria-hidden="true"><use href="#i-eye"/></svg>', 'Sichtbar'], ['opts', '<svg aria-hidden="true"><use href="#i-eighths"/></svg>', 'Rhythmus']];
+  const n = items.length, R = 142, a1 = -10;
+  items.forEach(([g, ic, t], i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'fan-petal'; b.dataset.g = g; b.setAttribute('aria-label', t); b.tabIndex = -1;
+    b.innerHTML = ic + '<span>' + t + '</span>';
+    b.style.setProperty('--d-in', i * 40 + 'ms'); b.style.setProperty('--d-out', (n - 1 - i) * 25 + 'ms');
+    fan.appendChild(b);
+  });
+  const scrim = document.createElement('div'); scrim.className = 'fan-scrim'; document.body.appendChild(scrim);
+  const set = (open) => {
+    fan.classList.toggle('open', open); scrim.classList.toggle('on', open);
+    core.setAttribute('aria-expanded', open ? 'true' : 'false');
+    for (const p of fan.querySelectorAll('.fan-petal')) p.tabIndex = open ? 0 : -1;
+    if (open && $('fanSig')) $('fanSig').textContent = M.sig;
+    if (open) {   // keep the arc on screen: narrow phones get a tighter, taller arc
+      const r = core.getBoundingClientRect(), cx = r.left + r.width / 2, room = Math.min(cx, innerWidth - cx) - 34;
+      const rad = Math.min(R, Math.max(110, room / Math.cos(a1 * Math.PI / 180)));
+      const lim = rad > room ? Math.acos(Math.min(1, room / rad)) * 180 / Math.PI : -a1;
+      fan.querySelectorAll('.fan-petal').forEach((b, i) => {
+        const a = (-180 + lim + (180 - 2 * lim) * i / (n - 1)) * Math.PI / 180;
+        b.style.setProperty('--x', (Math.cos(a) * rad).toFixed(1) + 'px'); b.style.setProperty('--y', (Math.sin(a) * rad).toFixed(1) + 'px');
+      });
+    }
+  };
+  core.addEventListener('click', () => set(!fan.classList.contains('open')));
+  scrim.addEventListener('pointerdown', (e) => { e.preventDefault(); set(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && fan.classList.contains('open')) { set(false); core.focus(); } });
+  fan.addEventListener('click', (e) => { const p = e.target.closest('.fan-petal'); if (!p) return; set(false); goCfgGroup(p.dataset.g); });
+  document.querySelector('.tabs').addEventListener('click', () => set(false));
+})();
+
 showView(view);
 
 })();
+
 </script>
 </body>
 </html>
