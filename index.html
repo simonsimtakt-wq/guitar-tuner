@@ -20,6 +20,7 @@
   --bg: #f6f6f4; --fg: #111; --muted: #8a8a86; --soft: #e9e9e5; --card: #fff;
   --tick: #d6d6d2; --ok: #16a34a; --ok-soft: #dcfce7; --ok-ink: #15803d;
   --warn: #e0861a; --shadow: 0 1px 4px rgba(0,0,0,.08);
+  --tempo: hsl(170 80% 40%); --tempo-soft: hsl(170 80% 40% / .14);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -138,17 +139,10 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .setname { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: 999px; background: var(--soft); font-size: 14px; font-weight: 600; padding: 0 14px; }
 .setname svg { width: 18px; height: 18px; flex: none; }
 .setname span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.beats { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; margin-top: 26px; min-height: 52px; width: 100%; }
-.beats.many { gap: 4px 6px; }
-.beat { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; height: 46px; }
-.beat i { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--tick); transition: background .06s, transform .06s; }
-.beat.one i { width: 26px; height: 26px; }
-.beat.mid i { width: 22px; height: 22px; }
-.beat.sub i { width: 10px; height: 10px; }
-.beats.many .beat i { width: 13px; height: 13px; } .beats.many .beat.one i { width: 19px; height: 19px; } .beats.many .beat.sub i { width: 8px; height: 8px; }
-.beat.on i { background: var(--fg); transform: scale(1.2); }
-.beat.one.on i { background: var(--ok); }
-.beat small { font-size: 11px; font-weight: 700; color: var(--muted); height: 13px; line-height: 13px; }
+.beats { display: flex; align-items: center; justify-content: center; width: 100%; }
+.beat { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.beat i { display: block; background: var(--tick); transition: background .06s, transform .06s; }
+.beat small { font-size: 11px; font-weight: 700; color: var(--muted); }
 .bpmwrap { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .bpm { font-size: min(130px, 16vh); font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .bpm-sub { color: var(--muted); font-size: 15px; margin-top: 6px; }
@@ -202,18 +196,43 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 /* calmer metronome layout */
 .setbar .icon-btn { background: none; color: var(--muted); }
 .setbar .icon-btn[hidden] { display: grid; visibility: hidden; }
-.setname { background: none; color: var(--muted); font-weight: 600; }
-.ruler-row { display: flex; align-items: center; gap: 8px; width: 100%; }
+.setname { flex: 0 1 auto; margin: 0 auto; background: var(--card); box-shadow: var(--shadow); color: var(--fg); font-weight: 600; padding: 0 8px 0 14px; }
+.setname svg { color: var(--tempo); }
+.setname em { font-style: normal; font-size: 12px; font-weight: 700; min-width: 26px; height: 24px; padding: 0 8px; border-radius: 12px; display: grid; place-items: center; background: var(--tempo-soft); color: var(--tempo); font-variant-numeric: tabular-nums; }
+.setname em[hidden] { display: none; }
+.setname:not(:has(em:not([hidden]))) { padding-right: 14px; }
+.beats { gap: 6px; flex-wrap: nowrap; margin-top: 22px; min-height: 40px; }
+.beats.many { gap: 4px; }
+.beat { flex: 1; max-width: 56px; height: 36px; gap: 4px; }
+.beat i { width: 100%; height: 10px; border-radius: 5px; }
+.beat.one i { height: 16px; border-radius: 8px; }
+.beat.mid i { height: 13px; border-radius: 7px; }
+.beat.sub i { height: 6px; border-radius: 3px; }
+.beat.sub { max-width: 34px; }
+.beat.one i { background: var(--tempo-soft); }
+.beat.on i { background: var(--tempo); transform: scaleY(1.25); }
+.beat.one.on i { background: var(--tempo); box-shadow: 0 0 14px var(--tempo); }
+.beat small { height: 12px; line-height: 12px; }
+.beat.on small { color: var(--tempo); }
+.dialwrap { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.dial { position: relative; width: min(300px, 82vw, 40vh); aspect-ratio: 1; touch-action: none; cursor: grab; outline: none; user-select: none; -webkit-user-select: none; }
+.dial.drag { cursor: grabbing; }
+.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dial-track, .dial-fill { fill: none; stroke-width: 14; stroke-linecap: round; }
+.dial-track { stroke: var(--soft); }
+.dial-fill { stroke: var(--tempo); }
+.dial-knob { fill: var(--card); stroke: var(--tempo); stroke-width: 5; filter: drop-shadow(0 2px 4px rgba(0,0,0,.18)); }
+.dial.drag .dial-knob { r: 18; }
+#dialTicks line { stroke: var(--tick); stroke-width: 2; stroke-linecap: round; }
+#dialTicks line.big { stroke: var(--muted); }
+.dial:focus-visible .dial-track { stroke: var(--tick); }
+.dial-mid { position: absolute; inset: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.dial .bpm { font-size: min(84px, 11vh); }
+.dial .bpm-sub { margin-top: 0; font-size: 13px; font-weight: 700; letter-spacing: .12em; }
+.tempo-name { margin-top: 8px; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--tempo-soft); color: var(--tempo); transition: color .3s, background .3s; }
 .nudge { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--soft); font-size: 22px; line-height: 1; color: var(--fg); }
-.ruler { position: relative; flex: 1; height: 58px; overflow: hidden; touch-action: none; cursor: grab; outline: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
-.ruler-track { position: absolute; left: 0; top: 8px; height: 48px; display: flex; will-change: transform; }
-.ruler-track i { position: relative; flex: none; width: 10px; height: 48px; }
-.ruler-track i::before { content: ""; position: absolute; left: 4px; top: 0; width: 2px; height: 12px; border-radius: 1px; background: var(--tick); }
-.ruler-track i.m5::before { height: 17px; }
-.ruler-track i.m10::before { height: 24px; background: var(--muted); }
-.ruler-track i b { position: absolute; top: 30px; left: 5px; transform: translateX(-50%); font-size: 11px; font-weight: 600; color: var(--muted); font-style: normal; }
-.ruler-mark { position: absolute; left: 50%; top: 2px; width: 3px; height: 34px; margin-left: -1.5px; border-radius: 2px; background: var(--fg); }
+.dial .nudge { position: absolute; bottom: 2%; width: 44px; height: 44px; background: var(--card); box-shadow: var(--shadow); }
+.dial-minus { left: 4%; } .dial-plus { right: 4%; }
 .summary { width: 100%; margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); font-size: 15px; font-weight: 600; }
 .summary span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .summary svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
@@ -370,20 +389,26 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 <section class="app" id="viewMetro" hidden aria-label="Metronom">
   <div class="setbar">
     <button class="icon-btn" id="setPrev" type="button" aria-label="Vorheriger Eintrag"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
-    <button class="setname" id="setOpen" type="button"><svg aria-hidden="true"><use href="#i-list"/></svg><span id="setLabel">Setliste</span></button>
+    <button class="setname" id="setOpen" type="button"><svg aria-hidden="true"><use href="#i-list"/></svg><span id="setLabel">Setliste</span><em id="setPos" hidden></em></button>
     <button class="icon-btn" id="setNext" type="button" aria-label="Nächster Eintrag"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
   <div class="beats" id="beats" aria-hidden="true"></div>
-  <div class="bpmwrap">
-    <div class="bpm" id="bpm">100</div>
-    <div class="bpm-sub">BPM · <span id="tempoName">Andante</span></div>
-  </div>
-  <div class="ruler-row">
-    <button class="nudge" id="bpmMinus" type="button" aria-label="Langsamer">−</button>
-    <div class="ruler" id="ruler" role="slider" tabindex="0" aria-label="Tempo" aria-valuemin="20" aria-valuemax="300">
-      <div class="ruler-track" id="rulerTrack"></div><i class="ruler-mark"></i>
+  <div class="dialwrap">
+    <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Tempo" aria-valuemin="20" aria-valuemax="300">
+      <svg viewBox="0 0 300 300" aria-hidden="true">
+        <g id="dialTicks"></g>
+        <circle class="dial-track" cx="150" cy="150" r="124"/>
+        <circle class="dial-fill" id="dialFill" cx="150" cy="150" r="124"/>
+        <circle class="dial-knob" id="dialKnob" cx="150" cy="26" r="15"/>
+      </svg>
+      <div class="dial-mid">
+        <div class="bpm" id="bpm">100</div>
+        <div class="bpm-sub">BPM</div>
+        <div class="tempo-name" id="tempoName">Andante</div>
+      </div>
+      <button class="nudge dial-minus" id="bpmMinus" type="button" aria-label="Langsamer">−</button>
+      <button class="nudge dial-plus" id="bpmPlus" type="button" aria-label="Schneller">+</button>
     </div>
-    <button class="nudge" id="bpmPlus" type="button" aria-label="Schneller">+</button>
   </div>
   <button class="summary" id="cfgOpen" type="button" aria-label="Einstellungen"><span id="cfgText">4/4</span><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   <div class="transport">
@@ -974,7 +999,7 @@ function showView(v) {
   for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.view === v ? 'true' : 'false');
   try { localStorage.setItem('app.view', v); } catch (e) {}
   if (v === 'tuner') { metroStop(); if (!micAsked) start(); }
-  else { stopTone(); resetTrack(); placeRuler(M.bpm - 20); }
+  else { stopTone(); resetTrack(); placeDial(); }
 }
 document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.view !== view) showView(b.dataset.view); });
 
@@ -1172,7 +1197,7 @@ function lightDot(ev) {
   if (M.rl) litDot.lastChild.textContent = ev.rl;
 }
 function pulse(ev) {
-  const color = ev.kind === 'accent' ? 'var(--ok)' : 'var(--fg)';
+  const color = ev.kind === 'accent' ? 'var(--tempo)' : 'var(--fg)';
   const strength = ev.kind === 'sub' ? 0.35 : ev.kind === 'beat' ? 0.7 : 0.9;
   const dur = Math.max(60, Math.min(220, ev.dt * 700));
   let el;
@@ -1199,8 +1224,8 @@ function metroVisual() {
 function setBpm(v, save = true) {
   M.bpm = Math.max(20, Math.min(300, Math.round(v)));
   $('bpm').textContent = M.bpm;
-  placeRuler(M.bpm - 20);
-  $('ruler').setAttribute('aria-valuenow', M.bpm);
+  placeDial();
+  $('dial').setAttribute('aria-valuenow', M.bpm);
   $('tempoName').textContent = TEMPO_NAMES.find(([lim]) => M.bpm < lim)[1];
   if (save) saveM();
 }
@@ -1270,36 +1295,70 @@ $('cfgClose').addEventListener('click', () => { $('cfg').hidden = true; });
 $('cfg').addEventListener('click', (e) => { if (e.target === $('cfg')) $('cfg').hidden = true; });
 $('playBtn').addEventListener('click', () => { if (mOn) metroStop(); else metroStart(); });
 $('oneBtn').addEventListener('click', restartBar);
-// tempo ruler: one tick per BPM, drag sideways (or use arrow keys)
-const TICK = 10;
-(function buildRuler() {
-  const tr = $('rulerTrack');
-  for (let v = 20; v <= 300; v++) {
-    const i = document.createElement('i');
-    if (v % 10 === 0) { i.className = 'm10'; const b = document.createElement('b'); b.textContent = v; i.appendChild(b); }
-    else if (v % 5 === 0) i.className = 'm5';
-    tr.appendChild(i);
+// tempo dial: a 270° ring from 20 to 300 BPM, drag the ring or the number
+const DIAL_R = 124, DIAL_C = 2 * Math.PI * DIAL_R, DIAL_SWEEP = 270, BPM_MIN = 20, BPM_MAX = 300;
+const bpmToDeg = (v) => (v - BPM_MIN) / (BPM_MAX - BPM_MIN) * DIAL_SWEEP;   // 0 = bottom left
+(function buildDial() {
+  const g = $('dialTicks'), ns = 'http://www.w3.org/2000/svg';
+  for (let v = 20; v <= 300; v += 10) {
+    const a = (135 + bpmToDeg(v)) * Math.PI / 180, big = v % 40 === 0 || v === 300 || v === 20;
+    const r1 = 102, r2 = big ? 92 : 97;
+    const l = document.createElementNS(ns, 'line');
+    l.setAttribute('x1', 150 + r1 * Math.cos(a)); l.setAttribute('y1', 150 + r1 * Math.sin(a));
+    l.setAttribute('x2', 150 + r2 * Math.cos(a)); l.setAttribute('y2', 150 + r2 * Math.sin(a));
+    if (big) l.setAttribute('class', 'big');
+    g.appendChild(l);
   }
+  const arc = (DIAL_SWEEP / 360 * DIAL_C).toFixed(1);
+  for (const el of [document.querySelector('.dial-track'), $('dialFill')]) el.setAttribute('transform', 'rotate(135 150 150)');
+  document.querySelector('.dial-track').style.strokeDasharray = `${arc} ${DIAL_C}`;
 })();
-function placeRuler(pos) {
-  const w = $('ruler').clientWidth || 260;
-  $('rulerTrack').style.transform = `translateX(${(w / 2 - TICK / 2 - pos * TICK).toFixed(1)}px)`;
+function tempoHue(v) { return Math.round(175 + (Math.min(240, Math.max(40, v)) - 40) / 200 * 210) % 360; }  // teal → indigo → pink → orange
+function placeDial() {
+  const deg = bpmToDeg(M.bpm), len = deg / 360 * DIAL_C;
+  $('dialFill').style.strokeDasharray = `${Math.max(0.01, len).toFixed(1)} ${DIAL_C}`;
+  const a = (135 + deg) * Math.PI / 180;
+  $('dialKnob').setAttribute('cx', (150 + DIAL_R * Math.cos(a)).toFixed(1));
+  $('dialKnob').setAttribute('cy', (150 + DIAL_R * Math.sin(a)).toFixed(1));
+  const h = tempoHue(M.bpm);
+  document.documentElement.style.setProperty('--tempo', `hsl(${h} 72% 52%)`);
+  document.documentElement.style.setProperty('--tempo-soft', `hsl(${h} 72% 52% / .15)`);
 }
-(function rulerDrag() {
-  const r = $('ruler'); let x0 = null, b0 = 0;
-  r.addEventListener('pointerdown', (e) => { x0 = e.clientX; b0 = M.bpm; r.setPointerCapture(e.pointerId); });
-  r.addEventListener('pointermove', (e) => {
-    if (x0 === null) return;
-    const v = Math.max(20, Math.min(300, b0 - (e.clientX - x0) / TICK));
+(function dialDrag() {
+  const d = $('dial'); let mode = null, y0 = 0, b0 = 0, last = 0;
+  const angleBpm = (e) => {
+    const r = d.getBoundingClientRect();
+    let deg = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+    deg = (deg - 135 + 720) % 360;                       // 0 at the start of the ring
+    if (deg > DIAL_SWEEP) deg = deg > DIAL_SWEEP + 45 ? 0 : DIAL_SWEEP;  // the gap at the bottom
+    return BPM_MIN + deg / DIAL_SWEEP * (BPM_MAX - BPM_MIN);
+  };
+  d.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    const r = d.getBoundingClientRect();
+    const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) / (r.width / 2);
+    mode = dist > 0.62 ? 'ring' : 'num';                 // outer ring: turn it; middle: drag up/down
+    y0 = e.clientY; b0 = M.bpm; last = M.bpm;
+    d.setPointerCapture(e.pointerId); d.classList.add('drag');
+    if (mode === 'ring') { const v = angleBpm(e); last = v; setBpm(v, false); }
+  });
+  d.addEventListener('pointermove', (e) => {
+    if (!mode) return;
+    let v;
+    if (mode === 'ring') {
+      v = angleBpm(e);
+      if (Math.abs(v - last) > 140) v = last;            // no jumping across the gap
+      last = v;
+    } else v = b0 + (y0 - e.clientY) / 4;
+    v = Math.max(BPM_MIN, Math.min(BPM_MAX, v));
     if (Math.round(v) !== M.bpm) setBpm(v, false);
   });
-  const end = () => { if (x0 !== null) { x0 = null; saveM(); } };
-  r.addEventListener('pointerup', end); r.addEventListener('pointercancel', end);
-  r.addEventListener('keydown', (e) => {
-    const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
-    if (d) { e.preventDefault(); setBpm(M.bpm + d); }
+  const end = () => { if (mode) { mode = null; d.classList.remove('drag'); saveM(); } };
+  d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
+  d.addEventListener('keydown', (e) => {
+    const k = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
+    if (k) { e.preventDefault(); setBpm(M.bpm + k); }
   });
-  window.addEventListener('resize', () => placeRuler(M.bpm - 20));
 })();
 
 // +/- with press-and-hold
@@ -1342,7 +1401,10 @@ function applyItem(i) {
 }
 function renderSet() {
   const L = curList(), n = L.items.length, it = L.items[SL.idx];
-  $('setLabel').textContent = it ? `${it.name} · ${SL.idx + 1}/${n}` : (n ? `${L.name} (${n})` : 'Setliste');
+  $('setLabel').textContent = it ? it.name : (n ? L.name : 'Setliste');
+  $('setPos').hidden = !n;
+  $('setPos').textContent = it ? `${SL.idx + 1}/${n}` : n;
+  $('setOpen').classList.toggle('has', !!it);
   $('setPrev').disabled = !n || SL.idx <= 0;
   $('setNext').disabled = !n || SL.idx >= n - 1;
   $('setPrev').hidden = $('setNext').hidden = !n;
