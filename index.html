@@ -269,6 +269,27 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .play svg { width: 24px; height: 24px; }
 .sheet-title { display: flex; align-items: center; justify-content: space-between; }
 .sheet-title b { font-size: 18px; }
+.cfg-groups { display: flex; flex-direction: column; gap: 12px; }
+.ghead { display: flex; align-items: center; justify-content: space-between; margin: 0 0 7px; }
+.ghead label { margin: 0 0 0 2px !important; }
+.gtoggle { display: flex; align-items: center; gap: 6px; padding: 4px 2px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.gtoggle svg { width: 14px; height: 14px; transform: rotate(90deg); transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.group.closed .gtoggle svg { transform: rotate(0deg); }
+.group.closed .gtoggle { color: var(--fg); }
+.gbody { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s cubic-bezier(.2,.8,.2,1), opacity .25s; }
+.gbody-in { min-height: 0; overflow: hidden; margin: 0 -6px; padding: 0 6px 2px; }
+.group.closed .gbody { grid-template-rows: 0fr; opacity: 0; }
+.group.closed .ghead { margin-bottom: 0; }
+.ghead { transition: margin .3s; }
+.visopts, #frameRow, .segs, .chips { transition: opacity .25s, filter .25s; }
+@media (prefers-reduced-motion: reduce) { .gbody, .gtoggle svg { transition: none; } }
+.grip { width: 36px; height: 28px; margin: -4px -6px -4px 0; display: grid; place-items: center; border-radius: 8px; color: var(--muted); touch-action: none; cursor: grab; opacity: .7; }
+.grip svg { width: 18px; height: 18px; }
+.grip:active { cursor: grabbing; }
+.group.dragging { position: relative; z-index: 2; background: var(--card); border-radius: 16px; box-shadow: 0 12px 30px rgba(0,0,0,.18); transform: scale(1.02); transition: transform .12s, box-shadow .12s; }
+.group.dragging .grip { opacity: 1; color: var(--fg); }
+.hint-sm { margin: 2px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
+.hint-sm svg { width: 13px; height: 13px; vertical-align: -2px; }
 .group label { display: block; margin: 0 0 7px 2px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 #cfg .chips { margin-top: 0; flex-wrap: wrap; overflow: visible; }
 #cfg #sigs { display: grid; grid-template-columns: repeat(15, 1fr); gap: 6px; }
@@ -454,6 +475,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
     <symbol id="i-drum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <ellipse cx="12" cy="10" rx="8" ry="3"/><path d="M4 10v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="m9 6.5-4-4M15 6.5l4-4"/>
     </symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 6-6 6 6"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
@@ -573,13 +595,14 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 <div id="cfg" class="sheet-bg" hidden>
   <div class="sheet" role="dialog" aria-label="Metronom-Einstellungen">
     <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="cfgClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <div class="group"><label>Taktart</label><div class="chips" id="sigs" role="radiogroup" aria-label="Taktart"></div></div>
-    <div class="group"><label>Begleitung</label><div class="chips" id="grooves" role="radiogroup" aria-label="Begleitung"></div></div>
-    <div class="group"><label>Klang</label><div class="segs" id="soundSeg" role="radiogroup" aria-label="Klang"></div></div>
-    <div class="group"><label>Lautstärke</label>
+    <div class="cfg-groups" id="cfgGroups">
+    <div class="group" data-g="sig"><div class="ghead"><label>Taktart</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div><div class="chips" id="sigs" role="radiogroup" aria-label="Taktart"></div></div>
+    <div class="group" data-g="groove"><div class="ghead"><label>Begleitung</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div><div class="chips" id="grooves" role="radiogroup" aria-label="Begleitung"></div></div>
+    <div class="group" data-g="sound"><div class="ghead"><label>Klang</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div><div class="segs" id="soundSeg" role="radiogroup" aria-label="Klang"></div></div>
+    <div class="group" data-g="vol"><div class="ghead"><label>Lautstärke</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div>
       <div class="vol"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Gesamt</span><input type="range" id="volRange" min="10" max="100" step="5" aria-label="Lautstärke"><b id="volVal"></b></div>
     </div>
-    <div class="group"><label>Visuell</label><div class="segs" id="visSeg" role="radiogroup" aria-label="Visuelles Metronom"></div>
+    <div class="group" data-g="vis"><div class="ghead"><label>Visuell</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div><div class="segs" id="visSeg" role="radiogroup" aria-label="Visuelles Metronom"></div>
       <div class="visopts" id="visOpts">
         <div class="vrow"><span>Farbe</span><div class="swatches" id="visColorSeg" role="radiogroup" aria-label="Farbe des optischen Klicks"></div></div>
         <div class="vrow"><span>Stärke</span><div class="segs" id="visStrSeg" role="radiogroup" aria-label="Stärke"></div></div>
@@ -587,12 +610,14 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
         <div class="rows"><button class="row" id="optVisOne" type="button"><svg aria-hidden="true"><use href="#i-accent"/></svg><span>Nur auf der 1</span><i class="sw"></i></button></div>
       </div>
     </div>
-    <div class="rows">
+    <div class="group" data-g="opts"><div class="ghead"><label>Optionen</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div><div class="rows">
       <button class="row" id="optSub" type="button"><svg aria-hidden="true"><use href="#i-eighths"/></svg><span>Achtel</span><i class="sw"></i></button>
       <div class="vol in-rows" id="subVolRow"><svg aria-hidden="true"><use href="#i-eighths"/></svg><span>Lautstärke</span><input type="range" id="subVolRange" min="0" max="150" step="5" aria-label="Lautstärke der Achtel"><b id="subVolVal"></b></div>
       <button class="row" id="optRL" type="button"><svg aria-hidden="true"><use href="#i-rl"/></svg><span>Rechts-Links (auch Stereo)</span><i class="sw"></i></button>
       <button class="row" id="optAccent" type="button"><svg aria-hidden="true"><use href="#i-accent"/></svg><span>1 betonen</span><i class="sw"></i></button>
+    </div></div>
     </div>
+    <p class="hint-sm">Titel antippen zum Auf- und Zuklappen, am Griff <svg aria-hidden="true"><use href="#i-grip"/></svg> verschieben.</p>
   </div>
 </div>
 
@@ -1853,6 +1878,92 @@ function renderSheet() {
   });
   $('itemUpdate').hidden = !L.items[SL.idx];
 }
+// metronome settings: groups can be reordered with the grip (saved per device)
+(function sortableCfg() {
+  const box = $('cfgGroups');
+  try {
+    const order = JSON.parse(localStorage.getItem('metro.cfgOrder') || '[]');
+    for (const k of order) { const g = box.querySelector(`[data-g="${k}"]`); if (g) box.appendChild(g); }
+  } catch (e) {}
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  // FLIP: move in the DOM, then glide every group from its old place to the new one
+  function flip(change) {
+    const kids = [...box.children], before = new Map(kids.map((k) => [k, k.getBoundingClientRect().top]));
+    change();
+    if (reduce.matches) return;
+    for (const k of kids) {
+      const dy = before.get(k) - k.getBoundingClientRect().top;
+      if (!dy || k.classList.contains('dragging')) continue;
+      k.classList.add('flipping');
+      k.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' })
+        .finished.finally(() => k.classList.remove('flipping'));
+    }
+  }
+  // collapse / expand a group by tapping its title
+  let collapsed = [];
+  try { collapsed = JSON.parse(localStorage.getItem('metro.cfgCollapsed') || '[]'); } catch (e) {}
+  for (const g of box.children) {
+    const body = document.createElement('div'); body.className = 'gbody';
+    const inner = document.createElement('div'); inner.className = 'gbody-in';
+    while (g.children.length > 1) inner.appendChild(g.children[1]);
+    body.appendChild(inner); g.appendChild(body);
+    const lbl = g.querySelector('.ghead label');
+    const t = document.createElement('button'); t.type = 'button'; t.className = 'gtoggle';
+    t.innerHTML = `<span>${lbl.textContent}</span><svg aria-hidden="true"><use href="#i-next"/></svg>`;
+    lbl.replaceWith(t);
+    const set = (open) => { g.classList.toggle('closed', !open); t.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+    set(!collapsed.includes(g.dataset.g));
+    t.addEventListener('click', () => {
+      const open = g.classList.contains('closed');
+      set(open);
+      collapsed = [...box.children].filter((x) => x.classList.contains('closed')).map((x) => x.dataset.g);
+      try { localStorage.setItem('metro.cfgCollapsed', JSON.stringify(collapsed)); } catch (e) {}
+    });
+  }
+  const save = () => { try { localStorage.setItem('metro.cfgOrder', JSON.stringify([...box.children].map((g) => g.dataset.g))); } catch (e) {} };
+  box.addEventListener('pointerdown', (e) => {
+    const grip = e.target.closest('.grip'); if (!grip) return;
+    e.preventDefault();
+    const g = grip.closest('.group'); g.classList.add('dragging');
+    if (navigator.vibrate) try { navigator.vibrate(10); } catch (err) {}
+    const scroller = box.closest('.sheet');
+    let lastY = e.clientY, raf = 0;
+    const move = (ev) => {
+      lastY = ev.clientY;
+      for (const o of box.children) {
+        if (o === g || o.classList.contains('flipping')) continue;
+        const r = o.getBoundingClientRect(), mid = r.top + r.height / 2;
+        const before = g.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_PRECEDING;
+        if (before && lastY < mid) { flip(() => box.insertBefore(g, o)); break; }
+        if (!before && lastY > mid) { flip(() => box.insertBefore(g, o.nextSibling)); break; }
+      }
+      // keep scrolling while dragging near the edges
+      if (!raf && scroller) {
+        const tick = () => {
+          const r = scroller.getBoundingClientRect();
+          const d = lastY < r.top + 50 ? -8 : lastY > r.bottom - 50 ? 8 : 0;
+          if (d && g.classList.contains('dragging')) { scroller.scrollTop += d; raf = requestAnimationFrame(tick); } else raf = 0;
+        };
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    const up = () => {
+      g.classList.remove('dragging'); cancelAnimationFrame(raf); raf = 0;
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      save();
+    };
+    // window listeners: moving the group in the DOM drops pointer capture on the grip
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  });
+  box.addEventListener('keydown', (e) => {
+    const grip = e.target.closest('.grip'); if (!grip || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault(); const g = grip.closest('.group');
+    if (e.key === 'ArrowUp' && g.previousElementSibling) flip(() => box.insertBefore(g, g.previousElementSibling));
+    if (e.key === 'ArrowDown' && g.nextElementSibling) flip(() => box.insertBefore(g.nextElementSibling, g));
+    grip.focus(); save();
+  });
+})();
+
 function openSheet() { if (listDocked) { $('addName').focus(); return; } $('sheet').hidden = false; renderSheet(); }
 // tablets: show the metronome settings next to the dial; in landscape also the setlist
 
