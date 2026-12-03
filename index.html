@@ -38,10 +38,14 @@ body {
   -webkit-font-smoothing: antialiased; overflow: hidden; user-select: none; -webkit-user-select: none;
 }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.apphead { display: flex; align-items: center; justify-content: center; gap: 7px; padding: calc(env(safe-area-inset-top) + 6px) 16px 0; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--muted); }
+.apphead svg { width: 22px; height: 22px; color: #105969; }
+:root[data-dark] .apphead svg { color: var(--fg); }
+@media (prefers-color-scheme: dark) { :root[data-theme="system"] .apphead svg { color: var(--fg); } }
 .views { flex: 1; min-height: 0; position: relative; }
 .app {
   position: relative; height: 100%; display: flex; flex-direction: column; align-items: center;
-  padding: calc(env(safe-area-inset-top) + 20px) 16px 16px;
+  padding: 10px 16px 16px;
   max-width: 480px; margin: 0 auto;
 }
 .app[hidden] { display: none; }
@@ -288,6 +292,8 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 @media (max-height: 640px) {
   .pillbtn { height: 50px; } .play { height: 58px; } .summary { margin-top: 10px; padding: 11px 14px; }
   .beats { margin-top: 12px; } .chips { margin-top: 10px; } .transport { margin-top: 10px; }
+  .apphead { padding-top: calc(env(safe-area-inset-top) + 2px); font-size: 11.5px; } .apphead svg { width: 17px; height: 17px; }
+  .app { padding-top: 4px; } .qbtn { height: 48px; } .one-ring { width: 40px; height: 40px; }
 
 }
 .foot { display: flex; gap: 8px; justify-content: center; }
@@ -317,8 +323,9 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .summary .sum-txt small { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--tempo); }
 .summary .sum-txt span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .one-btn { display: flex; align-items: center; justify-content: center; gap: 6px; }
-.one-btn b { font-size: 30px; font-weight: 800; line-height: 1; }
-.one-btn svg { width: 20px; height: 20px; opacity: .7; }
+.one-ring { position: relative; display: grid; place-items: center; width: 46px; height: 46px; }
+.one-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .8; }
+.one-btn b { font-size: 24px; font-weight: 800; line-height: 1; }
 .tip { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
 .brand { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 0 2px; font-size: 12.5px; color: var(--muted); }
 .brand svg { width: 26px; height: 26px; color: #105969; }
@@ -328,6 +335,14 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .tabs button { -webkit-touch-callout: none; touch-action: none; transition: transform .15s; }
 .tabs.sorting button { transition: none; }
 .tabs button.lift { transform: scale(1.12) translateY(-4px); color: var(--tempo); }
+.visopts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; transition: opacity .2s; }
+.visopts.off, .vrow.off { opacity: .4; pointer-events: none; }
+.vrow { display: flex; align-items: center; gap: 10px; }
+.vrow > span { width: 62px; flex: none; font-size: 13px; font-weight: 600; color: var(--muted); }
+.vrow .segs { flex: 1; }
+.swatches { flex: 1; min-width: 0; display: flex; gap: 8px; justify-content: space-between; padding: 4px 6px; }
+.swatches button { flex: 0 1 34px; min-width: 22px; aspect-ratio: 1; height: auto; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); transition: transform .15s, box-shadow .2s; }
+.swatches button[aria-checked="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--fg); transform: scale(1.05); }
 .theme { display: flex; flex-direction: column; align-items: stretch; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .theme .sw-prev { position: relative; height: 64px; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(127,127,127,.25); transition: transform .15s, box-shadow .2s; }
 .theme .sw-prev i { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 8px; border-radius: 4px; }
@@ -336,6 +351,41 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .theme[aria-checked="true"] { color: var(--fg); }
 .theme[aria-checked="true"] .sw-prev { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--tempo); }
 .theme:active .sw-prev { transform: scale(.95); }
+/* ---------- tablets ---------- */
+.dock[hidden] { display: none !important; }
+.dock .sheet { max-width: none; max-height: none; height: 100%; margin: 0; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); padding: 16px; }
+.dock .sheet-title .icon-btn, .dock #sheetClose { display: none; }
+.dock .vol, .dock .rows, .dock .item { background: var(--bg); box-shadow: none; }
+.dock .segs button[aria-checked="true"] { background: var(--card); }
+@media (min-width: 760px) and (min-height: 600px) {
+  .app { max-width: 720px; padding-top: 18px; }
+  .note .l { font-size: min(220px, 22vh); }
+  .seg { max-width: 560px; } .seg button { font-size: 15px; padding: 12px 6px 10px; } .seg button svg { width: 32px; height: 32px; }
+  .refs button { width: 64px; height: 64px; font-size: 20px; }
+  .scale { max-width: 600px; height: 200px; margin-top: 28px; } .ticks { height: 130px; } .ticks i { width: 4px; } .pin { height: 170px; width: 5px; }
+  .sub button { font-size: 15px; padding: 8px 16px; }
+  .sheet { max-width: 560px; }
+  #viewMetro.wide { position: absolute; inset: 0; height: auto; margin: 0 auto; width: 100%; max-width: 1180px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 40%, 380px); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 24px; align-items: stretch; padding: 16px 28px 24px; }
+  #viewMetro.wide[hidden] { display: none; }
+  #viewMetro.wide > :not(.dock) { grid-column: 1; }
+  #viewMetro.wide .setbar { justify-self: center; max-width: 520px; }
+  #viewMetro.wide .beats, #viewMetro.wide .quick, #viewMetro.wide .transport { justify-self: center; width: 100%; max-width: 560px; }
+  #viewMetro.wide .summary { display: none; }
+  #viewMetro.wide .dock-cfg { grid-column: 2; grid-row: 1 / -1; min-height: 0; overflow-y: auto; border-radius: 22px; }
+  #viewMetro.wide .dialwrap { container-type: size; min-height: 0; } #viewMetro.wide .dial { height: min(100cqh, 92cqw, 520px); width: auto; max-width: none; }
+  #viewMetro.wide .dial .nudge { width: 60px; height: 60px; font-size: 28px; }
+  #viewMetro.wide .beats { min-height: 52px; } #viewMetro.wide .beat { max-width: 80px; }
+  #viewMetro.wide .qbtn { height: 64px; font-size: 18px; }
+  #viewMetro.wide .pillbtn { height: 72px; font-size: 19px; } #viewMetro.wide .play { height: 80px; font-size: 22px; }
+  #viewMetro.wide .one-ring { width: 60px; height: 60px; } #viewMetro.wide .one-btn b { font-size: 30px; }
+  #viewMetro.wide .tempo-name { font-size: 16px; } #viewMetro.wide .bpm-sub { font-size: 15px; }
+  #viewMetro.land { grid-template-columns: 320px minmax(0, 1fr) 380px; }
+  #viewMetro.land > :not(.dock) { grid-column: 2; }
+  #viewMetro.land .dock-cfg { grid-column: 3; }
+  #viewMetro.land .dock-list { grid-column: 1; grid-row: 1 / -1; min-height: 0; overflow-y: auto; border-radius: 22px; }
+  #viewMetro.land .dock-list .sheet { padding-top: 14px; }
+  #viewMetro.land .setbar .icon-btn { visibility: visible; }
+}
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 </head>
@@ -375,6 +425,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
       <path d="M9.6 3h4.8l3.6 18H6z"/><path d="M12 16.5 17.5 6"/><path d="M8.5 16.5h7"/>
     </symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+    <symbol id="i-ds" viewBox="4 9 54 55"><path fill="currentColor" fill-rule="evenodd" d="M31 12v27c0 7.5-5 13-12 13S7 46.5 7 39s5-13 12-13c2.3 0 4.4.6 6 1.8V14zm-6 27a6 6 0 1 0-12 0 6 6 0 0 0 12 0"/><path fill="currentColor" d="m55 30-4.4 4.5c-1.6-1.5-3.5-2.3-5.5-2.3-2.3 0-3.8.8-3.8 2.2 0 1.5 1.8 2 5.4 2.9 5.2 1.3 9.3 3 9.3 7.6 0 5.1-4.5 8.1-10.7 8.1-4.6 0-8.7-1.7-11.3-4.8l4.6-4.5c1.9 2.1 4.1 3.1 6.8 3.1 2.5 0 4-.8 4-2.2 0-1.5-1.8-2-5.6-3-5.1-1.2-9-2.9-9-7.5 0-4.8 4.3-8.1 10.4-8.1 4 0 7.6 1.4 9.8 4"/><rect x="9" y="56" width="46" height="5" rx="2.5" fill="#df692c"/></symbol>
     <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
     <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.2 0-1 .8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7.3" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7.3" r="1.2" fill="currentColor"/></symbol>
@@ -411,6 +462,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
   </defs>
 </svg>
 
+<header class="apphead"><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug</span></header>
 <div class="views">
 <main class="app" id="viewTuner">
   <div class="seg" role="radiogroup" aria-label="Instrument" id="inst">
@@ -493,8 +545,10 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
   <div class="transport">
     <button class="pillbtn" id="tapBtn" type="button" aria-label="Tempo antippen">Tap</button>
     <button class="play" id="playBtn" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Start</span></button>
-    <button class="pillbtn one-btn" id="oneBtn" type="button" aria-label="Takt neu auf die 1 setzen"><svg aria-hidden="true"><use href="#i-reset"/></svg><b>1</b></button>
+    <button class="pillbtn one-btn" id="oneBtn" type="button" aria-label="Takt neu auf die 1 setzen"><span class="one-ring"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><b>1</b></span></button>
   </div>
+  <aside class="dock dock-cfg" id="dockCfg" hidden></aside>
+  <aside class="dock dock-list" id="dockList" hidden></aside>
 </section>
 </div>
 
@@ -504,7 +558,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
     <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="group"><label>Kammerton</label><div class="segs" id="refSeg" role="radiogroup" aria-label="Kammerton"><button type="button" role="radio" data-hz="440">A = 440 Hz</button><button type="button" role="radio" data-hz="432">A = 432 Hz</button></div></div>
     <p class="tip">Tipp: Ein Symbol in der unteren Leiste gedrückt halten und zur Seite ziehen, um die Reihenfolge zu ändern.</p>
-    <div class="brand"><svg aria-hidden="true" viewBox="4 9 54 55"><path fill="currentColor" fill-rule="evenodd" d="M31 12v27c0 7.5-5 13-12 13S7 46.5 7 39s5-13 12-13c2.3 0 4.4.6 6 1.8V14zm-6 27a6 6 0 1 0-12 0 6 6 0 0 0 12 0"/><path fill="currentColor" d="m55 30-4.4 4.5c-1.6-1.5-3.5-2.3-5.5-2.3-2.3 0-3.8.8-3.8 2.2 0 1.5 1.8 2 5.4 2.9 5.2 1.3 9.3 3 9.3 7.6 0 5.1-4.5 8.1-10.7 8.1-4.6 0-8.7-1.7-11.3-4.8l4.6-4.5c1.9 2.1 4.1 3.1 6.8 3.1 2.5 0 4-.8 4-2.2 0-1.5-1.8-2-5.6-3-5.1-1.2-9-2.9-9-7.5 0-4.8 4.3-8.1 10.4-8.1 4 0 7.6 1.4 9.8 4"/><rect x="9" y="56" width="46" height="5" rx="2.5" fill="#df692c"/></svg><span>Musikwerkzeug · <b>DSolutions</b></span></div>
+    <div class="brand"><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug · <b>DSolutions</b></span></div>
   </div>
 </div>
 
@@ -525,7 +579,14 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
     <div class="group"><label>Lautstärke</label>
       <div class="vol"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Gesamt</span><input type="range" id="volRange" min="10" max="100" step="5" aria-label="Lautstärke"><b id="volVal"></b></div>
     </div>
-    <div class="group"><label>Visuell</label><div class="segs" id="visSeg" role="radiogroup" aria-label="Visuelles Metronom"></div></div>
+    <div class="group"><label>Visuell</label><div class="segs" id="visSeg" role="radiogroup" aria-label="Visuelles Metronom"></div>
+      <div class="visopts" id="visOpts">
+        <div class="vrow"><span>Farbe</span><div class="swatches" id="visColorSeg" role="radiogroup" aria-label="Farbe des optischen Klicks"></div></div>
+        <div class="vrow"><span>Stärke</span><div class="segs" id="visStrSeg" role="radiogroup" aria-label="Stärke"></div></div>
+        <div class="vrow" id="frameRow"><span>Rahmen</span><div class="segs" id="frameSeg" role="radiogroup" aria-label="Rahmenbreite"></div></div>
+        <div class="rows"><button class="row" id="optVisOne" type="button"><svg aria-hidden="true"><use href="#i-accent"/></svg><span>Nur auf der 1</span><i class="sw"></i></button></div>
+      </div>
+    </div>
     <div class="rows">
       <button class="row" id="optSub" type="button"><svg aria-hidden="true"><use href="#i-eighths"/></svg><span>Achtel</span><i class="sw"></i></button>
       <div class="vol in-rows" id="subVolRow"><svg aria-hidden="true"><use href="#i-eighths"/></svg><span>Lautstärke</span><input type="range" id="subVolRange" min="0" max="150" step="5" aria-label="Lautstärke der Achtel"><b id="subVolVal"></b></div>
@@ -671,7 +732,7 @@ const TICKS = 41, CENTS_RANGE = 50;   // +/-50 cents across the scale
   for (let i = 0; i < TICKS; i++) {
     const e = document.createElement('i');
     const d = Math.abs(i - (TICKS - 1) / 2);
-    e.style.height = (i === (TICKS - 1) / 2 ? 90 : Math.max(14, 76 - d * 3.1)) + 'px';
+    e.style.height = (i === (TICKS - 1) / 2 ? 100 : Math.max(16, 84 - d * 3.4)) + '%';
     if (i === (TICKS - 1) / 2) e.className = 'c';
     t.appendChild(e);
   }
@@ -1142,9 +1203,10 @@ document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.t
    Clicks are scheduled ahead on the audio clock (lookahead scheduler),
    the lights follow the same clock in the animation loop.
    ================================================================ */
+let listDocked = false;   // setlist shown beside the metronome (tablet landscape)
 const COMMON_SIGS = ['4/4', '3/4', '6/8'];   // shown big, first
 const SIGS = [['2/4', 2, 4], ['3/4', 3, 4], ['4/4', 4, 4], ['5/4', 5, 4], ['6/8', 6, 8], ['7/8', 7, 8], ['9/8', 9, 8], ['12/8', 12, 8]];
-const M = { bpm: 100, sig: '4/4', sub: false, rl: false, accent: true, sound: 'wood', visual: 'off', groove: 'click', mute: false, vol: 1, subVol: 0.6 };
+const M = { bpm: 100, sig: '4/4', sub: false, rl: false, accent: true, sound: 'wood', visual: 'off', groove: 'click', mute: false, vol: 1, subVol: 0.6, visColor: 'tempo', visStr: 'mid', frameW: 'mid', visOne: false };
 try { Object.assign(M, JSON.parse(localStorage.getItem('metro.state') || '{}')); } catch (e) {}
 if (M.sound === true) M.sound = 'wood'; else if (M.sound === false) M.sound = 'off';
 const SOUNDS = { wood: 'Holz', soft: 'Weich', bell: 'Glocke', beep: 'Digital', off: 'Klang aus' };
@@ -1360,14 +1422,22 @@ function lightDot(ev) {
   litDot.classList.add('on');
   if (M.rl) litDot.lastChild.textContent = ev.rl;
 }
+const VIS_COLORS = { tempo: 'Akzent', white: 'Weiß', red: 'Rot', green: 'Grün', yellow: 'Gelb', blue: 'Blau' };
+const VIS_HEX = { white: '#ffffff', red: '#ef4444', green: '#22c55e', yellow: '#facc15', blue: '#3b82f6' };
+const VIS_STR = { soft: 'Dezent', mid: 'Mittel', strong: 'Kräftig' };
+const FRAME_W = { thin: 'Schmal', mid: 'Mittel', thick: 'Breit' };
 function pulse(ev) {
-  const color = ev.kind === 'accent' ? 'var(--tempo)' : 'var(--fg)';
-  const strength = ev.kind === 'sub' ? 0.35 : ev.kind === 'beat' ? 0.7 : 0.9;
-  const dur = Math.max(60, Math.min(220, ev.dt * 700));
+  if (M.visOne && ev.kind !== 'accent') return;
+  const color = M.visColor === 'tempo' ? (ev.kind === 'accent' ? 'var(--tempo)' : 'var(--fg)') : VIS_HEX[M.visColor];
+  const k = { soft: 0.45, mid: 0.75, strong: 1 }[M.visStr] || 0.75;
+  const strength = k * (ev.kind === 'sub' ? 0.45 : ev.kind === 'beat' ? 0.8 : 1);
+  const dur = Math.max(60, Math.min(260, ev.dt * (M.visStr === 'strong' ? 850 : 700)));
+  const w = { thin: 10, mid: 22, thick: 44 }[M.frameW] || 22;
   let el;
   if (M.visual === 'frame') {
     el = M.rl ? $(ev.rl === 'R' ? 'edgeR' : 'edgeL') : $('frame');
     el.style.borderColor = color; el.style.background = M.rl ? color : 'transparent';
+    if (M.rl) el.style.width = w + 'px'; else el.style.borderWidth = w + 'px';
   } else {
     el = $('flash'); el.style.background = color;
     el.style.left = M.rl && ev.rl === 'R' ? '50%' : '0';
@@ -1400,6 +1470,11 @@ function syncOpts() {
   $('optSub').setAttribute('aria-pressed', M.sub ? 'true' : 'false');
   $('optRL').setAttribute('aria-pressed', M.rl ? 'true' : 'false');
   $('optAccent').setAttribute('aria-pressed', M.accent ? 'true' : 'false');
+  $('optVisOne').setAttribute('aria-pressed', M.visOne ? 'true' : 'false');
+  for (const [id, val] of [['visColorSeg', M.visColor], ['visStrSeg', M.visStr], ['frameSeg', M.frameW]])
+    for (const b of $(id).children) b.setAttribute('aria-checked', b.dataset.v === val ? 'true' : 'false');
+  $('visOpts').classList.toggle('off', M.visual === 'off');
+  $('frameRow').classList.toggle('off', M.visual !== 'frame');
   $('optSub').disabled = drums;
   $('soundSeg').classList.toggle('off', drums);
   for (const b of $('soundSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.sound ? 'true' : 'false');
@@ -1463,7 +1538,7 @@ $('muteBtn').addEventListener('click', () => { M.mute = !M.mute; renderMute(); s
 $('visBtn').addEventListener('click', () => {      // off → Blinken → Rahmen → off
   M.visual = { off: 'flash', flash: 'frame', frame: 'off' }[M.visual] || 'off';
   changed(false);
-  if (M.visual !== 'off') pulse({ kind: 'accent', dt: 0.3, rl: 'R' });   // show right away what it looks like
+  previewVis();   // show right away what it looks like
 });
 renderMute(); renderVol();
 function segButtons(box, map, onPick) {
@@ -1480,7 +1555,18 @@ segButtons($('soundSeg'), { wood: 'Holz', soft: 'Weich', bell: 'Glocke', beep: '
     ctx.resume(); clickSound(ctx.currentTime + 0.03, 'accent'); clickSound(ctx.currentTime + 0.33, 'beat');
   }
 });
-segButtons($('visSeg'), VISUALS, (v) => { M.visual = v; changed(false); });
+segButtons($('visSeg'), VISUALS, (v) => { M.visual = v; changed(false); previewVis(); });
+for (const [v, name] of Object.entries(VIS_COLORS)) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = v; b.setAttribute('aria-label', name); b.title = name;
+  b.style.background = v === 'tempo' ? 'var(--tempo)' : VIS_HEX[v];
+  b.addEventListener('click', () => { M.visColor = v; changed(false); previewVis(); });
+  $('visColorSeg').appendChild(b);
+}
+segButtons($('visStrSeg'), VIS_STR, (v) => { M.visStr = v; changed(false); previewVis(); });
+segButtons($('frameSeg'), FRAME_W, (v) => { M.frameW = v; changed(false); previewVis(); });
+$('optVisOne').addEventListener('click', () => { M.visOne = !M.visOne; changed(false); });
+function previewVis() { if (M.visual !== 'off') pulse({ kind: 'accent', dt: 0.35, rl: 'R' }); }
 $('cfgOpen').addEventListener('click', () => { $('cfg').hidden = false; });
 $('cfgClose').addEventListener('click', () => { $('cfg').hidden = true; });
 $('cfg').addEventListener('click', (e) => { if (e.target === $('cfg')) $('cfg').hidden = true; });
@@ -1717,7 +1803,7 @@ function renderSet() {
   $('setPrev').disabled = !n || SL.idx <= 0;
   $('setNext').disabled = !n || SL.idx >= n - 1;
   $('setPrev').hidden = $('setNext').hidden = !n;
-  if (!$('sheet').hidden) renderSheet();
+  if (!$('sheet').hidden || listDocked) renderSheet();
 }
 function renderSheet() {
   const sel = $('listSel'); sel.textContent = '';
@@ -1753,7 +1839,25 @@ function renderSheet() {
   });
   $('itemUpdate').hidden = !L.items[SL.idx];
 }
-function openSheet() { $('sheet').hidden = false; renderSheet(); }
+function openSheet() { if (listDocked) { $('addName').focus(); return; } $('sheet').hidden = false; renderSheet(); }
+// tablets: show the metronome settings next to the dial; in landscape also the setlist
+
+const mqWide = matchMedia('(min-width: 760px) and (min-height: 600px)');
+const mqLand = matchMedia('(min-width: 1000px) and (orientation: landscape) and (min-height: 600px)');
+function layoutMetro() {
+  const wide = mqWide.matches, land = mqLand.matches, view = $('viewMetro');
+  view.classList.toggle('wide', wide); view.classList.toggle('land', land);
+  const cfgSheet = document.querySelector('[aria-label="Metronom-Einstellungen"].sheet');
+  const listSheet = document.querySelector('[aria-label="Setlisten"].sheet');
+  if (wide) { $('dockCfg').appendChild(cfgSheet); $('cfg').hidden = true; } else $('cfg').appendChild(cfgSheet);
+  $('dockCfg').hidden = !wide;
+  listDocked = land;
+  if (land) { $('dockList').appendChild(listSheet); $('sheet').hidden = true; renderSheet(); } else $('sheet').appendChild(listSheet);
+  $('dockList').hidden = !land;
+  try { placeDial(); } catch (e) {}
+}
+mqWide.addEventListener('change', layoutMetro); mqLand.addEventListener('change', layoutMetro);
+layoutMetro();
 function closeSheet() { $('sheet').hidden = true; }
 $('setOpen').addEventListener('click', openSheet);
 $('sheetClose').addEventListener('click', closeSheet);
