@@ -247,11 +247,12 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .tempo-name { margin-top: 8px; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--tempo-soft); color: var(--tempo); transition: color .3s, background .3s; }
 .nudge { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--soft); font-size: 22px; line-height: 1; color: var(--fg); }
-.dial .nudge { position: absolute; bottom: 2%; width: 44px; height: 44px; background: var(--card); box-shadow: var(--shadow); }
+.dial .nudge { position: absolute; bottom: 2%; width: 48px; height: 48px; background: var(--card); box-shadow: var(--shadow); }
 .dial-minus { left: 4%; } .dial-plus { right: 4%; }
-.dial-mute { left: 50%; margin-left: -22px; color: var(--muted); display: grid; place-items: center; }
-.dial-mute svg { width: 22px; height: 22px; }
-.dial-mute[aria-pressed="true"] { background: var(--tempo); color: #fff; box-shadow: 0 0 0 4px var(--tempo-soft); }
+.dial .dial-mute { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 52px; min-width: 112px; padding: 0 16px; border-radius: 26px; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--card); box-shadow: var(--shadow); color: var(--fg); font-size: 15px; font-weight: 700; transition: background .2s, color .2s, box-shadow .2s; }
+.dial-mute svg { width: 26px; height: 26px; }
+.dial-mute:active { transform: translateX(-50%) scale(.95); }
+.dial .dial-mute[aria-pressed="true"] { background: #dc2626; color: #fff; box-shadow: 0 0 0 4px rgba(220,38,38,.18); }
 .summary { width: 100%; margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); font-size: 15px; font-weight: 600; }
 .summary span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .summary svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
@@ -383,15 +384,12 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
     <symbol id="i-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M4 5l7 3.5L4 12"/><path d="M15.5 9.5 18 8v12"/>
     </symbol>
-    <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/>
-    </symbol>
     <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>
     </symbol>
     <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
-    <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 .9 4.5M18.5 6.5a7.5 7.5 0 0 1 1.6 7.6"/><path d="M3 3l18 18" stroke-width="2.4"/></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5"/></symbol>
     <symbol id="i-drum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <ellipse cx="12" cy="10" rx="8" ry="3"/><path d="M4 10v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="m9 6.5-4-4M15 6.5l4-4"/>
@@ -476,7 +474,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
       </div>
       <button class="nudge dial-minus" id="bpmMinus" type="button" aria-label="Langsamer">−</button>
       <button class="nudge dial-plus" id="bpmPlus" type="button" aria-label="Schneller">+</button>
-      <button class="nudge dial-mute" id="muteBtn" type="button" aria-label="Ton aus" aria-pressed="false"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
+      <button class="dial-mute" id="muteBtn" type="button" aria-label="Ton aus" aria-pressed="false"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Ton an</span></button>
     </div>
   </div>
   <button class="summary" id="cfgOpen" type="button" aria-label="Metronom-Einstellungen"><i class="sum-ic"><svg aria-hidden="true"><use href="#i-sliders"/></svg></i><span class="sum-txt"><small>Takt · Klang · Begleitung</small><span id="cfgText">4/4</span></span><svg aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -1428,6 +1426,7 @@ function renderMute() {
   b.setAttribute('aria-pressed', M.mute ? 'true' : 'false');
   b.setAttribute('aria-label', M.mute ? 'Ton an' : 'Ton aus');
   b.querySelector('use').setAttribute('href', M.mute ? '#i-mute' : '#i-sound');
+  b.querySelector('span').textContent = M.mute ? 'Lautlos' : 'Ton an';
   if (mBus) mBus.gain.setTargetAtTime(M.mute ? 0 : M.vol, mBus.context.currentTime, 0.01);
 }
 $('muteBtn').addEventListener('click', () => { M.mute = !M.mute; renderMute(); saveM(); });
