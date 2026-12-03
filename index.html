@@ -401,7 +401,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .dock .segs button[aria-checked="true"] { background: var(--card); }
 @media (min-width: 760px) and (min-height: 600px) {
   .app { max-width: 720px; padding-top: 18px; }
-  .note .l { font-size: min(220px, 22vh); }
+  .note .l { font-size: min(210px, 18vh); }
   .seg { max-width: 560px; } .seg button { font-size: 15px; padding: 12px 6px 10px; } .seg button svg { width: 32px; height: 32px; }
   .refs button { width: 64px; height: 64px; font-size: 20px; }
   .scale { max-width: 600px; height: 200px; margin-top: 28px; } .ticks { height: 130px; } .ticks i { width: 4px; } .pin { height: 170px; width: 5px; }
@@ -581,6 +581,21 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 @media (max-width: 380px) { .qbtn { font-size: 14px; gap: 6px; } .qbtn svg { width: 22px; height: 22px; } .fan-core { width: 50px; height: 50px; } }
 @keyframes flashg { 0% { box-shadow: 0 0 0 0 var(--tempo-soft); } 30% { box-shadow: 0 0 0 6px var(--tempo-soft); } 100% { box-shadow: 0 0 0 0 transparent; } }
 .group.flashg { animation: flashg 1.1s ease .25s; border-radius: 16px; }
+
+/* oscilloscope: the live microphone signal as a glowing trace */
+.readout > .note, .readout > .hint { flex-shrink: 0; }
+.readout .scale { min-height: 96px; }
+.readout .ticks { max-height: calc(100% - 44px); } .readout .pin { max-height: calc(100% - 22px); }
+.readout .sub-info { display: none; }   /* the scope label shows this text */
+.scope { position: relative; width: 100%; max-width: 360px; height: 74px; flex: none; margin-top: 16px; border-radius: 16px; overflow: hidden; background: #0c1014; box-shadow: inset 0 1px 0 rgba(255,255,255,.05), inset 0 0 0 1px rgba(255,255,255,.04), var(--shadow); }
+.scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scope span { position: absolute; top: 6px; left: 10px; font: 700 9.5px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: rgba(94,234,212,.45); pointer-events: none; }
+.scope span i { font-style: normal; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; background: currentColor; vertical-align: 1px; }
+.scope.live span { color: rgba(94,234,212,.8); } .scope.good span { color: rgba(74,222,128,.9); }
+@media (max-height: 720px) { .scope { height: 54px; margin-top: 10px; } .readout .scale { min-height: 90px; } }
+.scope.tiny { visibility: hidden; }
+@media (max-height: 600px) { .scope { display: none; } }
+@media (min-width: 760px) and (min-height: 600px) { .scope { max-width: 600px; height: 76px; margin-top: 18px; } }
 </style>
 </head>
 <body>
@@ -690,6 +705,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
       <div class="ticks" id="ticks"></div>
       <div class="pin off" id="pin"><b id="cents">0 ct</b></div>
     </div>
+    <div class="scope" id="scope" aria-hidden="true"><canvas id="scopeCv"></canvas><span><i></i><b id="scopeHz">Signal</b></span></div>
     <div class="hint" id="hint" aria-live="polite">Starte…</div>
   </section>
 
@@ -1525,6 +1541,7 @@ function frame(t) {
       if (r.rms >= RMS_FLOOR && (!r.freq || r.rms < QUIET_RMS)) r = detectPitch(buf, fs, work, 3584);
     }
     if (t - toneEnded < 400) r.freq = null;   // speaker still ringing in the room
+    scopeHz = r.freq || 0; scopeRms = r.rms;
     if (r.freq) onPitch(r.freq, t);
     else {
       // sound well above the room's background, but no clear pitch -> tell the player
@@ -1534,6 +1551,74 @@ function frame(t) {
   }
   if (tone) toneEnded = t;
   render(t);
+  if (view === 'tuner') drawScope(t);
+}
+
+/* ---------- oscilloscope ---------- */
+let scopeHz = 0, scopeRms = 0, scopeGain = 8, scopeBuf = null, scopeW = 0, scopeH = 0, scopeLast = 0, scopePh = 0;
+const scopeEl = $('scope'), scopeCv = $('scopeCv'), scopeX = scopeCv.getContext('2d');
+const scopeHzEl = $('scopeHz');
+function scopeSize() {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  scopeW = scopeCv.clientWidth; scopeH = scopeCv.clientHeight;
+  scopeCv.width = Math.max(1, scopeW * dpr | 0); scopeCv.height = Math.max(1, scopeH * dpr | 0);
+  scopeX.setTransform(dpr, 0, 0, dpr, 0, 0);
+  scopeX.fillStyle = '#0c1014'; scopeX.fillRect(0, 0, scopeW, scopeH);
+}
+addEventListener('resize', () => { scopeW = 0; });
+function drawScope(t) {
+  if (scopeEl.offsetParent === null) return;
+  const tiny = scopeEl.clientHeight < 32; if (tiny !== scopeEl.classList.contains('tiny')) scopeEl.classList.toggle('tiny', tiny);
+  if (tiny) return;
+  if (!scopeW || scopeCv.clientWidth !== scopeW || scopeCv.clientHeight !== scopeH) scopeSize();
+  if (!scopeW || t - scopeLast < 30) return;          // ~30 fps is plenty for a scope
+  scopeLast = t;
+  const W = scopeW, H = scopeH, x = scopeX, N = 160;
+  const live = running && analyser && !tone;
+  const good = live && pinShown && noteEl.classList.contains('good');
+  const acc = good ? '74,222,128' : '94,234,212';
+  // phosphor persistence: a translucent wash instead of a hard clear
+  x.globalCompositeOperation = 'source-over';
+  x.fillStyle = 'rgba(12,16,20,.38)'; x.fillRect(0, 0, W, H);
+  x.lineWidth = 1; x.strokeStyle = 'rgba(94,234,212,.07)'; x.beginPath();
+  for (let c = 1; c < 10; c++) { const gx = Math.round(c / 10 * W) + .5; x.moveTo(gx, 0); x.lineTo(gx, H); }
+  for (let r = 1; r < 4; r++) { const gy = Math.round(r / 4 * H) + .5; x.moveTo(0, gy); x.lineTo(W, gy); }
+  x.stroke();
+  const pts = new Float32Array(N);
+  if (live) {
+    if (!scopeBuf || scopeBuf.length !== analyser.fftSize) scopeBuf = new Float32Array(analyser.fftSize);
+    analyser.getFloatTimeDomainData(scopeBuf);
+    const fs = ctx.sampleRate, L = scopeBuf.length;
+    // window: about 3 periods of the detected note, otherwise 25 ms
+    const span = Math.min(L / 2, Math.round(scopeHz ? fs * 3 / scopeHz : fs * 0.025));
+    // trigger on a rising zero crossing so the trace stands still
+    let s0 = L - span - 1;
+    for (let i = L - span - 2, lim = Math.max(1, L - span - Math.round(scopeHz ? fs / scopeHz * 2 : 2000)); i > lim; i--) {
+      if (scopeBuf[i - 1] < 0 && scopeBuf[i] >= 0) { s0 = i; break; }
+    }
+    let peak = 0;
+    for (let i = 0; i < N; i++) { const v = scopeBuf[s0 + Math.floor(i * span / N)] || 0; pts[i] = v; peak = Math.max(peak, Math.abs(v)); }
+    const want = scopeRms < RMS_FLOOR ? 1 : 0.8 / Math.max(peak, 0.004);
+    scopeGain += (Math.min(want, 60) - scopeGain) * 0.15;
+    for (let i = 0; i < N; i++) pts[i] = Math.max(-1, Math.min(1, pts[i] * scopeGain));
+  } else {
+    scopePh += 0.05;   // idle: a faint breathing line
+    for (let i = 0; i < N; i++) pts[i] = 0.04 * Math.sin(i / N * Math.PI * 4 + scopePh);
+  }
+  x.globalCompositeOperation = 'lighter';
+  x.lineJoin = 'round'; x.lineCap = 'round';
+  const mid = H / 2, amp = H * 0.4;
+  for (const [w, blur, a] of [[5, 14, live ? .18 : .08], [1.8, 6, live ? .95 : .35]]) {
+    x.lineWidth = w; x.shadowColor = `rgba(${acc},.9)`; x.shadowBlur = blur; x.strokeStyle = `rgba(${acc},${a})`;
+    x.beginPath();
+    for (let i = 0; i < N; i++) { const px = i / (N - 1) * W, py = mid - pts[i] * amp; i ? x.lineTo(px, py) : x.moveTo(px, py); }
+    x.stroke();
+  }
+  x.shadowBlur = 0; x.globalCompositeOperation = 'source-over';
+  scopeEl.classList.toggle('live', !!(live && $('info').textContent)); scopeEl.classList.toggle('good', !!good);
+  const info = $('info').textContent;
+  const label = live && info ? info : live ? 'Signal' : tone ? 'Referenzton' : 'Mikrofon aus';
+  if (scopeHzEl.textContent !== label) scopeHzEl.textContent = label;
 }
 
 /* ================================================================
