@@ -292,6 +292,7 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .pill.pal svg { width: 18px; height: 18px; }
 body { background-color: var(--bg); background-image: var(--bgimg, none); background-attachment: fixed; }
 .tabs { background: var(--tabs, var(--bg)); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+#themeSheet .sheet { gap: 16px; }
 .themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .theme { display: flex; flex-direction: column; align-items: stretch; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .theme .sw-prev { position: relative; height: 64px; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(127,127,127,.25); transition: transform .15s, box-shadow .2s; }
@@ -339,6 +340,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
     <symbol id="i-metro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M9.6 3h4.8l3.6 18H6z"/><path d="M12 16.5 17.5 6"/><path d="M8.5 16.5h7"/>
     </symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
     <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.2 0-1 .8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7.3" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7.3" r="1.2" fill="currentColor"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
       <path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6" fill="currentColor"/><circle cx="4.5" cy="12" r=".6" fill="currentColor"/><circle cx="4.5" cy="18" r=".6" fill="currentColor"/>
@@ -415,7 +417,6 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 
   <div class="foot">
     <button class="pill" id="refSwitch" type="button" aria-label="Kammerton umschalten">A = 440 Hz</button>
-    <button class="pill pal" id="themeOpen" type="button" aria-label="Farbschema"><svg aria-hidden="true"><use href="#i-palette"/></svg></button>
   </div>
 
   <div id="gate" hidden>
@@ -462,15 +463,17 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 </div>
 
 <div class="sheet-bg" id="themeSheet" hidden>
-  <div class="sheet" role="dialog" aria-label="Farbschema">
-    <div class="sheet-title"><b>Farbschema</b><button class="icon-btn" id="themeClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div>
+  <div class="sheet" role="dialog" aria-label="Einstellungen">
+    <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="themeClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
+    <div class="group"><label>Kammerton</label><div class="segs" id="refSeg" role="radiogroup" aria-label="Kammerton"><button type="button" role="radio" data-hz="440">A = 440 Hz</button><button type="button" role="radio" data-hz="432">A = 432 Hz</button></div></div>
   </div>
 </div>
 
 <nav class="tabs" role="tablist">
   <button type="button" role="tab" data-view="tuner"><svg aria-hidden="true"><use href="#i-fork"/></svg>Stimmen</button>
   <button type="button" role="tab" data-view="metro"><svg aria-hidden="true"><use href="#i-metro"/></svg>Metronom</button>
+  <button type="button" id="themeOpen" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-gear"/></svg>Einstellungen</button>
 </nav>
 <button class="pill" id="update" type="button" hidden>Neue Version – tippen</button>
 <div id="flash"></div><div id="frame"></div><div class="edge" id="edgeL"></div><div class="edge" id="edgeR"></div>
@@ -482,7 +485,6 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
     <div class="group"><label>Begleitung</label><div class="chips" id="grooves" role="radiogroup" aria-label="Begleitung"></div></div>
     <div class="group"><label>Klang</label><div class="segs" id="soundSeg" role="radiogroup" aria-label="Klang"></div></div>
     <div class="group"><label>Visuell</label><div class="segs" id="visSeg" role="radiogroup" aria-label="Visuelles Metronom"></div></div>
-    <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="rows">
       <button class="row" id="optSub" type="button"><svg aria-hidden="true"><use href="#i-eighths"/></svg><span>Achtel</span><i class="sw"></i></button>
       <button class="row" id="optRL" type="button"><svg aria-hidden="true"><use href="#i-rl"/></svg><span>Rechts-Links (auch Stereo)</span><i class="sw"></i></button>
@@ -998,9 +1000,11 @@ function setReference(hz, save) {
     A4 = hz;
   }
   refSwitch.textContent = `A = ${hz} Hz`;
+  for (const b of document.querySelectorAll('#refSeg button')) b.setAttribute('aria-checked', +b.dataset.hz === hz ? 'true' : 'false');
   if (save) { try { localStorage.setItem('tuner.ref', String(hz)); } catch (e) {} }
 }
 refSwitch.addEventListener('click', () => setReference(A4 === 440 ? 432 : 440, true));
+for (const b of document.querySelectorAll('#refSeg button')) b.addEventListener('click', () => setReference(+b.dataset.hz, true));
 try { if (localStorage.getItem('tuner.ref') === '432') setReference(432, false); } catch (e) {}
 
 /* ================================================================
@@ -1051,7 +1055,7 @@ function showView(v) {
   if (v === 'tuner') { metroStop(); if (!micAsked) start(); }
   else { stopTone(); resetTrack(); placeDial(); }
 }
-document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.view !== view) showView(b.dataset.view); });
+document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.view && b.dataset.view !== view) showView(b.dataset.view); });
 
 /* ================================================================
    Metronome
