@@ -1,0 +1,63 @@
+# Musikwerkzeug
+
+Werbefreies Musikwerkzeug für Gitarre, Bass, Geige und Saxophon: Stimmgerät, Metronom und Grifftabelle in einer App.
+Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App installieren. Nach dem ersten Öffnen funktioniert sie auch offline.
+
+**Live:** https://simonsimtakt-wq.github.io/guitar-tuner/
+
+## Funktionen
+
+### Stimmgerät
+- Instrumente: Gitarre, Bass (4 und 5 Saiten, tiefes H), Geige, Saxophon (Sopran, Alt, Tenor, Bariton; B- und Es-Stimmung)
+- Automatische Tonerkennung über das Mikrofon, Zeiger mit Cent-Anzeige und Hinweis („Saite etwas spannen“)
+- Saite oder Ton antippen spielt den Referenzton
+- Kammerton A = 440 Hz oder 432 Hz
+
+### Metronom
+- Tempo per Drehregler, Tap-Tempo und Plus/Minus; häufige Tempi rasten leicht ein
+- Taktarten 2/4 bis 12/8, Betonung der 1, Achtel mit eigener Lautstärke, Rechts-Links-Wechsel
+- Klicks: Holz, Weich, Glocke, Digital
+- Begleitung: Rock, Shuffle, Swing, Bossa Nova, Latin, Walzer, Ballade, Ballade 6/8, Pop, Funk, Disco, Reggae
+- Optischer Klick (Rahmen oder Blinken) mit Farbe, Stärke, Rahmenbreite und „nur auf der 1“
+- Lautlos-Taste, Setlisten mit Titel, Tempo und Taktart
+- Einstellungen lassen sich verschieben und auf- und zuklappen
+- Tablet: Einstellungen dauerhaft eingeblendet, im Querformat zusätzlich die Setliste
+
+### Grifftabelle (Gitarre)
+- 12 Grundtöne mit deutschen Namen (H und B) und 14 Akkordarten
+- Offene Griffe und Barré-Formen mit Fingersatz; Wischen wechselt zwischen den Varianten
+- Akkord anschlagen oder Töne einzeln anhören
+
+### Allgemein
+- 8 Farbschemata, heller und dunkler Modus
+- Untere Leiste sortierbar (gedrückt halten und ziehen)
+- Alle Einstellungen bleiben auf dem Gerät gespeichert, es gibt kein Konto und kein Tracking
+
+## Installieren
+
+- **iPhone/iPad (Safari):** Teilen → „Zum Home-Bildschirm“
+- **Android (Chrome):** Menü → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“
+
+## Lokal starten
+
+Die App ist eine einzelne Datei ohne Build-Schritt. Weil Mikrofon und Service Worker eine sichere Adresse brauchen, über `localhost` starten:
+
+```bash
+python3 -m http.server 8000
+# dann http://localhost:8000 öffnen
+```
+
+## Aufbau
+
+| Datei | Inhalt |
+|---|---|
+| `index.html` | Die ganze App: Oberfläche, Styles, Tonerkennung (YIN), Klangerzeugung (Web Audio) |
+| `sw.js` | Service Worker für den Offline-Betrieb |
+| `manifest.webmanifest` | App-Name, Farben und Icons für die Installation |
+| `icons/` | App-Icons |
+
+**Neue Version veröffentlichen:** Wenn sich eine Datei ändert, muss `VERSION` in `sw.js` hochgezählt werden. Nur dann bekommen installierte Apps das Update. Sie zeigen es mit „Neue Version – tippen“ an.
+
+---
+
+© DSolutions
