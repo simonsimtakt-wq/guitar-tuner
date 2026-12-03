@@ -11,7 +11,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Instrumente: Gitarre, Bass (4 und 5 Saiten, tiefes H), Geige, Saxophon (Sopran, Alt, Tenor, Bariton; B- und Es-Stimmung)
 - Automatische Tonerkennung über das Mikrofon, Zeiger mit Cent-Anzeige und Hinweis („Saite etwas spannen“)
 - Saite oder Ton antippen spielt den Referenzton
-- Oszilloskop: leuchtende Live-Wellenform des Mikrofons mit Nachleuchten, grün wenn gestimmt (auf sehr kleinen Bildschirmen ausgeblendet)
+- Oszilloskop: leuchtende Live-Wellenform des Mikrofons, wird stufenlos ruhiger und gleitet nach Grün, je näher der Ton am Ziel ist (auf sehr kleinen Bildschirmen ausgeblendet)
 - Kammerton A = 440 Hz oder 432 Hz
 
 ### Metronom
@@ -21,7 +21,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Begleitung: Rock, Shuffle, Swing, Bossa Nova, Latin, Walzer, Ballade, Ballade 6/8, Pop, Funk, Disco, Reggae
 - Optischer Klick (Rahmen oder Blinken) mit Farbe, Stärke, Rahmenbreite und „nur auf der 1“
 - Lautlos-Taste, Setlisten mit Titel, Tempo und Taktart
-- Fächermenü zwischen Ton und Sichtbar: springt direkt zu Taktart, Begleitung, Klang, Lautstärke, Sichtbar oder Rhythmus
+- Fächermenü (farbiger Knopf zwischen Ton und Sichtbar): Takt, Begleitung, Klang, Lautstärke, Sichtbar und Unterteilung direkt per Antippen umschalten, „Mehr…“ öffnet alle Einstellungen
 - Einstellungen lassen sich verschieben und auf- und zuklappen
 - Tablet: Einstellungen dauerhaft eingeblendet, im Querformat zusätzlich die Setliste
 
