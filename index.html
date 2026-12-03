@@ -221,7 +221,7 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .dial-track, .dial-fill { fill: none; stroke-width: 14; stroke-linecap: round; }
 .dial-track { stroke: var(--soft); }
 .dial-fill { stroke: var(--tempo); }
-.dial-knob { fill: var(--card); stroke: var(--tempo); stroke-width: 5; filter: drop-shadow(0 2px 4px rgba(0,0,0,.18)); }
+.dial-knob { fill: var(--knob, var(--card)); stroke: var(--tempo); stroke-width: 5; filter: drop-shadow(0 2px 4px rgba(0,0,0,.18)); }
 .dial.drag .dial-knob { r: 18; }
 #dialTicks line { stroke: var(--tick); stroke-width: 2; stroke-linecap: round; }
 #dialTicks line.big { stroke: var(--muted); }
@@ -287,6 +287,20 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
   .beats { margin-top: 12px; } .chips { margin-top: 10px; } .transport { margin-top: 10px; }
 
 }
+.foot { display: flex; gap: 8px; justify-content: center; }
+.pill.pal { display: grid; place-items: center; padding: 0 11px; }
+.pill.pal svg { width: 18px; height: 18px; }
+body { background-color: var(--bg); background-image: var(--bgimg, none); background-attachment: fixed; }
+.tabs { background: var(--tabs, var(--bg)); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.theme { display: flex; flex-direction: column; align-items: stretch; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.theme .sw-prev { position: relative; height: 64px; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(127,127,127,.25); transition: transform .15s, box-shadow .2s; }
+.theme .sw-prev i { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 8px; border-radius: 4px; }
+.theme .sw-prev b { position: absolute; left: 10px; top: 9px; width: 20px; height: 20px; border-radius: 50%; }
+.theme .sw-prev u { position: absolute; right: 10px; top: 13px; width: 26px; height: 6px; border-radius: 3px; opacity: .5; }
+.theme[aria-checked="true"] { color: var(--fg); }
+.theme[aria-checked="true"] .sw-prev { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--tempo); }
+.theme:active .sw-prev { transform: scale(.95); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 </head>
@@ -325,6 +339,7 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
     <symbol id="i-metro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M9.6 3h4.8l3.6 18H6z"/><path d="M12 16.5 17.5 6"/><path d="M8.5 16.5h7"/>
     </symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.2 0-1 .8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7.3" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7.3" r="1.2" fill="currentColor"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
       <path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6" fill="currentColor"/><circle cx="4.5" cy="12" r=".6" fill="currentColor"/><circle cx="4.5" cy="18" r=".6" fill="currentColor"/>
     </symbol>
@@ -400,6 +415,7 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 
   <div class="foot">
     <button class="pill" id="refSwitch" type="button" aria-label="Kammerton umschalten">A = 440 Hz</button>
+    <button class="pill pal" id="themeOpen" type="button" aria-label="Farbschema"><svg aria-hidden="true"><use href="#i-palette"/></svg></button>
   </div>
 
   <div id="gate" hidden>
@@ -445,6 +461,13 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 </section>
 </div>
 
+<div class="sheet-bg" id="themeSheet" hidden>
+  <div class="sheet" role="dialog" aria-label="Farbschema">
+    <div class="sheet-title"><b>Farbschema</b><button class="icon-btn" id="themeClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div>
+  </div>
+</div>
+
 <nav class="tabs" role="tablist">
   <button type="button" role="tab" data-view="tuner"><svg aria-hidden="true"><use href="#i-fork"/></svg>Stimmen</button>
   <button type="button" role="tab" data-view="metro"><svg aria-hidden="true"><use href="#i-metro"/></svg>Metronom</button>
@@ -459,6 +482,7 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
     <div class="group"><label>Begleitung</label><div class="chips" id="grooves" role="radiogroup" aria-label="Begleitung"></div></div>
     <div class="group"><label>Klang</label><div class="segs" id="soundSeg" role="radiogroup" aria-label="Klang"></div></div>
     <div class="group"><label>Visuell</label><div class="segs" id="visSeg" role="radiogroup" aria-label="Visuelles Metronom"></div></div>
+    <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="rows">
       <button class="row" id="optSub" type="button"><svg aria-hidden="true"><use href="#i-eighths"/></svg><span>Achtel</span><i class="sw"></i></button>
       <button class="row" id="optRL" type="button"><svg aria-hidden="true"><use href="#i-rl"/></svg><span>Rechts-Links (auch Stereo)</span><i class="sw"></i></button>
@@ -1338,6 +1362,64 @@ $('cfgClose').addEventListener('click', () => { $('cfg').hidden = true; });
 $('cfg').addEventListener('click', (e) => { if (e.target === $('cfg')) $('cfg').hidden = true; });
 $('playBtn').addEventListener('click', () => { if (mOn) metroStop(); else metroStart(); });
 $('oneBtn').addEventListener('click', restartBar);
+// colour themes: "system" follows light/dark, the rest set their own palette and tempo colours
+const THEMES = {
+  system: { name: 'System' },
+  sand: { name: 'Sand', color: '#f3eee5', hue: [18, 32], sl: '68% 50%',
+    v: { bg: '#f3eee5', fg: '#2a2420', muted: '#8c8173', soft: '#e8e0d3', card: '#fbf8f3', tick: '#d7cdbd', ok: '#3f8f5a', 'ok-soft': '#dcebdc', 'ok-ink': '#2f6f45', warn: '#c8662e', shadow: '0 1px 4px rgba(60,40,20,.10)' } },
+  rose: { name: 'Rosé', color: '#fbf1f1', hue: [335, 50], sl: '70% 58%',
+    v: { bg: '#fbf1f1', fg: '#2d1b22', muted: '#a0808a', soft: '#f2e2e3', card: '#ffffff', tick: '#e6cfd2', ok: '#2f9e6b', 'ok-soft': '#dcf2e6', 'ok-ink': '#1f7a51', warn: '#e07a3a', shadow: '0 1px 4px rgba(90,30,50,.10)' } },
+  ozean: { name: 'Ozean', color: '#edf4f7', hue: [178, 70], sl: '75% 42%',
+    v: { bg: '#edf4f7', fg: '#0d2230', muted: '#6b8796', soft: '#dce8ee', card: '#ffffff', tick: '#c4d6df', ok: '#0f9d76', 'ok-soft': '#d4f1e7', 'ok-ink': '#0b7a5b', warn: '#e08a1a', shadow: '0 1px 4px rgba(10,50,70,.10)' } },
+  nacht: { name: 'Nacht', color: '#0b1020', dark: true, hue: [195, 140], sl: '88% 64%',
+    v: { bg: '#0b1020', fg: '#eef2ff', muted: '#8590b0', soft: '#182038', card: '#141b2f', tick: '#2a3352', ok: '#34d399', 'ok-soft': '#0f3b2f', 'ok-ink': '#6ee7b7', warn: '#fbbf24', shadow: '0 1px 4px rgba(0,0,0,.5)' } },
+  aurora: { name: 'Aurora', color: '#0d0a1a', dark: true, hue: [160, 150], sl: '80% 64%',
+    v: { bg: '#0d0a1a', fg: '#ffffff', muted: '#a59cc4', soft: 'rgba(255,255,255,.09)', card: 'rgba(255,255,255,.08)', tick: 'rgba(255,255,255,.18)', ok: '#34d399', 'ok-soft': 'rgba(52,211,153,.16)', 'ok-ink': '#6ee7b7', warn: '#fbbf24', shadow: '0 1px 0 rgba(255,255,255,.06) inset, 0 4px 14px rgba(0,0,0,.35)', knob: '#ffffff', tabs: 'rgba(13,10,26,.55)',
+      bgimg: 'radial-gradient(circle at 15% 10%, rgba(124,58,237,.55) 0, transparent 45%), radial-gradient(circle at 90% 60%, rgba(14,165,233,.40) 0, transparent 45%), radial-gradient(circle at 40% 105%, rgba(16,185,129,.40) 0, transparent 40%)' } },
+  wald: { name: 'Wald', color: '#0f1914', dark: true, hue: [150, -105], sl: '68% 55%',
+    v: { bg: '#0f1914', fg: '#eaf3ec', muted: '#86a091', soft: '#1b2a22', card: '#17241d', tick: '#2b3d33', ok: '#4ade80', 'ok-soft': '#173a25', 'ok-ink': '#86efac', warn: '#f2b84b', shadow: '0 1px 4px rgba(0,0,0,.45)' } },
+  graphit: { name: 'Graphit', color: '#111111', dark: true, hue: [45, -40], sl: '95% 58%',
+    v: { bg: '#111111', fg: '#f5f5f4', muted: '#8f8f8c', soft: '#1f1f1f', card: '#1a1a1a', tick: '#333333', ok: '#a3e635', 'ok-soft': '#2a3a12', 'ok-ink': '#bef264', warn: '#fb923c', shadow: '0 1px 4px rgba(0,0,0,.6)' } },
+};
+const THEME_VARS = ['knob', 'bg', 'fg', 'muted', 'soft', 'card', 'tick', 'ok', 'ok-soft', 'ok-ink', 'warn', 'shadow', 'tabs', 'bgimg'];
+let theme = 'system';
+try { theme = localStorage.getItem('app.theme') || 'system'; } catch (e) {}
+if (!THEMES[theme]) theme = 'system';
+function themePreview(key) {
+  const T = THEMES[key], v = T.v, dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const bg = v ? v.bg : (dark ? '#0f0f10' : '#f6f6f4'), card = v ? v.card : (dark ? '#242428' : '#fff');
+  const hue = T.hue || [175, 210], sl = T.sl || '72% 52%';
+  const a = `hsl(${hue[0]} ${sl})`, b2 = `hsl(${(hue[0] + hue[1] + 360) % 360} ${sl})`;
+  return `<span class="sw-prev" style="background:${v && v.bgimg ? v.bgimg + ',' : ''}${bg}"><b style="background:${a}"></b><u style="background:${v ? v.fg : (dark ? '#f4f4f2' : '#111')}"></u><i style="background:linear-gradient(90deg,${a},${b2})"></i><em style="position:absolute;inset:auto 10px 24px 40px;height:14px;border-radius:5px;background:${card}"></em></span>`;
+}
+function applyTheme(key) {
+  theme = key;
+  const T = THEMES[key], st = document.documentElement.style;
+  for (const n of THEME_VARS) st.removeProperty('--' + n);
+  if (T.v) for (const [n, val] of Object.entries(T.v)) st.setProperty('--' + n, val);
+  document.documentElement.style.colorScheme = T.v ? (T.dark ? 'dark' : 'light') : '';
+  for (const m of document.querySelectorAll('meta[name=theme-color]')) {
+    if (!m.dataset.orig) m.dataset.orig = m.content;
+    m.content = T.v ? T.v.bg : m.dataset.orig;
+  }
+  for (const box of document.querySelectorAll('[data-themes]')) for (const b of box.children) b.setAttribute('aria-checked', b.dataset.t === key ? 'true' : 'false');
+  try { localStorage.setItem('app.theme', key); } catch (e) {}
+  try { if (dialShown !== null) drawDial(dialShown); } catch (e) {}   // dial not built yet on first run
+}
+for (const box of document.querySelectorAll('[data-themes]')) {
+  for (const key of Object.keys(THEMES)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'theme'; b.dataset.t = key; b.setAttribute('role', 'radio');
+    b.innerHTML = themePreview(key) + `<span>${THEMES[key].name}</span>`;
+    b.addEventListener('click', () => applyTheme(key));
+    box.appendChild(b);
+  }
+}
+applyTheme(theme);
+$('themeOpen').addEventListener('click', () => { $('themeSheet').hidden = false; });
+$('themeClose').addEventListener('click', () => { $('themeSheet').hidden = true; });
+$('themeSheet').addEventListener('click', (e) => { if (e.target === $('themeSheet')) $('themeSheet').hidden = true; });
+
 // tempo dial: a 270° ring from 20 to 300 BPM, drag the ring or the number
 const DIAL_R = 124, DIAL_C = 2 * Math.PI * DIAL_R, DIAL_SWEEP = 270, BPM_MIN = 20, BPM_MAX = 300;
 const bpmToDeg = (v) => (v - BPM_MIN) / (BPM_MAX - BPM_MIN) * DIAL_SWEEP;   // 0 = bottom left
@@ -1357,7 +1439,7 @@ const dialTickEls = [];
   for (const el of [document.querySelector('.dial-track'), $('dialFill')]) el.setAttribute('transform', 'rotate(135 150 150)');
   document.querySelector('.dial-track').style.strokeDasharray = `${arc} ${DIAL_C}`;
 })();
-function tempoHue(v) { return Math.round(175 + (Math.min(240, Math.max(40, v)) - 40) / 200 * 210) % 360; }  // teal → indigo → pink → orange
+function tempoHue(v) { const h = THEMES[theme].hue || [175, 210]; return (Math.round(h[0] + (Math.min(240, Math.max(40, v)) - 40) / 200 * h[1]) + 360) % 360; }  // per theme; system: teal → indigo → pink → orange
 // the dial eases toward the tempo instead of jumping, and the ticks near the knob swell
 let dialShown = null, dialRaf = 0;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1374,8 +1456,9 @@ function drawDial(v) {
     l.el.style.opacity = 0.75 + k * 0.25; l.el.style.stroke = k > 0.15 ? 'var(--tempo)' : '';
   }
   const h = tempoHue(v);
-  document.documentElement.style.setProperty('--tempo', `hsl(${h} 72% 52%)`);
-  document.documentElement.style.setProperty('--tempo-soft', `hsl(${h} 72% 52% / .15)`);
+  const sl = THEMES[theme].sl || '72% 52%';
+  document.documentElement.style.setProperty('--tempo', `hsl(${h} ${sl})`);
+  document.documentElement.style.setProperty('--tempo-soft', `hsl(${h} ${sl} / .16)`);
 }
 function placeDial() {
   if (dialShown === null || reduceMotion) { dialShown = M.bpm; drawDial(M.bpm); return; }
