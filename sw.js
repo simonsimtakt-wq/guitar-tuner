@@ -1,7 +1,7 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v18';
+const VERSION = 'app-v21';
 
 // The whole app shell. Every path here must exist, or install fails.
 // (CSS, JS and images are inline in index.html; fonts are system fonts.)

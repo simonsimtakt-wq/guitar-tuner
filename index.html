@@ -171,7 +171,7 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .play svg { width: 34px; height: 34px; }
 #flash, #frame, .edge { position: fixed; pointer-events: none; z-index: 15; opacity: 0; }
 #flash { top: 0; bottom: 0; left: 0; right: 0; background: var(--fg); }
-#frame { inset: 0; border: 12px solid var(--fg); }
+#frame { inset: 0; border: 18px solid var(--fg); }
 .edge { top: 0; bottom: 0; width: 18px; background: var(--fg); }
 #edgeL { left: 0; } #edgeR { right: 0; }
 .sheet-bg { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; }
@@ -215,7 +215,7 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .beat small { height: 12px; line-height: 12px; }
 .beat.on small { color: var(--tempo); }
 .dialwrap { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
-.dial { position: relative; width: min(300px, 82vw, 40vh); aspect-ratio: 1; touch-action: none; cursor: grab; outline: none; user-select: none; -webkit-user-select: none; }
+.dial { container-type: size; position: relative; height: min(100%, 300px); width: auto; max-width: 82vw; aspect-ratio: 1; touch-action: none; cursor: grab; outline: none; user-select: none; -webkit-user-select: none; }
 .dial.drag { cursor: grabbing; }
 .dial > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .dial-track, .dial-fill { fill: none; stroke-width: 14; stroke-linecap: round; }
@@ -227,7 +227,7 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 #dialTicks line.big { stroke: var(--muted); }
 .dial:focus-visible .dial-track { stroke: var(--tick); }
 .dial-mid { position: absolute; inset: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
-.dial .bpm { font-size: min(84px, 11vh); }
+.dial .bpm { font-size: 27cqh; }
 .dial .bpm-sub { margin-top: 0; font-size: 13px; font-weight: 700; letter-spacing: .12em; }
 .roll { display: inline-flex; }
 .roll i { position: relative; display: inline-grid; font-style: normal; overflow: hidden; }
@@ -242,25 +242,27 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .beat i { transition: background .08s, transform .18s cubic-bezier(.3,1.6,.5,1), box-shadow .2s; }
 .segs button, .chips button, #sigs button { transition: background .2s, color .2s, box-shadow .2s, transform .12s; }
 .chips button:active, #sigs button:active, .segs button:active { transform: scale(.95); }
-.nudge, .dial-mute { transition: transform .12s, background .2s, color .2s, box-shadow .2s; }
+.nudge { transition: transform .12s, background .2s, color .2s, box-shadow .2s; }
 .nudge:active { transform: scale(.9); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .tempo-name { margin-top: 8px; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--tempo-soft); color: var(--tempo); transition: color .3s, background .3s; }
 .nudge { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--soft); font-size: 22px; line-height: 1; color: var(--fg); }
 .dial .nudge { position: absolute; bottom: 2%; width: 48px; height: 48px; background: var(--card); box-shadow: var(--shadow); }
 .dial-minus { left: 4%; } .dial-plus { right: 4%; }
-.dial .dial-mute { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 52px; min-width: 112px; padding: 0 16px; border-radius: 26px; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--card); box-shadow: var(--shadow); color: var(--fg); font-size: 15px; font-weight: 700; transition: background .2s, color .2s, box-shadow .2s; }
-.dial-mute svg { width: 26px; height: 26px; }
-.dial-mute:active { transform: translateX(-50%) scale(.95); }
-.dial .dial-mute[aria-pressed="true"] { background: #dc2626; color: #fff; box-shadow: 0 0 0 4px rgba(220,38,38,.18); }
+.quick { display: flex; gap: 10px; width: 100%; margin-top: 12px; }
+.qbtn { flex: 1; height: 54px; border-radius: 18px; display: flex; align-items: center; justify-content: center; gap: 9px; background: var(--card); box-shadow: var(--shadow); color: var(--fg); font-size: 16px; font-weight: 700; transition: background .2s, color .2s, box-shadow .2s, transform .12s; }
+.qbtn svg { width: 26px; height: 26px; flex: none; }
+.qbtn:active { transform: scale(.96); }
+.qbtn.mute[aria-pressed="true"] { background: #dc2626; color: #fff; box-shadow: 0 0 0 4px rgba(220,38,38,.18); }
+.qbtn.vis[aria-pressed="true"] { background: var(--tempo); color: #fff; box-shadow: 0 0 0 4px var(--tempo-soft); }
 .summary { width: 100%; margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); font-size: 15px; font-weight: 600; }
 .summary span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .summary svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
 .transport { width: 100%; gap: 10px; margin-top: 14px; }
 .pillbtn { flex: 1; height: 58px; border-radius: 999px; background: var(--soft); font-size: 16px; font-weight: 700; transition: background .1s, color .1s, transform .1s; }
 .pillbtn:active, .pillbtn.hit { background: var(--fg); color: var(--bg); transform: scale(.97); }
-.play { flex: 1.5; width: auto; height: 58px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 700; }
-.play svg { width: 20px; height: 20px; }
+.play { flex: 1.8; width: auto; height: 68px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 20px; font-weight: 700; }
+.play svg { width: 24px; height: 24px; }
 .sheet-title { display: flex; align-items: center; justify-content: space-between; }
 .sheet-title b { font-size: 18px; }
 .group label { display: block; margin: 0 0 7px 2px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -284,7 +286,7 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .row[aria-pressed="true"] .sw { background: var(--ok); }
 .row[aria-pressed="true"] .sw::after { transform: translateX(18px); }
 @media (max-height: 640px) {
-  .pillbtn, .play { height: 50px; } .summary { margin-top: 10px; padding: 11px 14px; }
+  .pillbtn { height: 50px; } .play { height: 58px; } .summary { margin-top: 10px; padding: 11px 14px; }
   .beats { margin-top: 12px; } .chips { margin-top: 10px; } .transport { margin-top: 10px; }
 
 }
@@ -303,6 +305,11 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .vol input::-webkit-slider-thumb { background: var(--tempo); }
 .vol b { width: 46px; flex: none; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .vol.off { opacity: .4; pointer-events: none; }
+.vol.in-rows { border-radius: 0; box-shadow: none; background: none; border-top: 1px solid var(--soft); padding: 8px 14px 12px; }
+.vol.in-rows.off { display: none; }
+.vol.in-rows svg { visibility: hidden; }
+.rows > .row:not(:first-child) { border-top: 1px solid var(--soft); }
+.vol.in-rows span { width: auto; font-size: 13px; color: var(--muted); }
 .summary { background: var(--card); box-shadow: 0 0 0 1.5px var(--tempo-soft), var(--shadow); padding: 10px 14px 10px 10px; }
 .summary .sum-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--tempo-soft); color: var(--tempo); font-style: normal; }
 .summary .sum-ic svg { width: 22px; height: 22px; color: inherit; }
@@ -476,8 +483,11 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
       </div>
       <button class="nudge dial-minus" id="bpmMinus" type="button" aria-label="Langsamer">−</button>
       <button class="nudge dial-plus" id="bpmPlus" type="button" aria-label="Schneller">+</button>
-      <button class="dial-mute" id="muteBtn" type="button" aria-label="Ton aus" aria-pressed="false"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Ton an</span></button>
     </div>
+  </div>
+  <div class="quick">
+    <button class="qbtn mute" id="muteBtn" type="button" aria-label="Ton aus" aria-pressed="false"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Ton an</span></button>
+    <button class="qbtn vis" id="visBtn" type="button" aria-label="Optischer Klick"><svg aria-hidden="true"><use href="#i-eye"/></svg><span>Optik aus</span></button>
   </div>
   <button class="summary" id="cfgOpen" type="button" aria-label="Metronom-Einstellungen"><i class="sum-ic"><svg aria-hidden="true"><use href="#i-sliders"/></svg></i><span class="sum-txt"><small>Takt · Klang · Begleitung</small><span id="cfgText">4/4</span></span><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   <div class="transport">
@@ -514,11 +524,11 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
     <div class="group"><label>Klang</label><div class="segs" id="soundSeg" role="radiogroup" aria-label="Klang"></div></div>
     <div class="group"><label>Lautstärke</label>
       <div class="vol"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Gesamt</span><input type="range" id="volRange" min="10" max="100" step="5" aria-label="Lautstärke"><b id="volVal"></b></div>
-      <div class="vol" id="subVolRow"><svg aria-hidden="true"><use href="#i-eighths"/></svg><span>Achtel</span><input type="range" id="subVolRange" min="0" max="150" step="5" aria-label="Lautstärke der Achtel"><b id="subVolVal"></b></div>
     </div>
     <div class="group"><label>Visuell</label><div class="segs" id="visSeg" role="radiogroup" aria-label="Visuelles Metronom"></div></div>
     <div class="rows">
       <button class="row" id="optSub" type="button"><svg aria-hidden="true"><use href="#i-eighths"/></svg><span>Achtel</span><i class="sw"></i></button>
+      <div class="vol in-rows" id="subVolRow"><svg aria-hidden="true"><use href="#i-eighths"/></svg><span>Lautstärke</span><input type="range" id="subVolRange" min="0" max="150" step="5" aria-label="Lautstärke der Achtel"><b id="subVolVal"></b></div>
       <button class="row" id="optRL" type="button"><svg aria-hidden="true"><use href="#i-rl"/></svg><span>Rechts-Links (auch Stereo)</span><i class="sw"></i></button>
       <button class="row" id="optAccent" type="button"><svg aria-hidden="true"><use href="#i-accent"/></svg><span>1 betonen</span><i class="sw"></i></button>
     </div>
@@ -1196,16 +1206,27 @@ function env(time, peak, decay, attack = 0.002) {
 }
 let mBus = null;            // metronome master gain: mute turns it to 0, the visuals keep running
 // chain: boost → limiter (so loud clicks don't distort) → mute gain → speaker
+// Each loudness level gets its own boost → limiter → soft clip chain, and the level is applied AFTER it.
+// Otherwise the limiter would squash accent, beat and eighths to the same loudness.
+let outLevel = 1, mChains = {};
 function bus() {
   if (!mBus || mBus.context !== ctx) {
-    const boost = ctx.createGain(); boost.gain.value = 6;
-    const lim = ctx.createDynamicsCompressor();
-    lim.threshold.value = -3; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.06;
-    mBus = ctx.createGain(); mBus.gain.value = M.mute ? 0 : M.vol;
-    boost.connect(lim); lim.connect(mBus); mBus.connect(ctx.destination);
-    mBus.input = boost;
+    mBus = ctx.createGain(); mBus.gain.value = M.mute ? 0 : M.vol; mBus.connect(ctx.destination); mChains = {};
   }
-  return mBus.input;
+  const key = outLevel.toFixed(2);
+  if (!mChains[key]) {
+    const boost = ctx.createGain(); boost.gain.value = 10;
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -14; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.0005; lim.release.value = 0.05;
+    const makeup = ctx.createGain(); makeup.gain.value = 3.2;
+    const clip = ctx.createWaveShaper(), cv = new Float32Array(2048);   // soft clip: louder without harsh distortion
+    for (let i = 0; i < cv.length; i++) { const x = i / (cv.length - 1) * 2 - 1; cv[i] = Math.tanh(1.6 * x) / Math.tanh(1.6); }
+    clip.curve = cv;
+    const level = ctx.createGain(); level.gain.value = Math.min(1, outLevel);
+    boost.connect(lim); lim.connect(makeup); makeup.connect(clip); clip.connect(level); level.connect(mBus);
+    mChains[key] = boost;
+  }
+  return mChains[key];
 }
 function out(node, pan) {
   if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; node.connect(p); p.connect(bus()); }
@@ -1221,18 +1242,23 @@ function hiss(time, peak, decay, ftype, f, q, pan) {
   const g = env(time, peak, decay, 0.001); n.connect(flt); flt.connect(g); out(g, pan); play(n, time, decay + 0.02);
 }
 function clickSound(time, kind, pan) {
-  const lvl = { accent: 1, mid: 0.8, beat: 0.62, sub: 0.62 * M.subVol }[kind];
+  // loudness per kind (after the limiter); the sound itself is synthesised at full level
+  outLevel = Math.max(0.02, { accent: 1, mid: 0.8, beat: 0.62, sub: 0.62 * M.subVol }[kind]);
+  try { clickVoice(time, kind, pan, 1); } finally { outLevel = 1; }
+}
+function clickVoice(time, kind, pan, lvl) {
   switch (M.sound) {
     case 'wood': {     // wood block: a resonant knock
       const f = { accent: 1750, mid: 1450, beat: 1250, sub: 1050 }[kind];
-      hiss(time, 1.6 * lvl, 0.03, 'bandpass', f, 9, pan);
-      toneAt(time, f, 0.35 * lvl, 0.045, 'sine', pan);
+      hiss(time, 1.6 * lvl, 0.04, 'bandpass', f, 9, pan);
+      toneAt(time, f, 0.45 * lvl, 0.07, 'sine', pan);
+      toneAt(time, f * 2.1, 0.18 * lvl, 0.025, 'triangle', pan);
       break;
     }
     case 'soft': {     // round, low and short
       const f = { accent: 1046, mid: 880, beat: 784, sub: 659 }[kind];
-      toneAt(time, f, 0.5 * lvl, 0.08, 'sine', pan);
-      toneAt(time, f * 2, 0.08 * lvl, 0.03, 'sine', pan);
+      toneAt(time, f, 0.5 * lvl, 0.11, 'sine', pan);
+      toneAt(time, f * 2, 0.16 * lvl, 0.04, 'triangle', pan);
       break;
     }
     case 'bell': {     // small bell with a gentle ring
@@ -1243,7 +1269,7 @@ function clickSound(time, kind, pan) {
     }
     case 'beep': {
       const f = { accent: 1760, mid: 1320, beat: 1100, sub: 820 }[kind];
-      toneAt(time, f, 0.55 * lvl, kind === 'sub' ? 0.035 : 0.055, kind === 'accent' ? 'triangle' : 'sine', pan);
+      toneAt(time, f, 0.55 * lvl, kind === 'sub' ? 0.05 : 0.08, kind === 'accent' ? 'square' : 'triangle', pan);
       break;
     }
   }
@@ -1378,6 +1404,8 @@ function syncOpts() {
   $('soundSeg').classList.toggle('off', drums);
   for (const b of $('soundSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.sound ? 'true' : 'false');
   for (const b of $('visSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.visual ? 'true' : 'false');
+  $('visBtn').setAttribute('aria-pressed', M.visual !== 'off' ? 'true' : 'false');
+  $('visBtn').querySelector('span').textContent = M.visual === 'off' ? 'Optik aus' : VISUALS[M.visual];
   for (const b of $('grooves').children) b.setAttribute('aria-checked', b.dataset.g === M.groove ? 'true' : 'false');
   for (const b of $('sigs').children) b.setAttribute('aria-checked', b.textContent === M.sig ? 'true' : 'false');
   const parts = [M.sig];
@@ -1432,6 +1460,11 @@ function renderMute() {
   if (mBus) mBus.gain.setTargetAtTime(M.mute ? 0 : M.vol, mBus.context.currentTime, 0.01);
 }
 $('muteBtn').addEventListener('click', () => { M.mute = !M.mute; renderMute(); saveM(); });
+$('visBtn').addEventListener('click', () => {      // off → Blinken → Rahmen → off
+  M.visual = { off: 'flash', flash: 'frame', frame: 'off' }[M.visual] || 'off';
+  changed(false);
+  if (M.visual !== 'off') pulse({ kind: 'accent', dt: 0.3, rl: 'R' });   // show right away what it looks like
+});
 renderMute(); renderVol();
 function segButtons(box, map, onPick) {
   for (const [v, name] of Object.entries(map)) {
