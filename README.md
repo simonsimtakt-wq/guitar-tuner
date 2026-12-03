@@ -15,13 +15,13 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Kammerton A = 440 Hz oder 432 Hz
 
 ### Metronom
-- Tempo per Drehregler, Tap-Tempo und Plus/Minus; häufige Tempi rasten leicht ein
+- Tempo per Drehregler, Tap-Tempo und Plus/Minus; häufige Song-Tempi rasten ein (fest bei 60, 80, 90, 100, 120, 128, 140, 174, leicht bei weiteren)
 - Taktarten 2/4 bis 12/8, Betonung der 1, Achtel mit eigener Lautstärke, Rechts-Links-Wechsel
 - Klicks: Holz, Weich, Glocke, Digital
 - Begleitung: Rock, Shuffle, Swing, Bossa Nova, Latin, Walzer, Ballade, Ballade 6/8, Pop, Funk, Disco, Reggae
 - Optischer Klick (Rahmen oder Blinken) mit Farbe, Stärke, Rahmenbreite und „nur auf der 1“
 - Lautlos-Taste, Setlisten mit Titel, Tempo und Taktart
-- Fächermenü (farbiger Knopf zwischen Ton und Sichtbar): Takt, Begleitung, Klang, Lautstärke, Sichtbar und Unterteilung direkt per Antippen umschalten, „Mehr…“ öffnet alle Einstellungen
+- Fächermenü (farbiger Knopf zwischen Ton und Sichtbar): Antippen eines Blatts klappt alle Optionen auf (Takt, Begleitung, Klang, Sichtbar, Unterteilung), Lautstärke als Regler, „Mehr…“ öffnet alle Einstellungen
 - Einstellungen lassen sich verschieben und auf- und zuklappen
 - Tablet: Einstellungen dauerhaft eingeblendet, im Querformat zusätzlich die Setliste
 
