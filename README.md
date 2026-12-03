@@ -11,6 +11,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Instrumente: Gitarre, Bass (4 und 5 Saiten, tiefes H), Geige, Saxophon (Sopran, Alt, Tenor, Bariton; B- und Es-Stimmung)
 - Automatische Tonerkennung über das Mikrofon, Zeiger mit Cent-Anzeige und Hinweis („Saite etwas spannen“)
 - Saite oder Ton antippen spielt den Referenzton
+- Oszilloskop: leuchtende Live-Wellenform des Mikrofons mit Nachleuchten, grün wenn gestimmt (auf sehr kleinen Bildschirmen ausgeblendet)
 - Kammerton A = 440 Hz oder 432 Hz
 
 ### Metronom
