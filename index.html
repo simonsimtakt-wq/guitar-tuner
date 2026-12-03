@@ -1227,6 +1227,18 @@ const GROOVES = {
              kick:  'x.....x.x.....x.', rim: 'x..x..x...x.x...', shaker: 'xxxxxxxxxxxxxxxx', bell: 'x.x.x.xxx.x.x.xx' } },
   waltz:   { name: 'Walzer', sig: '3/4', grid: 2, tracks: {
              kick:  'x.....', snare: '..x.x.', hat: 'x.x.x.' } },
+  ballad:  { name: 'Ballade', sig: '4/4', grid: 4, tracks: {
+             kick:  'x.........x.....', rim: '....x.......x...', brush: 'x.x.x.x.x.x.x.x.' } },
+  ballad68:{ name: 'Ballade 6/8', sig: '6/8', grid: 2, tracks: {
+             kick:  'x.........x.', rim: '......x.....', brush: 'x.x.x.x.x.x.' } },
+  pop:     { name: 'Pop', sig: '4/4', grid: 4, tracks: {
+             kick:  'x.....x.x.......', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', shaker: '..x...x...x...x.' } },
+  funk:    { name: 'Funk', sig: '4/4', grid: 4, tracks: {
+             kick:  'x..x......x..x..', snare: '....x..x.x..x...', hat: 'xxxxxxxxxxxxxxxx' } },
+  disco:   { name: 'Disco', sig: '4/4', grid: 4, tracks: {
+             kick:  'x...x...x...x...', snare: '....x.......x...', open: '..x...x...x...x.', hat: 'x...x...x...x...' } },
+  reggae:  { name: 'Reggae', sig: '4/4', grid: 4, tracks: {
+             kick:  '........x.......', rim: '........x.......', hat: 'x.x.x.x.x.x.x.x.' } },
 };
 if (!GROOVES[M.groove]) M.groove = 'click';
 const groove = () => GROOVES[M.groove];
@@ -1348,6 +1360,8 @@ const DRUMS = {
   rim(t) { hiss(t, 1.2, 0.02, 'bandpass', 2200, 8); toneAt(t, 1900, 0.25, 0.025, 'sine'); },
   shaker(t, acc) { hiss(t, acc ? 0.12 : 0.06, 0.045, 'bandpass', 6000, 1.5); },
   bell(t) { toneAt(t, 800, 0.12, 0.18, 'square'); toneAt(t, 540, 0.1, 0.18, 'square'); },
+  brush(t, acc) { hiss(t, acc ? 0.13 : 0.08, 0.14, 'bandpass', 4200, 0.7); },
+  open(t) { hiss(t, 0.16, 0.22, 'highpass', 7000); },
 };
 function schedule() {
   if (!mOn) return;
