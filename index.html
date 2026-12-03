@@ -288,6 +288,10 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .grip:active { cursor: grabbing; }
 .group.dragging { position: relative; z-index: 2; background: var(--card); border-radius: 16px; box-shadow: 0 12px 30px rgba(0,0,0,.18); transform: scale(1.02); transition: transform .12s, box-shadow .12s; }
 .group.dragging .grip { opacity: 1; color: var(--fg); }
+.subrow { padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+.vrow.subrow > span { width: 100%; }
+.subrow .segs button { font-size: 12.5px; }
+.vrow.off { opacity: .4; pointer-events: none; }
 .hint-sm { margin: 2px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
 .hint-sm svg { width: 13px; height: 13px; vertical-align: -2px; }
 .group label { display: block; margin: 0 0 7px 2px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -679,8 +683,8 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
       </div>
     </div>
     <div class="group" data-g="opts"><div class="ghead"><label>Optionen</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div><div class="rows">
-      <button class="row" id="optSub" type="button"><svg aria-hidden="true"><use href="#i-eighths"/></svg><span>Achtel</span><i class="sw"></i></button>
-      <div class="vol in-rows" id="subVolRow"><svg aria-hidden="true"><use href="#i-eighths"/></svg><span>Lautstärke</span><input type="range" id="subVolRange" min="0" max="150" step="5" aria-label="Lautstärke der Achtel"><b id="subVolVal"></b></div>
+      <div class="vrow subrow" id="optSub"><span>Unterteilung</span><div class="segs" id="subSeg" role="radiogroup" aria-label="Unterteilung"></div></div>
+      <div class="vol in-rows" id="subVolRow"><svg aria-hidden="true"><use href="#i-eighths"/></svg><span>Lautstärke</span><input type="range" id="subVolRange" min="0" max="150" step="5" aria-label="Lautstärke der Unterteilung"><b id="subVolVal"></b></div>
       <button class="row" id="optRL" type="button"><svg aria-hidden="true"><use href="#i-rl"/></svg><span>Rechts-Links (auch Stereo)</span><i class="sw"></i></button>
       <button class="row" id="optAccent" type="button"><svg aria-hidden="true"><use href="#i-accent"/></svg><span>1 betonen</span><i class="sw"></i></button>
     </div></div>
@@ -1720,7 +1724,13 @@ if (!GROOVES[M.groove]) M.groove = 'click';
 const groove = () => GROOVES[M.groove];
 const saveM = () => { try { localStorage.setItem('metro.state', JSON.stringify(M)); } catch (e) {} };
 const sigInfo = () => SIGS.find((x) => x[0] === M.sig) || SIGS[2];
-const perBeat = () => (groove().grid || (M.sub ? 2 : 1));
+// subdivision: off, e8 eighths, t3 triplets, s16 sixteenths, 'dot' dotted quarters (every third eighth, running across bars)
+const SUBS = { off: 'Aus', e8: 'Achtel', t3: 'Triolen', s16: '16tel', dot: 'Punktiert' };
+const SUB_NAME = { off: 'Viertel', e8: 'Achtel', t3: 'Triolen', s16: 'Sechzehntel', dot: 'punktierte Viertel' };
+const SUB_PB = { e8: 2, t3: 3, s16: 4, dot: 2 };
+const normSub = (v) => v === true ? 'e8' : (typeof v === 'string' && v in SUB_PB ? v : 'off');
+M.sub = normSub(M.sub);
+const perBeat = () => (groove().grid || SUB_PB[M.sub] || 1);
 // secondary accents: compound meters in groups of 3, 5/4 as 3+2, 7/8 as 2+2+3
 function secondary(b) {
   const [, n, d] = sigInfo();
@@ -1818,8 +1828,12 @@ function schedule() {
       if (!off) mQueue.push({ t: nextT, step: beat, kind, rl: beat % 2 ? 'L' : 'R', dt: dt * G.grid });
     } else {
       const rl = clickN % 2 ? 'L' : 'R';
-      if (M.sound !== 'off') clickSound(nextT, kind, M.rl ? (rl === 'R' ? 0.85 : -0.85) : 0);
-      mQueue.push({ t: nextT, step: mStep, kind, rl, dt });
+      // dotted quarters: only every third eighth sounds between the beats
+      const silent = off && M.sub === 'dot' && clickN % 3 !== 0;
+      if (!silent) {
+        if (M.sound !== 'off') clickSound(nextT, kind, M.rl ? (rl === 'R' ? 0.85 : -0.85) : 0);
+        mQueue.push({ t: nextT, step: mStep, kind, rl, dt });
+      }
     }
     nextT += dt; mStep++; clickN++;
   }
@@ -1922,7 +1936,7 @@ function setBpm(v, save = true) {
 const VISUALS = { off: 'Aus', frame: 'Rahmen', flash: 'Blinken' };
 function syncOpts() {
   const drums = !!groove().tracks;
-  $('optSub').setAttribute('aria-pressed', M.sub ? 'true' : 'false');
+  for (const b of $('subSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.sub ? 'true' : 'false');
   $('optRL').setAttribute('aria-pressed', M.rl ? 'true' : 'false');
   $('optAccent').setAttribute('aria-pressed', M.accent ? 'true' : 'false');
   $('optVisOne').setAttribute('aria-pressed', M.visOne ? 'true' : 'false');
@@ -1930,7 +1944,7 @@ function syncOpts() {
     for (const b of $(id).children) b.setAttribute('aria-checked', b.dataset.v === val ? 'true' : 'false');
   $('visOpts').classList.toggle('off', M.visual === 'off');
   $('frameRow').classList.toggle('off', M.visual !== 'frame');
-  $('optSub').disabled = drums;
+  $('optSub').classList.toggle('off', drums);
   $('soundSeg').classList.toggle('off', drums);
   for (const b of $('soundSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.sound ? 'true' : 'false');
   for (const b of $('visSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.visual ? 'true' : 'false');
@@ -1940,7 +1954,7 @@ function syncOpts() {
   for (const b of $('sigs').children) b.setAttribute('aria-checked', b.textContent === M.sig ? 'true' : 'false');
   const parts = [M.sig];
   if (drums) parts.push(groove().name);
-  else parts.push(M.sub ? 'Achtel' : 'Viertel', SOUNDS[M.sound]);
+  else parts.push(SUB_NAME[M.sub], SOUNDS[M.sound]);
   if (M.rl) parts.push('R/L');
   if (M.visual !== 'off') parts.push(VISUALS[M.visual]);
   $('cfgText').textContent = parts.join(' · ');
@@ -1971,13 +1985,13 @@ function changed(rebuild) {
     $('grooves').appendChild(b);
   }
 })();
-$('optSub').addEventListener('click', () => { M.sub = !M.sub; changed(true); });
+segButtons($('subSeg'), SUBS, (v) => { M.sub = v; changed(true); });
 $('optRL').addEventListener('click', () => { M.rl = !M.rl; changed(true); });
 $('optAccent').addEventListener('click', () => { M.accent = !M.accent; changed(true); });
 function renderVol() {
   $('volRange').value = Math.round(M.vol * 100); $('volVal').textContent = Math.round(M.vol * 100) + ' %';
   $('subVolRange').value = Math.round(M.subVol * 100); $('subVolVal').textContent = Math.round(M.subVol * 100) + ' %';
-  $('subVolRow').classList.toggle('off', !M.sub || !!groove().tracks);
+  $('subVolRow').classList.toggle('off', M.sub === 'off' || !!groove().tracks);
 }
 $('volRange').addEventListener('input', (e) => { M.vol = e.target.value / 100; renderVol(); renderMute(); saveM(); });
 $('subVolRange').addEventListener('input', (e) => { M.subVol = e.target.value / 100; renderVol(); saveM(); });
@@ -2240,13 +2254,13 @@ let SL = { lists: [{ id: 'l1', name: 'Meine Setliste', items: [] }], cur: 'l1', 
 try { const x = JSON.parse(localStorage.getItem('metro.lists')); if (x && x.lists && x.lists.length) SL = x; } catch (e) {}
 const saveSL = () => { try { localStorage.setItem('metro.lists', JSON.stringify(SL)); } catch (e) {} };
 const curList = () => SL.lists.find((l) => l.id === SL.cur) || SL.lists[0];
-const meta = (it) => `${it.bpm} BPM · ${it.sig}` + (GROOVES[it.groove] && it.groove !== 'click' ? ` · ${GROOVES[it.groove].name}` : it.sub ? ' · Achtel' : '');
+const meta = (it) => `${it.bpm} BPM · ${it.sig}` + (GROOVES[it.groove] && it.groove !== 'click' ? ` · ${GROOVES[it.groove].name}` : normSub(it.sub) !== 'off' ? ` · ${SUB_NAME[normSub(it.sub)]}` : '');
 
 function applyItem(i) {
   const it = curList().items[i];
   if (!it) return;
   SL.idx = i; saveSL();
-  M.sig = it.sig; M.sub = !!it.sub; M.groove = GROOVES[it.groove] ? it.groove : 'click'; setBpm(it.bpm);
+  M.sig = it.sig; M.sub = normSub(it.sub); M.groove = GROOVES[it.groove] ? it.groove : 'click'; setBpm(it.bpm);
   changed(true); renderSet();
 }
 function renderSet() {
