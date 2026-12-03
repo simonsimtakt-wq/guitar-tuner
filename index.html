@@ -407,13 +407,13 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
   .scale { max-width: 600px; height: 200px; margin-top: 28px; } .ticks { height: 130px; } .ticks i { width: 4px; } .pin { height: 170px; width: 5px; }
   .sub button { font-size: 15px; padding: 8px 16px; }
   .sheet { max-width: 560px; }
-  #viewMetro.wide { position: absolute; inset: 0; height: auto; margin: 0 auto; width: 100%; max-width: 1180px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 40%, 380px); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 24px; align-items: stretch; padding: 16px 28px 24px; }
+  #viewMetro.wide { position: absolute; inset: 0; height: auto; margin: 0 auto; width: 100%; max-width: 1180px; display: grid; --cfgW: 380px; grid-template-columns: minmax(0, 1fr) var(--cfgW); transition: grid-template-columns .38s cubic-bezier(.2,.8,.2,1); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 24px; align-items: stretch; padding: 16px 28px 24px; }
   #viewMetro.wide[hidden] { display: none; }
   #viewMetro.wide > :not(.dock) { grid-column: 1; }
   #viewMetro.wide .setbar { justify-self: center; max-width: 520px; }
   #viewMetro.wide .beats, #viewMetro.wide .quick, #viewMetro.wide .transport { justify-self: center; width: 100%; max-width: 560px; }
   #viewMetro.wide .summary { display: none; }
-  #viewMetro.wide .dock-cfg { grid-column: 2; grid-row: 1 / -1; min-height: 0; overflow-y: auto; border-radius: 22px; }
+  #viewMetro.wide .dock-cfg { grid-column: 2; grid-row: 1 / -1; min-height: 0; overflow: visible; border-radius: 22px; }
   #viewMetro.wide .dialwrap { container-type: size; min-height: 0; } #viewMetro.wide .dial { height: min(100cqh, 92cqw, 520px); width: auto; max-width: none; }
   #viewMetro.wide .dial .nudge { width: 60px; height: 60px; font-size: 28px; }
   #viewMetro.wide .beats { min-height: 52px; } #viewMetro.wide .beat { max-width: 80px; }
@@ -421,7 +421,8 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
   #viewMetro.wide .pillbtn { height: 72px; font-size: 19px; } #viewMetro.wide .play { height: 80px; font-size: 22px; }
   #viewMetro.wide .one-ring { width: 60px; height: 60px; } #viewMetro.wide .one-btn b { font-size: 30px; }
   #viewMetro.wide .tempo-name { font-size: 16px; } #viewMetro.wide .bpm-sub { font-size: 15px; }
-  #viewMetro.land { grid-template-columns: 320px minmax(0, 1fr) 380px; }
+  #viewMetro.land { grid-template-columns: 320px minmax(0, 1fr) var(--cfgW); }
+  #viewMetro.dragging { transition: none; }
   #viewMetro.land > :not(.dock) { grid-column: 2; }
   #viewMetro.land .dock-cfg { grid-column: 3; }
   #viewMetro.land .dock-list { grid-column: 1; grid-row: 1 / -1; min-height: 0; overflow-y: auto; border-radius: 22px; }
@@ -472,6 +473,41 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
   #viewChords .ch-pick { grid-column: 2; grid-row: 1 / -1; align-self: center; }
   .ch-roots { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* settings dock: resizable by its grip, the content follows the width */
+.dock-cfg { position: relative; container: dock / inline-size; }
+.dock-cfg .sheet { overflow-y: auto; transition: opacity .2s; }
+.dock-grip { position: absolute; left: -19px; top: 50%; transform: translateY(-50%); width: 18px; height: 110px; display: grid; place-items: center; cursor: col-resize; touch-action: none; z-index: 3; border-radius: 9px; }
+.dock-grip i { width: 5px; height: 46px; border-radius: 3px; background: var(--tick); transition: background .2s, height .2s; }
+.dock-grip:hover i, .dock-grip.drag i, .dock-grip:focus-visible i { background: var(--fg); height: 70px; }
+.dock-rail { display: none; }
+#viewMetro.rail .dock-cfg .sheet { display: none; }
+#viewMetro.rail .dock-rail { display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; padding: 14px 0; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); overflow-y: auto; animation: fadein .25s; }
+.dock-rail button { width: 54px; min-height: 54px; border-radius: 16px; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 600; color: var(--muted); transition: transform .12s, background .2s; }
+.dock-rail button:active { transform: scale(.94); }
+.dock-rail button svg { width: 22px; height: 22px; color: var(--fg); }
+.dock-rail button b { font-size: 16px; font-weight: 800; color: var(--fg); }
+.dock-rail .rail-open { margin-top: auto; background: var(--fg); color: var(--bg); }
+.dock-rail .rail-open svg { color: var(--bg); transform: rotate(180deg); }
+@container dock (max-width: 330px) {
+  .vrow > span { width: 50px; font-size: 12px; }
+  .segs button { font-size: 12px; padding: 8px 1px; }
+  .chips#grooves { grid-template-columns: 1fr; }
+  .sheet-title b { font-size: 18px; }
+}
+@container dock (min-width: 560px) {
+  .cfg-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 22px; align-items: start; }
+  .chips#grooves { grid-template-columns: 1fr; }
+}
+@container dock (min-width: 820px) {
+  .cfg-groups { grid-template-columns: 1fr 1fr 1fr; }
+}
+/* phone: grab the settings sheet and pull it up, down or away */
+.grabber { flex: none; width: 42px; height: 5px; margin: -6px auto 0; border-radius: 3px; background: var(--tick); }
+.dock .grabber { display: none; }
+#cfg .sheet-title, #cfg .grabber { touch-action: none; cursor: grab; }
+#cfg .sheet.pulling { transition: none; }
+#cfg .sheet { transition: transform .3s cubic-bezier(.2,.8,.2,1), height .3s cubic-bezier(.2,.8,.2,1); }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
@@ -683,6 +719,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 
 <div id="cfg" class="sheet-bg" hidden>
   <div class="sheet" role="dialog" aria-label="Metronom-Einstellungen">
+    <div class="grabber" id="cfgGrabber" aria-hidden="true"></div>
     <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="cfgClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="cfg-groups" id="cfgGroups">
     <div class="group" data-g="sig"><div class="ghead"><label>Taktart</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div><div class="chips" id="sigs" role="radiogroup" aria-label="Taktart"></div></div>
@@ -1117,19 +1154,14 @@ const DRUM_SRC = {
     for (let i = 0; i < n; i++) { const t = i / sr; m[i] *= Math.exp(-t / dec); }
     return SYN.fade(SYN.norm(m), sr);
   },
-  ride(sr) {   // many inharmonic partials with their own decay, plus the stick
-    const n = Math.floor(sr * 1.8), x = new Float32Array(n);
-    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let k = 0; k < 70; k++) {
-      const f = 380 * Math.pow(28, rnd()), a = (0.4 + rnd()) / Math.sqrt(f / 380), d = 0.25 + 1.1 * rnd() * Math.pow(500 / f, 0.35), w = 2 * Math.PI * f / sr, ph = rnd() * 6.28;
-      for (let i = 0; i < n; i++) x[i] += a * Math.sin(w * i + ph) * Math.exp(-i / sr / d);
-    }
-    const ping = SYN.biquad(SYN.noise(Math.floor(sr * 0.02)), sr, 'bp', 5200, 1.2);
-    let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v));
-    for (let i = 0; i < ping.length; i++) x[i] = x[i] / pk + ping[i] * 1.6 * Math.exp(-i / sr / 0.003);
-    SYN.biquad(x, sr, 'hp', 350);
-    for (let i = 0; i < n; i++) x[i] *= Math.min(1, i / sr / 0.0008);
-    return SYN.fade(SYN.norm(x), sr, 80);
+  ride(sr) {   // stick "ping" (a few bright partials) over a short, airy wash
+    const n = Math.floor(sr * 0.9), x = new Float32Array(n);
+    const P = [[2920, 1, 0.11], [3480, 0.8, 0.09], [4130, 0.7, 0.08], [5270, 0.55, 0.06], [5980, 0.4, 0.05], [6810, 0.3, 0.04], [610, 0.12, 0.18], [920, 0.1, 0.14]];
+    for (const [f, a, d] of P) { const w = 2 * Math.PI * f / sr, ph = f % 6.28; for (let i = 0; i < n; i++) x[i] += a * Math.sin(w * i + ph) * Math.exp(-i / sr / d); }
+    let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v)); for (let i = 0; i < n; i++) x[i] /= pk;
+    const wash = SYN.biquad(SYN.biquad(SYN.noise(n), sr, 'hp', 4500), sr, 'lp', 12000);
+    for (let i = 0; i < n; i++) { const t = i / sr; x[i] = x[i] * 0.8 + wash[i] * (0.55 * Math.exp(-t / 0.3) + 0.35 * Math.exp(-t / 0.02)); x[i] *= Math.min(1, t / 0.0006); }
+    return SYN.fade(SYN.norm(x), sr, 60);
   },
   swish(sr) {   // brush sweep: slow swell of filtered noise
     const n = Math.floor(sr * 0.5), x = SYN.biquad(SYN.biquad(SYN.noise(n), sr, 'bp', 3200, 0.6), sr, 'lp', 6500);
@@ -1159,7 +1191,7 @@ const DRUM_SRC = {
     return SYN.fade(SYN.norm(x), sr);
   },
 };
-const DRUM_MIX = { kick: 1, snare: 0.8, rim: 0.55, hat: 0.32, pedal: 0.3, open: 0.3, ride: 0.42, shaker: 0.22, brush: 0.4, swish: 0.22, skank: 0.45, bell: 0.35 };
+const DRUM_MIX = { kick: 1, snare: 0.8, rim: 0.55, hat: 0.32, pedal: 0.3, open: 0.3, ride: 0.34, shaker: 0.22, brush: 0.4, swish: 0.22, skank: 0.45, bell: 0.35 };
 const drumBufs = {};
 function drumBuf(k) {
   if (!drumBufs[k] || drumBufs[k].sampleRate !== ctx.sampleRate) drumBufs[k] = SYN.buffer(DRUM_SRC[k](ctx.sampleRate));
@@ -1733,7 +1765,7 @@ const GROOVES = {
   shuffle: { name: 'Shuffle', sig: '4/4', grid: 3, tracks: {
              kick:  'x.....x.....', snare: '...x.....x..', hat: 'x.xx.xx.xx.x' } },
   swing:   { name: 'Swing', sig: '4/4', grid: 3, tracks: {
-             ride:  'x..X.ox..X.o', pedal: '...x.....x..', kick: 'g..g..g..g..', snare: '.........g..' } },
+             ride:  'x..X.ox..X.o', pedal: '...x.....x..' } },
   bossa:   { name: 'Bossa Nova', sig: '4/4', grid: 4, tracks: {
              kick:  'x..xx..xx..xx..x', rim: 'x..x..x...x..x..', hat: 'x.x.x.x.x.x.x.x.' } },
   latin:   { name: 'Latin', sig: '4/4', grid: 4, tracks: {
@@ -1996,6 +2028,7 @@ function syncOpts() {
   if (M.rl) parts.push('R/L');
   if (M.visual !== 'off') parts.push(VISUALS[M.visual]);
   $('cfgText').textContent = parts.join(' · ');
+  if ($('railSig')) $('railSig').textContent = M.sig;
   renderVol();
 }
 function changed(rebuild) {
@@ -2453,10 +2486,111 @@ function layoutMetro() {
   listDocked = land;
   if (land) { $('dockList').appendChild(listSheet); $('sheet').hidden = true; renderSheet(); } else $('sheet').appendChild(listSheet);
   $('dockList').hidden = !land;
+  try { applyDock(); } catch (e) {}
   try { placeDial(); } catch (e) {}
 }
 mqWide.addEventListener('change', layoutMetro); mqLand.addEventListener('change', layoutMetro);
 layoutMetro();
+// ---- settings dock on tablets: drag its grip to resize; very narrow becomes an icon rail ----
+const DOCK = { w: 380, rail: false };
+try { Object.assign(DOCK, JSON.parse(localStorage.getItem('metro.dock') || '{}')); } catch (e) {}
+const RAIL_W = 78, DOCK_MIN = 270;
+function dockMax() {
+  const v = $('viewMetro'), land = v.classList.contains('land');
+  const W = v.clientWidth || Math.min(innerWidth, 1180);
+  return Math.max(DOCK_MIN, W - 56 - 24 - (land ? 344 : 0) - 380);   // keep the dial column usable
+}
+function applyDock() {
+  const v = $('viewMetro');
+  const w = DOCK.rail ? RAIL_W : Math.min(Math.max(DOCK.w, DOCK_MIN), dockMax());
+  v.style.setProperty('--cfgW', w + 'px'); v.classList.toggle('rail', DOCK.rail);
+}
+const saveDock = () => { try { localStorage.setItem('metro.dock', JSON.stringify(DOCK)); } catch (e) {} };
+(function buildDockTools() {
+  const dock = $('dockCfg');
+  const grip = document.createElement('div');
+  grip.className = 'dock-grip'; grip.tabIndex = 0; grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
+  grip.setAttribute('aria-label', 'Einstellungen breiter oder schmaler ziehen'); grip.innerHTML = '<i></i>';
+  dock.appendChild(grip);
+  const rail = document.createElement('nav');
+  rail.className = 'dock-rail'; rail.setAttribute('aria-label', 'Einstellungen');
+  const items = [['sig', '<b id="railSig">4/4</b>', 'Takt'], ['groove', '<svg aria-hidden="true"><use href="#i-drum"/></svg>', 'Groove'], ['sound', '<svg aria-hidden="true"><use href="#i-metro"/></svg>', 'Klang'],
+    ['vol', '<svg aria-hidden="true"><use href="#i-sound"/></svg>', 'Lauter'], ['vis', '<svg aria-hidden="true"><use href="#i-eye"/></svg>', 'Sichtbar'], ['opts', '<svg aria-hidden="true"><use href="#i-eighths"/></svg>', 'Rhythmus']];
+  rail.innerHTML = items.map(([g, ic, t]) => `<button type="button" data-g="${g}" aria-label="${t}">${ic}<span>${t}</span></button>`).join('') +
+    '<button type="button" class="rail-open" aria-label="Einstellungen ausklappen"><svg aria-hidden="true"><use href="#i-next"/></svg></button>';
+  dock.appendChild(rail);
+  rail.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    DOCK.rail = false; if (DOCK.w < DOCK_MIN + 40) DOCK.w = 380; applyDock(); saveDock();
+    const g = b.dataset.g && document.querySelector(`#cfgGroups [data-g="${b.dataset.g}"]`);
+    if (g) setTimeout(() => {
+      if (g.classList.contains('closed')) g.querySelector('.gtoggle').click();
+      g.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }, 380);
+  });
+  let x0 = 0, w0 = 0, wNow = 0, moved = false;
+  grip.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); grip.classList.add('drag'); $('viewMetro').classList.add('dragging');
+    x0 = e.clientX; w0 = DOCK.rail ? RAIL_W : parseFloat(getComputedStyle($('viewMetro')).getPropertyValue('--cfgW')) || DOCK.w; wNow = w0; moved = false;
+    const move = (ev) => {
+      moved = moved || Math.abs(ev.clientX - x0) > 3;
+      wNow = Math.max(RAIL_W - 10, Math.min(dockMax(), w0 + (x0 - ev.clientX)));
+      $('viewMetro').style.setProperty('--cfgW', wNow + 'px');
+      $('viewMetro').classList.toggle('rail', wNow < 190);
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      grip.classList.remove('drag'); $('viewMetro').classList.remove('dragging');
+      if (!moved) { DOCK.rail = !DOCK.rail; if (!DOCK.rail && DOCK.w < DOCK_MIN) DOCK.w = 380; }   // a tap folds in or out
+      else if (wNow < 190) DOCK.rail = true;
+      else { DOCK.rail = false; DOCK.w = Math.max(DOCK_MIN, wNow); }
+      applyDock(); saveDock();
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  });
+  grip.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    if (DOCK.rail) { if (e.key === 'ArrowLeft') DOCK.rail = false; }
+    else { DOCK.w += e.key === 'ArrowLeft' ? 30 : -30; if (DOCK.w < DOCK_MIN) DOCK.rail = true; DOCK.w = Math.max(DOCK_MIN, Math.min(dockMax(), DOCK.w)); }
+    applyDock(); saveDock();
+  });
+  addEventListener('resize', applyDock);
+  applyDock();
+})();
+// ---- phone: the settings sheet can be pulled higher, lower, or down to close ----
+(function pullSheet() {
+  const sheet = document.querySelector('[aria-label="Metronom-Einstellungen"].sheet');
+  try { const h = parseFloat(localStorage.getItem('metro.sheetH')); if (h > 0.3 && h <= 0.95) sheet.style.height = (h * 100) + '%'; } catch (e) {}
+  sheet.addEventListener('pointerdown', (e) => {
+    if (sheet.closest('.dock')) return;
+    if (!e.target.closest('.grabber, .sheet-title') || e.target.closest('button')) return;
+    e.preventDefault();
+    const y0 = e.clientY, h0 = sheet.getBoundingClientRect().height, H = $('cfg').getBoundingClientRect().height;
+    let dy = 0; sheet.classList.add('pulling');
+    const move = (ev) => {
+      dy = ev.clientY - y0;
+      const h = Math.min(H * 0.95, h0 - dy);
+      if (h >= h0 * 0.999 || dy < 0) { sheet.style.height = h + 'px'; sheet.style.maxHeight = '95%'; sheet.style.transform = ''; }
+      else sheet.style.transform = `translateY(${dy}px)`;
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      sheet.classList.remove('pulling');
+      if (dy > 110) {   // pulled down: close
+        sheet.style.transform = 'translateY(100%)';
+        setTimeout(() => { $('cfg').hidden = true; sheet.style.transform = ''; }, 260);
+        return;
+      }
+      sheet.style.transform = '';
+      const frac = sheet.getBoundingClientRect().height / H;
+      sheet.style.height = (frac * 100) + '%';
+      try { localStorage.setItem('metro.sheetH', frac.toFixed(3)); } catch (e) {}
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  });
+})();
+
 function closeSheet() { $('sheet').hidden = true; }
 $('setOpen').addEventListener('click', openSheet);
 $('sheetClose').addEventListener('click', closeSheet);
