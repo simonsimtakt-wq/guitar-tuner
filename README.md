@@ -34,6 +34,8 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Das Griffbild ist spielbar: eine Saite antippen spielt sie einzeln, über die Saiten wischen schlägt an
 - Akkord anschlagen, Töne einzeln anhören oder mit dem gewählten Schlagmuster spielen („Muster“)
 - Merkliste ganz oben als Schnellauswahl; mit den Pfeilen neben dem Namen oder Wischen über den Namen springt man zwischen den gemerkten Griffen
+- Lieder: für jedes Lied eine eigene Griff-Liste (anlegen, umbenennen, löschen mit Rückgängig), Auswahl über den Knopf links in der Merkleiste
+- „Passt als Nächstes“: Vorschläge für den nächsten Akkord nach Stufentheorie. Die Tonart wird aus den Griffen des Lieds geschätzt (Dur und Moll), die Vorschläge stehen nach Häufigkeit sortiert mit ihrer Stufe (z. B. V, IV, vi, ii) da
 
 ### Schlagmuster (Bereich „Anschlag“)
 - 17 bewährte Schlagmuster in vier Stufen: Einstieg (Viertel, Bass und Akkord, Achtel, Walzer), Grundlagen (Westernschlag, Lagerfeuerschlag, Pop-Rock, 3/4, 6/8), Akzente und Dämpfer (Dämpfer auf 2 und 4, Offbeat, Shuffle, 6/8 Ballade), Sechzehntel (Galopp, umgekehrter Galopp, Sechzehntel-Pop, Funk)

@@ -560,7 +560,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .ch-keep:active { transform: scale(.94); }
 .ch-pickbar { width: 100%; display: flex; align-items: center; gap: 8px; }
 .ch-clear[hidden] { display: none; }
-.ch-picks:empty::before { content: "Griffe für deinen Song merken"; align-self: center; font-size: 13px; color: var(--muted); padding-left: 2px; }
+.ch-picks:empty::before { content: "Noch keine Griffe gemerkt"; align-self: center; font-size: 13px; color: var(--muted); padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ch-picks { flex: 1; display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
 .ch-picks::-webkit-scrollbar { display: none; }
 .ch-picks button { flex: none; display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 13px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); font-size: 16px; font-weight: 800; color: var(--fg); animation: pickIn .35s cubic-bezier(.3,1.5,.5,1); transition: background .2s, color .2s, transform .12s; }
@@ -824,6 +824,36 @@ button.st-cell:active { transform: scale(.94); }
   .tabs button { font-size: 10.5px; padding-left: 1px; padding-right: 1px; }
   .tabs #themeOpen { flex: 0 0 42px; font-size: 0; gap: 0; justify-content: center; }
 }
+/* chords: songs (named pick lists) and suggestions for the next chord */
+.ch-song { flex: none; max-width: 112px; display: flex; align-items: center; gap: 5px; padding: 7px 10px 7px 9px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-size: 13px; font-weight: 700; color: var(--fg); transition: transform .12s; }
+.ch-song svg { width: 15px; height: 15px; flex: none; color: var(--muted); }
+.ch-song span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ch-song:active { transform: scale(.95); }
+.ch-next { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.ch-next[hidden] { display: none; }
+.ch-next-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.ch-next-h b { font-size: 12.5px; letter-spacing: 0; text-transform: none; color: var(--fg); }
+.ch-sugs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.ch-sugs button { position: relative; min-width: 0; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); transition: transform .12s, box-shadow .2s; }
+.ch-sugs button b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 20px; font-weight: 800; letter-spacing: -.01em; line-height: 1.05; }
+.ch-sugs button small { font-size: 11.5px; font-weight: 700; color: var(--muted); font-family: Georgia, "Times New Roman", serif; }
+.ch-sugs button.top { box-shadow: 0 0 0 1.5px var(--fg), var(--shadow); }
+.ch-sugs button:active { transform: scale(.95); }
+.ch-sugs button i { position: absolute; left: 50%; bottom: 5px; width: var(--p, 0); max-width: 70%; height: 3px; border-radius: 2px; background: var(--tick); transform: translateX(-50%); }
+.ch-sugs button { padding-bottom: 4px; }
+@media (max-height: 700px) { .ch-sugs button { height: 48px; } .ch-sugs button b { font-size: 18px; } }
+/* short phones: chord types in one scrolling row, the diagram keeps a usable size, the view scrolls if needed */
+#viewChords { overflow-y: auto; scrollbar-width: none; }
+#viewChords > * { flex-shrink: 0; }
+#viewChords > .ch-stage { flex-shrink: 1; min-height: 150px; }
+@media (max-height: 760px) and (max-width: 759px) {
+  .chips.ch-types { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding: 2px 2px 4px; }
+  .ch-sugs button { height: 46px; }
+}
+@media (max-height: 600px) { .ch-next-h { display: none; } }
+@media (min-width: 760px) and (min-height: 600px) { .ch-sugs button { height: 70px; } .ch-sugs button b { font-size: 26px; } .ch-sugs button small { font-size: 13px; } }
+.songs .item .mini svg { width: 18px; height: 18px; }
+.songs .item input { flex: 1; min-width: 0; height: 40px; margin: 4px 0 4px 8px; border-radius: 10px; border: 1px solid var(--soft); background: var(--bg); color: var(--fg); padding: 0 10px; font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text; }
 </style>
 </head>
 <body>
@@ -1036,6 +1066,7 @@ button.st-cell:active { transform: scale(.94); }
 </section>
 <section class="app" id="viewChords" hidden aria-label="Grifftabelle">
   <div class="ch-pickbar">
+    <button class="ch-song" id="chSong" type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-list"/></svg><span id="chSongName">Mein Lied</span></button>
     <button class="ch-keep" id="chKeep" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Merken</span></button>
     <div class="ch-picks" id="chPicks" aria-label="Gemerkte Griffe"></div>
     <button class="ch-clear" id="chPickClear" type="button" hidden>Verwerfen</button>
@@ -1058,6 +1089,7 @@ button.st-cell:active { transform: scale(.94); }
     <button class="pillbtn ch-play" id="chPattern" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Muster</span></button>
   </div>
   <div class="ch-pick">
+    <div class="ch-next" id="chNext2"><div class="ch-next-h"><span>Passt als Nächstes</span><b id="chKey"></b></div><div class="ch-sugs" id="chSugs" aria-label="Vorschläge für den nächsten Akkord"></div></div>
     <div class="ch-roots" id="chRoots" role="radiogroup" aria-label="Grundton"></div>
     <div class="chips ch-types" id="chTypes" role="radiogroup" aria-label="Akkordart"></div>
   </div>
@@ -1076,6 +1108,17 @@ button.st-cell:active { transform: scale(.94); }
   </div>
 </div>
 
+<div class="sheet-bg" id="chSongSheet" hidden>
+  <div class="sheet songs" role="dialog" aria-label="Lieder">
+    <div class="sheet-title"><b>Lieder</b><button class="icon-btn" id="chSongClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <p class="hint-sm" style="text-align:left">Für jedes Lied eine eigene Griff-Liste. Gemerkte Griffe landen im gewählten Lied.</p>
+    <div class="items" id="chSongList"></div>
+    <form class="add" id="chSongAdd">
+      <input id="chSongNew" type="text" placeholder="Neues Lied, z. B. Songtitel" autocomplete="off" maxlength="40">
+      <button type="submit">Anlegen</button>
+    </form>
+  </div>
+</div>
 <div class="sheet-bg" id="stPatSheet" hidden>
   <div class="sheet" role="dialog" aria-label="Schlagmuster">
     <div class="sheet-title"><b>Schlagmuster</b><button class="icon-btn" id="stPatClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -2591,12 +2634,12 @@ CH_ROOTS.forEach((names, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = i;
   b.innerHTML = names[0] + (names[1] ? `<small>/${names[1]}</small>` : '');
   b.setAttribute('aria-label', names.join(' oder '));
-  b.addEventListener('click', () => { CH.root = i; CH.v = 0; chRender(true); });
+  b.addEventListener('click', () => { CH.root = i; CH.v = 0; chTrail = []; chRender(true); });
   $('chRoots').appendChild(b);
 });
 for (const [key, , label] of CH_TYPES) {
   const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = key; b.textContent = label;
-  b.addEventListener('click', () => { CH.type = key; CH.v = 0; chRender(true); });
+  b.addEventListener('click', () => { CH.type = key; CH.v = 0; chTrail = []; chRender(true); });
   $('chTypes').appendChild(b);
 }
 const chStep = (d) => { const v = Math.max(0, Math.min(chList.length - 1, CH.v + d)); if (v !== CH.v) { CH.v = v; chRender(true); } };
@@ -2695,13 +2738,29 @@ $('chHopR').addEventListener('click', () => chHop(1));
 $('chStrum').addEventListener('click', () => chPlay(0.032));
 $('chArp').addEventListener('click', () => chPlay(0.32));
 // picked chords ("Merken"): kept per device until discarded
-let chPicks = [];
-try { chPicks = JSON.parse(localStorage.getItem('chords.pick') || '[]'); } catch (e) {}
+// songs: every song keeps its own list of picked chords (like the setlists in the metronome)
+const chValid = (c) => c && Number.isInteger(c.root) && c.root >= 0 && c.root < 12 && CH_TYPES.some((t) => t[0] === c.type);
+let SONGS = { songs: [{ id: 's1', name: 'Mein Lied', items: [] }], cur: 's1' };
+try {
+  const sv = JSON.parse(localStorage.getItem('chords.songs') || 'null');
+  if (sv && Array.isArray(sv.songs) && sv.songs.length) {
+    SONGS = { songs: sv.songs.filter((x) => x && typeof x.id === 'string').map((x) => ({ id: x.id, name: String(x.name || 'Lied').slice(0, 40), items: Array.isArray(x.items) ? x.items.filter(chValid) : [] })), cur: sv.cur };
+    if (!SONGS.songs.length) SONGS.songs = [{ id: 's1', name: 'Mein Lied', items: [] }];
+  } else {
+    const old = JSON.parse(localStorage.getItem('chords.pick') || '[]');   // before songs: one list
+    if (Array.isArray(old)) SONGS.songs[0].items = old.filter(chValid);
+  }
+} catch (e) {}
+const curSong = () => SONGS.songs.find((x) => x.id === SONGS.cur) || SONGS.songs[0];
+SONGS.cur = curSong().id;
+let chPicks = curSong().items;
 const chKey = (c) => `${c.root}|${c.type}`;
-const savePicks = () => { try { localStorage.setItem('chords.pick', JSON.stringify(chPicks)); } catch (e) {} };
+const savePicks = () => { curSong().items = chPicks; try { localStorage.setItem('chords.songs', JSON.stringify(SONGS)); } catch (e) {} };
 function chNameOf(c) { const t = CH_TYPES.find((x) => x[0] === c.type); return CH_NOTE[c.root] + (t ? t[1] : ''); }
 function renderPicks(added) {
   const box = $('chPicks');
+  $('chSongName').textContent = curSong().name;
+  renderNext();
   const inPicks = chPicks.find((c) => chKey(c) === chKey(CH));
   if (inPicks && (inPicks.v || 0) !== CH.v) { inPicks.v = CH.v; savePicks(); }
   $('chHopL').hidden = $('chHopR').hidden = !chPicks.length || (chPicks.length === 1 && !!inPicks);
@@ -2744,6 +2803,124 @@ $('chPickClear').addEventListener('click', () => {
   const u = $('chPickClear'); u.textContent = 'Zurückholen'; u.onclick = (e) => { e.stopImmediatePropagation(); chPicks = old; savePicks(); renderPicks(); syncKeep(); reset(); };
   const reset = () => { u.textContent = 'Verwerfen'; u.onclick = null; };
   setTimeout(reset, 5000);
+});
+/* ---------- what comes next: chord suggestions from harmony (Stufentheorie) ----------
+   The key is guessed from the song's chords (or the current chord alone), then the
+   usual next steps from the current degree are offered, most likely first.
+   Weights follow common progressions in pop and folk (I–V–vi–IV, ii–V–I, i–VI–VII …). */
+const KEY_MAJ = [['I', 0, 'maj'], ['ii', 2, 'min'], ['iii', 4, 'min'], ['IV', 5, 'maj'], ['V', 7, 'maj'], ['vi', 9, 'min'], ['vii°', 11, 'dim']];
+const KEY_MIN = [['i', 0, 'min'], ['ii°', 2, 'dim'], ['III', 3, 'maj'], ['iv', 5, 'min'], ['v', 7, 'min'], ['V', 7, 'maj'], ['VI', 8, 'maj'], ['VII', 10, 'maj']];
+const NEXT_MAJ = { I: { V: 30, IV: 28, vi: 22, ii: 12, iii: 5 }, ii: { V: 55, IV: 15, I: 12, vi: 10 }, iii: { vi: 40, IV: 35, ii: 10, I: 8 },
+  IV: { I: 35, V: 35, vi: 12, ii: 10 }, V: { I: 50, vi: 25, IV: 18, ii: 5 }, vi: { IV: 40, V: 22, ii: 18, I: 12, iii: 5 }, 'vii°': { I: 70, vi: 10, iii: 8 } };
+const NEXT_MIN = { i: { VI: 26, iv: 22, VII: 20, V: 16, III: 10 }, 'ii°': { V: 60, i: 20, iv: 8 }, III: { VI: 35, VII: 25, iv: 20, i: 10 },
+  iv: { V: 30, i: 28, VII: 20, VI: 12 }, v: { i: 40, VI: 30, iv: 20 }, V: { i: 65, VI: 20, iv: 5 }, VI: { VII: 35, iv: 20, III: 15, i: 15, V: 10 }, VII: { i: 35, III: 30, VI: 20, iv: 8 } };
+const CH_QUAL = { maj: 'maj', min: 'min', '7': 'maj', m7: 'min', maj7: 'maj', sus2: 'maj', sus4: 'maj', '7sus4': 'maj', add9: 'maj', '6': 'maj', '9': 'maj', dim: 'dim', m7b5: 'dim', aug: null };
+function chDegree(c, tonic, minor) {
+  const q = CH_QUAL[c.type]; if (!q) return null;
+  const iv = (c.root - tonic + 12) % 12, d = (minor ? KEY_MIN : KEY_MAJ).find(([, st, qq]) => st === iv && qq === q);
+  return d ? d[0] : null;
+}
+let chTrail = [];   // chords reached through the suggestions: the key context while the song is still empty
+function chGuessKey(song, cur) {
+  const list = song.length ? song : chTrail.length ? chTrail : [cur];
+  let best = null;
+  for (let t = 0; t < 12; t++) for (const minor of [false, true]) {
+    let sc = minor ? -0.05 : 0;
+    for (const c of list) if (chDegree(c, t, minor)) sc += 1;
+    if (chDegree(cur, t, minor)) sc += 0.5;
+    if (chDegree(list[0], t, minor) === (minor ? 'i' : 'I')) sc += 0.6;
+    if (!best || sc > best.sc) best = { t, minor, sc };
+  }
+  if (!chDegree(cur, best.t, best.minor)) {   // the current chord doesn't fit: build the key on it
+    const q = CH_QUAL[cur.type];
+    best = q === 'min' ? { t: cur.root, minor: true } : q === 'dim' ? { t: (cur.root + 1) % 12, minor: false } : { t: cur.root, minor: false };
+  }
+  return best;
+}
+const chKeyName = (k) => k.minor ? `${CH_NOTE[k.t].toLowerCase()}-Moll` : `${CH_NOTE[k.t]}-Dur`;
+function chSuggest(cur, song) {
+  const k = chGuessKey(song, cur), D = k.minor ? KEY_MIN : KEY_MAJ, N = k.minor ? NEXT_MIN : NEXT_MAJ;
+  const deg = chDegree(cur, k.t, k.minor) || (k.minor ? 'i' : 'I');
+  const out = [];
+  for (const [d, w] of Object.entries(N[deg]).sort((a, b) => b[1] - a[1])) {
+    const [, st, q] = D.find((x) => x[0] === d);
+    const c = { root: (k.t + st) % 12, type: q, deg: d, w };
+    if (c.root === cur.root && CH_QUAL[cur.type] === q) continue;
+    out.push(c);
+  }
+  return { key: k, list: out.slice(0, 5) };
+}
+function renderNext() {
+  const box = $('chSugs'); if (!box) return;
+  const { key, list } = chSuggest({ root: CH.root, type: CH.type }, chPicks);
+  $('chKey').textContent = chKeyName(key);
+  box.textContent = '';
+  const max = Math.max(...list.map((c) => c.w), 1);
+  list.forEach((c, i) => {
+    const b = document.createElement('button'); b.type = 'button'; if (i === 0) b.className = 'top';
+    b.innerHTML = `<b>${chNameOf(c)}</b><small>${c.deg}</small><i style="--p:${Math.round(c.w / max * 70)}%"></i>`;
+    b.setAttribute('aria-label', `${chNameOf(c)}, Stufe ${c.deg} in ${chKeyName(key)}${i === 0 ? ', am häufigsten' : ''}`);
+    b.addEventListener('click', () => { chTrail = [...chTrail, { root: CH.root, type: CH.type }].slice(-4); Object.assign(CH, { root: c.root, type: c.type, v: 0 }); chRender(true); });
+    box.appendChild(b);
+  });
+  box.style.gridTemplateColumns = `repeat(${Math.max(list.length, 1)}, 1fr)`;
+}
+
+/* ---------- songs sheet ---------- */
+const snapSongs = () => JSON.stringify(SONGS);
+function chUseSong(id) {
+  SONGS.cur = id; chPicks = curSong().items; savePicks();
+  const first = chPicks[0];
+  if (first) { Object.assign(CH, { root: first.root, type: first.type, v: first.v || 0 }); chRender(true); } else { renderPicks(); syncKeep(); }
+}
+function renderSongs(editId) {
+  const box = $('chSongList'); box.textContent = '';
+  for (const sg of SONGS.songs) {
+    const row = document.createElement('div'); row.className = 'item' + (sg.id === SONGS.cur ? ' cur' : '');
+    if (editId === sg.id) {
+      const f = document.createElement('form'); f.style.cssText = 'display:flex;flex:1;align-items:center;min-width:0';
+      const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 40; inp.value = sg.name; inp.setAttribute('aria-label', 'Name des Lieds');
+      const ok = document.createElement('button'); ok.type = 'submit'; ok.className = 'mini'; ok.setAttribute('aria-label', 'Name speichern'); ok.textContent = 'OK'; ok.style.cssText = 'width:52px;font-weight:700;color:var(--fg)';
+      f.append(inp, ok);
+      f.addEventListener('submit', (e) => { e.preventDefault(); sg.name = inp.value.trim() || sg.name; savePicks(); renderSongs(); renderPicks(); });
+      row.appendChild(f); box.appendChild(row);
+      requestAnimationFrame(() => { inp.focus(); inp.select(); });
+      continue;
+    }
+    const load = document.createElement('button'); load.type = 'button'; load.className = 'load';
+    const b = document.createElement('b'); b.textContent = sg.name;
+    const sp = document.createElement('span'); sp.textContent = sg.items.length ? sg.items.map(chNameOf).join(' · ') : 'noch keine Griffe';
+    load.append(b, sp);
+    load.addEventListener('click', () => { chUseSong(sg.id); $('chSongSheet').hidden = true; });
+    const ren = document.createElement('button'); ren.type = 'button'; ren.className = 'mini'; ren.setAttribute('aria-label', `${sg.name} umbenennen`);
+    ren.innerHTML = '<svg aria-hidden="true"><use href="#i-pen"/></svg>';
+    ren.addEventListener('click', () => renderSongs(sg.id));
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'mini'; del.setAttribute('aria-label', `${sg.name} löschen`);
+    del.innerHTML = '<svg aria-hidden="true"><use href="#i-trash"/></svg>';
+    del.addEventListener('click', () => {
+      const snap = snapSongs();
+      SONGS.songs = SONGS.songs.filter((x) => x.id !== sg.id);
+      if (!SONGS.songs.length) SONGS.songs = [{ id: 's' + Date.now(), name: 'Mein Lied', items: [] }];
+      const wasCur = SONGS.cur === sg.id;
+      if (wasCur) SONGS.cur = SONGS.songs[0].id;
+      chPicks = curSong().items; savePicks(); renderSongs(); renderPicks(); syncKeep();
+      toast(`„${sg.name}“ gelöscht`, 'Rückgängig', () => { SONGS = JSON.parse(snap); chPicks = curSong().items; savePicks(); renderSongs(); renderPicks(); syncKeep(); });
+    });
+    row.append(load, ren, del); box.appendChild(row);
+  }
+}
+$('chSong').addEventListener('click', () => { renderSongs(); $('chSongSheet').hidden = false; });
+$('chSongClose').addEventListener('click', () => { $('chSongSheet').hidden = true; });
+$('chSongSheet').addEventListener('click', (e) => { if (e.target === $('chSongSheet')) $('chSongSheet').hidden = true; });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('chSongSheet').hidden) $('chSongSheet').hidden = true; });
+$('chSongAdd').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = $('chSongNew').value.trim() || `Lied ${SONGS.songs.length + 1}`;
+  const sg = { id: 's' + Date.now().toString(36), name, items: [] };
+  SONGS.songs.push(sg); $('chSongNew').value = '';
+  chUseSong(sg.id); renderSongs();
+  $('chSongSheet').hidden = true;
+  toast(`„${name}“ angelegt: jetzt Griffe merken`);
 });
 chRender(false);
 addEventListener('resize', () => { slideInd($('chRoots')); slideInd($('chTypes')); });
@@ -4106,12 +4283,13 @@ $('stPatSheet').addEventListener('click', (e) => { if (e.target === $('stPatShee
 function stRenderSrc() {
   const box = $('stSrc'); box.textContent = '';
   const opts = [['cur', 'Aktueller Griff', `${chNameOf(CH)} aus dem Bereich Griffe`],
-    ['picks', 'Merkliste', chPicks.length ? chPicks.map(chNameOf).join(' · ') : 'Noch leer: im Bereich Griffe „Merken“ antippen'],
+    ['picks', `Lied „${curSong().name}“`, chPicks.length ? chPicks.map(chNameOf).join(' · ') : 'Noch leer: im Bereich Griffe „Merken“ antippen'],
     ...Object.entries(ST_PRESETS).map(([k, pr]) => [k, pr.name, pr.chords.map(([r, t]) => chNameOf({ root: r, type: t })).join(' · ')])];
   for (const [k, name, sub] of opts) {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', ST.src === k ? 'true' : 'false');
-    b.innerHTML = `<span>${name}<small>${sub}</small></span>`;
+    const sp = document.createElement('span'), sm = document.createElement('small');
+    sp.textContent = name; sm.textContent = sub; sp.appendChild(sm); b.appendChild(sp);
     b.addEventListener('click', () => { ST.src = k; saveST(); stRenderSrc(); stShownChord = -1; stShowChord(0, true); stSync(); });
     box.appendChild(b);
   }
