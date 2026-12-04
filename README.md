@@ -62,6 +62,16 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Rückmeldung beim Üben: wer den Akkord greift, sieht „✓ richtig“ und welche Lage gespielt wurde
 - Am Computer spielen die Tasten A W S E D F T G Z H U J K wie eine Klaviatur
 
+### Liederbuch (Bereich „Lieder“)
+- Lieder im offenen [ChordPro-Format](https://www.chordpro.org/): Text mit Akkorden darüber. Unterstützt `{title}`, `{subtitle}`, `{artist}`, `{composer}`, `{lyricist}`, `{key}`, `{capo}`, `{tempo}`, `{time}`, `{copyright}`, Refrain/Strophe/Bridge (`{start_of_chorus}` … , `{chorus}` wiederholt), Kommentare, Tabulatur-Blöcke, mehrere Lieder pro Datei (`{new_song}`).
+- Import von .cho/.chopro/.chordpro/.pro/.crd/.txt; reiner Text mit Akkorden in der Zeile darüber wird umgewandelt. Deutsche Notation (H, B = B♭, Fis, Es, kleine Buchstaben = Moll) wird erkannt.
+- Transponieren, Kapodaster mit Vorschlag für die einfachsten Griffe, Schriftgröße, automatisches Scrollen (Finger hält an, Bluetooth-Seitenwender: Bild auf/ab, Leertaste), „Nur Text“.
+- Akkord antippen zeigt den Griff und spielt ihn. „Üben“ legt die Akkorde als Lied in Griffe an (damit auch Klavier und Anschlag).
+- Eigene Lieder: anlegen, bearbeiten, löschen (mit Rückgängig), als .cho teilen/sichern. Gespeichert nur lokal (localStorage `songbook.songs`, `songbook.prefs`, `songbook.hidden`, `songbook.state`).
+- Für andere Bereiche: `sbList()`, `sbFindByChord(root, type)`, `sbOpen(id)` im Script.
+
+**Startpaket (gemeinfrei):** 19 Volks-, Kinder- und Weihnachtslieder im Block `#sbPack` in `index.html`. Aufgenommen wurden nur Lieder, deren Text und Melodie gemeinfrei sind (überliefert oder Urheber vor über 70 Jahren gestorben); jedes Lied nennt Texter, Komponist und Status in `{lyricist}`, `{composer}`, `{copyright}`. Die Akkordsätze sind eigene, einfache Begleitungen und nicht aus fremden Sammlungen übernommen. Keine urheberrechtlich geschützten Lieder ausliefern und keine fremden Akkord-Seiten auslesen.
+
 ### Allgemein
 - 8 Farbschemata, heller und dunkler Modus
 - Schwebende untere Leiste, die Markierung federt unter den aktiven Bereich; Reihenfolge in den Einstellungen änderbar, einzelne Bereiche lassen sich dort aus- und wieder einblenden
