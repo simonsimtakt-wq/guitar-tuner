@@ -4,7 +4,7 @@
 const VERSION = 'app-v44';
 
 // The whole app shell. Every path here must exist, or install fails.
-// (CSS, JS and images are inline in index.html; fonts are system fonts.)
+// (CSS, JS and images are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
 const SHELL = [
   './',                          // = manifest start_url
   './index.html',
@@ -19,6 +19,40 @@ const SHELL = [
   './sounds/violin-D4.mp3',
   './sounds/violin-A4.mp3',
   './sounds/violin-E5.mp3',
+  // recorded drum kit for the accompaniment grooves
+  './sounds/bell-127.mp3',
+  './sounds/bell-85.mp3',
+  './sounds/hat-127-1.mp3',
+  './sounds/hat-127-2.mp3',
+  './sounds/hat-63-1.mp3',
+  './sounds/hat-63-2.mp3',
+  './sounds/kick-127-1.mp3',
+  './sounds/kick-127-2.mp3',
+  './sounds/kick-31-1.mp3',
+  './sounds/kick-31-2.mp3',
+  './sounds/kick-63-1.mp3',
+  './sounds/kick-63-2.mp3',
+  './sounds/open-95.mp3',
+  './sounds/pedal-127-1.mp3',
+  './sounds/pedal-127-2.mp3',
+  './sounds/pedal-85-1.mp3',
+  './sounds/pedal-85-2.mp3',
+  './sounds/ride-127-1.mp3',
+  './sounds/ride-127-2.mp3',
+  './sounds/ride-42-1.mp3',
+  './sounds/ride-42-2.mp3',
+  './sounds/ride-85-1.mp3',
+  './sounds/ride-85-2.mp3',
+  './sounds/rim-111.mp3',
+  './sounds/rim-63.mp3',
+  './sounds/shaker-100-1.mp3',
+  './sounds/shaker-100-2.mp3',
+  './sounds/snare-109.mp3',
+  './sounds/snare-127.mp3',
+  './sounds/snare-27.mp3',
+  './sounds/snare-55.mp3',
+  './sounds/snare-84.mp3',
+  './sounds/swish-100.mp3',
 ];
 
 const NET_TIMEOUT_MS = 3000;
