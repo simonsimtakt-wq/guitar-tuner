@@ -913,8 +913,8 @@ button.st-cell:active { transform: scale(.94); }
 /* with the wheel the likely next chords are marked on it, so the row of buttons steps aside */
 .ch-pick.wheel .ch-sugs { display: none; }
 .ch-wheel:focus-visible { box-shadow: 0 0 0 2px var(--fg); }
-.ch-wheel svg { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 1; cursor: grab; }
-.ch-wheel svg:active { cursor: grabbing; }
+#chWheelSvg { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 1; cursor: grab; }
+#chWheelSvg:active { cursor: grabbing; }
 .wh-rot { transform-origin: 0 0; will-change: transform; }
 .wh-w path { fill: var(--soft); stroke: var(--bg); stroke-width: 1.6; transition: fill .25s; }
 .wh-w text { fill: var(--muted); font-weight: 800; pointer-events: none; transition: fill .25s; }
@@ -937,16 +937,22 @@ button.st-cell:active { transform: scale(.94); }
 .ch-pick.wheel .wh-leg { display: flex; } .ch-pick.wheel .ch-next-t { display: none; }
 .wh-hub circle { fill: var(--bg); }
 /* capo and key sit in the empty top corners of the half wheel */
-.wh-capo { position: absolute; left: 2px; top: 2px; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--soft); color: var(--fg); font-size: 12.5px; font-weight: 700; }
+.wh-capobox { position: absolute; left: 2px; top: 2px; display: flex; gap: 4px; }
+.wh-capox, .ch-capox { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--soft); color: var(--fg); }
+.wh-capox svg, .ch-capox svg { width: 14px; height: 14px; }
+.wh-capox[hidden] { display: none; }
+.ch-capobar { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; }
+.ch-capobar[hidden] { display: none; }
+.ch-capox { width: 26px; height: 26px; }
+.wh-capo { height: 30px; padding: 0 12px; border-radius: 999px; background: var(--soft); color: var(--fg); font-size: 12.5px; font-weight: 700; }
 .wh-capo.on { background: var(--fg); color: var(--bg); }
 .wh-capo:active { transform: scale(.96); }
 .wh-key { position: absolute; right: 4px; top: 3px; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; font-size: 10.5px; font-weight: 600; color: var(--muted); pointer-events: none; }
 .wh-key b { font-size: 13px; font-weight: 700; color: var(--fg); }
 .wh-key:empty { display: none; }
 .wh-w.capo .wh-d { font-family: inherit; font-weight: 800; }
-.ch-capo { display: inline-flex; align-items: center; gap: 0; margin-top: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--soft); font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.ch-capo { display: inline-flex; align-items: center; gap: 0; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--soft); font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .ch-capo b { color: var(--fg); font-weight: 800; }
-.ch-capo[hidden] { display: none; }
 .ch-capolist { display: flex; flex-direction: column; gap: 4px; }
 .ch-caporow { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px; border-radius: 14px; text-align: left; color: var(--fg); }
 .ch-caporow:active { background: var(--soft); }
@@ -1594,7 +1600,7 @@ button.sb-ch:active { background: var(--soft); }
     <button class="icon-btn ch-hop" id="chHopL" type="button" aria-label="Vorheriger gemerkter Griff" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
     <div class="ch-name"><b id="chName">C</b><span id="chKind">Dur</span></div>
     <div class="ch-notes" id="chNotes"></div>
-    <button type="button" class="ch-capo" id="chCapoNote" aria-haspopup="dialog" hidden></button>
+    <span class="ch-capobar" id="chCapoBar" hidden><button type="button" class="ch-capo" id="chCapoNote" aria-haspopup="dialog"></button><button type="button" class="ch-capox" id="chCapoOff2" aria-label="Kapo abnehmen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></span>
     <button class="icon-btn ch-hop" id="chHopR" type="button" aria-label="Nächster gemerkter Griff" hidden><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
   <div class="ch-stage">
@@ -1610,7 +1616,7 @@ button.sb-ch:active { background: var(--soft); }
   </div>
   <div class="ch-pick">
     <div class="ch-next" id="chNext2"><div class="ch-next-h"><span class="ch-next-t">Passt als Nächstes · <b id="chKey"></b></span><span class="wh-leg" aria-hidden="true"><i class="t"></i>Tonika<i class="s"></i>Subdominante<i class="d"></i>Dominante</span><button class="ch-modebtn" id="chMode" type="button">Tasten</button></div><div class="ch-sugs" id="chSugs" aria-label="Vorschläge für den nächsten Akkord"></div></div>
-    <div class="ch-wheel" id="chWheel" tabindex="0" role="group" aria-label="Quintenzirkel: drehen wählt die Tonart, Antippen wählt den Akkord. Pfeiltasten drehen."><svg id="chWheelSvg" viewBox="-104 -104 208 208"></svg><button type="button" class="wh-capo" id="chCapoBtn" aria-haspopup="dialog">Kapo</button><span class="wh-key" id="chWheelKey" aria-live="polite"></span></div>
+    <div class="ch-wheel" id="chWheel" tabindex="0" role="group" aria-label="Quintenzirkel: drehen wählt die Tonart, Antippen wählt den Akkord. Pfeiltasten drehen."><svg id="chWheelSvg" viewBox="-104 -104 208 208"></svg><span class="wh-capobox"><button type="button" class="wh-capo" id="chCapoBtn" aria-haspopup="dialog">Kapo</button><button type="button" class="wh-capox" id="chCapoOff" aria-label="Kapo abnehmen" hidden><svg aria-hidden="true"><use href="#i-x"/></svg></button></span><span class="wh-key" id="chWheelKey" aria-live="polite"></span></div>
     <div class="ch-roots" id="chRoots" role="radiogroup" aria-label="Grundton"></div>
     <div class="chips ch-types" id="chTypes" role="radiogroup" aria-label="Akkordart"></div>
   </div>
@@ -5682,7 +5688,7 @@ function chRender(animate) {
   $('chName').textContent = chName();
   $('chKind').textContent = t[4];
   $('chNotes').textContent = t[3].map((iv) => chSpell(CH.root, CH.type, iv)).join(' · ');
-  $('chCapoNote').hidden = !cap;
+  $('chCapoBar').hidden = !cap;
   if (cap) $('chCapoNote').innerHTML = `Kapo ${cap} · Griff&nbsp;<b>${chShapeName(CH, cap)}</b>`;
   for (const b of $('chRoots').querySelectorAll('button')) b.setAttribute('aria-checked', +b.dataset.v === CH.root ? 'true' : 'false');
   for (const b of $('chTypes').querySelectorAll('button')) b.setAttribute('aria-checked', b.dataset.v === CH.type ? 'true' : 'false');
@@ -5989,7 +5995,7 @@ function chCapoSheet() {
     const sk = { t: (k.t - n + 12) % 12, minor: k.minor }, b = document.createElement('button');
     b.type = 'button'; b.className = 'ch-caporow'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', n === cur ? 'true' : 'false');
     const names = list.map((c) => { const nm = chShapeName(c, n); return CH_EASY.has(((c.root - n + 12) % 12) + '|' + c.type) ? `<i>${nm}</i>` : nm; });
-    b.innerHTML = `<span class="cp-f">${n ? n + '<small>Bund</small>' : '–<small>ohne</small>'}</span><span class="cp-k"><b>${n ? 'wie ' + chKeyName(sk) : chKeyName(sk)}</b><span>${names.join(' · ')}</span></span>${n === best ? '<span class="cp-t">am leichtesten</span>' : ''}`;
+    b.innerHTML = `<span class="cp-f">${n ? n + '<small>Bund</small>' : '0<small>ohne</small>'}</span><span class="cp-k"><b>${n ? 'wie ' + chKeyName(sk) : 'Ohne Kapo · ' + chKeyName(sk)}</b><span>${names.join(' · ')}</span></span>${n === best ? '<span class="cp-t">am leichtesten</span>' : ''}`;
     b.setAttribute('aria-label', `${n ? 'Kapo im ' + n + '. Bund' : 'Ohne Kapo'}: Griffe ${list.map((c) => chShapeName(c, n)).join(', ')}${n === best ? ', am leichtesten' : ''}`);
     b.addEventListener('click', () => { curSong().capo = n; savePicks(); $('chCapoSheet').hidden = true; CH.v = 0; chRender(true); });
     box.appendChild(b);
@@ -6000,6 +6006,9 @@ function chCapoSheet() {
 $('chCapoBtn').addEventListener('click', chCapoSheet);
 $('chCapoNote').addEventListener('click', chCapoSheet);
 $('chCapoClose').addEventListener('click', () => { $('chCapoSheet').hidden = true; });
+const chCapoOff = () => { if (!chCapo()) return; curSong().capo = 0; savePicks(); CH.v = 0; chRender(true); toast('Kapo abgenommen'); };
+$('chCapoOff').addEventListener('click', chCapoOff);
+$('chCapoOff2').addEventListener('click', chCapoOff);
 $('chCapoSheet').addEventListener('click', (e) => { if (e.target === $('chCapoSheet')) $('chCapoSheet').hidden = true; });
 
 /* ---------- circle of fifths as a wheel ----------
@@ -6082,7 +6091,7 @@ function whPaint(key, list) {
   const kEl = $('chWheelKey'), kTxt = chSure ? chKeyName(key) : '';
   if (kEl.dataset.k !== kTxt) { kEl.dataset.k = kTxt; kEl.innerHTML = kTxt ? `Tonart<b>${kTxt}</b>` : ''; }
   const cb = $('chCapoBtn');
-  cb.textContent = cap ? `Kapo ${cap}` : 'Kapo'; cb.classList.toggle('on', !!cap);
+  cb.textContent = cap ? `Kapo ${cap}` : 'Kapo'; cb.classList.toggle('on', !!cap); $('chCapoOff').hidden = !cap;
   cb.setAttribute('aria-label', cap ? `Kapodaster im ${cap}. Bund, Griffe ändern` : 'Kapodaster: zeigen, was du mit Kapo greifst');
   void cur;
 }
