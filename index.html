@@ -20,6 +20,7 @@
   --bg: #f6f6f4; --fg: #111; --muted: #6b6b67; --soft: #e9e9e5; --card: #fff;
   --tick: #d6d6d2; --ok: #16a34a; --ok-soft: #dcfce7; --ok-ink: #15803d;
   --warn: #e0861a; --shadow: 0 1px 4px rgba(0,0,0,.08);
+  --fn-t: #1f8a5b; --fn-s: #2f6fd0; --fn-d: #d2691e;
   --tempo: hsl(170 80% 40%); --tempo-soft: hsl(170 80% 40% / .14);
 }
 @media (prefers-color-scheme: dark) {
@@ -27,6 +28,7 @@
     --bg: #0f0f10; --fg: #f4f4f2; --muted: #8b8b90; --soft: #1e1e21; --card: #242428;
     --tick: #3a3a3f; --ok: #22c55e; --ok-soft: #12321f; --ok-ink: #4ade80;
     --warn: #f59e0b; --shadow: 0 1px 4px rgba(0,0,0,.4);
+    --fn-t: #27a36d; --fn-s: #4a8be8; --fn-d: #e07f35;
   }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -851,6 +853,7 @@ button.st-cell:active { transform: scale(.94); }
   .ch-sugs button { height: 46px; }
 }
 @media (max-height: 600px) { .ch-next-h > span { visibility: hidden; } }
+:root[data-dark] { --fn-t: #27a36d; --fn-s: #4a8be8; --fn-d: #e07f35; }
 @media (min-width: 760px) and (min-height: 600px) { .ch-sugs button { height: 70px; } .ch-sugs button b { font-size: 26px; } .ch-sugs button small { font-size: 13px; } }
 .songs .item .mini svg { width: 18px; height: 18px; }
 .songs .item input { flex: 1; min-width: 0; height: 40px; margin: 4px 0 4px 8px; border-radius: 10px; border: 1px solid var(--soft); background: var(--bg); color: var(--fg); padding: 0 10px; font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text; }
@@ -871,10 +874,19 @@ button.st-cell:active { transform: scale(.94); }
 .wh-w.dia path { fill: var(--card); }
 .wh-w.dia text { fill: var(--fg); }
 .wh-w.dia .wh-d { fill: var(--muted); }
-.wh-w.sug path { fill: color-mix(in srgb, var(--card) 70%, var(--tick)); }
+.wh-w.fn-t { --fn: var(--fn-t); } .wh-w.fn-s { --fn: var(--fn-s); } .wh-w.fn-d { --fn: var(--fn-d); }
+.wh-w.dia.wh-maj path { fill: color-mix(in srgb, var(--fn) 26%, var(--card)); }
+.wh-w.dia.wh-min path { fill: color-mix(in srgb, var(--fn) 13%, var(--card)); }
+.wh-w.dia .wh-d { fill: color-mix(in srgb, var(--fn) 70%, var(--fg)); }
 .wh-w.sug1 path { stroke: var(--fg); stroke-width: 2.4; }
 .wh-w.cur path { fill: var(--fg); }
-.wh-w.cur text, .wh-w.cur .wh-d { fill: var(--bg); }
+.wh-w.cur.dia path { fill: var(--fn-t); }
+.wh-w.cur text, .wh-w.cur .wh-d, .wh-w.cur.dia .wh-d { fill: #fff; }
+.wh-leg { display: none; align-items: center; gap: 5px; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 11px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.wh-leg i { flex: none; width: 9px; height: 9px; border-radius: 50%; margin-left: 5px; }
+.wh-leg i:first-child { margin-left: 0; }
+.wh-leg .t, .ch-sugs button[data-fn="t"] i { background: var(--fn-t); } .wh-leg .s, .ch-sugs button[data-fn="s"] i { background: var(--fn-s); } .wh-leg .d, .ch-sugs button[data-fn="d"] i { background: var(--fn-d); }
+.ch-pick.wheel .wh-leg { display: flex; } .ch-pick.wheel .ch-next-t { display: none; }
 .wh-hub circle { fill: var(--bg); }
 .wh-hub text { fill: var(--fg); font-weight: 800; }
 .wh-pin { fill: var(--fg); }
@@ -1115,7 +1127,7 @@ button.st-cell:active { transform: scale(.94); }
     <button class="pillbtn ch-play" id="chPattern" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Muster</span></button>
   </div>
   <div class="ch-pick">
-    <div class="ch-next" id="chNext2"><div class="ch-next-h"><span>Passt als Nächstes · <b id="chKey"></b></span><button class="ch-modebtn" id="chMode" type="button">Tasten</button></div><div class="ch-sugs" id="chSugs" aria-label="Vorschläge für den nächsten Akkord"></div></div>
+    <div class="ch-next" id="chNext2"><div class="ch-next-h"><span class="ch-next-t">Passt als Nächstes · <b id="chKey"></b></span><span class="wh-leg" aria-hidden="true"><i class="t"></i>Tonika<i class="s"></i>Subdominante<i class="d"></i>Dominante</span><button class="ch-modebtn" id="chMode" type="button">Tasten</button></div><div class="ch-sugs" id="chSugs" aria-label="Vorschläge für den nächsten Akkord"></div></div>
     <div class="ch-wheel" id="chWheel" tabindex="0" role="group" aria-label="Quintenzirkel: drehen wählt die Tonart, Antippen wählt den Akkord. Pfeiltasten drehen."><svg id="chWheelSvg" viewBox="-104 -104 208 208"></svg></div>
     <div class="ch-roots" id="chRoots" role="radiogroup" aria-label="Grundton"></div>
     <div class="chips ch-types" id="chTypes" role="radiogroup" aria-label="Akkordart"></div>
@@ -2662,7 +2674,7 @@ CH_ROOTS.forEach((names, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = i;
   b.innerHTML = names[0] + (names[1] ? `<small>/${names[1]}</small>` : '');
   b.setAttribute('aria-label', names.join(' oder '));
-  b.addEventListener('click', () => { CH.root = i; CH.v = 0; chTrail = []; WH.manual = false; chRender(true); });
+  b.addEventListener('click', () => { CH.root = i; CH.v = 0; chTrail = []; chRender(true); });
   $('chRoots').appendChild(b);
 });
 for (const [key, , label] of CH_TYPES) {
@@ -2879,6 +2891,8 @@ function chGuessKey(song, cur) {
   }
   return best;
 }
+// harmonic function of a degree: Tonika, Subdominante, Dominante (and their relatives)
+const CH_FN = { I: 't', vi: 't', i: 't', III: 't', IV: 's', ii: 's', iv: 's', VI: 's', V: 'd', iii: 'd', v: 'd', VII: 'd' };
 const chKeyName = (k) => k.minor ? `${CH_NOTE[k.t].toLowerCase()}-Moll` : `${CH_NOTE[k.t]}-Dur`;
 function chSuggest(cur, song, fixed) {
   const k = fixed || chGuessKey(song, cur), D = k.minor ? KEY_MIN : KEY_MAJ, N = k.minor ? NEXT_MIN : NEXT_MAJ;
@@ -2895,14 +2909,13 @@ function chSuggest(cur, song, fixed) {
 function renderNext() {
   const box = $('chSugs'); if (!box) return;
   const cur = { root: CH.root, type: CH.type };
-  // after turning the wheel by hand its key counts, as long as the chord still belongs to it
-  if (WH.manual && !whInWindow(cur, whCenter())) WH.manual = false;
-  const { key, list } = chSuggest(cur, chPicks, WH.manual ? whKey(cur) : null);
+  const { key, list } = chSuggest(cur, chPicks);
   $('chKey').textContent = chKeyName(key);
   box.textContent = '';
   const max = Math.max(...list.map((c) => c.w), 1);
   list.forEach((c, i) => {
     const b = document.createElement('button'); b.type = 'button'; if (i === 0) b.className = 'top';
+    b.dataset.fn = CH_FN[c.deg] || '';
     b.innerHTML = `<b>${chNameOf(c)}</b><small>${c.deg}</small><i style="--p:${Math.round(c.w / max * 70)}%"></i>`;
     b.setAttribute('aria-label', `${chNameOf(c)}, Stufe ${c.deg} in ${chKeyName(key)}${i === 0 ? ', am häufigsten' : ''}`);
     b.addEventListener('click', () => { chTrail = [...chTrail, { root: CH.root, type: CH.type }].slice(-4); Object.assign(CH, { root: c.root, type: c.type, v: 0 }); chRender(true); chAutoPick(); });
@@ -2913,10 +2926,11 @@ function renderNext() {
 }
 
 /* ---------- circle of fifths as a wheel ----------
-   Major keys outside, their relative minor inside. The key sits at the top; its six
-   chords (IV I V outside, ii vi iii inside) are the top wedge and its two neighbours.
-   Drag to turn (with swing, it snaps to a key), tap a wedge to take that chord. */
-const WH = { pos: 0, manual: false, anim: 0, built: false, els: [] };
+   Major chords outside, their relative minor inside. The wheel follows the chosen chord:
+   it sits at the top, and colour shows how the neighbours relate to it (Tonika in the
+   middle, Subdominante to the left, Dominante to the right, relatives inside).
+   Drag to turn (with swing, it snaps and takes the chord at the top), tap a wedge to take it. */
+const WH = { pos: 0, anim: 0, built: false, els: [] };
 const whMajRoot = (i) => (((i * 7) % 12) + 12) % 12;
 const whMinRoot = (i) => (whMajRoot(i) + 9) % 12;
 const whIdxOfMaj = (root) => { for (let i = 0; i < 12; i++) if (whMajRoot(i) === root) return i; return 0; };
@@ -2925,20 +2939,10 @@ const whMajName = (r) => WH_MAJ_NAME[r] || CH_NOTE[r];
 const whMinName = (r) => (WH_MIN_NAME[r] || CH_NOTE[r]) + 'm';
 const whCenter = () => ((Math.round(WH.pos) % 12) + 12) % 12;
 const whMod = (i) => ((i % 12) + 12) % 12;
-// the key the wheel shows: the inner top wedge counts as minor when that chord is chosen
-function whKey(cur) {
-  const c = whCenter();
-  if (CH_QUAL[cur.type] === 'min' && cur.root === whMinRoot(c)) return { t: whMinRoot(c), minor: true };
-  return { t: whMajRoot(c), minor: false };
-}
-function whInWindow(cur, c) {
-  const q = CH_QUAL[cur.type];
-  for (const d of [-1, 0, 1]) {
-    const i = whMod(c + d);
-    if (q === 'maj' && cur.root === whMajRoot(i)) return true;
-    if (q === 'min' && cur.root === whMinRoot(i)) return true;
-  }
-  return q === 'dim' && cur.root === (whMajRoot(c) + 11) % 12;
+// the column of a chord: minor chords sit under their relative major, vii° under its key
+function whColOf(c) {
+  const q = CH_QUAL[c.type];
+  return whIdxOfMaj(q === 'min' ? (c.root + 3) % 12 : q === 'dim' ? (c.root + 1) % 12 : c.root);
 }
 function whBuild() {
   const svg = $('chWheelSvg'), ns = 'http://www.w3.org/2000/svg';
@@ -2965,7 +2969,7 @@ function whBuild() {
   }
   const hub = mk('g', { class: 'wh-hub' }, svg);
   mk('circle', { r: 37 }, hub);
-  WH.keyEl = mk('text', { 'text-anchor': 'middle', y: -14, 'font-size': 11 }, hub);
+  WH.keyEl = mk('text', { 'text-anchor': 'middle', y: -15, 'font-size': 8.5 }, hub);
   mk('path', { class: 'wh-pin', d: 'M-5 -101.5h10l-5 6z' }, svg);
   WH.built = true;
 }
@@ -2980,7 +2984,7 @@ function whPaint(key, list) {
   if (!WH.built) whBuild();
   const c = whCenter(), cur = { root: CH.root, type: CH.type }, q = CH_QUAL[CH.type];
   const DEG_MAJ = { maj: ['IV', 'I', 'V'], min: ['ii', 'vi', 'iii'] }, DEG_MIN = { maj: ['VI', 'III', 'VII'], min: ['iv', 'i', 'v'] };
-  const DG = key.minor ? DEG_MIN : DEG_MAJ;
+  const DG = q === 'min' ? DEG_MIN : DEG_MAJ, FN = ['s', 't', 'd'];
   const top = list[0], rest = list.slice(1);
   for (let i = 0; i < 12; i++) for (const ring of ['maj', 'min']) {
     const { g, d } = WH.els[i][ring], root = ring === 'maj' ? whMajRoot(i) : whMinRoot(i);
@@ -2988,20 +2992,21 @@ function whPaint(key, list) {
     const isCur = q === ring && root === CH.root;
     const sug = (s) => s && s.root === root && s.type === ring;
     g.classList.toggle('dia', dia); g.classList.toggle('cur', isCur);
+    for (const [k, fn] of FN.entries()) g.classList.toggle('fn-' + fn, dia && off + 1 === k);
     g.classList.toggle('sug1', !isCur && sug(top)); g.classList.toggle('sug', !isCur && rest.some(sug));
     d.textContent = dia ? DG[ring][off + 1] : '';
     const name = ring === 'maj' ? whMajName(root) + '-Dur' : whMinName(root).slice(0, -1) + '-Moll';
-    g.setAttribute('aria-label', name + (dia ? `, Stufe ${DG[ring][off + 1]}` : '') + (isCur ? ', gewählt' : ''));
+    g.setAttribute('aria-label', name + (dia ? `, ${['Subdominante', 'Tonika', 'Dominante'][off + 1]}, Stufe ${DG[ring][off + 1]}` : '') + (isCur ? ', gewählt' : ''));
   }
-  WH.keyEl.textContent = chKeyName(key);
+  WH.keyEl.textContent = 'Lied: ' + chKeyName(key);
   void cur;
 }
 // called on every chord change, after the suggestions are known
 function whSync(key, list) {
   if (!$('chWheel') || $('chWheel').hidden) { WH.pending = [key, list]; return; }
   if (!WH.built) { whBuild(); }
-  if (!WH.manual && !WH.drag) {
-    const target = whIdxOfMaj(key.minor ? (key.t + 3) % 12 : key.t);
+  if (!WH.drag) {
+    const target = whColOf(CH);
     const now = whCenter();
     if (target !== now || Math.abs(WH.pos - Math.round(WH.pos)) > 0.01) {
       WH.pos = Math.round(WH.pos) + (whMod(target - now + 6) - 6);   // the short way round
@@ -3024,10 +3029,10 @@ function whTick() { try { if (navigator.vibrate) navigator.vibrate(4); } catch (
     WH.drag = false;
     const c0 = from, target = Math.round(WH.pos);
     WH.pos = target; whApply(true);
-    if (whMod(target) !== c0) {   // a new key: take its tonic
-      WH.manual = true;
-      chTrail = [];
-      Object.assign(CH, { root: whMajRoot(whMod(target)), type: 'maj', v: 0 }); chRender(true);
+    if (whMod(target) !== c0) {   // another chord at the top: take it, minor stays minor
+      const minor = CH_QUAL[CH.type] === 'min';
+      chTrail = [...chTrail, { root: CH.root, type: CH.type }].slice(-4);
+      Object.assign(CH, { root: minor ? whMinRoot(whMod(target)) : whMajRoot(whMod(target)), type: minor ? 'min' : 'maj', v: 0 }); chRender(true);
     }
   };
   svg.addEventListener('pointerdown', (e) => {
@@ -3082,10 +3087,9 @@ function chSetPicker(m) {
   try { localStorage.setItem('chords.picker', m); } catch (e) {}
   $('chWheel').hidden = m !== 'wheel'; $('chRoots').hidden = m === 'wheel';
   document.querySelector('.ch-pick').classList.toggle('wheel', m === 'wheel');
-  document.querySelector('.ch-next-h > span').firstChild.textContent = m === 'wheel' ? 'Tonart · ' : 'Passt als Nächstes · ';
   $('chMode').textContent = m === 'wheel' ? 'Tasten' : 'Quintenzirkel';
   $('chMode').setAttribute('aria-label', m === 'wheel' ? 'Grundtöne als Tasten zeigen' : 'Quintenzirkel zeigen');
-  if (m === 'wheel') { WH.built || whBuild(); WH.manual = false; renderNext(); } else slideInd($('chRoots'));
+  if (m === 'wheel') { WH.built || whBuild(); renderNext(); } else slideInd($('chRoots'));
 }
 $('chMode').addEventListener('click', () => chSetPicker(chPicker === 'wheel' ? 'keys' : 'wheel'));
 
