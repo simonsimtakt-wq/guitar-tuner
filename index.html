@@ -762,7 +762,17 @@ button.st-cell:active { transform: scale(.94); }
 .st-bpm b { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .st-bpm small { margin-top: 3px; font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
 .st-togs { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.st-togs { padding: 3px; border-radius: 16px; background: var(--soft); gap: 3px; }
+.st-togs { padding: 3px; border-radius: 16px; background: var(--soft); gap: 3px; grid-template-columns: repeat(5, 1fr); }
+.st-tog { min-width: 0; letter-spacing: -.01em; }
+/* play along with the motion sensor: a bar under each stroke shows how it was hit */
+.st-cell[data-hit]::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 1px; height: 4px; border-radius: 2px; }
+.st-cell[data-hit="good"]::after { background: var(--ok); }
+.st-cell[data-hit="ok"]::after { background: var(--warn); }
+.st-cell[data-hit="miss"]::after { background: #d64545; }
+.st-score { width: 100%; min-height: 34px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 10px; font-size: 13px; line-height: 1.3; color: var(--muted); text-align: center; }
+.st-score[hidden], .ch-keep[hidden] { display: none; }
+.st-score b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--fg); font-variant-numeric: tabular-nums; }
+.st-score b.good { color: var(--ok-ink); }
 .st-tog { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 7px; border-radius: 13px; font-size: 12px; font-weight: 700; color: var(--muted); transition: background .2s, color .2s, box-shadow .2s, transform .12s; }
 .st-tog svg { width: 20px; height: 20px; opacity: .7; }
 .st-tog::after { content: ""; position: absolute; top: 7px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: transparent; transition: background .2s; }
@@ -806,6 +816,8 @@ button.st-cell:active { transform: scale(.94); }
   .st-tog { padding: 6px 2px 5px; } .st-tog svg { width: 18px; height: 18px; }
 }
 @media (max-height: 600px) { .st-tip { display: none; } .st-chord { padding: 4px 10px 4px 6px; } }
+/* short phones: the score line takes the place of the chord box */
+@media (max-height: 600px) { .st-score { min-height: 26px; } .st-score b { font-size: 18px; } #viewStrum:has(.st-score:not([hidden])) .st-chord { display: none; } }
 @media (min-width: 760px) and (min-height: 600px) {
   #viewStrum { max-width: 640px; gap: 16px; }
   .st-title b { font-size: 26px; } .st-cell svg { max-width: 44px; height: 84px; } .st-cell .lbl { font-size: 17px; }
@@ -822,7 +834,9 @@ button.st-cell:active { transform: scale(.94); }
 #chPattern span { white-space: nowrap; }
 @media (max-width: 380px) { #chStrum svg { display: none; } .ch-actions { gap: 6px; } }
 /* five places in the bottom bar: on very narrow phones the settings button keeps only its gear */
+@media (max-width: 380px) { .st-tog { font-size: 10.5px; } }
 @media (max-width: 350px) {
+  .st-tog { font-size: 9.5px; }
   .tabs button { font-size: 10.5px; padding-left: 1px; padding-right: 1px; }
   .tabs #themeOpen { flex: 0 0 42px; font-size: 0; gap: 0; justify-content: center; }
 }
@@ -976,6 +990,7 @@ button.st-cell:active { transform: scale(.94); }
     <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-shake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="4" width="7" height="16" rx="1.8"/><path d="M3.5 9v6m-1.6-4.4L3.5 9l1.6 1.6M20.5 15V9m-1.6 4.4 1.6 1.6 1.6-1.6"/></symbol>
     <symbol id="i-count" viewBox="0 0 24 24"><text x="12" y="16.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="currentColor" font-family="-apple-system, Segoe UI, Roboto, Arial, sans-serif" letter-spacing="-.3">1 2 3</text></symbol>
     <symbol id="i-strum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5v15M4.5 15 8 18.5l3.5-3.5"/><path d="M16 20.5v-15M12.5 9 16 5.5 19.5 9"/></symbol>
     <symbol id="st-down" viewBox="0 0 24 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v36M5 32.5l7 7.5 7-7.5"/></symbol>
@@ -1097,6 +1112,7 @@ button.st-cell:active { transform: scale(.94); }
     <div class="segs" id="stCGrid" role="radiogroup" aria-label="Raster des eigenen Musters"></div>
   </div>
   <p class="st-tip" id="stTip"></p>
+  <p class="st-score" id="stScore" role="status" aria-live="off" hidden></p>
   <div class="st-tempo">
     <button class="nudge" id="stMinus" type="button" aria-label="Langsamer">−</button>
     <div class="st-bpm" role="status" aria-live="off"><b id="stBpm">80</b><small>BPM</small></div>
@@ -1107,6 +1123,7 @@ button.st-cell:active { transform: scale(.94); }
     <button class="st-tog" id="stTClick" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-metro"/></svg>Klick</button>
     <button class="st-tog" id="stTCount" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-count"/></svg>Einzählen</button>
     <button class="st-tog" id="stTRamp" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-up"/></svg>Steigern</button>
+    <button class="st-tog" id="stTSensor" type="button" aria-pressed="false" aria-label="Mitspielen: Schlagbewegung mit dem Handy, mit Wertung"><svg aria-hidden="true"><use href="#i-shake"/></svg>Mitspielen</button>
   </div>
   <div class="transport">
     <button class="play" id="stPlay" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Start</span></button>
@@ -1161,7 +1178,7 @@ button.st-cell:active { transform: scale(.94); }
   <div class="sheet songs" role="dialog" aria-label="Lieder">
     <div class="sheet-title"><b>Lieder</b><button class="icon-btn" id="chSongClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <p class="hint-sm" style="text-align:left">Für jedes Lied eine eigene Griff-Liste. Gemerkte Griffe landen im gewählten Lied.</p>
-    <div class="rows"><button class="row" id="chAuto" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Automatisch merken<small>Jeder gespielte oder im Rad gewählte Griff kommt ins Lied</small></span><i class="sw"></i></button></div>
+    <div class="rows"><button class="row" id="chAuto" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Automatisch merken<small>Jeder gespielte oder im Rad gewählte Griff kommt ins Lied. Aus: Knopf „Merken“ erscheint wieder</small></span><i class="sw"></i></button></div>
     <div class="items" id="chSongList"></div>
     <form class="add" id="chSongAdd">
       <input id="chSongNew" type="text" placeholder="Neues Lied, z. B. Songtitel" autocomplete="off" maxlength="40">
@@ -2847,9 +2864,11 @@ function chAutoPick() {
   if (!chAutoOn || chPicks.some((c) => chKey(c) === chKey(CH))) return;
   chPicks.push({ root: CH.root, type: CH.type, v: CH.v }); savePicks(); renderPicks(chKey(CH)); syncKeep();
 }
+// with automatic keeping the Merken button has no job; it comes back when that is switched off
+$('chKeep').hidden = chAutoOn;
 $('chAuto').setAttribute('aria-pressed', chAutoOn ? 'true' : 'false');
 $('chAuto').addEventListener('click', () => {
-  chAutoOn = !chAutoOn; $('chAuto').setAttribute('aria-pressed', chAutoOn ? 'true' : 'false');
+  chAutoOn = !chAutoOn; $('chAuto').setAttribute('aria-pressed', chAutoOn ? 'true' : 'false'); $('chKeep').hidden = chAutoOn;
   try { localStorage.setItem('chords.auto', chAutoOn ? '1' : '0'); } catch (e) {}
 });
 $('chKeep').addEventListener('click', () => {
@@ -4174,7 +4193,7 @@ const ST_PRESETS = {
   a:  { name: 'Folk in A', chords: [[9, 'maj'], [2, 'maj'], [4, 'maj'], [9, 'maj']] },
   am: { name: 'Moll', chords: [[9, 'min'], [2, 'min'], [4, 'maj'], [9, 'min']] },
 };
-const ST = { pat: 'campfire', src: 'cur', every: 2, guitar: true, click: true, count: true, ramp: false, filter: 'all',
+const ST = { pat: 'campfire', src: 'cur', every: 2, guitar: true, click: true, count: true, ramp: false, sensor: false, filter: 'all',
              custom: { sig: '4/4', grid: 2, s: 'D.DU.UDU' } };
 try { const s = JSON.parse(localStorage.getItem('strum.state') || '{}'); if (s && typeof s === 'object') Object.assign(ST, s); } catch (e) {}
 // guard against anything odd in storage
@@ -4337,6 +4356,7 @@ function stSchedule() {
       stStrum(t, c, chord, vel, stepDur, p);
     }
     T.queue.push({ t, step: i, bar: T.bar, ci, c });
+    if (SN.run && c !== '.') SN.exp.push({ t, step: i, dir: c === 'U' || c === 'x' ? 'U' : 'D', win: Math.min(0.13, stepDur * 0.45), r: null });
     T.nextT += stepDur; T.step++;
   }
   while (T.pending.length && T.pending[0].t < ctx.currentTime - 0.3) T.pending.shift();
@@ -4353,6 +4373,7 @@ async function strumStart(preview) {
   T.on = true; T.step = 0; T.bar = 0; T.lastBar = -1; T.bassAlt = 0; T.queue.length = 0; T.voices = [];
   T.count = (!T.preview && ST.count) ? stBeats(stPat()) : 0;
   T.nextT = ctx.currentTime + 0.08;
+  snBegin();
   stSchedule();
   clearInterval(T.timer); T.timer = setInterval(stSchedule, 25);
   lockScreen(); stRenderPlay();
@@ -4366,6 +4387,7 @@ function strumStop() {
     for (const v of T.voices) if (v) { v.cut.gain.setTargetAtTime(0, now, 0.06); try { v.src.stop(now + 0.4); } catch (e) {} }
   }
   T.pending.length = 0; T.queue.length = 0; T.voices = [];
+  snEnd();
   stLight(null); $('stCount').classList.remove('on');
   stRenderPlay();
 }
@@ -4376,6 +4398,7 @@ function strumRestart() {
   for (const x of T.pending) if (x.t > now) { try { x.o.stop(0); } catch (e) {} }
   T.pending.length = 0; T.queue.length = 0;
   T.step = 0; T.bar = 0; T.lastBar = -1; T.count = 0; T.nextT = now + 0.06;
+  snEnd(true); snBegin();
   stSchedule();
 }
 function stRenderPlay() {
@@ -4385,6 +4408,161 @@ function stRenderPlay() {
   pb.classList.toggle('on', T.on && T.preview);
   pb.querySelector('use').setAttribute('href', T.on && T.preview ? '#i-stop' : '#i-play');
   pb.querySelector('span').textContent = T.on && T.preview ? 'Stopp' : 'Muster';
+}
+
+/* ---------- play along: the phone as the strumming hand ----------
+   Hold the phone in the strumming hand and move it down and up like over the strings.
+   The motion sensor gives acceleration; its part along gravity is summed up to a speed.
+   Each swing has a speed peak, that is the moment the strings would sound. Peaks are
+   matched to the pattern's strokes by direction and time. Air strokes are free: the hand
+   keeps swinging through them, so extra swings never cost points. A constant delay of the
+   sensor and the sound output is learned from the hits themselves and taken out. */
+const SN = { run: false, listening: false, seen: false, v: 0, lastT: 0, st: 0, peak: 0, peakT: 0, amp: 0.5, g: null,
+             exp: [], bias: 0, hits: 0, good: 0, ok: 0, miss: 0, absOff: 0, last: null, probe: 0 };
+let stBest = {};
+try { const b = JSON.parse(localStorage.getItem('strum.best') || '{}'); if (b && typeof b === 'object') stBest = b; } catch (e) {}
+// iOS asks for permission, and only from a tap
+function snAsk() {
+  try {
+    if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') return DeviceMotionEvent.requestPermission().then((r) => r === 'granted', () => false);
+  } catch (e) {}
+  return Promise.resolve('DeviceMotionEvent' in window);
+}
+function snListen(on) {
+  if (on === SN.listening) return;
+  SN.listening = on;
+  if (on) { SN.v = 0; SN.st = 0; SN.lastT = 0; SN.g = null; addEventListener('devicemotion', snMotion); }
+  else removeEventListener('devicemotion', snMotion);
+}
+function snFail(msg) {
+  clearTimeout(SN.probe);
+  ST.sensor = false; saveST(); SN.run = false; snListen(false); stSync();
+  toast(msg);
+}
+// no data after a moment: there is no sensor (desktop) or it is blocked
+function snProbe() {
+  SN.seen = false; snListen(true);
+  clearTimeout(SN.probe);
+  SN.probe = setTimeout(() => {
+    if (!ST.sensor) return;
+    if (!SN.seen) snFail('Kein Bewegungssensor gefunden. Mitspielen geht nur auf dem Handy.');
+    else if (!SN.run) snListen(false);
+  }, 2500);
+}
+function snBegin() {
+  SN.exp.length = 0; SN.hits = SN.good = SN.ok = SN.miss = SN.absOff = 0; SN.bias = 0; SN.last = null;
+  SN.run = !!ST.sensor && !T.preview && !stPat().pick;
+  for (const c of stCells) c.removeAttribute('data-hit');
+  if (SN.run) snProbe();
+  snHint();
+}
+function snEnd(quiet) {
+  if (!SN.run) return;
+  SN.run = false; clearTimeout(SN.probe); snListen(false);
+  const n = SN.good + SN.ok + SN.miss;
+  if (!quiet && n >= 8) {
+    const pct = snPct(), id = stPat().id, old = stBest[id] || 0;
+    SN.last = { pct, n, hit: SN.good + SN.ok, ms: SN.hits ? Math.round(SN.absOff / SN.hits * 1000) : null, best: Math.max(old, pct), record: pct > old && old > 0 };
+    if (pct > old) { stBest[id] = pct; try { localStorage.setItem('strum.best', JSON.stringify(stBest)); } catch (e) {} }
+  }
+  snHint();
+}
+const snPct = () => { const n = SN.good + SN.ok + SN.miss; return n ? Math.round((SN.good + SN.ok * 0.5) / n * 100) : 0; };
+// the context time that is heard at a moment of the page clock
+function snAudioTime(perfMs) {
+  try {
+    const o = ctx.getOutputTimestamp && ctx.getOutputTimestamp();
+    if (o && o.performanceTime > 0 && o.contextTime > 0) return o.contextTime + (perfMs - o.performanceTime) / 1000;
+  } catch (e) {}
+  return ctx.currentTime - (ctx.outputLatency || 0) + (perfMs - performance.now()) / 1000;
+}
+function snMotion(e) {
+  const gi = e.accelerationIncludingGravity, li = e.acceleration;
+  if (!gi || gi.x === null || gi.x === undefined) return;
+  let ax, ay, az, ux, uy, uz;
+  if (li && li.x !== null && li.x !== undefined) {   // the phone already separates motion from gravity
+    ax = li.x; ay = li.y; az = li.z; ux = gi.x - li.x; uy = gi.y - li.y; uz = gi.z - li.z;
+  } else {   // older sensors: gravity is the slow part
+    if (!SN.g) SN.g = [gi.x, gi.y, gi.z];
+    const k = 0.04; SN.g[0] += (gi.x - SN.g[0]) * k; SN.g[1] += (gi.y - SN.g[1]) * k; SN.g[2] += (gi.z - SN.g[2]) * k;
+    [ux, uy, uz] = SN.g; ax = gi.x - ux; ay = gi.y - uy; az = gi.z - uz;
+  }
+  const ul = Math.hypot(ux, uy, uz);
+  if (!(ul > 3)) return;   // free fall or nonsense
+  SN.seen = true;
+  if (!SN.run) return;
+  const t = e.timeStamp > 0 ? e.timeStamp : performance.now();
+  snSample((ax * ux + ay * uy + az * uz) / ul, t);
+}
+// a = acceleration upwards in m/s², t = page clock in ms
+function snSample(a, t) {
+  const dt = SN.lastT ? Math.min(0.05, Math.max(0.002, (t - SN.lastT) / 1000)) : 0.016;
+  SN.lastT = t;
+  SN.v = SN.v * Math.exp(-dt / 0.28) + a * dt;   // leaky sum: speed without drift
+  const v = SN.v, m = Math.abs(v), dir = v > 0 ? 1 : -1, thr = Math.max(0.1, 0.3 * SN.amp);
+  if (SN.st === 0) { if (m > thr) { SN.st = dir; SN.peak = m; SN.peakT = t; } return; }
+  if (SN.st === 2) {   // after a stroke: wait until the hand turns or rests
+    if (m < thr * 0.5) SN.st = 0;
+    else if (dir !== SN.stDir) { SN.st = dir; SN.peak = m; SN.peakT = t; }
+    return;
+  }
+  if (dir === SN.st && m >= SN.peak) { SN.peak = m; SN.peakT = t; return; }
+  if (dir !== SN.st || m < SN.peak * 0.75) {   // past the fastest point: that was the stroke
+    SN.amp = Math.min(2, Math.max(0.2, SN.amp * 0.8 + SN.peak * 0.2));
+    snStroke(SN.st > 0 ? 'U' : 'D', SN.peakT);
+    SN.stDir = SN.st; SN.st = 2;
+    if (dir !== SN.stDir && m > thr) { SN.st = dir; SN.peak = m; SN.peakT = t; }
+  }
+}
+function snMark(x, r) {
+  x.r = r;
+  if (r === 'good') SN.good++; else if (r === 'ok') SN.ok++; else SN.miss++;
+  const cell = stCells[x.step]; if (cell) cell.setAttribute('data-hit', r);
+}
+function snStroke(d, perfMs) {
+  if (!SN.run || !ctx) return;
+  const ta = snAudioTime(perfMs) - SN.bias;
+  let best = null, bd = 1e9, wrong = null;
+  for (const x of SN.exp) {
+    if (x.r) continue;
+    const off = ta - x.t;
+    if (Math.abs(off) > x.win) continue;
+    if (x.dir === d) { if (Math.abs(off) < bd) { bd = Math.abs(off); best = x; } }
+    else if (Math.abs(off) < x.win * 0.4) wrong = x;
+  }
+  if (best) {
+    const off = ta - best.t;
+    // the first hits set the delay quickly, later ones only nudge it
+    SN.bias = Math.max(-0.2, Math.min(0.2, SN.bias + off * (SN.hits < 4 ? 0.5 : 0.12)));
+    SN.hits++; SN.absOff += Math.abs(off);
+    snMark(best, Math.abs(off) <= 0.055 ? 'good' : 'ok');
+  } else if (wrong) snMark(wrong, 'miss');   // right moment, wrong direction
+  snHint();
+}
+// strokes nobody played
+function snSweep() {
+  const now = snAudioTime(performance.now()) - SN.bias;
+  let ch = false;
+  while (SN.exp.length && (SN.exp[0].r || SN.exp[0].t + SN.exp[0].win + 0.05 < now)) {
+    const x = SN.exp.shift();
+    if (!x.r) { snMark(x, 'miss'); ch = true; }
+  }
+  if (ch) snHint();
+}
+function snHint() {
+  const el = $('stScore'), tip = $('stTip'); if (!el) return;
+  const p = stPat();
+  let html = '';
+  if (ST.sensor && p.pick) html = 'Zupfmuster lassen sich nicht mit der Bewegung werten.';
+  else if (SN.run) {
+    const n = SN.good + SN.ok + SN.miss;
+    html = n ? `<b class="${snPct() >= 80 ? 'good' : ''}">${snPct()} %</b><span>${SN.good + SN.ok} von ${n} Schlägen</span>` : 'Handy in die Schlaghand: runter und hoch wie über die Saiten.';
+  } else if (ST.sensor && SN.last) {
+    const L = SN.last;
+    html = `<b class="${L.pct >= 80 ? 'good' : ''}">${L.pct} %</b><span>${L.hit} von ${L.n} Schlägen${L.ms !== null ? ` · ±${L.ms} ms` : ''}</span><span>${L.record ? 'Neuer Bestwert!' : `Bestwert ${L.best} %`}</span>`;
+  } else if (ST.sensor) html = 'Handy in die Schlaghand nehmen, Start drücken und die Schlagbewegung mitmachen.' + (stBest[p.id] ? ` Bestwert ${stBest[p.id]} %.` : '');
+  el.hidden = !html; tip.hidden = !!html;
+  if (el.innerHTML !== html) el.innerHTML = html;
 }
 
 /* ---------- picture ---------- */
@@ -4429,7 +4607,7 @@ function stBuild() {
 function stLight(i) {
   if (stLit) stLit.classList.remove('now');
   stLit = i === null ? null : stCells[i] || null;
-  if (stLit) stLit.classList.add('now');
+  if (stLit) { stLit.classList.add('now'); stLit.removeAttribute('data-hit'); }
 }
 function stShowChord(ci, force) {
   const list = T.on ? T.chords : stChords();
@@ -4446,6 +4624,7 @@ function stShowChord(ci, force) {
 function strumVisual() {
   if (!T.on || !ctx) return;
   const now = ctx.currentTime;
+  if (SN.run) snSweep();
   let ev = null;
   while (T.queue.length && T.queue[0].t <= now) ev = T.queue.shift();
   if (!ev) return;
@@ -4462,7 +4641,8 @@ function stSync() {
   $('stTip').textContent = p.tip;
   $('stBpm').textContent = M.bpm;
   $('stCustom').hidden = !p.custom;
-  for (const [id, k] of [['stTGuitar', 'guitar'], ['stTClick', 'click'], ['stTCount', 'count'], ['stTRamp', 'ramp']]) $(id).setAttribute('aria-pressed', ST[k] ? 'true' : 'false');
+  for (const [id, k] of [['stTGuitar', 'guitar'], ['stTClick', 'click'], ['stTCount', 'count'], ['stTRamp', 'ramp'], ['stTSensor', 'sensor']]) $(id).setAttribute('aria-pressed', ST[k] ? 'true' : 'false');
+  snHint();
   $('stChordBtn').setAttribute('aria-label', `Akkorde zum Üben: ${stChords().map((c) => c.name).join(', ')}. Ändern`);
   $('chPattern').setAttribute('aria-label', `Mit Schlagmuster ${p.name} anschlagen`);
 }
@@ -4476,7 +4656,14 @@ function stStep(d) {
 }
 
 /* ---------- controls ---------- */
-$('stPlay').addEventListener('click', () => { if (T.on && !T.preview) strumStop(); else { strumStop(); strumStart(false); } });
+$('stPlay').addEventListener('click', () => { if (T.on && !T.preview) strumStop(); else { strumStop(); if (ST.sensor) snAsk(); strumStart(false); } });
+$('stTSensor').addEventListener('click', () => {
+  if (ST.sensor) { ST.sensor = false; saveST(); snEnd(true); snListen(false); stSync(); return; }
+  if (!('DeviceMotionEvent' in window)) { toast('Dieses Gerät hat keinen Bewegungssensor.'); return; }
+  ST.sensor = true; saveST(); stSync();
+  snAsk().then((ok) => { if (ok) snProbe(); else snFail('Der Zugriff auf den Bewegungssensor wurde nicht erlaubt.'); });
+  if (T.on && !T.preview) strumRestart();
+});
 $('chPattern').addEventListener('click', () => { if (T.on && T.preview) strumStop(); else { chAutoPick(); strumStop(); strumStart(true); } });
 $('stPrev').addEventListener('click', () => stStep(-1));
 $('stNext').addEventListener('click', () => stStep(1));
@@ -4486,7 +4673,7 @@ $('stNext').addEventListener('click', () => stStep(1));
   c.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 50 && Math.abs(e.clientX - x0) > Math.abs(e.clientY - y0) * 1.5) stStep(e.clientX < x0 ? 1 : -1); x0 = null; });
   c.addEventListener('pointercancel', () => { x0 = null; });
 })();
-for (const [id, k] of [['stTGuitar', 'guitar'], ['stTClick', 'click'], ['stTCount', 'count'], ['stTRamp', 'ramp']]) {
+for (const [id, k] of [['stTGuitar', 'guitar'], ['stTClick', 'click'], ['stTCount', 'count'], ['stTRamp', 'ramp']]) {  // the sensor toggle has its own handler
   $(id).addEventListener('click', () => {
     ST[k] = !ST[k];
     if (k === 'guitar' && !ST.guitar && !ST.click) ST.click = true;   // never both silent
