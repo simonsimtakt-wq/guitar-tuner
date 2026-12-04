@@ -4591,11 +4591,12 @@ function stSchedule() {
       const b = i / p.grid;
       stClick(T.nextT, b === 0 ? 'accent' : (p.sig === '6/8' && b === 3) ? 'mid' : 'beat');
     }
-    if (c !== '.' && (ST.guitar || T.preview)) {
+    if (c !== '.' && (ST.guitar || T.preview) && !SN.run) {   // playing along: the hand strums, not the app
       const vel = stAcc(p, i) ? 1.2 : i === 0 ? 1.06 : 0.92;
       stStrum(t, c, chord, vel, stepDur, p);
     }
     T.queue.push({ t, step: i, bar: T.bar, ci, c });
+    if (SN.run) SN.grid.push({ t, c, ci, sd: stepDur });
     if (SN.run && c !== '.') SN.exp.push({ t, step: i, dir: c === 'U' || c === 'x' ? 'U' : 'D', win: Math.min(0.13, stepDur * 0.45), r: null });
     T.nextT += stepDur; T.step++;
   }
@@ -4658,7 +4659,7 @@ function stRenderPlay() {
    keeps swinging through them, so extra swings never cost points. A constant delay of the
    sensor and the sound output is learned from the hits themselves and taken out. */
 const SN = { run: false, listening: false, seen: false, v: 0, lastT: 0, st: 0, peak: 0, peakT: 0, amp: 0.5, g: null,
-             exp: [], bias: 0, hits: 0, good: 0, ok: 0, miss: 0, absOff: 0, last: null, probe: 0 };
+             exp: [], grid: [], played: 0, bias: 0, hits: 0, good: 0, ok: 0, miss: 0, absOff: 0, last: null, probe: 0 };
 let stBest = {};
 try { const b = JSON.parse(localStorage.getItem('strum.best') || '{}'); if (b && typeof b === 'object') stBest = b; } catch (e) {}
 // iOS asks for permission, and only from a tap
@@ -4690,7 +4691,7 @@ function snProbe() {
   }, 2500);
 }
 function snBegin() {
-  SN.exp.length = 0; SN.hits = SN.good = SN.ok = SN.miss = SN.absOff = 0; SN.bias = 0; SN.last = null;
+  SN.exp.length = 0; SN.grid.length = 0; SN.played = 0; SN.hits = SN.good = SN.ok = SN.miss = SN.absOff = 0; SN.bias = 0; SN.last = null;
   SN.run = !!ST.sensor && !T.preview && !stPat().pick;
   for (const c of stCells) c.removeAttribute('data-hit');
   if (SN.run) snProbe();
@@ -4749,7 +4750,7 @@ function snSample(a, t) {
   if (dir === SN.st && m >= SN.peak) { SN.peak = m; SN.peakT = t; return; }
   if (dir !== SN.st || m < SN.peak * 0.75) {   // past the fastest point: that was the stroke
     SN.amp = Math.min(2, Math.max(0.2, SN.amp * 0.8 + SN.peak * 0.2));
-    snStroke(SN.st > 0 ? 'U' : 'D', SN.peakT);
+    snStroke(SN.st > 0 ? 'U' : 'D', SN.peakT, SN.peak / SN.amp);
     SN.stDir = SN.st; SN.st = 2;
     if (dir !== SN.stDir && m > thr) { SN.st = dir; SN.peak = m; SN.peakT = t; }
   }
@@ -4759,9 +4760,10 @@ function snMark(x, r) {
   if (r === 'good') SN.good++; else if (r === 'ok') SN.ok++; else SN.miss++;
   const cell = stCells[x.step]; if (cell) cell.setAttribute('data-hit', r);
 }
-function snStroke(d, perfMs) {
+function snStroke(d, perfMs, force) {
   if (!SN.run || !ctx) return;
   const ta = snAudioTime(perfMs) - SN.bias;
+  snSound(d, ta, force);
   let best = null, bd = 1e9, wrong = null;
   for (const x of SN.exp) {
     if (x.r) continue;
@@ -4779,10 +4781,24 @@ function snStroke(d, perfMs) {
   } else if (wrong) snMark(wrong, 'miss');   // right moment, wrong direction
   snHint();
 }
+// the swing sounds the strings: down from the low strings, up from the high ones.
+// Where the pattern has an air stroke the hand passes the strings silently.
+function snSound(d, ta, force) {
+  if (!ST.guitar) return;
+  let g = null, bd = 1e9;
+  for (const x of SN.grid) { const o = Math.abs(x.t - ta); if (o < bd) { bd = o; g = x; } }
+  if (!g || bd > g.sd * 0.6 || g.c === '.') return;
+  const same = (g.c === 'U' || g.c === 'x') === (d === 'U');
+  const c = same ? g.c : d;   // the pattern's bass or muted stroke only when the direction is right
+  const chord = T.chords[g.ci % T.chords.length]; if (!chord) return;
+  stStrum(ctx.currentTime + 0.004, c, chord, Math.max(0.8, Math.min(1.25, 0.6 + 0.45 * (force || 1))), g.sd, stPat());
+  SN.played++;
+}
 // strokes nobody played
 function snSweep() {
   const now = snAudioTime(performance.now()) - SN.bias;
   let ch = false;
+  while (SN.grid.length && SN.grid[0].t < now - 1) SN.grid.shift();
   while (SN.exp.length && (SN.exp[0].r || SN.exp[0].t + SN.exp[0].win + 0.05 < now)) {
     const x = SN.exp.shift();
     if (!x.r) { snMark(x, 'miss'); ch = true; }
@@ -4800,7 +4816,7 @@ function snHint() {
   } else if (ST.sensor && SN.last) {
     const L = SN.last;
     html = `<b class="${L.pct >= 80 ? 'good' : ''}">${L.pct} %</b><span>${L.hit} von ${L.n} Schlägen${L.ms !== null ? ` · ±${L.ms} ms` : ''}</span><span>${L.record ? 'Neuer Bestwert!' : `Bestwert ${L.best} %`}</span>`;
-  } else if (ST.sensor) html = 'Handy in die Schlaghand nehmen, Start drücken und die Schlagbewegung mitmachen.' + (stBest[p.id] ? ` Bestwert ${stBest[p.id]} %.` : '');
+  } else if (ST.sensor) html = 'Handy in die Schlaghand nehmen und Start drücken: Deine Bewegung schlägt die Gitarre an, runter und hoch klingen verschieden.' + (stBest[p.id] ? ` Bestwert ${stBest[p.id]} %.` : '');
   el.hidden = !html; tip.hidden = !!html;
   if (el.innerHTML !== html) el.innerHTML = html;
 }
