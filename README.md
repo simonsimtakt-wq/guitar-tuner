@@ -1,6 +1,6 @@
 # Musikwerkzeug
 
-Werbefreies Musikwerkzeug für Gitarre, Bass, Geige und Saxophon: Stimmgerät, Metronom und Grifftabelle in einer App.
+Werbefreies Musikwerkzeug für Gitarre, Bass, Geige und Saxophon: Stimmgerät, Metronom, Grifftabelle und Schlagmuster-Trainer in einer App.
 Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App installieren. Nach dem ersten Öffnen funktioniert sie komplett offline (alles ist in der App enthalten, auch die Klänge); in den Einstellungen steht, ob der Offline-Modus bereit ist.
 
 **Live:** https://simonsimtakt-wq.github.io/guitar-tuner/
@@ -29,12 +29,22 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 
 ### Grifftabelle (Gitarre)
 - 12 Grundtöne mit deutschen Namen (H und B) und 14 Akkordarten
-- Offene Griffe und Barré-Formen mit Fingersatz; Wischen wechselt zwischen den Varianten
-- Akkord anschlagen oder Töne einzeln anhören
+- Offene Griffe und Barré-Formen mit Fingersatz; die Pfeile wechseln zwischen den Varianten
+- Das Griffbild ist spielbar: eine Saite antippen spielt sie einzeln, über die Saiten wischen schlägt an
+- Akkord anschlagen, Töne einzeln anhören oder mit dem gewählten Schlagmuster spielen („Muster“)
+- Merkliste ganz oben als Schnellauswahl; mit den Pfeilen neben dem Namen oder Wischen über den Namen springt man zwischen den gemerkten Griffen
+
+### Schlagmuster (Bereich „Anschlag“)
+- 17 bewährte Schlagmuster in vier Stufen: Einstieg (Viertel, Bass und Akkord, Achtel, Walzer), Grundlagen (Westernschlag, Lagerfeuerschlag, Pop-Rock, 3/4, 6/8), Akzente und Dämpfer (Dämpfer auf 2 und 4, Offbeat, Shuffle, 6/8 Ballade), Sechzehntel (Galopp, umgekehrter Galopp, Sechzehntel-Pop, Funk)
+- Darstellung nach der Pendel-Methode: Ab auf den Zahlen, Auf bei „und“; Luftschläge sind blass sichtbar, gedämpfte Schläge mit ×, Bass mit B, Akzente mit >; darunter die Zählweise (1 + 2 + … bzw. 1 e + e)
+- Mitlaufende Markierung, hörbares Beispiel (Gitarre) und Klick einzeln abschaltbar, Einzählen, „Steigern“ (alle 4 Takte +4 BPM)
+- Akkordwechsel zum Üben: aktueller Griff, die Merkliste aus „Griffe“ oder fertige Folgen (Pop in G, Pop in C, Folk in A, Moll), Wechsel jeden Takt oder alle 2 Takte, mit kleinem Griffbild
+- Eigenes Muster: 4/4, 3/4 oder 6/8, Achtel oder Sechzehntel, jeder Schlag per Antippen änderbar
+- Tempo und Klick-Klang kommen vom Metronom; Kurzanleitung „So übst du“ in der Musterliste
 
 ### Allgemein
 - 8 Farbschemata, heller und dunkler Modus
-- Schwebende untere Leiste, die Markierung federt unter den aktiven Bereich; sortierbar (gedrückt halten und ziehen)
+- Schwebende untere Leiste, die Markierung federt unter den aktiven Bereich; Reihenfolge in den Einstellungen änderbar
 - Alle Einstellungen bleiben auf dem Gerät gespeichert, es gibt kein Konto und kein Tracking
 
 ## Installieren
