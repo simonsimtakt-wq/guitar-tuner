@@ -916,6 +916,102 @@ button.st-cell:active { transform: scale(.94); }
 .wh-pin { fill: var(--fg); }
 @media (max-height: 760px) and (max-width: 759px) { .ch-wheel { max-width: 320px; } }
 @media (min-width: 760px) and (min-height: 600px) { .ch-wheel { max-width: 440px; } }
+/* ---------- piano ---------- */
+:root { --pk-w: #fff; --pk-w2: #f1f1ee; --pk-b: #1e1e21; --pk-b2: #3a3a3f; --pk-line: #d8d8d3; --pk-on: color-mix(in srgb, var(--ok) 22%, var(--pk-w)); }
+:root[data-dark] { --pk-w: #e4e4df; --pk-w2: #cfcfca; --pk-b: #141416; --pk-b2: #2c2c30; --pk-line: #9a9a95; }
+@media (prefers-color-scheme: dark) { :root[data-theme="system"], :root:not([data-theme]) { --pk-w: #e4e4df; --pk-w2: #cfcfca; --pk-b: #141416; --pk-b2: #2c2c30; --pk-line: #9a9a95; } }
+#viewPiano { max-width: none; padding: 8px 0 10px; gap: 8px; }
+.pn-top { width: 100%; max-width: 480px; padding: 0 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; }
+.pn-songbar .ch-picks button { font-size: 15px; padding: 6px 13px; }
+.pn-picks:empty::before { content: "Noch keine Akkorde im Lied"; }
+.pn-head { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; }
+.pn-head .ch-hop { position: absolute; top: 50%; margin-top: -22px; background: none; color: var(--muted); }
+.pn-head .ch-hop[hidden] { display: none; }
+#pnHopL { left: 0; } #pnHopR { right: 0; }
+.pn-title { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 2px 18px; border-radius: 16px; transition: transform .12s; }
+.pn-title:active { transform: scale(.96); }
+.pn-title .ch-name b { font-size: 46px; }
+.pn-title .ch-name b.pop { animation: chPop .38s cubic-bezier(.3,1.5,.5,1); display: inline-block; }
+.pn-notes { font-size: 14px; color: var(--muted); letter-spacing: .04em; }
+.pn-notes b { color: var(--fg); font-weight: 700; }
+.pn-inv { width: 100%; }
+.pn-inv button { font-size: 12.5px; white-space: nowrap; }
+.pn-status { min-height: 18px; font-size: 13px; color: var(--muted); text-align: center; text-wrap: balance; transition: color .2s; }
+.pn-status.ok { color: var(--ok-ink); font-weight: 700; }
+.pn-row { width: 100%; display: flex; gap: 8px; }
+.pn-row .pillbtn { height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; }
+.pn-row .pillbtn svg { width: 18px; height: 18px; }
+.pn-togs { grid-template-columns: repeat(3, 1fr); }
+.pn-types { margin-top: 0; }
+#pnChordSheet .ch-roots { margin-top: 2px; }
+/* overview of the whole keyboard; the frame shows (and moves) the visible part */
+.pn-map { position: relative; flex: none; width: calc(100% - 16px); max-width: 980px; height: 26px; border-radius: 7px; overflow: hidden; touch-action: none; cursor: grab; background: var(--soft); }
+.pn-map svg { position: absolute; inset: 3px 0; width: 100%; height: calc(100% - 6px); }
+.pn-map .w { fill: var(--pk-w); } .pn-map .b { fill: var(--pk-b); } .pn-map .m { fill: var(--ok); } .pn-map .mb { fill: none; stroke: var(--ok); stroke-width: 1.4; }
+.pn-map i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 7px; border: 2px solid var(--fg); background: color-mix(in srgb, var(--fg) 7%, transparent); pointer-events: none; transition: transform .35s cubic-bezier(.3,1.1,.5,1); }
+.pn-map.drag i { transition: none; }
+/* the keyboard itself */
+.pn-kb { position: relative; flex: 1 1 auto; width: calc(100% - 16px); max-width: 980px; min-height: 150px; max-height: 340px; overflow: hidden; touch-action: none; border-radius: 6px 6px 10px 10px; background: var(--pk-b); box-shadow: 0 2px 10px -4px rgba(0,0,0,.35); contain: layout paint; }
+.pn-kb::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; z-index: 3; background: linear-gradient(rgba(0,0,0,.35), transparent); pointer-events: none; }
+.pn-strip { position: absolute; top: 0; bottom: 0; left: 0; transition: transform .38s cubic-bezier(.3,1.1,.5,1); will-change: transform; }
+.pn-strip.now { transition: none; }
+.pk { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; font-weight: 700; pointer-events: none; transition: background .08s, transform .08s; }
+.pk.w { bottom: 0; background: linear-gradient(var(--pk-w2), var(--pk-w) 12%); border-right: 1px solid var(--pk-line); border-radius: 0 0 6px 6px; padding-bottom: 8px; color: #6b6b67; font-size: 11px; }
+.pk.b { z-index: 2; height: 61%; background: linear-gradient(var(--pk-b), var(--pk-b2) 88%, var(--pk-b) 92%); border-radius: 0 0 4px 4px; padding-bottom: 7px; color: #d6d6d2; font-size: 9.5px; box-shadow: 0 2px 2px rgba(0,0,0,.35); }
+.pk .nm { display: none; line-height: 1; letter-spacing: -.02em; }
+.pk.c .nm, .pn-kb.names .pk .nm { display: block; }
+.pk.c .nm { color: #9a9a95; font-size: 10px; }
+.pn-kb.names .pk.w .nm { color: #555; }
+.pk .dot { display: none; min-width: 24px; height: 24px; padding: 0 3px; border-radius: 12px; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; background: #1e1e21; color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.pk.b .dot { min-width: 20px; height: 20px; font-size: 10.5px; background: #fff; color: #111; }
+.pk.tone .dot, .pk.bass .dot { display: flex; }
+.pk.tone.w { background: linear-gradient(var(--pk-w2), var(--pk-on) 30%); }
+.pk.tone.b { background: linear-gradient(var(--pk-b), color-mix(in srgb, var(--ok) 55%, var(--pk-b)) 88%); }
+.pk.root .dot { background: #1f7a51; color: #fff; }
+.pk.b.root .dot { background: #fff; color: #1f7a51; box-shadow: 0 0 0 2px #2f9e6b; }
+.pk.bass .dot { background: transparent; color: #1e1e21; box-shadow: inset 0 0 0 2px #1e1e21; }
+.pk.b.bass .dot { color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+.pk.tone .nm, .pk.bass .nm { display: none; }
+.pk.down.w { background: linear-gradient(#d4d4cf, #e6e6e1 20%); transform: translateY(1px); }
+.pk.down.b { background: #3c3c41; height: 60%; }
+.pk.down.tone.w, .pk.down.bass.w { background: linear-gradient(color-mix(in srgb, var(--ok) 40%, #fff), color-mix(in srgb, var(--ok) 30%, #fff)); }
+.pk.down.tone.b, .pk.down.bass.b { background: color-mix(in srgb, var(--ok) 70%, #000); }
+.pn-kb.hit .pk.tone .dot { animation: pnHit .5s ease-out; }
+@keyframes pnHit { 40% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .pn-strip, .pn-map i { transition: none; } .pn-kb.hit .pk.tone .dot { animation: none; } }
+/* short phones */
+@media (max-height: 700px) {
+  .pn-title .ch-name b { font-size: 38px; }
+  .pn-row .pillbtn { height: 42px; }
+  .pn-togs .st-tog { padding: 6px 2px 5px; }
+  #viewPiano { gap: 6px; }
+  .pn-top { gap: 6px; }
+}
+/* landscape phones: the keyboard gets the height, the controls sit in two short rows */
+@media (orientation: landscape) and (max-height: 560px) {
+  #viewPiano { padding-top: 4px; gap: 5px; }
+  .pn-top { max-width: 980px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "song head row" "inv head togs"; align-items: center; column-gap: 12px; row-gap: 5px; }
+  .pn-songbar { grid-area: song; } .pn-head { grid-area: head; width: auto; padding: 0 44px; } .pn-inv { grid-area: inv; }
+  .pn-row { grid-area: row; } .pn-togs { grid-area: togs; }
+  .pn-status { position: absolute; left: 0; right: 0; top: -2px; pointer-events: none; display: none; }
+  .pn-title .ch-name b { font-size: 30px; } .pn-notes { font-size: 12.5px; }
+  .pn-row .pillbtn { height: 38px; font-size: 14px; }
+  .pn-togs .st-tog { flex-direction: row; justify-content: center; padding: 7px 2px; font-size: 11.5px; } .pn-togs .st-tog::after { display: none; }
+  .pn-togs .st-tog svg { width: 16px; height: 16px; }
+  .pn-map { height: 20px; }
+  .pn-kb { max-height: none; min-height: 120px; }
+}
+/* six places in the bottom bar: the settings button keeps only its gear on phones */
+.tabs button[hidden] { display: none; }
+@media (max-width: 440px) {
+  .tabs[data-n="6"] button { font-size: 10.5px; padding-left: 1px; padding-right: 1px; letter-spacing: -.01em; }
+  .tabs[data-n="6"] #themeOpen { flex: 0 0 40px; font-size: 0; gap: 0; justify-content: center; }
+}
+@media (max-width: 350px) { .tabs[data-n="6"] button svg { width: 23px; height: 23px; } .tabs[data-n="6"] button { font-size: 9.5px; } }
+.tabrow .mini.vis svg { transform: none !important; }
+.tabrow .mini.vis[aria-pressed="false"] { color: var(--muted); }
+.tabrow .mini.vis[aria-pressed="false"] svg { opacity: .45; }
+.tabrow.off > span, .tabrow.off > svg { opacity: .45; }
 </style>
 </head>
 <body>
@@ -992,6 +1088,10 @@ button.st-cell:active { transform: scale(.94); }
     <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
     <symbol id="i-shake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="4" width="7" height="16" rx="1.8"/><path d="M3.5 9v6m-1.6-4.4L3.5 9l1.6 1.6M20.5 15V9m-1.6 4.4 1.6 1.6 1.6-1.6"/></symbol>
     <symbol id="i-count" viewBox="0 0 24 24"><text x="12" y="16.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="currentColor" font-family="-apple-system, Segoe UI, Roboto, Arial, sans-serif" letter-spacing="-.3">1 2 3</text></symbol>
+    <symbol id="i-pedal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 15.5 8.8 6.2a3.2 3.2 0 0 1 6.4 0l-.7 9.3z"/><path d="M12 15.5V20M7 20.5h10"/></symbol>
+    <symbol id="i-lowkey" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15 4v16"/><circle cx="6" cy="16" r="1.8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-letter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M14.5 9.3a3.3 3.3 0 1 0 0 5.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-piano" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M8 20v-5.5M12 20v-5.5M16 20v-5.5"/><path d="M6.6 4h2.8v10.5H6.6zM10.6 4h2.8v10.5h-2.8zM14.6 4h2.8v10.5h-2.8z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-strum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5v15M4.5 15 8 18.5l3.5-3.5"/><path d="M16 20.5v-15M12.5 9 16 5.5 19.5 9"/></symbol>
     <symbol id="st-down" viewBox="0 0 24 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v36M5 32.5l7 7.5 7-7.5"/></symbol>
     <symbol id="st-up" viewBox="0 0 24 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 42V6M5 13.5 12 6l7 7.5"/></symbol>
@@ -1161,6 +1261,45 @@ button.st-cell:active { transform: scale(.94); }
   </div>
 </section>
 
+<section class="app" id="viewPiano" hidden aria-label="Klavier">
+  <div class="pn-top">
+    <div class="ch-pickbar pn-songbar">
+      <button class="ch-song" id="pnSong" type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-list"/></svg><span id="pnSongName">Mein Lied</span></button>
+      <div class="ch-picks pn-picks" id="pnPicks" aria-label="Akkorde im Lied"></div>
+    </div>
+    <div class="pn-head">
+      <button class="icon-btn ch-hop" id="pnHopL" type="button" aria-label="Voriger Akkord im Lied"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <button class="pn-title" id="pnPick" type="button" aria-haspopup="dialog" aria-label="Akkord wählen">
+        <span class="ch-name"><b id="pnName">C</b><span id="pnKind">Dur</span></span>
+        <span class="pn-notes" id="pnNotes">C · E · G</span>
+      </button>
+      <button class="icon-btn ch-hop" id="pnHopR" type="button" aria-label="Nächster Akkord im Lied"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+    <div class="segs pn-inv" id="pnInv" role="radiogroup" aria-label="Lage"></div>
+    <p class="pn-status" id="pnStatus" role="status" aria-live="polite"></p>
+    <div class="pn-row">
+      <button class="pillbtn ch-play" id="pnStrike" type="button"><svg aria-hidden="true"><use href="#i-sound"/></svg>Anschlagen</button>
+      <button class="pillbtn ch-play" id="pnArp" type="button">Gebrochen</button>
+    </div>
+    <div class="st-togs pn-togs">
+      <button class="st-tog" id="pnTBass" type="button" aria-pressed="false" aria-label="Bass: Grundton mit der linken Hand"><svg aria-hidden="true"><use href="#i-lowkey"/></svg>Bass</button>
+      <button class="st-tog" id="pnTNames" type="button" aria-pressed="false" aria-label="Notennamen auf allen Tasten"><svg aria-hidden="true"><use href="#i-letter"/></svg>Namen</button>
+      <button class="st-tog" id="pnTPedal" type="button" aria-pressed="false" aria-label="Halten: Pedal, Töne klingen nach dem Loslassen weiter"><svg aria-hidden="true"><use href="#i-pedal"/></svg>Halten</button>
+    </div>
+  </div>
+  <div class="pn-map" id="pnMap" role="slider" tabindex="0" aria-label="Ausschnitt der Tastatur verschieben" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg id="pnMapSvg" preserveAspectRatio="none" aria-hidden="true"></svg><i id="pnWin"></i></div>
+  <div class="pn-kb" id="pnKb" aria-label="Klaviertastatur: antippen spielt, mehrere Finger gleichzeitig gehen, Wischen spielt über die Tasten"><div class="pn-strip" id="pnStrip"></div></div>
+</section>
+
+</div>
+
+<div class="sheet-bg" id="pnChordSheet" hidden>
+  <div class="sheet" role="dialog" aria-label="Akkord wählen">
+    <div class="sheet-title"><b>Akkord</b><button class="icon-btn" id="pnChordClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="ch-roots" id="pnRoots" role="radiogroup" aria-label="Grundton"></div>
+    <div class="chips ch-types pn-types" id="pnTypes" role="radiogroup" aria-label="Akkordart"></div>
+    <p class="hint-sm">Gleiche Auswahl wie bei Griffe. Lieder und gemerkte Akkorde gelten für beide.</p>
+  </div>
 </div>
 
 <div class="sheet-bg" id="themeSheet" hidden>
@@ -1222,6 +1361,7 @@ button.st-cell:active { transform: scale(.94); }
   <button type="button" role="tab" data-view="metro"><svg aria-hidden="true"><use href="#i-metro"/></svg>Metronom</button>
   <button type="button" role="tab" data-view="chords"><svg aria-hidden="true"><use href="#i-chord"/></svg>Griffe</button>
   <button type="button" role="tab" data-view="strum"><svg aria-hidden="true"><use href="#i-strum"/></svg>Anschlag</button>
+  <button type="button" role="tab" data-view="piano"><svg aria-hidden="true"><use href="#i-piano"/></svg>Klavier</button>
   <button type="button" id="themeOpen" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-gear"/></svg>Einstellungen</button>
 </nav>
 <button class="pill" id="update" type="button" hidden>Neue Version – tippen</button>
@@ -2446,7 +2586,7 @@ try { const v = +localStorage.getItem('tuner.ref'); if (v) setReference(v, false
 function showOffline(ok) {
   const el = $('offState'); if (!el) return;
   el.classList.toggle('ok', ok);
-  el.querySelector('span').textContent = ok ? 'Bereit: Die App läuft auch ohne Internet (Stimmgerät, Metronom, Griffe).' : 'Nur online: Offline-Modus braucht HTTPS bzw. die installierte App.';
+  el.querySelector('span').textContent = ok ? 'Bereit: Die App läuft auch ohne Internet (alle Bereiche, auch die Klänge).' : 'Nur online: Offline-Modus braucht HTTPS bzw. die installierte App.';
 }
 // a short note at the bottom; with an action ("Rückgängig") it stays a little longer
 let toastEl = null;
@@ -2474,18 +2614,21 @@ if (!('serviceWorker' in navigator) || !window.isSecureContext) showOffline(fals
    Views: tuner / metronome
    ================================================================ */
 let view = 'tuner', micAsked = false;
-try { const v = localStorage.getItem('app.view'); if (v === 'metro' || v === 'chords' || v === 'strum') view = v; } catch (e) {}
+try { const v = localStorage.getItem('app.view'); if (v === 'metro' || v === 'chords' || v === 'strum' || v === 'piano') view = v; } catch (e) {}
 function showView(v) {
   view = v;
   $('viewTuner').hidden = v !== 'tuner';
   $('viewMetro').hidden = v !== 'metro';
   $('viewChords').hidden = v !== 'chords';
   $('viewStrum').hidden = v !== 'strum';
+  $('viewPiano').hidden = v !== 'piano';
+  if (v !== 'piano' && PN_READY) pnLeave();
   strumStop();   // the trainer (and the pattern preview in Griffe) belongs to the view it was started in
   for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.view === v ? 'true' : 'false');
   try { localStorage.setItem('app.view', v); } catch (e) {}
   if (v === 'tuner') { metroStop(); chStopSound(); if (!micAsked) start(); }
   else if (v === 'metro') { stopTone(); chStopSound(); resetTrack(); placeDial(); loadKit(); }
+  else if (v === 'piano') { stopTone(); chStopSound(); pnEnter(); }
   else if (v === 'strum') { stopTone(); chStopSound(); resetTrack(); metroStop(); stShownChord = -1; stShowChord(0, true); stSync(); }
   else { stopTone(); slideInd($('chRoots')); slideInd($('chTypes')); }   // chords: the metronome may keep running for practice
 }
@@ -2501,11 +2644,38 @@ function showView(v) {
       for (const k of order) { const b = [...bar.children].find((x) => key(x) === k); if (b) bar.appendChild(b); }
     }
   } catch (e) {}
+  // single tabs can be switched off (at least one stays)
+  let off = [];
+  try { const h = JSON.parse(localStorage.getItem('app.tabsHidden') || '[]'); if (Array.isArray(h)) off = h.filter((x) => typeof x === 'string'); } catch (e) {}
+  const views = () => [...bar.children].filter((b) => b.dataset.view);
+  const apply = () => {
+    if (views().every((b) => off.includes(b.dataset.view))) off = [];
+    for (const b of views()) b.hidden = off.includes(b.dataset.view);
+    bar.dataset.n = [...bar.children].filter((b) => !b.hidden).length;
+  };
+  apply();
+  if (off.includes(view)) view = views().find((b) => !b.hidden).dataset.view;
   const render = (focusKey) => {
     box.textContent = '';
     [...bar.children].forEach((b, i) => {
-      const row = document.createElement('div'); row.className = 'row tabrow';
+      const row = document.createElement('div'); row.className = 'row tabrow' + (b.hidden ? ' off' : '');
       row.innerHTML = b.querySelector('svg').outerHTML + `<span>${b.textContent.trim()}</span>`;
+      if (b.dataset.view) {
+        const vis = document.createElement('button'); vis.type = 'button'; vis.className = 'mini vis';
+        vis.setAttribute('aria-pressed', b.hidden ? 'false' : 'true');
+        vis.setAttribute('aria-label', `${b.textContent.trim()} in der Leiste zeigen`);
+        vis.innerHTML = '<svg aria-hidden="true"><use href="#i-eye"/></svg>';
+        vis.addEventListener('click', () => {
+          const v = b.dataset.view;
+          if (!b.hidden && views().filter((x) => !x.hidden).length <= 1) { toast('Ein Bereich bleibt immer in der Leiste'); return; }
+          off = b.hidden ? off.filter((x) => x !== v) : off.concat(v);
+          try { localStorage.setItem('app.tabsHidden', JSON.stringify(off)); } catch (e) {}
+          apply();
+          if (b.hidden && view === v) showView(views().find((x) => !x.hidden).dataset.view);
+          render(); requestAnimationFrame(() => box.querySelectorAll('.mini.vis')[views().indexOf(b)]?.focus());
+        });
+        row.appendChild(vis);
+      }
       for (const [d, lbl, ic] of [[-1, 'weiter nach links', 'i-up'], [1, 'weiter nach rechts', 'i-up']]) {
         const m = document.createElement('button'); m.type = 'button'; m.className = 'mini' + (d > 0 ? ' down' : '');
         m.setAttribute('aria-label', `${b.textContent.trim()} ${lbl}`); m.innerHTML = `<svg aria-hidden="true"><use href="#${ic}"/></svg>`;
@@ -2696,6 +2866,7 @@ function chRender(animate) {
   if (chList.length) chDraw(chList[CH.v]);
   try { renderPicks(); syncKeep(); } catch (e) {}
   try { localStorage.setItem('chords.state', JSON.stringify(CH)); } catch (e) {}
+  if (PN_READY) pnRender(animate);
 }
 CH_ROOTS.forEach((names, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = i;
@@ -2828,6 +2999,7 @@ const savePicks = () => { curSong().items = chPicks; try { localStorage.setItem(
 function chNameOf(c) { const t = CH_TYPES.find((x) => x[0] === c.type); return CH_NOTE[c.root] + (t ? t[1] : ''); }
 function renderPicks(added) {
   const box = $('chPicks');
+  if (PN_READY) pnRenderSong();
   $('chSongName').textContent = curSong().name;
   renderNext();
   const inPicks = chPicks.find((c) => chKey(c) === chKey(CH));
@@ -4763,6 +4935,434 @@ addEventListener('keydown', (e) => {
   e.preventDefault(); $('stPlay').click();
 });
 stBuild(); stSync(); stCustomSegs(); stShowChord(0, true); stRenderPlay();
+
+/* ================================================================
+   Piano: a small playable keyboard (real upright piano recordings)
+   and the chords from Griffe, in root position or an inversion.
+   Chord choice and songs are shared with Griffe (CH, chPicks).
+   ================================================================ */
+var PN_READY = false;   // var: chRender may ask before this part has run
+// CC0 recordings (VSCO 2 CE, Upright Piano by Simon Dalzell), one every major third;
+// each note plays the nearest one, at most two semitones away. Cents = measured tuning, corrected on playback.
+const PIANO_SAMPLES = [33, 37, 41, 45, 49, 53, 57, 61, 65, 69, 73, 77, 81, 85, 89, 93, 97];
+const PIANO_CENTS = { 33: -2.9, 37: -6.7, 41: 5.8, 45: -6.1, 49: -0.6, 53: 0.1, 57: 1.9, 61: 1.7, 65: 1.6, 69: 2.4, 73: 4.7, 77: 3.9, 81: 5.3, 85: 6, 89: 6, 93: 0, 97: 0 };
+const PN_LO = 36, PN_HI = 96;   // C2 … C7
+const PN_WHITE = [0, 2, 4, 5, 7, 9, 11];
+const pnIsBlack = (m) => !PN_WHITE.includes(((m % 12) + 12) % 12);
+const pnNoteName = (m) => CH_NOTE[((m % 12) + 12) % 12];
+const pnOct = (m) => Math.floor(m / 12) - 1;
+const PN = { inv: 0, bass: false, names: false, pedal: false };
+try { Object.assign(PN, JSON.parse(localStorage.getItem('piano.state') || '{}')); } catch (e) {}
+if (!(PN.inv === 'auto' || (Number.isInteger(PN.inv) && PN.inv >= 0 && PN.inv <= 3))) PN.inv = 0;
+const pnSave = () => { try { localStorage.setItem('piano.state', JSON.stringify(PN)); } catch (e) {} };
+
+// ---- sound ----
+const pnBufs = {};
+let pnLoad = null;
+function loadPiano() {
+  if (pnLoad) return pnLoad;
+  let dc = null;
+  try { const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (OC) dc = new OC(1, 1, 44100); } catch (e) {}
+  const decode = (ab) => new Promise((res, rej) => {
+    const c = dc || audioContext(); if (!c) { rej(new Error('no audio')); return; }
+    const pr = c.decodeAudioData(ab, res, rej); if (pr && pr.then) pr.then(res, rej);
+  });
+  // the middle of the keyboard first: that is where one plays first
+  const order = PIANO_SAMPLES.slice().sort((a, b) => Math.abs(a - 62) - Math.abs(b - 62));
+  pnLoad = Promise.all(order.map(async (n) => {
+    const r = await fetch(`sounds/piano-${n}.mp3`);
+    if (!r.ok) throw new Error('missing piano ' + n);
+    pnBufs[n] = await decode(await r.arrayBuffer());
+  })).catch(() => { pnLoad = null; });
+  return pnLoad;
+}
+let pnBus = null;
+function pnOut() {
+  if (!pnBus || pnBus.context !== ctx) { pnBus = ctx.createGain(); pnBus.gain.value = 0.85; pnBus.connect(master()); }
+  return pnBus;
+}
+const pnVoices = new Map();   // midi → sounding voice
+let pnAll = [];
+function pnDamp(v, t, tc) {
+  if (v.damped) return; v.damped = true;
+  try { v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.setTargetAtTime(0, t, tc); v.src.stop(t + tc * 9); } catch (e) {}
+}
+// one note; ring = seconds until the damper falls (null: until the key is let go)
+function pnNote(midi, when = 0, vel = 0.8, ring = null) {
+  if (!audioContext()) return null;
+  if (ctx.state !== 'running') ctx.resume();
+  let s = PIANO_SAMPLES[0];
+  for (const n of PIANO_SAMPLES) if (Math.abs(n - midi) < Math.abs(s - midi)) s = n;
+  const b = pnBufs[s];
+  if (!b) { loadPiano(); return null; }
+  const t = ctx.currentTime + 0.005 + when;
+  const old = pnVoices.get(midi); if (old) pnDamp(old, t, 0.02);   // the same key again: the old note stops
+  const src = ctx.createBufferSource(); src.buffer = b;
+  const rate = Math.pow(2, (midi - s - PIANO_CENTS[s] / 100) / 12);
+  src.playbackRate.value = rate * A4 / 440;   // follows the reference pitch (Kammerton)
+  const g = ctx.createGain(); g.gain.value = vel;
+  let node = src;
+  if (vel < 0.7 && ctx.createBiquadFilter) {   // softer = darker, as on a real piano
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1500 + 7000 * vel; src.connect(f); node = f;
+  }
+  node.connect(g);
+  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.35, Math.min(0.35, (midi - 64) / 70)); g.connect(p); p.connect(pnOut()); } else g.connect(pnOut());
+  src.start(t); src.stop(t + b.duration / rate + 0.05);
+  const v = { src, g, midi, t, held: ring === null, damped: false };
+  src.onended = () => { pnAll = pnAll.filter((x) => x !== v); if (pnVoices.get(midi) === v) pnVoices.delete(midi); };
+  pnVoices.set(midi, v); pnAll.push(v);
+  if (ring !== null && !PN.pedal && midi < 89) pnDamp(v, t + ring, 0.12);   // the top keys have no dampers
+  // at most 28 voices: the oldest fade out
+  const live = pnAll.filter((x) => !x.damped);
+  if (live.length > 28) pnDamp(live[0], ctx.currentTime, 0.05);
+  return v;
+}
+function pnRelease(midi) {
+  const v = pnVoices.get(midi); if (!v || !ctx) return;
+  v.held = false;
+  if (PN.pedal || midi >= 89) return;
+  pnDamp(v, ctx.currentTime, 0.07);
+}
+function pnSilence() { if (!ctx) return; for (const v of pnAll) pnDamp(v, ctx.currentTime, 0.05); pnVoices.clear(); }
+
+// ---- chords on the keys ----
+const pnIntervals = () => (CH_TYPES.find((x) => x[0] === CH.type) || CH_TYPES[0])[3];
+const pnInvCount = () => Math.min(3, pnIntervals().length - 1);
+// notes of the chord in one inversion, the lowest note moved up an octave per step, placed around E4
+function pnShape(inv, around = 64) {
+  let iv = pnIntervals().slice();
+  for (let k = 0; k < inv; k++) { const x = iv.shift(); iv.push(x + 12); iv.sort((a, b) => a - b); }
+  const base = 60 + CH.root, mean = iv.reduce((a, b) => a + b, 0) / iv.length;
+  const o = Math.round((around - base - mean) / 12) * 12;
+  return iv.map((x) => base + x + o);
+}
+// "kurze Wege": the inversion whose notes lie closest to the chord before
+function pnNearest(prev) {
+  let best = null;
+  for (let inv = 0; inv <= pnInvCount(); inv++) for (const around of [58, 64, 70]) {
+    const sh = pnShape(inv, around);
+    if (sh[0] < 52 || sh[sh.length - 1] > 81) continue;
+    let cost = 0;
+    for (const m of sh) cost += Math.min(...prev.map((p) => Math.abs(p - m)));
+    for (const p of prev) cost += Math.min(...sh.map((m) => Math.abs(p - m)));
+    cost += Math.abs(sh.reduce((a, b) => a + b, 0) / sh.length - 64) * 0.25;   // don't wander off
+    if (!best || cost < best.cost - 1e-6) best = { cost, inv, sh };
+  }
+  return best || { inv: 0, sh: pnShape(0) };
+}
+let pnCur = { key: '', notes: [], inv: 0, bass: null }, pnPrev = null;
+function pnCompute() {
+  const key = chKey(CH) + '|' + PN.inv;
+  const chordKey = chKey(CH);
+  if (pnCur.key && pnCur.key.split('|').slice(0, 2).join('|') !== chordKey && pnCur.notes.length) pnPrev = pnCur.notes;
+  let inv, notes;
+  if (PN.inv === 'auto') {
+    if (pnPrev) ({ inv, sh: notes } = pnNearest(pnPrev)); else { inv = 0; notes = pnShape(0); }
+  } else { inv = Math.min(PN.inv, pnInvCount()); notes = pnShape(inv); }
+  // left hand: the root in the octave below the chord
+  let bass = null;
+  if (PN.bass) { bass = notes[0] - ((notes[0] - CH.root) % 12 + 12) % 12; if (notes[0] - bass < 3) bass -= 12; while (bass > 57) bass -= 12; if (bass < PN_LO) bass += 12; }
+  pnCur = { key, notes, inv, bass };
+  return pnCur;
+}
+const PN_INV_NAME = ['Grundstellung', '1. Umkehrung', '2. Umkehrung', '3. Umkehrung'];
+const pnIvLabel = (iv) => ({ 0: '1', 1: '♭9', 2: '9', 3: '♭3', 4: '3', 5: '4', 6: '♭5', 7: '5', 8: '♯5', 9: '6', 10: '7', 11: 'maj7', 14: '9' })[iv] || '';
+
+// ---- keyboard ----
+const PNK = { kw: 40, first: 0, whites: [], els: new Map(), view: 10 };
+(() => { for (let m = PN_LO; m <= PN_HI; m++) if (!pnIsBlack(m)) PNK.whites.push(m); })();
+const pnWhiteIdx = (m) => PNK.whites.indexOf(pnIsBlack(m) ? m - 1 : m);
+function pnBuildKeys() {
+  const strip = $('pnStrip'); strip.textContent = ''; PNK.els.clear();
+  for (let m = PN_LO; m <= PN_HI; m++) {
+    const k = document.createElement('div'), blk = pnIsBlack(m);
+    k.className = 'pk ' + (blk ? 'b' : 'w') + (m % 12 === 0 ? ' c' : '');
+    k.innerHTML = `<span class="dot"></span><span class="nm">${pnNoteName(m)}${m % 12 === 0 ? pnOct(m) : ''}</span>`;
+    strip.appendChild(k); PNK.els.set(m, k);
+  }
+}
+// key sizes follow the space: about 34 px per white key on a phone, wider on a tablet
+function pnLayout() {
+  const kb = $('pnKb'); const W = kb.clientWidth; if (!W) return;
+  const H = kb.clientHeight;
+  const target = W < 520 ? (PN.bass ? 26 : 34) : W < 900 ? (PN.bass ? 32 : 40) : 46;   // with the bass, two octaves fit on a phone
+  PNK.view = Math.max(7, Math.min(PNK.whites.length, Math.round(W / target)));
+  PNK.kw = W / PNK.view;
+  const kw = PNK.kw, bw = kw * 0.62;
+  for (const [m, k] of PNK.els) {
+    if (pnIsBlack(m)) { const x = (pnWhiteIdx(m) + 1) * kw - bw / 2; k.style.left = x + 'px'; k.style.width = bw + 'px'; }
+    else { k.style.left = pnWhiteIdx(m) * kw + 'px'; k.style.width = kw + 'px'; }
+  }
+  $('pnStrip').style.width = PNK.whites.length * kw + 'px';
+  kb.classList.toggle('tall', H > 220);
+  pnScrollTo(PNK.first, false);
+  pnDrawMap();
+}
+function pnScrollTo(first, animate = true) {
+  const max = PNK.whites.length - PNK.view;
+  PNK.first = Math.max(0, Math.min(max, first));
+  const strip = $('pnStrip');
+  strip.classList.toggle('now', !animate || reduceMotion);
+  strip.style.transform = `translateX(${(-PNK.first * PNK.kw).toFixed(1)}px)`;
+  pnPlaceWin(animate);
+  try { localStorage.setItem('piano.first', String(Math.round(PNK.first))); } catch (e) {}
+}
+// keep the chord (and its bass) in view, centred if it has to move
+function pnShowChord(animate, centre) {
+  const ms = pnCur.notes.concat(pnCur.bass !== null ? [pnCur.bass] : []);
+  if (!ms.length) return;
+  let a = pnWhiteIdx(Math.min(...ms)), z = pnWhiteIdx(Math.max(...ms));
+  if (z - a + 1 > PNK.view) { a = pnWhiteIdx(pnCur.notes[0]); z = pnWhiteIdx(pnCur.notes[pnCur.notes.length - 1]); }
+  if (!centre && a >= PNK.first + 0.5 && z <= PNK.first + PNK.view - 1.5) return;
+  pnScrollTo(Math.round((a + z) / 2 - (PNK.view - 1) / 2), animate);
+}
+function pnMarks() {
+  const tones = new Set(pnCur.notes), iv = pnIntervals();
+  for (const [m, k] of PNK.els) {
+    const on = tones.has(m), bass = m === pnCur.bass && !on;
+    k.classList.toggle('tone', on); k.classList.toggle('bass', bass);
+    const pc = ((m - CH.root) % 12 + 12) % 12;
+    k.classList.toggle('root', (on || bass) && pc === 0);
+    if (on || bass) {
+      const ivs = iv.filter((x) => x % 12 === pc);
+      k.firstChild.textContent = pnNoteName(m);
+      k.firstChild.title = pnIvLabel(ivs[0] ?? pc);
+    }
+  }
+  $('pnKb').classList.toggle('names', PN.names);
+  pnDrawMap();
+}
+// overview strip: the whole keyboard, the chord as dots, the frame = what is visible
+function pnDrawMap() {
+  const svg = $('pnMapSvg'), n = PNK.whites.length, W = 1000, kw = W / n;
+  svg.setAttribute('viewBox', `0 0 ${W} 20`);
+  let h = '';
+  PNK.whites.forEach((m, i) => { h += `<rect class="w" x="${(i * kw + 0.6).toFixed(1)}" y="0" width="${(kw - 1.2).toFixed(1)}" height="20" rx="1.5"/>`; });
+  for (let m = PN_LO; m <= PN_HI; m++) if (pnIsBlack(m)) h += `<rect class="b" x="${((pnWhiteIdx(m) + 1) * kw - kw * 0.32).toFixed(1)}" y="0" width="${(kw * 0.64).toFixed(1)}" height="12"/>`;
+  for (const m of pnCur.notes) h += `<rect class="m" x="${((pnWhiteIdx(m) + (pnIsBlack(m) ? 1 : 0.5)) * kw - 7).toFixed(1)}" y="${pnIsBlack(m) ? 2 : 11}" width="14" height="7" rx="3.5"/>`;
+  if (pnCur.bass !== null) { const m = pnCur.bass; h += `<rect class="mb" x="${((pnWhiteIdx(m) + (pnIsBlack(m) ? 1 : 0.5)) * kw - 6).toFixed(1)}" y="${pnIsBlack(m) ? 2.5 : 11.5}" width="12" height="6" rx="3"/>`; }
+  svg.innerHTML = h;
+  pnPlaceWin(false);
+}
+function pnPlaceWin(animate) {
+  const map = $('pnMap'), win = $('pnWin'), n = PNK.whites.length, W = map.clientWidth;
+  if (!W) return;
+  win.style.transition = animate && !reduceMotion ? '' : 'none';
+  win.style.width = (PNK.view / n * W) + 'px';
+  win.style.transform = `translateX(${(PNK.first / n * W).toFixed(1)}px)`;
+  map.setAttribute('aria-valuenow', Math.round(PNK.first / Math.max(1, n - PNK.view) * 100));
+  map.setAttribute('aria-valuetext', `${pnNoteName(PNK.whites[Math.round(PNK.first)])}${pnOct(PNK.whites[Math.round(PNK.first)])} bis ${pnNoteName(PNK.whites[Math.min(n - 1, Math.round(PNK.first) + PNK.view - 1)])}${pnOct(PNK.whites[Math.min(n - 1, Math.round(PNK.first) + PNK.view - 1)])}`);
+}
+// which key is under a finger: black keys first (they lie on top)
+function pnKeyAt(clientX, clientY) {
+  const kb = $('pnKb'), r = kb.getBoundingClientRect();
+  const x = clientX - r.left + PNK.first * PNK.kw, y = clientY - r.top, kw = PNK.kw, bw = kw * 0.62;
+  if (y < 0 || y > r.height) return null;
+  const i = Math.floor(x / kw); if (i < 0 || i >= PNK.whites.length) return null;
+  if (y < r.height * 0.61) {
+    const m = PNK.whites[i];
+    if (m + 1 <= PN_HI && pnIsBlack(m + 1) && x > (i + 1) * kw - bw / 2) return m + 1;
+    if (m - 1 >= PN_LO && pnIsBlack(m - 1) && x < i * kw + bw / 2) return m - 1;
+  }
+  return PNK.whites[i];
+}
+const pnDown = new Map();   // pointer → key
+function pnPress(m) {
+  pnNote(m, 0, 0.82);
+  const k = PNK.els.get(m); if (k) k.classList.add('down');
+  pnCheck();
+}
+function pnLift(m) {
+  if ([...pnDown.values()].includes(m)) return;   // another finger still holds it
+  pnRelease(m);
+  const k = PNK.els.get(m); if (k) k.classList.remove('down');
+}
+(() => {
+  const kb = $('pnKb');
+  kb.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    e.preventDefault();
+    const m = pnKeyAt(e.clientX, e.clientY); if (m === null) return;
+    try { kb.setPointerCapture(e.pointerId); } catch (err) {}
+    pnDown.set(e.pointerId, m); pnPress(m);
+  });
+  kb.addEventListener('pointermove', (e) => {
+    if (!pnDown.has(e.pointerId)) return;
+    const m = pnKeyAt(e.clientX, e.clientY), old = pnDown.get(e.pointerId);
+    if (m === old) return;
+    pnDown.set(e.pointerId, m);   // glide over the keys
+    if (old !== null) pnLift(old);
+    if (m !== null) pnPress(m);
+  });
+  const up = (e) => { if (!pnDown.has(e.pointerId)) return; const m = pnDown.get(e.pointerId); pnDown.delete(e.pointerId); if (m !== null) pnLift(m); pnCheck(); };
+  kb.addEventListener('pointerup', up); kb.addEventListener('pointercancel', up); kb.addEventListener('lostpointercapture', up);
+  kb.addEventListener('contextmenu', (e) => e.preventDefault());
+  // overview: drag or tap to move the visible part
+  const map = $('pnMap');
+  let drag = null;
+  const at = (e) => { const r = map.getBoundingClientRect(); return (e.clientX - r.left) / r.width * PNK.whites.length; };
+  map.addEventListener('pointerdown', (e) => {
+    const p = at(e), inWin = p >= PNK.first && p <= PNK.first + PNK.view;
+    drag = { off: inWin ? p - PNK.first : PNK.view / 2 }; map.classList.add('drag');
+    try { map.setPointerCapture(e.pointerId); } catch (err) {}
+    pnScrollTo(Math.round(p - drag.off), !inWin);
+  });
+  map.addEventListener('pointermove', (e) => { if (drag) pnScrollTo(Math.round(at(e) - drag.off), false); });
+  const end = () => { drag = null; map.classList.remove('drag'); };
+  map.addEventListener('pointerup', end); map.addEventListener('pointercancel', end);
+  map.addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: -1, ArrowRight: 1, PageUp: -7, PageDown: 7 }[e.key]; if (!d) return;
+    e.preventDefault(); pnScrollTo(PNK.first + d);
+  });
+})();
+// learning: when the pressed keys make the chord, say so (and whether it is the shown inversion)
+let pnOkTimer = 0;
+function pnStatusText() {
+  const n = pnCur.notes;
+  if (!n.length) return '';
+  const low = pnNoteName(n[0]);
+  if (PN.inv === 'auto') return pnPrev ? `${PN_INV_NAME[pnCur.inv]}: kurzer Weg vom Akkord davor` : `${PN_INV_NAME[pnCur.inv]} · ${low} unten`;
+  return `${PN_INV_NAME[pnCur.inv]} · ${low} unten${pnCur.bass !== null ? ' · links ' + pnNoteName(pnCur.bass) : ''}`;
+}
+function pnCheck() {
+  const held = [...new Set(pnDown.values())].filter((m) => m !== null).sort((a, b) => a - b);
+  const st = $('pnStatus');
+  const want = new Set(pnIntervals().map((x) => (CH.root + x) % 12));
+  const top = held.filter((m) => m !== pnCur.bass || pnCur.notes.includes(m));
+  const pcs = new Set(top.map((m) => m % 12));
+  if (top.length >= want.size && [...want].every((p) => pcs.has(p)) && [...pcs].every((p) => want.has(p))) {
+    // which inversion was played (the lowest note of the right hand decides)
+    const rh = pnCur.bass !== null && held.length > want.size ? held.slice(1) : held;
+    const lowPc = ((rh[0] - CH.root) % 12 + 12) % 12;
+    const ivs = pnIntervals().map((x) => x % 12), inv = Math.max(0, ivs.indexOf(lowPc));
+    const same = inv === pnCur.inv;
+    st.textContent = `✓ ${chName()} ${same ? 'richtig' : 'erkannt'} · ${PN_INV_NAME[Math.min(inv, 3)]}${same ? '' : ' (gezeigt: ' + PN_INV_NAME[pnCur.inv] + ')'}`;
+    st.classList.add('ok');
+    const kb = $('pnKb'); kb.classList.remove('hit'); void kb.offsetWidth; kb.classList.add('hit');
+    clearTimeout(pnOkTimer); pnOkTimer = setTimeout(() => { st.classList.remove('ok'); st.textContent = pnStatusText(); }, 2600);
+  }
+}
+// play the shown chord: all at once, or broken (bass first, then upwards)
+function pnPlayChord(broken) {
+  chAutoPick();
+  if (!audioContext()) return;
+  loadPiano();
+  const ns = pnCur.notes, gap = broken ? 0.16 : 0.012;
+  let k = 0;
+  if (pnCur.bass !== null) { pnNote(pnCur.bass, 0, 0.72, 2.6); k = broken ? 1 : 0; }
+  ns.forEach((m, i) => pnNote(m, (k + i) * gap, 0.7 - ns.length * 0.03, broken ? 2.6 - (k + i) * gap : 2.2));
+  const btn = broken ? $('pnArp') : $('pnStrike');
+  btn.classList.add('hit'); setTimeout(() => btn.classList.remove('hit'), 250 + (ns.length + k) * gap * 1000);
+  // the keys go down with the sound
+  const all = (pnCur.bass !== null ? [pnCur.bass] : []).concat(ns);
+  all.forEach((m, i) => {
+    const el = PNK.els.get(m); if (!el) return;
+    const d = broken ? (pnCur.bass !== null ? i : i) * gap * 1000 : 0;
+    setTimeout(() => { el.classList.add('down'); setTimeout(() => { if (![...pnDown.values()].includes(m)) el.classList.remove('down'); }, broken ? 260 : 380); }, d);
+  });
+}
+$('pnStrike').addEventListener('click', () => pnPlayChord(false));
+$('pnArp').addEventListener('click', () => pnPlayChord(true));
+// computer keyboard: A W S E D F T G Z/Y H U J K O L P (white and black like the piano), from C4
+const PN_PC_KEYS = { a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, z: 8, y: 8, h: 9, u: 10, j: 11, k: 12, o: 13, l: 14, p: 15, 'ö': 16 };
+const pnKeyHeld = new Map();
+addEventListener('keydown', (e) => {
+  if (view !== 'piano' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const t = e.target; if (t.closest && t.closest('input, textarea, select')) return;
+  if (document.querySelector('.sheet-bg:not([hidden])')) return;
+  const off = PN_PC_KEYS[e.key.toLowerCase()]; if (off === undefined) return;
+  const m = Math.max(PN_LO, Math.min(PN_HI, PNK.whites[Math.round(PNK.first)] + off));
+  pnKeyHeld.set(e.key.toLowerCase(), m); pnDown.set('k' + e.key.toLowerCase(), m); pnPress(m);
+});
+addEventListener('keyup', (e) => {
+  const key = e.key.toLowerCase(); if (!pnKeyHeld.has(key)) return;
+  const m = pnKeyHeld.get(key); pnKeyHeld.delete(key); pnDown.delete('k' + key); pnLift(m);
+});
+// ---- controls ----
+function pnRenderInv() {
+  const box = $('pnInv'), n = pnInvCount();
+  const opts = [[0, 'Grundst.'], [1, '1. Umk.'], [2, '2. Umk.']].concat(n >= 3 ? [[3, '3. Umk.']] : []).concat([['auto', 'Auto']]);
+  const cur = PN.inv === 'auto' ? 'auto' : Math.min(PN.inv, n);
+  box.textContent = '';
+  for (const [v, l] of opts) {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.textContent = l;
+    b.setAttribute('aria-checked', v === cur ? 'true' : 'false');
+    b.setAttribute('aria-label', v === 'auto' ? 'Automatisch: kurze Wege vom Akkord davor' : PN_INV_NAME[v]);
+    b.addEventListener('click', () => { PN.inv = v; pnSave(); pnRender(); if (v !== 'auto') pnPlayChord(false); });
+    box.appendChild(b);
+  }
+}
+function pnRenderSong() {
+  $('pnSongName').textContent = curSong().name;
+  const box = $('pnPicks'); box.textContent = '';
+  for (const c of chPicks) {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = chKey(c) === chKey(CH) ? 'cur' : '';
+    b.textContent = chNameOf(c);
+    b.addEventListener('click', () => { Object.assign(CH, { root: c.root, type: c.type, v: c.v || 0 }); chRender(true); pnPlayChord(false); });
+    box.appendChild(b);
+  }
+  const cur = box.querySelector('.cur');
+  if (cur && box.scrollWidth > box.clientWidth) box.scrollTo({ left: cur.offsetLeft - (box.clientWidth - cur.offsetWidth) / 2, behavior: 'smooth' });
+  const inPicks = chPicks.some((c) => chKey(c) === chKey(CH));
+  $('pnHopL').hidden = $('pnHopR').hidden = !chPicks.length || (chPicks.length === 1 && inPicks);
+}
+let pnShownKey = '';
+function pnRender(animate) {
+  if (!PN_READY) return;
+  const t = CH_TYPES.find((x) => x[0] === CH.type) || CH_TYPES[0];
+  const changed = pnShownKey !== chKey(CH); pnShownKey = chKey(CH);
+  pnCompute();
+  $('pnName').textContent = chName();
+  $('pnKind').textContent = t[4];
+  // the notes of the chord from the bottom up, the lowest one bold
+  $('pnNotes').innerHTML = pnCur.notes.map((m, i) => i === 0 ? `<b>${pnNoteName(m)}</b>` : pnNoteName(m)).join(' · ');
+  $('pnPick').setAttribute('aria-label', `${chName()} ${t[4]}, ${PN_INV_NAME[pnCur.inv]}. Akkord wählen`);
+  if (changed) { clearTimeout(pnOkTimer); $('pnStatus').classList.remove('ok'); }
+  if (animate && changed) { const n = $('pnName'); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); }
+  pnRenderInv(); pnRenderSong(); pnMarks();
+  for (const [id, k] of [['pnTBass', 'bass'], ['pnTNames', 'names'], ['pnTPedal', 'pedal']]) $(id).setAttribute('aria-pressed', PN[k] ? 'true' : 'false');
+  if (!$('pnStatus').classList.contains('ok')) $('pnStatus').textContent = pnStatusText();
+  if (view === 'piano') pnShowChord(animate !== false);
+  // chord sheet
+  for (const b of $('pnRoots').querySelectorAll('button')) b.setAttribute('aria-checked', +b.dataset.v === CH.root ? 'true' : 'false');
+  for (const b of $('pnTypes').querySelectorAll('button')) b.setAttribute('aria-checked', b.dataset.v === CH.type ? 'true' : 'false');
+}
+CH_ROOTS.forEach((names, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = i;
+  b.innerHTML = names[0] + (names[1] ? `<small>/${names[1]}</small>` : '');
+  b.setAttribute('aria-label', names.join(' oder '));
+  b.addEventListener('click', () => { CH.root = i; CH.v = 0; chTrail = []; chRender(true); pnPlayChord(false); });
+  $('pnRoots').appendChild(b);
+});
+for (const [key, , label] of CH_TYPES) {
+  const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = key; b.textContent = label;
+  b.addEventListener('click', () => { CH.type = key; CH.v = 0; chTrail = []; chRender(true); pnPlayChord(false); });
+  $('pnTypes').appendChild(b);
+}
+$('pnPick').addEventListener('click', () => { $('pnChordSheet').hidden = false; });
+$('pnChordClose').addEventListener('click', () => { $('pnChordSheet').hidden = true; });
+$('pnChordSheet').addEventListener('click', (e) => { if (e.target === $('pnChordSheet')) $('pnChordSheet').hidden = true; });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('pnChordSheet').hidden) $('pnChordSheet').hidden = true; });
+$('pnSong').addEventListener('click', () => { renderSongs(); $('chSongSheet').hidden = false; });
+$('pnHopL').addEventListener('click', () => { chHop(-1); pnPlayChord(false); });
+$('pnHopR').addEventListener('click', () => { chHop(1); pnPlayChord(false); });
+$('pnTBass').addEventListener('click', () => { PN.bass = !PN.bass; pnSave(); pnLayout(); pnRender(true); });
+$('pnTNames').addEventListener('click', () => { PN.names = !PN.names; pnSave(); pnRender(); });
+$('pnTPedal').addEventListener('click', () => {
+  PN.pedal = !PN.pedal; pnSave(); pnRender();
+  if (!PN.pedal && ctx) { const held = new Set(pnDown.values()); for (const v of pnAll) if (!held.has(v.midi)) pnDamp(v, ctx.currentTime, 0.1); }
+});
+function pnEnter() {
+  loadPiano();
+  requestAnimationFrame(() => { pnLayout(); pnRender(false); pnShowChord(false, true); });
+}
+function pnLeave() { pnSilence(); pnDown.clear(); for (const k of PNK.els.values()) k.classList.remove('down'); }
+pnBuildKeys();
+try { const f = +localStorage.getItem('piano.first'); if (Number.isFinite(f) && f > 0) PNK.first = f; else PNK.first = pnWhiteIdx(55); } catch (e) { PNK.first = pnWhiteIdx(55); }
+addEventListener('resize', () => { if (view === 'piano') { pnLayout(); pnShowChord(false); } });
+PN_READY = true;
+pnRender(false);
 
 /* ================================================================ */
 syncSwitches();

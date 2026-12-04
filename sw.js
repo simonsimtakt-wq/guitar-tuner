@@ -1,7 +1,7 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v51';
+const VERSION = 'app-v52';
 
 // The whole app shell. Every path here must exist, or install fails.
 // (CSS, JS and images are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
@@ -53,6 +53,24 @@ const SHELL = [
   './sounds/snare-55.mp3',
   './sounds/snare-84.mp3',
   './sounds/swish-100.mp3',
+  // upright piano for the Klavier view (CC0, VSCO 2 CE), one recording every major third
+  './sounds/piano-33.mp3',
+  './sounds/piano-37.mp3',
+  './sounds/piano-41.mp3',
+  './sounds/piano-45.mp3',
+  './sounds/piano-49.mp3',
+  './sounds/piano-53.mp3',
+  './sounds/piano-57.mp3',
+  './sounds/piano-61.mp3',
+  './sounds/piano-65.mp3',
+  './sounds/piano-69.mp3',
+  './sounds/piano-73.mp3',
+  './sounds/piano-77.mp3',
+  './sounds/piano-81.mp3',
+  './sounds/piano-85.mp3',
+  './sounds/piano-89.mp3',
+  './sounds/piano-93.mp3',
+  './sounds/piano-97.mp3',
 ];
 
 const NET_TIMEOUT_MS = 3000;
