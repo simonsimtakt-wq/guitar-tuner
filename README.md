@@ -12,7 +12,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Automatische Tonerkennung über das Mikrofon: grobe Erkennung (YIN) plus Feinmessung über viele Schwingungen (NSDF), auf etwa 1 Cent genau, auch bei leisen und ausklingenden Saiten; unsichere Messungen werden verworfen statt falsch angezeigt
 - Zeiger mit Cent-Anzeige und Hinweis („Saite etwas spannen“)
 - Kopfplatte mit Wirbeln: jeder Wirbel zeigt seinen Zielton (Gitarre 3+3, Bass 2+2 bzw. 3+2, Geige wie am Schneckenkopf), die erkannte Saite leuchtet auf, gestimmte Saiten bekommen ein Häkchen
-- Wirbel oder Ton antippen spielt den Referenzton (Saxophon: gegriffene Töne)
+- Wirbel oder Ton antippen spielt den Referenzton (Saxophon: gegriffene Töne); die Geige klingt gestrichen, mit Bogenansatz, Bogengeräusch, verzögertem Vibrato um den exakten Ton und Korpusresonanzen
 - Oszilloskop: leuchtende Live-Wellenform des Mikrofons, wird stufenlos ruhiger und gleitet nach Grün, je näher der Ton am Ziel ist (auf sehr kleinen Bildschirmen ausgeblendet)
 - Kammerton frei einstellbar von 415 bis 466 Hz (Plus/Minus, gedrückt halten läuft weiter), Schnellwahl 432, 438, 440, 441, 442, 443 Hz
 
