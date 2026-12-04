@@ -954,7 +954,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
    Pitch detection (YIN). Kept self-contained so it can be tested.
    ================================================================ */
 /* <yin> */
-const RMS_FLOOR = 0.0015;       // below this the room counts as silent
+const RMS_FLOOR = 0.0008;       // below this the room counts as silent
 const F_MIN = 48, F_MAX = 1600; // baritone sax low A (55 Hz) up to soprano altissimo
 const F_MIN_BASS = 28;          // 5-string bass low B is 30.9 Hz
 function detectPitch(buf, fs, work, W, fMin) {
@@ -991,7 +991,12 @@ function detectPitch(buf, fs, work, W, fMin) {
   const cut = gm * 1.3 + 0.03;
   let tau = -1;
   for (let t = tauMin; t < tauMax; t++) {
-    if (d[t] <= cut && d[t] <= d[t - 1] && d[t] <= d[t + 1]) { tau = t; break; }
+    if (d[t] <= cut) {
+      // take the bottom of this whole dip, not the first ripple on its way down (noise makes the curve jagged)
+      tau = t;
+      for (let u = t + 1; u < tauMax && d[u] <= cut; u++) if (d[u] < d[tau]) tau = u;
+      break;
+    }
   }
   if (tau < 0) return { freq: null, rms };
 
@@ -1001,7 +1006,81 @@ function detectPitch(buf, fs, work, W, fMin) {
   const a = raw[t0 - 1], c = raw[t0 + 1], m = raw[t0];
   const den = a - 2 * m + c;
   const shift = den > 0 ? Math.max(-1, Math.min(1, 0.5 * (a - c) / den)) : 0;
-  return { freq: fs / (t0 + shift), clarity: 1 - d[tau], rms };
+  return { freq: fs / (t0 + shift), clarity: 1 - d[tau], rms, tau: t0 + shift };
+}
+
+// Fine pitch: normalised cross-correlation (NSDF) over the whole buffer, measured at a lag of several
+// periods. The coarse YIN period picks the right note; this pins it down to a fraction of a cent,
+// stays exact while a plucked note decays, and averages out mic noise.
+let refineBuf = new Float32Array(0), refineConf = 0;
+function refinePitch(x, fs, tau) {
+  const L = x.length;
+  if (L - 2 * tau < 800) return 0;
+  // gentle low-pass (two one-pole stages at ~3x the note): keeps the fundamental and first overtones,
+  // drops hiss and the slightly sharp high overtones of real strings
+  const y = refineBuf.length >= L ? refineBuf : (refineBuf = new Float32Array(L));
+  const g = 1 - Math.exp(-2 * Math.PI * Math.min(0.45 * fs, 3 * fs / tau) / fs);
+  let s1 = 0, s2 = 0, mean = 0;
+  for (let i = 0; i < L; i++) { s1 += g * (x[i] - s1); s2 += g * (s1 - s2); y[i] = s2; mean += s2; }
+  mean /= L;
+  for (let i = 0; i < L; i++) y[i] -= mean;
+  const s0 = Math.min(Math.ceil(10 / g), L >> 3);     // skip the filter's start-up, it is not periodic
+  // best NSDF peak for lags lag0 +- R, parabolic interpolation; null if the peak sits on the edge
+  const peak = (lag0, R, W) => {
+    const c = Math.round(lag0), lo = c - R, hi = c + R;
+    if (lo < 1 || s0 + hi + W > L) return null;
+    let best = -2, bi = -1, a = 0, b = 0, m = 0, prev = 0;
+    const vals = new Float64Array(hi - lo + 1);
+    for (let t = lo; t <= hi; t++) {
+      let xy = 0, xx = 0, yy = 0;
+      for (let i = s0; i < s0 + W; i++) { const u = y[i], v = y[i + t]; xy += u * v; xx += u * u; yy += v * v; }
+      const n = xx + yy > 0 ? (2 * xy) / (xx + yy) : 0;
+      vals[t - lo] = n;
+      if (n > best) { best = n; bi = t; }
+    }
+    if (bi <= lo || bi >= hi) return null;
+    a = vals[bi - 1 - lo]; m = vals[bi - lo]; b = vals[bi + 1 - lo];
+    const den = a - 2 * m + b;
+    const sh = den < 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (a - b) / den)) : 0;
+    return { lag: bi + sh, val: best };
+  };
+  // 1) one period, searched widely: corrects a coarse reading that noise pushed off
+  const R1 = Math.max(2, Math.floor(tau * 0.15));
+  const p1st = peak(tau, R1, Math.min(4096, L - s0 - Math.ceil(tau) - R1 - 1));
+  if (!p1st || p1st.val < 0.35) { refineConf = p1st ? p1st.val : 0; return 0; }
+  tau = p1st.lag;
+  // 2) several periods at once over the longest window that fits: the period error shrinks k-fold
+  const k = Math.max(1, Math.floor((L * 0.4) / tau));
+  const R = Math.min(Math.ceil(k * 0.6) + 3, Math.floor(tau * 0.4));
+  const W = L - s0 - Math.ceil(k * tau) - R - 2;
+  const p2 = W >= 512 ? peak(k * tau, R, W) : null;
+  if (!p2) { refineConf = p1st.val; return fs / tau; }
+  refineConf = p2.val;
+  return p2.val < 0.35 ? 0 : fs * k / p2.lag;
+}
+
+// Whole pipeline for one buffer: coarse YIN (longer look when the note is faint), then the fine step.
+const QUIET = 0.006;
+function detectBest(buf, fs, work, half, bass) {
+  let x = buf, f = fs;
+  if (bass) {          // halve the sample rate (cheap low-pass + decimate) so the long low-B period stays affordable
+    for (let i = 0; i < half.length; i++) half[i] = 0.5 * (buf[2 * i] + buf[2 * i + 1]);
+    x = half; f = fs / 2;
+  }
+  const fMin = bass ? F_MIN_BASS : F_MIN;
+  let r = detectPitch(x, f, work, 2048, fMin);
+  if (r.rms >= RMS_FLOOR && (!r.freq || r.rms < QUIET)) {
+    const r2 = detectPitch(x, f, work, bass ? 3072 : 4096, fMin);
+    if (r2.freq || !r.freq) r = r2;
+  }
+  r.conf = 0;
+  if (r.freq) {
+    refineConf = 0;
+    const fine = refinePitch(x, f, r.tau);
+    if (fine && Math.abs(1200 * Math.log2(fine / r.freq)) < 35) { r.freq = fine; r.conf = refineConf; }
+    else r.freq = null;      // the fine step could not confirm it: rather show nothing than a wrong note
+  }
+  return r;
 }
 /* </yin> */
 
@@ -1592,7 +1671,7 @@ function toggleTone(midi, btn) {
 /* ================================================================
    Main loop
    ================================================================ */
-let lastDetect = 0;
+let lastDetect = 0, detectGap = 36;
 let lastSound = -1e9;
 let toneEnded = -1e9;
 const QUIET_RMS = 0.004;
@@ -1667,21 +1746,13 @@ function render(t) {
 function frame(t) {
   requestAnimationFrame(frame);
   metroVisual();
-  if (view === 'tuner' && running && analyser && !tone && t - lastDetect >= 36) {
+  if (view === 'tuner' && running && analyser && !tone && t - lastDetect >= detectGap) {
     lastDetect = t;
     analyser.getFloatTimeDomainData(buf);
     const fs = ctx.sampleRate;
-    let r;
-    if (instKey === 'bass') {
-      // bass: halve the sample rate (cheap low-pass + decimate) so the long low-B period stays affordable
-      for (let i = 0; i < half.length; i++) half[i] = 0.5 * (buf[2 * i] + buf[2 * i + 1]);
-      r = detectPitch(half, fs / 2, work, 2048, F_MIN_BASS);
-      if (r.rms >= RMS_FLOOR && (!r.freq || r.rms < QUIET_RMS)) r = detectPitch(half, fs / 2, work, 3072, F_MIN_BASS);
-    } else {
-      r = detectPitch(buf, fs, work, 2048);
-      // faint or unclear sound: take a longer look, which averages out noise
-      if (r.rms >= RMS_FLOOR && (!r.freq || r.rms < QUIET_RMS)) r = detectPitch(buf, fs, work, 3584);
-    }
+    const c0 = performance.now();
+    const r = detectBest(buf, fs, work, half, instKey === 'bass');
+    detectGap = Math.max(36, Math.min(90, (performance.now() - c0) * 2));   // slower phones: look a little less often
     if (t - toneEnded < 400) r.freq = null;   // speaker still ringing in the room
     scopeHz = r.freq || 0; scopeRms = r.rms;
     if (r.freq) onPitch(r.freq, t);
