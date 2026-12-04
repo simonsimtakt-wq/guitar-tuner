@@ -1145,6 +1145,30 @@ button.st-cell:active { transform: scale(.94); }
   .pr-big { font-size: 52px; } .pr-ring { width: min(46vw, 180px); } .pr-panel { gap: 10px; }
   .pr-start { height: 50px; } .pr-item { padding: 13px 14px; }
 }
+.pr-lvl { width: 100%; }
+.pr-lvl button { font-size: 14px; padding: 10px 2px; }
+.pr-dots { display: flex; gap: 7px; }
+.pr-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--soft); }
+.pr-dots i.ok { background: var(--ok); } .pr-dots i.bad { background: #d9534f; } .pr-dots i.cur { box-shadow: 0 0 0 2px var(--fg); }
+.pr-q { width: 100%; flex: 1; min-height: 140px; max-height: 300px; display: flex; align-items: center; justify-content: center; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); padding: 14px; }
+.pr-q .pr-fig { max-width: 220px; max-height: 240px; height: 100%; }
+.pr-play { width: 128px; height: 128px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: var(--fg); color: var(--bg); font-size: 14px; font-weight: 700; transition: transform .12s; }
+.pr-play svg { width: 44px; height: 44px; }
+.pr-play:active, .pr-play.hit { transform: scale(.95); }
+.pr-qcol { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pr-qcol .pr-link { padding: 6px 10px; }
+.pr-ans { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pr-ans button { height: 64px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); font-size: 22px; font-weight: 800; transition: background .15s, color .15s, transform .1s; }
+.pr-ans button small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+.pr-ans button:active { transform: scale(.97); }
+.pr-ans button.ok { background: var(--ok); color: #fff; } .pr-ans button.ok small { color: #fff; }
+.pr-ans button.bad { background: #d9534f; color: #fff; } .pr-ans button.bad small { color: #fff; }
+.pr-ans.two button { height: 76px; }
+.pr-result { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 16px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); text-align: center; }
+.pr-result[hidden], .pr-ans[hidden], .pr-q[hidden] { display: none; }
+.pr-result b { font-size: 34px; } .pr-result span { font-size: 15px; color: var(--muted); }
+.pr-result .pr-start { width: 100%; flex: none; }
+@media (max-height: 700px) { .pr-ans button { height: 54px; font-size: 20px; } .pr-q { min-height: 110px; } .pr-play { width: 104px; height: 104px; } }
 /* the tuner offers a song when it hears a chord */
 .pr-thint { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 18px; background: var(--card); box-shadow: 0 6px 24px rgba(0,0,0,.16); transform: translateY(12px); opacity: 0; transition: transform .25s, opacity .25s; }
 .pr-thint.on { transform: none; opacity: 1; }
@@ -1638,6 +1662,8 @@ button.sb-ch:active { background: var(--soft); }
     </div>
     <div class="pr-list" id="prList">
       <button class="pr-item" type="button" data-go="hear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-mic"/></svg></span><span><b>Akkord anschlagen</b><small>Spiel einfach los: Die App erkennt den Akkord und schlägt Lieder dazu vor.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="quiz"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><span><b>Akkord-Quiz</b><small>Griffbild oder Tasten sehen und den Akkord benennen. Ohne Instrument.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="ear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-sound"/></svg></span><span><b>Gehörtraining</b><small>Akkorde hören und erkennen: Dur oder Moll, Akkordart, Stufe in der Tonart.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="play"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span><b>Mitspielen</b><small>Akkordfolgen mit Schlagzeug. Die App hört zu und zeigt, ob du richtig greifst.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
   </div>
@@ -1681,6 +1707,19 @@ button.sb-ch:active { background: var(--soft); }
       <button class="st-tog" id="prTDrums" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-drum"/></svg>Schlagzeug</button>
       <button class="st-tog" id="prTPiano" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-piano"/></svg>Klavier</button>
       <button class="st-tog" id="prTBars" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-count"/></svg><span id="prBarsLbl">1 Takt</span></button>
+    </div>
+  </div>
+  <div class="pr-panel" id="prDrill" hidden>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b id="prDrillTitle">Akkord-Quiz</b><span></span></div>
+    <div class="segs pr-lvl" id="prLvl" role="radiogroup" aria-label="Stufe"></div>
+    <div class="pr-dots" id="prDots" aria-hidden="true"></div>
+    <div class="pr-q" id="prQ"></div>
+    <p class="pr-status" id="prDrillStatus" role="status"></p>
+    <div class="pr-ans" id="prAns"></div>
+    <div class="pr-result" id="prResult" hidden>
+      <b id="prResScore">8 von 10</b>
+      <span id="prResText"></span>
+      <button class="pillbtn pr-start" id="prAgain" type="button">Nochmal</button>
     </div>
   </div>
 </section>
@@ -6814,7 +6853,7 @@ function prdFits(an, root, type) {
   return { ok: own >= 0.62 && own >= other - 0.02, own, other };
 }
 
-const PR = { inst: 'guitar', bpm: 80, listen: true, drums: true, piano: false, bars: 1, song: 'b:camp', tunerHint: true };
+const PR = { inst: 'guitar', bpm: 80, listen: true, drums: true, piano: false, bars: 1, song: 'b:camp', tunerHint: true, qLevel: 'easy', eLevel: 'dm', best: {} };
 loadSaved('practice.prefs', PR);
 if (PR.inst !== 'guitar' && PR.inst !== 'piano') PR.inst = 'guitar';
 PR.bpm = Number.isFinite(PR.bpm) ? Math.max(40, Math.min(160, Math.round(PR.bpm))) : 80;
@@ -6925,16 +6964,20 @@ function prListen() {
 let prScreen = 'home';
 function prShow(s) {
   prScreen = s;
-  $('prHome').hidden = s !== 'home'; $('prHear').hidden = s !== 'hear'; $('prPlay').hidden = s !== 'play';
+  $('prHome').hidden = s !== 'home'; $('prHear').hidden = s !== 'hear'; $('prPlay').hidden = s !== 'play'; $('prDrill').hidden = s !== 'drill';
+  if (s !== 'drill') Q.cur = null;
   if (s !== 'play') prStop();
   if (s === 'hear') prHearStart();
   if (s === 'play') prPlayRender();
 }
 function prEnter() { prShow(prScreen); prSyncInst(); }
-function prLeave() { prStop(); }
+function prLeave() { prStop(); if (PN_READY) pnSilence(); }
 function prSyncInst() { for (const b of $('prInst').children) b.setAttribute('aria-checked', b.dataset.inst === PR.inst ? 'true' : 'false'); }
 $('prInst').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; PR.inst = b.dataset.inst; prSave(); prSyncInst(); });
-$('prList').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) prShow(b.dataset.go); });
+$('prList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  if (b.dataset.go === 'quiz' || b.dataset.go === 'ear') { prShow('drill'); prDrillOpen(b.dataset.go); } else prShow(b.dataset.go);
+});
 for (const b of document.querySelectorAll('#viewPractice [data-back]')) b.addEventListener('click', () => prShow('home'));
 
 // ---- "Akkord anschlagen" ----
@@ -7224,6 +7267,135 @@ function prFrame(t) {
     }
   } else if (view === 'tuner' && running && analyser && !tone) prTunerFrame(t);
 }
+// ---- Quiz and ear training: ten questions, four (or two) big answers ----
+const PRQ_LEVELS = {
+  quiz: [['easy', 'Leicht'], ['mid', 'Mittel'], ['hard', 'Schwer']],
+  ear: [['dm', 'Dur / Moll'], ['type', 'Akkordart'], ['func', 'Stufe']],
+};
+const PRQ_SETS = {
+  easy: prParse('C D E G A Am Em Dm'),
+  mid: prParse('C D E F G A H7 Am Em Dm Hm A7 D7 E7 G7 C7 Am7 Em7 Dm7'),
+  hard: [].concat(...['maj', 'min', '7', 'm7'].map((t) => CH_NOTE.map((_, r) => ({ root: r, type: t })))),
+};
+const PRQ_TYPES = [['maj', 'Dur'], ['min', 'Moll'], ['7', 'Sept'], ['dim', 'vermindert']];
+const Q = { kind: 'quiz', n: 0, right: 0, res: [], cur: null, locked: false, key: null };
+const prShuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const prPick = (a) => a[Math.floor(Math.random() * a.length)];
+function prLevel() { const l = Q.kind === 'quiz' ? PR.qLevel : PR.eLevel; return PRQ_LEVELS[Q.kind].some((x) => x[0] === l) ? l : PRQ_LEVELS[Q.kind][0][0]; }
+function prDrillOpen(kind) {
+  Q.kind = kind;
+  $('prDrillTitle').textContent = kind === 'quiz' ? 'Akkord-Quiz' : 'Gehörtraining';
+  const seg = $('prLvl'); seg.textContent = '';
+  for (const [k, lbl] of PRQ_LEVELS[kind]) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.l = k; b.textContent = lbl; seg.appendChild(b); }
+  prDrillRound();
+  if (kind === 'ear') loadPiano();
+}
+$('prLvl').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (Q.kind === 'quiz') PR.qLevel = b.dataset.l; else PR.eLevel = b.dataset.l;
+  prSave(); prDrillRound();
+});
+function prDrillRound() {
+  Object.assign(Q, { n: 0, right: 0, res: [], cur: null, locked: false, key: null });
+  for (const b of $('prLvl').children) b.setAttribute('aria-checked', b.dataset.l === prLevel() ? 'true' : 'false');
+  $('prResult').hidden = true; $('prAns').hidden = false; $('prQ').hidden = false;
+  prDrillNext();
+}
+function prDots() {
+  const d = $('prDots'); if (d.children.length !== 10) { d.textContent = ''; for (let i = 0; i < 10; i++) d.appendChild(document.createElement('i')); }
+  [...d.children].forEach((x, i) => { x.className = Q.res[i] === true ? 'ok' : Q.res[i] === false ? 'bad' : i === Q.n ? 'cur' : ''; });
+}
+// a question: { show: chord to draw | null, play: chord(s) to hear | null, answers: [{label, sub, ok}] }
+function prMakeQuestion() {
+  const lvl = prLevel();
+  if (Q.kind === 'quiz') {
+    const set = PRQ_SETS[lvl], last = Q.cur && Q.cur.chord;
+    let c; do c = prPick(set); while (last && set.length > 1 && prLabel(c) === prLabel(last));
+    // distractors: the same root as another kind, then neighbours of the same kind, then anything from the level
+    const pool = set.filter((x) => prLabel(x) !== prLabel(c));
+    const near = pool.filter((x) => x.root === c.root || (x.type === c.type && [2, 5, 7, 10].includes((x.root - c.root + 12) % 12)));
+    const pick = prShuffle(near).slice(0, 2);
+    for (const x of prShuffle(pool)) { if (pick.length >= 3) break; if (!pick.includes(x)) pick.push(x); }
+    const answers = prShuffle([c, ...pick]).map((x) => ({ label: prLabel(x), ok: x === c, chord: x }));
+    return { chord: c, show: c, play: [c], answers };
+  }
+  if (lvl === 'func') {   // a key, its tonic first, then one of I IV V vi
+    const key = Q.key || (Q.key = prPick([0, 7, 2, 5, 9]));
+    const deg = [[0, 'maj', 'I'], [5, 'maj', 'IV'], [7, 'maj', 'V'], [9, 'min', 'vi']].map(([d, t, s]) => ({ root: (key + d) % 12, type: t, deg: s }));
+    let c; do c = prPick(deg); while (Q.cur && Q.cur.chord && deg.length > 1 && prLabel(c) === prLabel(Q.cur.chord) && Math.random() < 0.7);
+    return { chord: c, show: null, play: [deg[0], c], ref: true, answers: deg.map((x) => ({ label: prLabel(x), sub: x.deg, ok: x === c, chord: x })) };
+  }
+  const types = lvl === 'dm' ? PRQ_TYPES.slice(0, 2) : PRQ_TYPES;
+  const [t] = prPick(types), c = { root: Math.floor(Math.random() * 12), type: t };
+  return { chord: c, show: null, play: [c], answers: types.map(([k, lbl]) => ({ label: lbl, ok: k === t, chord: { root: c.root, type: k } })) };
+}
+async function prHearChord(list, broken) {
+  if (!audioContext()) return;
+  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  await loadPiano();
+  stopTone(); if (PN_READY) pnSilence();
+  let t = 0;
+  for (const c of list) {
+    const iv = (CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3];
+    const base = 48 + ((c.root + 7) % 12) - 7 + 12;   // root between F3 and E4
+    const notes = [base - 12, ...iv.slice(0, 4).map((x) => base + x)];
+    notes.forEach((m, i) => pnNote(m, t + (broken ? i * 0.28 : i * 0.012), i ? 0.55 : 0.45, broken ? 2.6 : 1.8));
+    t += broken ? notes.length * 0.28 + 0.6 : 1.4;
+  }
+}
+function prDrillNext() {
+  if (Q.n >= 10) return prDrillDone();
+  const q = Q.cur = prMakeQuestion(); Q.locked = false;
+  prDots();
+  const box = $('prQ'); box.textContent = '';
+  const st = $('prDrillStatus'); st.className = 'pr-status';
+  if (q.show) {
+    const f = document.createElement('div'); f.className = 'pr-fig'; f.innerHTML = prFigure(q.show); box.appendChild(f);
+    st.textContent = PR.inst === 'piano' ? 'Welcher Akkord liegt auf diesen Tasten?' : 'Welcher Akkord ist das?';
+  } else {
+    const col = document.createElement('div'); col.className = 'pr-qcol';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pr-play'; b.innerHTML = '<svg aria-hidden="true"><use href="#i-sound"/></svg>Anhören';
+    b.addEventListener('click', () => { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 150); prHearChord(q.play, false); });
+    const br = document.createElement('button'); br.type = 'button'; br.className = 'pr-link'; br.textContent = 'Langsam, Ton für Ton';
+    br.addEventListener('click', () => prHearChord(q.play.slice(-1), true));
+    col.append(b, br); box.appendChild(col);
+    st.textContent = q.ref ? `Tonart ${CH_NOTE[Q.key]}-Dur: erst der Grundakkord, dann der gesuchte.` : 'Wie klingt dieser Akkord?';
+    if (Q.n > 0 || Q.kind === 'ear') setTimeout(() => { if (Q.cur === q && view === 'practice') prHearChord(q.play, false); }, 350);
+  }
+  const ans = $('prAns'); ans.textContent = ''; ans.classList.toggle('two', q.answers.length === 2);
+  for (const a of q.answers) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = a.label;
+    if (a.sub) { const s = document.createElement('small'); s.textContent = a.sub; b.appendChild(s); }
+    b.addEventListener('click', () => prAnswer(a, b));
+    ans.appendChild(b);
+  }
+}
+function prAnswer(a, btn) {
+  if (Q.locked) return; Q.locked = true;
+  const q = Q.cur, st = $('prDrillStatus');
+  Q.res[Q.n] = a.ok; if (a.ok) Q.right++;
+  btn.classList.add(a.ok ? 'ok' : 'bad');
+  if (!a.ok) { const i = q.answers.findIndex((x) => x.ok); $('prAns').children[i].classList.add('ok'); }
+  const name = prLong(q.chord);
+  st.textContent = a.ok ? '✓ Richtig: ' + name : 'Das war ' + name + (q.chord.deg ? ' (Stufe ' + q.chord.deg + ')' : '');
+  st.className = 'pr-status' + (a.ok ? '' : ' warn');
+  try { navigator.vibrate && navigator.vibrate(a.ok ? 10 : [20, 40, 20]); } catch (e) {}
+  if (Q.kind === 'quiz') prHearChord([q.chord], false);   // hear what it looks like
+  Q.n++; prDots();
+  setTimeout(() => { if (Q.cur === q && view === 'practice' && prScreen === 'drill') prDrillNext(); }, a.ok ? 1100 : 2200);
+}
+function prDrillDone() {
+  Q.cur = null;
+  const key = Q.kind + ':' + prLevel(), best = Math.max(Q.right, +(PR.best[key] || 0));
+  const isNew = Q.right > (+(PR.best[key] || 0)) && Q.right > 0;
+  PR.best[key] = best; prSave();
+  $('prAns').hidden = true; $('prQ').hidden = true; $('prDrillStatus').textContent = '';
+  $('prResScore').textContent = `${Q.right} von 10`;
+  $('prResText').textContent = (Q.right === 10 ? 'Alles richtig!' : Q.right >= 8 ? 'Sehr gut.' : Q.right >= 5 ? 'Gut, weiter so.' : 'Übung macht den Meister.') + (isNew ? ' Neuer Bestwert.' : best ? ` Bestwert: ${best} von 10.` : '');
+  $('prResult').hidden = false;
+  prDots();
+}
+$('prAgain').addEventListener('click', prDrillRound);
 PR_READY = true;
 
 /* ================================================================ */
