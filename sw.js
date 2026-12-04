@@ -1,7 +1,7 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v40';
+const VERSION = 'app-v43';
 
 // The whole app shell. Every path here must exist, or install fails.
 // (CSS, JS and images are inline in index.html; fonts are system fonts.)
@@ -15,6 +15,10 @@ const SHELL = [
   './icons/maskable-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
+  './sounds/violin-G3.mp3',       // real violin reference tones (CC0, VSCO 2 CE)
+  './sounds/violin-D4.mp3',
+  './sounds/violin-A4.mp3',
+  './sounds/violin-E5.mp3',
 ];
 
 const NET_TIMEOUT_MS = 3000;

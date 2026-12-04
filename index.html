@@ -991,7 +991,7 @@ button.st-cell:active { transform: scale(.94); }
   <div class="quick">
     <button class="qbtn mute" id="muteBtn" type="button"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Ton an</span></button>
     <div class="fan" id="fan"><button class="fan-core" id="fanCore" type="button" aria-label="Takt, Klang und mehr" aria-expanded="false"><svg class="fc-a" aria-hidden="true"><use href="#i-sliders"/></svg><svg class="fc-b" aria-hidden="true"><use href="#i-x"/></svg><em id="fanSig" aria-hidden="true">4/4</em></button></div>
-    <button class="qbtn vis" id="visBtn" type="button"><svg aria-hidden="true"><use href="#i-eye"/></svg><span>Licht aus</span></button>
+    <button class="qbtn vis" id="visBtn" type="button" aria-label="Sichtbares Metronom"><svg aria-hidden="true"><use href="#i-eye"/></svg><span>Sichtbar aus</span></button>
   </div>
   <button class="summary" id="cfgOpen" type="button" aria-label="Metronom-Einstellungen"><i class="sum-ic"><svg aria-hidden="true"><use href="#i-sliders"/></svg></i><span class="sum-txt"><small>Takt · Klang · Begleitung</small><span id="cfgText">4/4</span></span><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   <div class="transport">
@@ -1378,7 +1378,7 @@ function buildRefs() {
   const box = $('refs');
   box.textContent = '';
   refButtons = [];
-  if (inst().kind === 'strings') { buildHead(box); return; }
+  if (inst().kind === 'strings') { buildHead(box); prewarmBow(); return; }
   box.classList.remove('head');
   const tr = transpose();
   const list = inst().kind === 'strings' ? stringsOf() : SAX_REFS.map((w) => w - tr);
@@ -1579,6 +1579,7 @@ async function start() {
 
     if (ctx.state === 'running') {
       running = true;
+      prewarmBow();
       hideGate();
       lockScreen();
     } else {
@@ -1633,11 +1634,12 @@ function master() {
    ================================================================ */
 const SYN = {
   // RBJ biquad, run in place
-  biquad(x, sr, type, f, q = 0.707) {
+  biquad(x, sr, type, f, q = 0.707, db = 0) {
     const w = 2 * Math.PI * f / sr, cw = Math.cos(w), al = Math.sin(w) / (2 * q);
     let b0, b1, b2, a0 = 1 + al, a1 = -2 * cw, a2 = 1 - al;
     if (type === 'lp') { b1 = 1 - cw; b0 = b2 = b1 / 2; }
     else if (type === 'hp') { b1 = -(1 + cw); b0 = b2 = (1 + cw) / 2; }
+    else if (type === 'peak') { const A = Math.pow(10, db / 40); b0 = 1 + al * A; b1 = -2 * cw; b2 = 1 - al * A; a0 = 1 + al / A; a2 = 1 - al / A; }
     else { b0 = al; b1 = 0; b2 = -al; }   // band-pass, 0 dB peak
     let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
     for (let i = 0; i < x.length; i++) {
@@ -1829,6 +1831,100 @@ function stringBuf(f, dur, bright = 0.5) {
   return (stringBufs[k] = SYN.buffer(SYN.fade(SYN.norm(x, 0.9), sr, 60)));
 }
 
+// real violin: CC0 recordings (VSCO 2 Community Edition, solo violin arco vibrato), one per open string,
+// cut, levelled and retuned so each sits on its note at A = 440 Hz; other reference pitches only change the speed
+const VIOLIN_SAMPLES = { 55: 'G3', 62: 'D4', 69: 'A4', 76: 'E5' };
+const violinBufs = {}, violinLoading = {};
+function loadViolin(midi) {
+  const name = VIOLIN_SAMPLES[midi];
+  if (!name || !ctx) return Promise.resolve(null);
+  if (violinBufs[midi]) return Promise.resolve(violinBufs[midi]);
+  if (!violinLoading[midi]) {
+    violinLoading[midi] = fetch(`sounds/violin-${name}.mp3`)
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((ab) => new Promise((ok, no) => ctx.decodeAudioData(ab, ok, no)))
+      .then((b) => (violinBufs[midi] = b))
+      .catch(() => { delete violinLoading[midi]; return null; });
+  }
+  return violinLoading[midi];
+}
+// render the violin's strings ahead of time, one per idle moment, so a tap sounds at once
+function prewarmBow() {
+  if (!ctx || inst().voice !== 'bow') return;
+  for (const m of stringsOf()) loadViolin(m);
+  const list = stringsOf().slice();
+  const next = () => { const m = list.shift(); if (m === undefined || inst().voice !== 'bow') return; bowBuf(A4 * Math.pow(2, (m - 69) / 12), TONE_SECONDS.bow); setTimeout(next, 120); };
+  setTimeout(next, 300);
+}
+// bowed violin: Helmholtz (sawtooth-like) string motion with bow noise, a soft bow attack,
+// delayed vibrato centred on the note, the violin body's resonances and a little room
+const bowBufs = {};
+function bowBuf(f, dur) {
+  const sr = ctx.sampleRate, key = f.toFixed(2) + '|' + dur;
+  if (bowBufs[key] && bowBufs[key].sampleRate === sr) return bowBufs[key];
+  const n = Math.floor(sr * dur), x = new Float32Array(n), nz = new Float32Array(n);
+  // one period of the string's motion, band-limited; overtones fall off a bit faster above ~4 kHz
+  const T = 4096, tab = new Float32Array(T + 1);
+  const K = Math.max(1, Math.floor(Math.min(10000, sr * 0.45) / f));
+  for (let k = 1; k <= K; k++) {
+    const a = (1 / k) / (1 + Math.pow(k * f / 4200, 2));
+    const ph0 = (k * 0.618) % 1;       // fixed phases keep it smooth, not buzzy
+    for (let i = 0; i < T; i++) tab[i] += a * Math.sin(2 * Math.PI * (k * i / T + ph0));
+  }
+  tab[T] = tab[0];
+  // slowly wandering control signals (bow speed, vibrato rate), smoothed random walks
+  let w1 = 0, w2 = 0, w3 = 0;
+  let ph = 0, vph = 0;
+  const att = 0.16, rel = 0.35, vibDelay = 0.38, vibRamp = 0.7;
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    w1 += ((Math.random() * 2 - 1) - w1) * 0.0004;
+    w2 += ((Math.random() * 2 - 1) - w2) * 0.0002;
+    w3 += ((Math.random() * 2 - 1) - w3) * 0.002;
+    // vibrato: about +-11 cents at ~5.5 Hz, eased in after the bow has settled
+    const vd = t < vibDelay ? 0 : Math.min(1, (t - vibDelay) / vibRamp);
+    vph += (5.5 + 0.6 * w2) / sr;
+    const cents = 11 * vd * vd * Math.sin(2 * Math.PI * vph);
+    ph += f * Math.pow(2, cents / 1200) / sr;
+    ph -= Math.floor(ph);
+    const p = ph * T, i0 = p | 0, fr = p - i0;
+    const v = tab[i0] + (tab[i0 + 1] - tab[i0]) * fr;
+    // bow envelope: quick rise with a small accent, gentle pressure changes, soft release
+    const up = t < att ? Math.sin(0.5 * Math.PI * t / att) : 1;
+    const accent = 1 + 0.18 * Math.exp(-Math.max(0, t - att) / 0.12);
+    const down = t > dur - rel ? Math.max(0, (dur - t) / rel) : 1;
+    const env = up * accent * down * (1 + 0.05 * w1 * 8);
+    x[i] = v * env;
+    // bow hair noise, strongest while the string slips under the bow and at the attack
+    const slip = Math.pow(0.5 + 0.5 * Math.cos(2 * Math.PI * ph), 6);
+    nz[i] = (Math.random() * 2 - 1) * env * (0.035 + 0.12 * slip + 0.25 * Math.exp(-t / 0.06)) * (1 + 0.3 * w3);
+  }
+  SYN.biquad(nz, sr, 'hp', 1800); SYN.biquad(nz, sr, 'lp', 7000);
+  for (let i = 0; i < n; i++) x[i] += nz[i];
+  // violin body: air resonance ~280 Hz, main wood modes ~460/550 Hz, a dip near 1.5 kHz, the "bridge hill" ~2.6 kHz
+  SYN.biquad(x, sr, 'hp', 170, 0.7);
+  SYN.biquad(x, sr, 'peak', 285, 2.5, 6);
+  SYN.biquad(x, sr, 'peak', 460, 3, 5);
+  SYN.biquad(x, sr, 'peak', 560, 3, 4);
+  SYN.biquad(x, sr, 'peak', 1500, 1.2, -4);
+  SYN.biquad(x, sr, 'peak', 2600, 1.1, 7);
+  SYN.biquad(x, sr, 'peak', 4400, 1.5, -3);
+  SYN.biquad(x, sr, 'lp', 9500, 0.7);
+  // small room: a few feedback combs into allpasses (Schroeder), mixed in lightly
+  const wet = new Float32Array(n);
+  for (const [ms, fb] of [[29.7, 0.78], [37.1, 0.76], [41.1, 0.74], [43.7, 0.72]]) {
+    const d = Math.floor(sr * ms / 1000), buf = new Float32Array(d); let j = 0;
+    for (let i = 0; i < n; i++) { const o = buf[j]; buf[j] = x[i] + o * fb; j = (j + 1) % d; wet[i] += o * 0.25; }
+  }
+  for (const ms of [5, 1.7]) {
+    const d = Math.floor(sr * ms / 1000), buf = new Float32Array(d); let j = 0;
+    for (let i = 0; i < n; i++) { const o = buf[j], v = wet[i] + o * 0.6; buf[j] = v; wet[i] = o - 0.6 * v; j = (j + 1) % d; }
+  }
+  SYN.biquad(wet, sr, 'lp', 5000);
+  for (let i = 0; i < n; i++) x[i] = x[i] * 0.86 + wet[i] * 0.22;
+  return (bowBufs[key] = SYN.buffer(SYN.fade(SYN.norm(x, 0.85), sr, 30)));
+}
+
 /* ================================================================
    Audio out: reference tones
    ================================================================ */
@@ -1860,8 +1956,14 @@ function toggleTone(midi, btn) {
   const voice = inst().voice;
   const f = A4 * Math.pow(2, (midi - 69) / 12);
   const now = ctx.currentTime, dur = TONE_SECONDS[voice];
-  const osc = voice === 'pluck' ? ctx.createBufferSource() : ctx.createOscillator();
+  const sampled = voice === 'pluck' || voice === 'bow';
+  const osc = sampled ? ctx.createBufferSource() : ctx.createOscillator();
   if (voice === 'pluck') osc.buffer = stringBuf(f, dur, instKey === 'bass' ? 0.25 : 0.55);
+  else if (voice === 'bow') {
+    const rec = violinBufs[midi];
+    if (rec) { osc.buffer = rec; osc.playbackRate.value = A4 / 440; }
+    else osc.buffer = bowBuf(f, dur);          // recording not loaded yet: the synthesized violin stands in
+  }
   else {
     osc.setPeriodicWave(wave(voice)); osc.frequency.value = f;
     // gentle delayed vibrato, like a player would add
@@ -1875,9 +1977,9 @@ function toggleTone(midi, btn) {
   lp.frequency.value = Math.min(9000, f * (voice === 'pluck' ? 10 : 8));
   const g = ctx.createGain();
   g.gain.setValueAtTime(0, now);
-  if (voice === 'pluck') {
+  if (sampled) {
     lp.frequency.value = 12000;
-    g.gain.setValueAtTime(0.7, now);
+    g.gain.setValueAtTime(voice === 'bow' ? 0.6 : 0.7, now);
   } else {
     g.gain.linearRampToValueAtTime(0.32, now + 0.12);
     g.gain.setValueAtTime(0.32, now + dur - 0.35);
@@ -1899,6 +2001,7 @@ function toggleTone(midi, btn) {
   osc.onended = () => { if (tone === t) { btn.classList.remove('playing'); tone = null; } };
   tone = t;
   resetTrack();   // the microphone will hear the speaker; ignore what it hears meanwhile
+  if (voice === 'bow') prewarmBow();
 }
 
 /* ================================================================
@@ -2889,7 +2992,7 @@ function syncOpts() {
   for (const b of $('soundSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.sound ? 'true' : 'false');
   for (const b of $('visSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.visual ? 'true' : 'false');
   $('visBtn').classList.toggle('on', M.visual !== 'off');
-  $('visBtn').querySelector('span').textContent = M.visual === 'off' ? 'Licht aus' : 'Licht an';
+  $('visBtn').querySelector('span').textContent = M.visual === 'off' ? 'Sichtbar aus' : VISUALS[M.visual];
   if ($('fanSig')) $('fanSig').textContent = M.sig;
   for (const b of $('grooves').children) b.setAttribute('aria-checked', b.dataset.g === M.groove ? 'true' : 'false');
   for (const b of $('sigs').children) b.setAttribute('aria-checked', b.textContent === M.sig ? 'true' : 'false');
@@ -2946,8 +3049,8 @@ function renderMute() {
   if (mBus) mBus.gain.setTargetAtTime(M.mute ? 0 : M.vol, mBus.context.currentTime, 0.01);
 }
 $('muteBtn').addEventListener('click', () => { M.mute = !M.mute; renderMute(); saveM(); });
-$('visBtn').addEventListener('click', () => {      // on/off; the kind (frame or flash) is chosen in the settings
-  if (M.visual !== 'off') { M.visLast = M.visual; M.visual = 'off'; } else M.visual = M.visLast === 'flash' ? 'flash' : 'frame';
+$('visBtn').addEventListener('click', () => {      // off → Blinken → Rahmen → off
+  M.visual = { off: 'flash', flash: 'frame', frame: 'off' }[M.visual] || 'off';
   changed(false);
   previewVis();   // show right away what it looks like
 });
