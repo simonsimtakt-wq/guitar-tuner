@@ -936,7 +936,28 @@ button.st-cell:active { transform: scale(.94); }
 .wh-leg .t, .ch-sugs button[data-fn="t"] i { background: var(--fn-t); } .wh-leg .s, .ch-sugs button[data-fn="s"] i { background: var(--fn-s); } .wh-leg .d, .ch-sugs button[data-fn="d"] i { background: var(--fn-d); }
 .ch-pick.wheel .wh-leg { display: flex; } .ch-pick.wheel .ch-next-t { display: none; }
 .wh-hub circle { fill: var(--bg); }
-.wh-hub text { fill: var(--fg); font-weight: 800; }
+/* capo and key sit in the empty top corners of the half wheel */
+.wh-capo { position: absolute; left: 2px; top: 2px; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--soft); color: var(--fg); font-size: 12.5px; font-weight: 700; }
+.wh-capo.on { background: var(--fg); color: var(--bg); }
+.wh-capo:active { transform: scale(.96); }
+.wh-key { position: absolute; right: 4px; top: 3px; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; font-size: 10.5px; font-weight: 600; color: var(--muted); pointer-events: none; }
+.wh-key b { font-size: 13px; font-weight: 700; color: var(--fg); }
+.wh-key:empty { display: none; }
+.wh-w.capo .wh-d { font-family: inherit; font-weight: 800; }
+.ch-capo { display: inline-flex; align-items: center; gap: 0; margin-top: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--soft); font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.ch-capo b { color: var(--fg); font-weight: 800; }
+.ch-capo[hidden] { display: none; }
+.ch-capolist { display: flex; flex-direction: column; gap: 4px; }
+.ch-caporow { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px; border-radius: 14px; text-align: left; color: var(--fg); }
+.ch-caporow:active { background: var(--soft); }
+.ch-caporow[aria-checked="true"] { background: var(--soft); box-shadow: inset 0 0 0 2px var(--fg); }
+.ch-caporow .cp-f { flex: none; width: 44px; font-size: 20px; font-weight: 800; }
+.ch-caporow .cp-f small { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+.ch-caporow .cp-k { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.ch-caporow .cp-k b { font-size: 14.5px; font-weight: 700; }
+.ch-caporow .cp-k span { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-caporow .cp-k i { font-style: normal; color: var(--fg); font-weight: 600; }
+.ch-caporow .cp-t { flex: none; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--fn-t) 16%, transparent); color: color-mix(in srgb, var(--fn-t) 75%, var(--fg)); font-size: 11.5px; font-weight: 700; }
 .wh-pin { fill: var(--fg); }
 @media (max-height: 760px) and (max-width: 759px) { .ch-wheel { max-width: 320px; } }
 @media (min-width: 760px) and (min-height: 600px) { .ch-wheel { max-width: 440px; } }
@@ -1573,6 +1594,7 @@ button.sb-ch:active { background: var(--soft); }
     <button class="icon-btn ch-hop" id="chHopL" type="button" aria-label="Vorheriger gemerkter Griff" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
     <div class="ch-name"><b id="chName">C</b><span id="chKind">Dur</span></div>
     <div class="ch-notes" id="chNotes"></div>
+    <button type="button" class="ch-capo" id="chCapoNote" aria-haspopup="dialog" hidden></button>
     <button class="icon-btn ch-hop" id="chHopR" type="button" aria-label="Nächster gemerkter Griff" hidden><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
   <div class="ch-stage">
@@ -1588,7 +1610,7 @@ button.sb-ch:active { background: var(--soft); }
   </div>
   <div class="ch-pick">
     <div class="ch-next" id="chNext2"><div class="ch-next-h"><span class="ch-next-t">Passt als Nächstes · <b id="chKey"></b></span><span class="wh-leg" aria-hidden="true"><i class="t"></i>Tonika<i class="s"></i>Subdominante<i class="d"></i>Dominante</span><button class="ch-modebtn" id="chMode" type="button">Tasten</button></div><div class="ch-sugs" id="chSugs" aria-label="Vorschläge für den nächsten Akkord"></div></div>
-    <div class="ch-wheel" id="chWheel" tabindex="0" role="group" aria-label="Quintenzirkel: drehen wählt die Tonart, Antippen wählt den Akkord. Pfeiltasten drehen."><svg id="chWheelSvg" viewBox="-104 -104 208 208"></svg></div>
+    <div class="ch-wheel" id="chWheel" tabindex="0" role="group" aria-label="Quintenzirkel: drehen wählt die Tonart, Antippen wählt den Akkord. Pfeiltasten drehen."><svg id="chWheelSvg" viewBox="-104 -104 208 208"></svg><button type="button" class="wh-capo" id="chCapoBtn" aria-haspopup="dialog">Kapo</button><span class="wh-key" id="chWheelKey" aria-live="polite"></span></div>
     <div class="ch-roots" id="chRoots" role="radiogroup" aria-label="Grundton"></div>
     <div class="chips ch-types" id="chTypes" role="radiogroup" aria-label="Akkordart"></div>
   </div>
@@ -1774,6 +1796,13 @@ button.sb-ch:active { background: var(--soft); }
     <p class="hint-sm" style="text-align:left">Das Lied klingt gleich, nur die Griffe ändern sich. Bund wählen, auf den der Kapodaster kommt.</p>
     <div class="chips sb-capochips" id="sbCapoChips" role="radiogroup" aria-label="Bund"></div>
     <div class="sb-capotip"><span id="sbCapoTip"></span><button type="button" id="sbCapoBest">Übernehmen</button></div>
+  </div>
+</div>
+<div class="sheet-bg" id="chCapoSheet" hidden>
+  <div class="sheet" role="dialog" aria-label="Kapodaster">
+    <div class="sheet-title"><b>Kapodaster</b><button class="icon-btn" id="chCapoClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <p class="hint-sm" style="text-align:left" id="chCapoHint"></p>
+    <div class="ch-capolist" id="chCapoList" role="radiogroup" aria-label="Bund für den Kapodaster"></div>
   </div>
 </div>
 <div class="sheet-bg" id="sbMoreSheet" hidden>
@@ -5646,19 +5675,22 @@ function chNameSync() {
 }
 function chRender(animate) {
   try { chSetKey(chGuessKey(chPicks, { root: CH.root, type: CH.type })); } catch (e) {}   // spelling follows the song's key
-  chList = chVoicings(CH.root, CH.type);
+  const cap = chCapo();
+  chList = chVoicings((CH.root - cap + 12) % 12, CH.type);   // with a capo: the shape you grip
   if (!(Number.isInteger(CH.v) && CH.v >= 0 && CH.v < chList.length)) CH.v = 0;
   const t = CH_TYPES.find((x) => x[0] === CH.type);
   $('chName').textContent = chName();
   $('chKind').textContent = t[4];
   $('chNotes').textContent = t[3].map((iv) => chSpell(CH.root, CH.type, iv)).join(' · ');
+  $('chCapoNote').hidden = !cap;
+  if (cap) $('chCapoNote').innerHTML = `Kapo ${cap} · Griff&nbsp;<b>${chShapeName(CH, cap)}</b>`;
   for (const b of $('chRoots').querySelectorAll('button')) b.setAttribute('aria-checked', +b.dataset.v === CH.root ? 'true' : 'false');
   for (const b of $('chTypes').querySelectorAll('button')) b.setAttribute('aria-checked', b.dataset.v === CH.type ? 'true' : 'false');
   slideInd($('chRoots')); slideInd($('chTypes'));
   if (animate) { const n = $('chName'); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); }
   $('chVars').innerHTML = chList.length > 1 ? chList.map((_, i) => `<i class="${i === CH.v ? 'on' : ''}"></i>`).join('') : '';
   $('chPrev').disabled = CH.v <= 0; $('chNext').disabled = CH.v >= chList.length - 1;
-  $('chDiagram').setAttribute('aria-label', `${chName()} anschlagen, Griff ${CH.v + 1} von ${chList.length}. Eine Saite antippen spielt sie einzeln, über die Saiten wischen schlägt an.`);
+  $('chDiagram').setAttribute('aria-label', `${chName()}${cap ? `, mit Kapo im ${cap}. Bund gegriffen wie ${chShapeName(CH, cap)},` : ''} anschlagen, Griff ${CH.v + 1} von ${chList.length}. Eine Saite antippen spielt sie einzeln, über die Saiten wischen schlägt an.`);
   if (chList.length) chDraw(chList[CH.v]);
   try { renderPicks(); syncKeep(); } catch (e) {}
   try { localStorage.setItem('chords.state', JSON.stringify(CH)); } catch (e) {}
@@ -5692,7 +5724,7 @@ function chPlay(gap) {
   let k = 0;
   v.frets.forEach((f, i) => {
     if (f === null) return;
-    const midi = CH_TUNING[i] + f, fr = A4 * Math.pow(2, (midi - 69) / 12), t = now + k++ * gap;
+    const midi = CH_TUNING[i] + f + chCapo(), fr = A4 * Math.pow(2, (midi - 69) / 12), t = now + k++ * gap;
     const o = ctx.createBufferSource(); o.buffer = stringBuf(fr, 3.5, 0.5);
     const g = ctx.createGain(); g.gain.value = 0.5;
     const p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
@@ -5711,7 +5743,7 @@ function chPlayString(i, delay) {
   stopTone();
   const v = chList[CH.v]; if (!v) return;
   const f = v.frets[i], t = ctx.currentTime + 0.01 + (delay || 0);
-  const midi = CH_TUNING[i] + (f === null ? 0 : f), fr = A4 * Math.pow(2, (midi - 69) / 12);
+  const midi = CH_TUNING[i] + (f === null ? 0 : f) + chCapo(), fr = A4 * Math.pow(2, (midi - 69) / 12);
   const old = chStrVoices[i];
   if (old) { old.g.gain.setTargetAtTime(0, t, 0.015); try { old.o.stop(t + 0.15); } catch (e) {} }
   const o = ctx.createBufferSource(); o.buffer = stringBuf(fr, 3.5, f === null ? 0.25 : 0.5);
@@ -5780,7 +5812,7 @@ let SONGS = { songs: [{ id: 's1', name: 'Mein Lied', items: [] }], cur: 's1' };
 try {
   const sv = JSON.parse(localStorage.getItem('chords.songs') || 'null');
   if (sv && Array.isArray(sv.songs) && sv.songs.length) {
-    SONGS = { songs: sv.songs.filter((x) => x && typeof x.id === 'string').map((x) => ({ id: x.id, name: String(x.name || 'Lied').slice(0, 40), items: Array.isArray(x.items) ? x.items.filter(chValid) : [] })), cur: sv.cur };
+    SONGS = { songs: sv.songs.filter((x) => x && typeof x.id === 'string').map((x) => ({ id: x.id, name: String(x.name || 'Lied').slice(0, 40), items: Array.isArray(x.items) ? x.items.filter(chValid) : [], capo: Number.isInteger(x.capo) && x.capo > 0 && x.capo <= 9 ? x.capo : 0 })), cur: sv.cur };
     if (!SONGS.songs.length) SONGS.songs = [{ id: 's1', name: 'Mein Lied', items: [] }];
   } else {
     const old = JSON.parse(localStorage.getItem('chords.pick') || '[]');   // before songs: one list
@@ -5924,6 +5956,52 @@ function renderNext() {
   if (chPicker === 'wheel') whSync(key, list);
 }
 
+/* ---------- capo ----------
+   A capo keeps the sound and changes the shapes: with Kapo 4 an E-Dur song is gripped like C-Dur.
+   Each song keeps its own capo (song.capo, 0 = none). The chosen chord stays the sounding one,
+   the diagram shows the shape, the wheel's small line names the shapes, a sheet compares the frets. */
+const CH_EASY = new Set(['0|maj', '2|maj', '4|maj', '7|maj', '9|maj', '9|min', '4|min', '2|min', '4|7', '9|7', '2|7', '7|7', '0|7', '11|7', '0|maj7', '5|maj7', '9|m7', '4|m7', '2|m7', '2|sus4', '9|sus4', '4|sus4', '2|sus2', '9|sus2', '0|add9', '7|6', '2|6', '9|6']);
+const chCapo = () => { const c = curSong().capo; return Number.isInteger(c) && c > 0 && c <= 9 ? c : 0; };
+// the key the capo is for: the song's once it is sure, otherwise the chosen chord as tonic
+function chCapoKey() {
+  if (chSure) return chGuessKey(chPicks, { root: CH.root, type: CH.type });
+  return { t: CH.root, minor: CH_QUAL[CH.type] === 'min' };
+}
+function chShapeName(c, cap) {
+  const t = CH_TYPES.find((x) => x[0] === c.type), q = CH_QUAL[c.type], ck = chCapoKey();
+  const f = chKeyFifths({ t: (ck.t - cap + 12) % 12, minor: ck.minor });
+  return chPcName((c.root - cap + 12) % 12, q === 'min' || q === 'dim', f) + (t ? t[1] : '');
+}
+// the chords the comparison is about: the song's, or the main chords of the key
+function chCapoChords(k) {
+  if (chSure) { const seen = new Set(); return chPicks.filter((c) => !seen.has(chKey(c)) && seen.add(chKey(c))).slice(0, 7); }
+  const D = k.minor ? [[0, 'min'], [5, 'min'], [7, 'min'], [8, 'maj'], [10, 'maj']] : [[0, 'maj'], [5, 'maj'], [7, 'maj'], [9, 'min']];
+  return D.map(([st, type]) => ({ root: (k.t + st) % 12, type }));
+}
+const chCapoHard = (list, cap) => list.filter((c) => !CH_EASY.has(((c.root - cap + 12) % 12) + '|' + c.type)).length;
+function chCapoSheet() {
+  const k = chCapoKey(), list = chCapoChords(k), cur = chCapo(), box = $('chCapoList');
+  let best = 0, bh = Infinity;
+  for (let n = 0; n <= 9; n++) { const h = chCapoHard(list, n); if (h < bh) { bh = h; best = n; } }
+  $('chCapoHint').textContent = `${chSure ? 'Lied in' : 'Ausgehend von'} ${chKeyName(k)}. Mit Kapodaster klingt es gleich, nur die Griffe werden andere.`;
+  box.textContent = '';
+  for (let n = 0; n <= 9; n++) {
+    const sk = { t: (k.t - n + 12) % 12, minor: k.minor }, b = document.createElement('button');
+    b.type = 'button'; b.className = 'ch-caporow'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', n === cur ? 'true' : 'false');
+    const names = list.map((c) => { const nm = chShapeName(c, n); return CH_EASY.has(((c.root - n + 12) % 12) + '|' + c.type) ? `<i>${nm}</i>` : nm; });
+    b.innerHTML = `<span class="cp-f">${n ? n + '<small>Bund</small>' : '–<small>ohne</small>'}</span><span class="cp-k"><b>${n ? 'wie ' + chKeyName(sk) : chKeyName(sk)}</b><span>${names.join(' · ')}</span></span>${n === best ? '<span class="cp-t">am leichtesten</span>' : ''}`;
+    b.setAttribute('aria-label', `${n ? 'Kapo im ' + n + '. Bund' : 'Ohne Kapo'}: Griffe ${list.map((c) => chShapeName(c, n)).join(', ')}${n === best ? ', am leichtesten' : ''}`);
+    b.addEventListener('click', () => { curSong().capo = n; savePicks(); $('chCapoSheet').hidden = true; CH.v = 0; chRender(true); });
+    box.appendChild(b);
+  }
+  $('chCapoSheet').hidden = false;
+  const on = box.querySelector('[aria-checked="true"]'); if (on) on.scrollIntoView({ block: 'nearest' });
+}
+$('chCapoBtn').addEventListener('click', chCapoSheet);
+$('chCapoNote').addEventListener('click', chCapoSheet);
+$('chCapoClose').addEventListener('click', () => { $('chCapoSheet').hidden = true; });
+$('chCapoSheet').addEventListener('click', (e) => { if (e.target === $('chCapoSheet')) $('chCapoSheet').hidden = true; });
+
 /* ---------- circle of fifths as a wheel ----------
    Major chords outside, their relative minor inside. The wheel follows the chosen chord:
    it sits at the top, and colour shows how the neighbours relate to it (Tonika in the
@@ -5967,7 +6045,6 @@ function whBuild() {
   }
   const hub = mk('g', { class: 'wh-hub' }, svg);
   mk('circle', { r: 37 }, hub);
-  WH.keyEl = mk('text', { 'text-anchor': 'middle', y: -15, 'font-size': 8.5 }, hub);
   mk('path', { class: 'wh-pin', d: 'M-5 -101.5h10l-5 6z' }, svg);
   WH.built = true;
 }
@@ -5984,6 +6061,7 @@ function whPaint(key, list) {
   const DEG_MAJ = { maj: ['IV', 'I', 'V'], min: ['ii', 'vi', 'iii'] }, DEG_MIN = { maj: ['VI', 'III', 'VII'], min: ['iv', 'i', 'v'] };
   const DG = q === 'min' ? DEG_MIN : DEG_MAJ, FN = ['s', 't', 'd'];
   const top = list[0], rest = list.slice(1);
+  const cap = chCapo(), ck = chCapoKey(), capF = chKeyFifths({ t: (ck.t - cap + 12) % 12, minor: ck.minor });
   for (let i = 0; i < 12; i++) for (const ring of ['maj', 'min']) {
     const { g, d, n } = WH.els[i][ring], root = ring === 'maj' ? whMajRoot(i) : whMinRoot(i);
     const off = whMod(i - c + 6) - 6, dia = Math.abs(off) <= 1;
@@ -5992,14 +6070,20 @@ function whPaint(key, list) {
     g.classList.toggle('dia', dia); g.classList.toggle('cur', isCur);
     for (const [k, fn] of FN.entries()) g.classList.toggle('fn-' + fn, dia && off + 1 === k);
     g.classList.toggle('sug1', !isCur && sug(top)); g.classList.toggle('sug', !isCur && rest.some(sug));
-    d.textContent = dia ? DG[ring][off + 1] : '';
+    g.classList.toggle('capo', !!cap);
+    // with a capo the small line shows the shape you grip instead of the degree
+    d.textContent = cap ? chPcName((root - cap + 12) % 12, ring === 'min', capF) + (ring === 'min' ? 'm' : '') : dia ? DG[ring][off + 1] : '';
     const label = ring === 'maj' ? whMajName(root) : whMinName(root);
     if (n.textContent !== label) n.textContent = label;
     const name = ring === 'maj' ? whMajName(root) + '-Dur' : whMinName(root).slice(0, -1) + '-Moll';
-    g.setAttribute('aria-label', name + (dia ? `, ${['Subdominante', 'Tonika', 'Dominante'][off + 1]}, Stufe ${DG[ring][off + 1]}` : '') + (isCur ? ', gewählt' : ''));
+    g.setAttribute('aria-label', name + (cap ? `, gegriffen wie ${d.textContent}` : '') + (dia ? `, ${['Subdominante', 'Tonika', 'Dominante'][off + 1]}, Stufe ${DG[ring][off + 1]}` : '') + (isCur ? ', gewählt' : ''));
   }
-  // two chords do not make a key yet: say so
-  WH.keyEl.textContent = chSure ? 'Lied: ' + chKeyName(key) : 'Tonart noch offen';
+  // the key only once three chords make it sure; before that nothing is claimed
+  const kEl = $('chWheelKey'), kTxt = chSure ? chKeyName(key) : '';
+  if (kEl.dataset.k !== kTxt) { kEl.dataset.k = kTxt; kEl.innerHTML = kTxt ? `Tonart<b>${kTxt}</b>` : ''; }
+  const cb = $('chCapoBtn');
+  cb.textContent = cap ? `Kapo ${cap}` : 'Kapo'; cb.classList.toggle('on', !!cap);
+  cb.setAttribute('aria-label', cap ? `Kapodaster im ${cap}. Bund, Griffe ändern` : 'Kapodaster: zeigen, was du mit Kapo greifst');
   void cur;
 }
 // called on every chord change, after the suggestions are known
@@ -6099,7 +6183,8 @@ const snapSongs = () => JSON.stringify(SONGS);
 function chUseSong(id) {
   SONGS.cur = id; chPicks = curSong().items; savePicks();
   const first = chPicks[0];
-  if (first) { Object.assign(CH, { root: first.root, type: first.type, v: first.v || 0 }); chRender(true); } else { renderPicks(); syncKeep(); }
+  if (first) Object.assign(CH, { root: first.root, type: first.type, v: first.v || 0 });
+  chRender(!!first);   // also when empty: the song may have another capo
 }
 function renderSongs(editId) {
   const box = $('chSongList'); box.textContent = '';
@@ -9528,7 +9613,7 @@ function sbTranspose(d) {
   sbSave('prefs'); sbRenderSong();
 }
 // difficulty of the shapes at a capo position: open chords count as easy
-const SB_EASY = new Set(['0|maj', '2|maj', '4|maj', '7|maj', '9|maj', '9|min', '4|min', '2|min', '4|7', '9|7', '2|7', '7|7', '0|7', '11|7', '0|maj7', '5|maj7', '9|m7', '4|m7', '2|m7', '2|sus4', '9|sus4', '4|sus4', '2|sus2', '9|sus2', '0|add9', '7|6', '2|6', '9|6']);
+const SB_EASY = CH_EASY;
 function sbHard(V, capo) {
   let hard = 0;
   for (const n of V.P.chordNames) { const c = sbChord(n, V.P.german); if (!c) continue; if (!SB_EASY.has(((c.root + V.sound - capo + 120) % 12) + '|' + c.type)) hard++; }
