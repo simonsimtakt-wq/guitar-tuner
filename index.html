@@ -942,7 +942,6 @@ button.st-cell:active { transform: scale(.94); }
 .pn-row { width: 100%; display: flex; gap: 8px; }
 .pn-row .pillbtn { height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; }
 .pn-row .pillbtn svg { width: 18px; height: 18px; }
-.pn-togs { grid-template-columns: repeat(3, 1fr); }
 .pn-types { margin-top: 0; }
 #pnChordSheet .ch-roots { margin-top: 2px; }
 /* overview of the whole keyboard; the frame shows (and moves) the visible part */
@@ -952,7 +951,7 @@ button.st-cell:active { transform: scale(.94); }
 .pn-map i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 7px; border: 2px solid var(--fg); background: color-mix(in srgb, var(--fg) 7%, transparent); pointer-events: none; transition: transform .35s cubic-bezier(.3,1.1,.5,1); }
 .pn-map.drag i { transition: none; }
 /* the keyboard itself */
-.pn-kb { position: relative; flex: 1 1 auto; width: calc(100% - 16px); max-width: 980px; min-height: 150px; max-height: 340px; overflow: hidden; touch-action: none; border-radius: 6px 6px 10px 10px; background: var(--pk-b); box-shadow: 0 2px 10px -4px rgba(0,0,0,.35); contain: layout paint; }
+.pn-kb { position: relative; flex: 1 1 auto; width: calc(100% - 16px); max-width: 980px; min-height: 150px; max-height: 560px; overflow: hidden; touch-action: none; border-radius: 6px 6px 10px 10px; background: var(--pk-b); box-shadow: 0 2px 10px -4px rgba(0,0,0,.35); contain: layout paint; }
 .pn-kb::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; z-index: 3; background: linear-gradient(rgba(0,0,0,.35), transparent); pointer-events: none; }
 .pn-strip { position: absolute; top: 0; bottom: 0; left: 0; transition: transform .38s cubic-bezier(.3,1.1,.5,1); will-change: transform; }
 .pn-strip.now { transition: none; }
@@ -980,6 +979,12 @@ button.st-cell:active { transform: scale(.94); }
 .pn-kb.hit .pk.tone .dot { animation: pnHit .5s ease-out; }
 @keyframes pnHit { 40% { transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .pn-strip, .pn-map i { transition: none; } .pn-kb.hit .pk.tone .dot { animation: none; } }
+/* calmer controls above the keys: one slim row of switches, smaller play buttons */
+.pn-togs .st-tog { flex-direction: row; justify-content: center; gap: 5px; padding: 8px 2px; font-size: 12px; }
+.pn-togs .st-tog svg { width: 17px; height: 17px; }
+.pn-togs .st-tog::after { top: 4px; right: 5px; width: 5px; height: 5px; }
+.pn-row .pillbtn { height: 44px; font-size: 15px; }
+.pn-title .ch-name b { font-size: 42px; }
 /* short phones */
 @media (max-height: 700px) {
   .pn-title .ch-name b { font-size: 38px; }
@@ -1001,6 +1006,24 @@ button.st-cell:active { transform: scale(.94); }
   .pn-togs .st-tog svg { width: 16px; height: 16px; }
   .pn-map { height: 20px; }
   .pn-kb { max-height: none; min-height: 120px; }
+}
+.pn-togs { grid-template-columns: repeat(4, 1fr); }
+.pn-togs #pnTRotate::after { display: none; }
+.pn-krow { position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; }
+.pn-kb.two .pn-krow:first-child { bottom: calc(50% + 3px); }
+.pn-kb.two .pn-krow:last-child { top: calc(50% + 3px); }
+.pn-kb.two { background: var(--pk-b); }
+.pn-kb.two .pn-krow { border-radius: 0 0 8px 8px; }
+.pn-kb.two .pn-krow + .pn-krow::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; z-index: 3; background: linear-gradient(rgba(0,0,0,.35), transparent); pointer-events: none; }
+.pn-map line.cut { stroke: var(--fg); stroke-width: 3; stroke-dasharray: 3 3; }
+.pk.tone.b { background: linear-gradient(var(--pk-b), color-mix(in srgb, var(--ok) 32%, var(--pk-b)) 88%); }
+/* landscape phone in the piano: no header, the bottom bar slimmer, every pixel for the keys */
+@media (orientation: landscape) and (max-height: 560px) {
+  body:has(#viewPiano:not([hidden])) .apphead { display: none; }
+  body:has(#viewPiano:not([hidden])) .tabs { margin-bottom: calc(env(safe-area-inset-bottom) + 4px); padding: 3px; }
+  body:has(#viewPiano:not([hidden])) .tabs button { flex-direction: row; justify-content: center; gap: 6px; padding: 5px 4px; }
+  body:has(#viewPiano:not([hidden])) .tabs button svg { width: 20px; height: 20px; }
+  .pn-togs { grid-template-columns: repeat(4, 1fr); }
 }
 /* six places in the bottom bar: the settings button keeps only its gear on phones */
 .tabs button[hidden] { display: none; }
@@ -1092,6 +1115,7 @@ button.st-cell:active { transform: scale(.94); }
     <symbol id="i-pedal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 15.5 8.8 6.2a3.2 3.2 0 0 1 6.4 0l-.7 9.3z"/><path d="M12 15.5V20M7 20.5h10"/></symbol>
     <symbol id="i-lowkey" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15 4v16"/><circle cx="6" cy="16" r="1.8" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-letter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M14.5 9.3a3.3 3.3 0 1 0 0 5.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="10" rx="2"/><path d="M8 5.5a7 7 0 0 1 9.5 1.2M17.8 3.5v3.4h-3.4"/></symbol>
     <symbol id="i-piano" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M8 20v-5.5M12 20v-5.5M16 20v-5.5"/><path d="M6.6 4h2.8v10.5H6.6zM10.6 4h2.8v10.5h-2.8zM14.6 4h2.8v10.5h-2.8z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-strum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5v15M4.5 15 8 18.5l3.5-3.5"/><path d="M16 20.5v-15M12.5 9 16 5.5 19.5 9"/></symbol>
     <symbol id="st-down" viewBox="0 0 24 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v36M5 32.5l7 7.5 7-7.5"/></symbol>
@@ -1286,10 +1310,11 @@ button.st-cell:active { transform: scale(.94); }
       <button class="st-tog" id="pnTBass" type="button" aria-pressed="false" aria-label="Bass: Grundton mit der linken Hand"><svg aria-hidden="true"><use href="#i-lowkey"/></svg>Bass</button>
       <button class="st-tog" id="pnTNames" type="button" aria-pressed="false" aria-label="Notennamen auf allen Tasten"><svg aria-hidden="true"><use href="#i-letter"/></svg>Namen</button>
       <button class="st-tog" id="pnTPedal" type="button" aria-pressed="false" aria-label="Halten: Pedal, Töne klingen nach dem Loslassen weiter"><svg aria-hidden="true"><use href="#i-pedal"/></svg>Halten</button>
+      <button class="st-tog" id="pnTRotate" type="button" aria-label="Querformat: große Tastatur"><svg aria-hidden="true"><use href="#i-rotate"/></svg><span>Quer</span></button>
     </div>
   </div>
   <div class="pn-map" id="pnMap" role="slider" tabindex="0" aria-label="Ausschnitt der Tastatur verschieben" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg id="pnMapSvg" preserveAspectRatio="none" aria-hidden="true"></svg><i id="pnWin"></i></div>
-  <div class="pn-kb" id="pnKb" aria-label="Klaviertastatur: antippen spielt, mehrere Finger gleichzeitig gehen, Wischen spielt über die Tasten"><div class="pn-strip" id="pnStrip"></div></div>
+  <div class="pn-kb" id="pnKb" aria-label="Klaviertastatur: antippen spielt, mehrere Finger gleichzeitig gehen, Wischen spielt über die Tasten"></div>
 </section>
 
 </div>
@@ -2731,6 +2756,17 @@ const CH_TYPES = [
   ['6', '6', '6', [0, 4, 7, 9], 'Sextakkord'], ['9', '9', '9', [0, 4, 7, 10, 14], 'Nonakkord'], ['dim', '°', 'vermindert', [0, 3, 6], 'vermindert'],
   ['m7b5', 'm7♭5', 'halbvermindert', [0, 3, 6, 10], 'halbvermindert'], ['aug', '+', 'übermäßig', [0, 4, 8], 'übermäßig'],
 ];
+// chord tones spelled from the root's letter: H-Dur is H D♯ F♯ (not E♭), F-Moll is F A♭ C, C° is C E♭ G♭
+const CH_LETTER = ['C', 'D', 'E', 'F', 'G', 'A', 'H'], CH_LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
+const CH_ROOT_LETTER = [0, 0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];   // C C♯ D E♭ E F F♯ G A♭ A B H → letter of CH_NOTE
+const CH_IV_STEP = { 0: 0, 1: 1, 2: 1, 3: 2, 4: 2, 5: 3, 6: 4, 7: 4, 8: 4, 9: 5, 10: 6, 11: 6, 13: 1, 14: 1 };
+function chSpell(root, type, iv) {
+  const step = CH_IV_STEP[iv]; if (step === undefined) return CH_NOTE[(root + iv) % 12];
+  const L = (CH_ROOT_LETTER[root] + step) % 7, pc = (root + iv) % 12;
+  const acc = ((pc - CH_LETTER_PC[L]) % 12 + 18) % 12 - 6;   // −2 … +2
+  if (CH_LETTER[L] === 'H' && acc < 0) return acc === -1 ? 'B' : 'B♭';   // German: H flat is B
+  return CH_LETTER[L] + ({ '-2': '♭♭', '-1': '♭', 0: '', 1: '♯', 2: '♯♯' })[acc];
+}
 // open chords: frets low E → high e ('x' muted), fingers (0 = open / none)
 const CH_OPEN = {
   'C maj': ['x32010', '032010'], 'C 7': ['x32310', '032410'], 'C maj7': ['x32000', '032000'], 'C add9': ['x32030', '021030'],
@@ -2876,7 +2912,7 @@ function chRender(animate) {
   const t = CH_TYPES.find((x) => x[0] === CH.type);
   $('chName').textContent = chName();
   $('chKind').textContent = t[4];
-  $('chNotes').textContent = t[3].map((iv) => CH_NOTE[(CH.root + iv) % 12]).join(' · ');
+  $('chNotes').textContent = t[3].map((iv) => chSpell(CH.root, CH.type, iv)).join(' · ');
   for (const b of $('chRoots').querySelectorAll('button')) b.setAttribute('aria-checked', +b.dataset.v === CH.root ? 'true' : 'false');
   for (const b of $('chTypes').querySelectorAll('button')) b.setAttribute('aria-checked', b.dataset.v === CH.type ? 'true' : 'false');
   slideInd($('chRoots')); slideInd($('chTypes'));
@@ -4555,11 +4591,12 @@ function stSchedule() {
       const b = i / p.grid;
       stClick(T.nextT, b === 0 ? 'accent' : (p.sig === '6/8' && b === 3) ? 'mid' : 'beat');
     }
-    if (c !== '.' && (ST.guitar || T.preview)) {
+    if (c !== '.' && (ST.guitar || T.preview) && !SN.run) {   // playing along: the hand strums, not the app
       const vel = stAcc(p, i) ? 1.2 : i === 0 ? 1.06 : 0.92;
       stStrum(t, c, chord, vel, stepDur, p);
     }
     T.queue.push({ t, step: i, bar: T.bar, ci, c });
+    if (SN.run) SN.grid.push({ t, c, ci, sd: stepDur });
     if (SN.run && c !== '.') SN.exp.push({ t, step: i, dir: c === 'U' || c === 'x' ? 'U' : 'D', win: Math.min(0.13, stepDur * 0.45), r: null });
     T.nextT += stepDur; T.step++;
   }
@@ -4622,7 +4659,7 @@ function stRenderPlay() {
    keeps swinging through them, so extra swings never cost points. A constant delay of the
    sensor and the sound output is learned from the hits themselves and taken out. */
 const SN = { run: false, listening: false, seen: false, v: 0, lastT: 0, st: 0, peak: 0, peakT: 0, amp: 0.5, g: null,
-             exp: [], bias: 0, hits: 0, good: 0, ok: 0, miss: 0, absOff: 0, last: null, probe: 0 };
+             exp: [], grid: [], played: 0, bias: 0, hits: 0, good: 0, ok: 0, miss: 0, absOff: 0, last: null, probe: 0 };
 let stBest = {};
 try { const b = JSON.parse(localStorage.getItem('strum.best') || '{}'); if (b && typeof b === 'object') stBest = b; } catch (e) {}
 // iOS asks for permission, and only from a tap
@@ -4654,7 +4691,7 @@ function snProbe() {
   }, 2500);
 }
 function snBegin() {
-  SN.exp.length = 0; SN.hits = SN.good = SN.ok = SN.miss = SN.absOff = 0; SN.bias = 0; SN.last = null;
+  SN.exp.length = 0; SN.grid.length = 0; SN.played = 0; SN.hits = SN.good = SN.ok = SN.miss = SN.absOff = 0; SN.bias = 0; SN.last = null;
   SN.run = !!ST.sensor && !T.preview && !stPat().pick;
   for (const c of stCells) c.removeAttribute('data-hit');
   if (SN.run) snProbe();
@@ -4713,7 +4750,7 @@ function snSample(a, t) {
   if (dir === SN.st && m >= SN.peak) { SN.peak = m; SN.peakT = t; return; }
   if (dir !== SN.st || m < SN.peak * 0.75) {   // past the fastest point: that was the stroke
     SN.amp = Math.min(2, Math.max(0.2, SN.amp * 0.8 + SN.peak * 0.2));
-    snStroke(SN.st > 0 ? 'U' : 'D', SN.peakT);
+    snStroke(SN.st > 0 ? 'U' : 'D', SN.peakT, SN.peak / SN.amp);
     SN.stDir = SN.st; SN.st = 2;
     if (dir !== SN.stDir && m > thr) { SN.st = dir; SN.peak = m; SN.peakT = t; }
   }
@@ -4723,9 +4760,10 @@ function snMark(x, r) {
   if (r === 'good') SN.good++; else if (r === 'ok') SN.ok++; else SN.miss++;
   const cell = stCells[x.step]; if (cell) cell.setAttribute('data-hit', r);
 }
-function snStroke(d, perfMs) {
+function snStroke(d, perfMs, force) {
   if (!SN.run || !ctx) return;
   const ta = snAudioTime(perfMs) - SN.bias;
+  snSound(d, ta, force);
   let best = null, bd = 1e9, wrong = null;
   for (const x of SN.exp) {
     if (x.r) continue;
@@ -4743,10 +4781,24 @@ function snStroke(d, perfMs) {
   } else if (wrong) snMark(wrong, 'miss');   // right moment, wrong direction
   snHint();
 }
+// the swing sounds the strings: down from the low strings, up from the high ones.
+// Where the pattern has an air stroke the hand passes the strings silently.
+function snSound(d, ta, force) {
+  if (!ST.guitar) return;
+  let g = null, bd = 1e9;
+  for (const x of SN.grid) { const o = Math.abs(x.t - ta); if (o < bd) { bd = o; g = x; } }
+  if (!g || bd > g.sd * 0.6 || g.c === '.') return;
+  const same = (g.c === 'U' || g.c === 'x') === (d === 'U');
+  const c = same ? g.c : d;   // the pattern's bass or muted stroke only when the direction is right
+  const chord = T.chords[g.ci % T.chords.length]; if (!chord) return;
+  stStrum(ctx.currentTime + 0.004, c, chord, Math.max(0.8, Math.min(1.25, 0.6 + 0.45 * (force || 1))), g.sd, stPat());
+  SN.played++;
+}
 // strokes nobody played
 function snSweep() {
   const now = snAudioTime(performance.now()) - SN.bias;
   let ch = false;
+  while (SN.grid.length && SN.grid[0].t < now - 1) SN.grid.shift();
   while (SN.exp.length && (SN.exp[0].r || SN.exp[0].t + SN.exp[0].win + 0.05 < now)) {
     const x = SN.exp.shift();
     if (!x.r) { snMark(x, 'miss'); ch = true; }
@@ -4764,7 +4816,7 @@ function snHint() {
   } else if (ST.sensor && SN.last) {
     const L = SN.last;
     html = `<b class="${L.pct >= 80 ? 'good' : ''}">${L.pct} %</b><span>${L.hit} von ${L.n} Schlägen${L.ms !== null ? ` · ±${L.ms} ms` : ''}</span><span>${L.record ? 'Neuer Bestwert!' : `Bestwert ${L.best} %`}</span>`;
-  } else if (ST.sensor) html = 'Handy in die Schlaghand nehmen, Start drücken und die Schlagbewegung mitmachen.' + (stBest[p.id] ? ` Bestwert ${stBest[p.id]} %.` : '');
+  } else if (ST.sensor) html = 'Handy in die Schlaghand nehmen und Start drücken: Deine Bewegung schlägt die Gitarre an, runter und hoch klingen verschieden.' + (stBest[p.id] ? ` Bestwert ${stBest[p.id]} %.` : '');
   el.hidden = !html; tip.hidden = !!html;
   if (el.innerHTML !== html) el.innerHTML = html;
 }
@@ -5097,68 +5149,94 @@ function pnCompute() {
   pnCur = { key, notes, inv, bass };
   return pnCur;
 }
+const pnTone = (m) => { const pc = ((m - CH.root) % 12 + 12) % 12, x = pnIntervals().find((y) => y % 12 === pc); return chSpell(CH.root, CH.type, x ?? pc); };
 const PN_INV_NAME = ['Grundstellung', '1. Umkehrung', '2. Umkehrung', '3. Umkehrung'];
 const pnIvLabel = (iv) => ({ 0: '1', 1: '♭9', 2: '9', 3: '♭3', 4: '3', 5: '4', 6: '♭5', 7: '5', 8: '♯5', 9: '6', 10: '7', 11: 'maj7', 14: '9' })[iv] || '';
 
 // ---- keyboard ----
-const PNK = { kw: 40, first: 0, whites: [], els: new Map(), view: 10 };
+// On a tall phone screen the keyboard has two rows, like two hands: the lower part (left hand, bass)
+// at the bottom, the next part (right hand, chord) above it. Wide screens keep one row.
+const PNK = { kw: 40, first: 0, whites: [], els: new Map(), view: 10, rows: 1 };
 (() => { for (let m = PN_LO; m <= PN_HI; m++) if (!pnIsBlack(m)) PNK.whites.push(m); })();
 const pnWhiteIdx = (m) => PNK.whites.indexOf(pnIsBlack(m) ? m - 1 : m);
+const pnSpan = () => PNK.view * PNK.rows;
+// PNK.first = first white key of the top row (the chord's row); a second row below starts one row-width lower
+const pnRowStart = (part) => part === 0 ? PNK.first : Math.max(0, PNK.first - PNK.view);   // part 0 = top row
+const pnLowStart = () => pnRowStart(PNK.rows - 1);
+const pnEach = (m, fn) => { for (const k of PNK.els.get(m) || []) fn(k); };
 function pnBuildKeys() {
-  const strip = $('pnStrip'); strip.textContent = ''; PNK.els.clear();
-  for (let m = PN_LO; m <= PN_HI; m++) {
-    const k = document.createElement('div'), blk = pnIsBlack(m);
-    k.className = 'pk ' + (blk ? 'b' : 'w') + (m % 12 === 0 ? ' c' : '');
-    k.innerHTML = `<span class="dot"></span><span class="nm">${pnNoteName(m)}${m % 12 === 0 ? pnOct(m) : ''}</span>`;
-    strip.appendChild(k); PNK.els.set(m, k);
+  const kb = $('pnKb'); kb.textContent = ''; PNK.els.clear();
+  for (let r = 0; r < PNK.rows; r++) {
+    const row = document.createElement('div'); row.className = 'pn-krow';
+    const strip = document.createElement('div'); strip.className = 'pn-strip'; row.appendChild(strip);
+    for (let m = PN_LO; m <= PN_HI; m++) {
+      const k = document.createElement('div'), blk = pnIsBlack(m);
+      k.className = 'pk ' + (blk ? 'b' : 'w') + (m % 12 === 0 ? ' c' : '');
+      k.innerHTML = `<span class="dot"></span><span class="nm">${pnNoteName(m)}${m % 12 === 0 ? pnOct(m) : ''}</span>`;
+      strip.appendChild(k);
+      if (!PNK.els.has(m)) PNK.els.set(m, []);
+      PNK.els.get(m).push(k);
+    }
+    kb.appendChild(row);
   }
 }
-// key sizes follow the space: about 34 px per white key on a phone, wider on a tablet
+// key sizes follow the space: about 36 px per white key on a phone, wider on a tablet
 function pnLayout() {
   const kb = $('pnKb'); const W = kb.clientWidth; if (!W) return;
   const H = kb.clientHeight;
-  const target = W < 520 ? (PN.bass ? 26 : 34) : W < 900 ? (PN.bass ? 32 : 40) : 46;   // with the bass, two octaves fit on a phone
-  PNK.view = Math.max(7, Math.min(PNK.whites.length, Math.round(W / target)));
-  PNK.kw = W / PNK.view;
-  const kw = PNK.kw, bw = kw * 0.62;
-  for (const [m, k] of PNK.els) {
-    if (pnIsBlack(m)) { const x = (pnWhiteIdx(m) + 1) * kw - bw / 2; k.style.left = x + 'px'; k.style.width = bw + 'px'; }
+  const target = W < 520 ? (PN.bass ? 30 : 36) : W < 900 ? (PN.bass ? 32 : 40) : 46;
+  const view = Math.max(7, Math.min(PNK.whites.length, Math.round(W / target)));
+  const kw = W / view;
+  // a white key looks right at about 1 : 4.5 to 1 : 6; much taller and the space goes to a second row
+  const rows = PNK.whites.length >= view * 2 && H / kw > 8.4 ? 2 : 1;
+  if (rows !== PNK.rows || !kb.firstChild) { PNK.rows = rows; pnBuildKeys(); pnMarks(); }
+  PNK.view = view; PNK.kw = kw;
+  kb.classList.toggle('two', rows === 2);
+  const bw = kw * 0.62;
+  for (const [m, list] of PNK.els) for (const k of list) {
+    if (pnIsBlack(m)) { k.style.left = ((pnWhiteIdx(m) + 1) * kw - bw / 2) + 'px'; k.style.width = bw + 'px'; }
     else { k.style.left = pnWhiteIdx(m) * kw + 'px'; k.style.width = kw + 'px'; }
   }
-  $('pnStrip').style.width = PNK.whites.length * kw + 'px';
-  kb.classList.toggle('tall', H > 220);
+  for (const s of kb.querySelectorAll('.pn-strip')) s.style.width = PNK.whites.length * kw + 'px';
   pnScrollTo(PNK.first, false);
   pnDrawMap();
 }
+// first = the first white key of the lowest part; the row above goes on from there
 function pnScrollTo(first, animate = true) {
-  const max = PNK.whites.length - PNK.view;
-  PNK.first = Math.max(0, Math.min(max, first));
-  const strip = $('pnStrip');
-  strip.classList.toggle('now', !animate || reduceMotion);
-  strip.style.transform = `translateX(${(-PNK.first * PNK.kw).toFixed(1)}px)`;
+  PNK.first = Math.max(0, Math.min(PNK.whites.length - PNK.view, first));
+  [...$('pnKb').children].forEach((row, i) => {   // the top row (i = 0) holds the higher part
+    const s = row.firstChild;
+    s.classList.toggle('now', !animate || reduceMotion);
+    s.style.transform = `translateX(${(-pnRowStart(i) * PNK.kw).toFixed(1)}px)`;
+  });
   pnPlaceWin(animate);
   try { localStorage.setItem('piano.first', String(Math.round(PNK.first))); } catch (e) {}
 }
-// keep the chord (and its bass) in view, centred if it has to move
+// keep the chord in view, centred if it has to move; with two rows the chord sits in the upper one
 function pnShowChord(animate, centre) {
-  const ms = pnCur.notes.concat(pnCur.bass !== null ? [pnCur.bass] : []);
-  if (!ms.length) return;
-  let a = pnWhiteIdx(Math.min(...ms)), z = pnWhiteIdx(Math.max(...ms));
-  if (z - a + 1 > PNK.view) { a = pnWhiteIdx(pnCur.notes[0]); z = pnWhiteIdx(pnCur.notes[pnCur.notes.length - 1]); }
-  if (!centre && a >= PNK.first + 0.5 && z <= PNK.first + PNK.view - 1.5) return;
-  pnScrollTo(Math.round((a + z) / 2 - (PNK.view - 1) / 2), animate);
+  if (!pnCur.notes.length) return;
+  const n = pnCur.notes;
+  const a = pnWhiteIdx(n[0]), z = pnWhiteIdx(n[n.length - 1]);
+  const lo = PNK.first;   // where the chord's row starts
+  const bi = pnCur.bass === null ? -1 : pnWhiteIdx(pnCur.bass);
+  const bassOk = bi < 0 || (bi >= pnLowStart() && bi < pnLowStart() + PNK.view) || (bi >= lo && bi < lo + PNK.view);
+  if (!centre && bassOk && a >= lo + 0.5 && z <= lo + PNK.view - 1.5) return;
+  let f = Math.round((a + z) / 2 - (PNK.view - 1) / 2);
+  if (PNK.rows === 1 && pnCur.bass !== null) {   // one row: bass and chord together if they fit
+    const b = pnWhiteIdx(pnCur.bass);
+    if (z - b + 1 <= PNK.view) f = Math.round((b + z) / 2 - (PNK.view - 1) / 2);
+  }
+  pnScrollTo(f, animate);
 }
 function pnMarks() {
   const tones = new Set(pnCur.notes), iv = pnIntervals();
-  for (const [m, k] of PNK.els) {
+  for (const [m, list] of PNK.els) {
     const on = tones.has(m), bass = m === pnCur.bass && !on;
-    k.classList.toggle('tone', on); k.classList.toggle('bass', bass);
     const pc = ((m - CH.root) % 12 + 12) % 12;
-    k.classList.toggle('root', (on || bass) && pc === 0);
-    if (on || bass) {
-      const ivs = iv.filter((x) => x % 12 === pc);
-      k.firstChild.textContent = pnNoteName(m);
-      k.firstChild.title = pnIvLabel(ivs[0] ?? pc);
+    for (const k of list) {
+      k.classList.toggle('tone', on); k.classList.toggle('bass', bass);
+      k.classList.toggle('root', (on || bass) && pc === 0);
+      if (on || bass) { const x = iv.find((y) => y % 12 === pc); k.firstChild.textContent = chSpell(CH.root, CH.type, x ?? pc); }
     }
   }
   $('pnKb').classList.toggle('names', PN.names);
@@ -5173,25 +5251,32 @@ function pnDrawMap() {
   for (let m = PN_LO; m <= PN_HI; m++) if (pnIsBlack(m)) h += `<rect class="b" x="${((pnWhiteIdx(m) + 1) * kw - kw * 0.32).toFixed(1)}" y="0" width="${(kw * 0.64).toFixed(1)}" height="12"/>`;
   for (const m of pnCur.notes) h += `<rect class="m" x="${((pnWhiteIdx(m) + (pnIsBlack(m) ? 1 : 0.5)) * kw - 7).toFixed(1)}" y="${pnIsBlack(m) ? 2 : 11}" width="14" height="7" rx="3.5"/>`;
   if (pnCur.bass !== null) { const m = pnCur.bass; h += `<rect class="mb" x="${((pnWhiteIdx(m) + (pnIsBlack(m) ? 1 : 0.5)) * kw - 6).toFixed(1)}" y="${pnIsBlack(m) ? 2.5 : 11.5}" width="12" height="6" rx="3"/>`; }
+  if (PNK.rows > 1) h += `<line class="cut" x1="0" x2="0" y1="0" y2="20"/>`;
   svg.innerHTML = h;
   pnPlaceWin(false);
 }
 function pnPlaceWin(animate) {
   const map = $('pnMap'), win = $('pnWin'), n = PNK.whites.length, W = map.clientWidth;
   if (!W) return;
+  const cut = map.querySelector('.cut');
+  const lo = pnLowStart(), hi = PNK.first + PNK.view;   // visible from the low row's start to the top row's end
+  if (cut) { const x = (PNK.first * 1000 / n).toFixed(1); cut.setAttribute('x1', x); cut.setAttribute('x2', x); }
   win.style.transition = animate && !reduceMotion ? '' : 'none';
-  win.style.width = (PNK.view / n * W) + 'px';
-  win.style.transform = `translateX(${(PNK.first / n * W).toFixed(1)}px)`;
+  win.style.width = ((hi - lo) / n * W) + 'px';
+  win.style.transform = `translateX(${(lo / n * W).toFixed(1)}px)`;
+  const f = Math.round(lo), l = Math.min(n - 1, Math.round(hi) - 1);
   map.setAttribute('aria-valuenow', Math.round(PNK.first / Math.max(1, n - PNK.view) * 100));
-  map.setAttribute('aria-valuetext', `${pnNoteName(PNK.whites[Math.round(PNK.first)])}${pnOct(PNK.whites[Math.round(PNK.first)])} bis ${pnNoteName(PNK.whites[Math.min(n - 1, Math.round(PNK.first) + PNK.view - 1)])}${pnOct(PNK.whites[Math.min(n - 1, Math.round(PNK.first) + PNK.view - 1)])}`);
+  map.setAttribute('aria-valuetext', `${pnNoteName(PNK.whites[f])}${pnOct(PNK.whites[f])} bis ${pnNoteName(PNK.whites[l])}${pnOct(PNK.whites[l])}`);
 }
-// which key is under a finger: black keys first (they lie on top)
+// which key is under a finger: the row first, then black keys (they lie on top)
 function pnKeyAt(clientX, clientY) {
-  const kb = $('pnKb'), r = kb.getBoundingClientRect();
-  const x = clientX - r.left + PNK.first * PNK.kw, y = clientY - r.top, kw = PNK.kw, bw = kw * 0.62;
-  if (y < 0 || y > r.height) return null;
+  const kb = $('pnKb');
+  let row = null, i0 = 0;
+  [...kb.children].forEach((r, i) => { const b = r.getBoundingClientRect(); if (clientY >= b.top && clientY <= b.bottom) { row = b; i0 = i; } });
+  if (!row) return null;
+  const x = clientX - row.left + pnRowStart(i0) * PNK.kw, y = clientY - row.top, kw = PNK.kw, bw = kw * 0.62;
   const i = Math.floor(x / kw); if (i < 0 || i >= PNK.whites.length) return null;
-  if (y < r.height * 0.61) {
+  if (y < row.height * 0.61) {
     const m = PNK.whites[i];
     if (m + 1 <= PN_HI && pnIsBlack(m + 1) && x > (i + 1) * kw - bw / 2) return m + 1;
     if (m - 1 >= PN_LO && pnIsBlack(m - 1) && x < i * kw + bw / 2) return m - 1;
@@ -5201,13 +5286,13 @@ function pnKeyAt(clientX, clientY) {
 const pnDown = new Map();   // pointer → key
 function pnPress(m) {
   pnNote(m, 0, 0.82);
-  const k = PNK.els.get(m); if (k) k.classList.add('down');
+  pnEach(m, (k) => k.classList.add('down'));
   pnCheck();
 }
 function pnLift(m) {
   if ([...pnDown.values()].includes(m)) return;   // another finger still holds it
   pnRelease(m);
-  const k = PNK.els.get(m); if (k) k.classList.remove('down');
+  pnEach(m, (k) => k.classList.remove('down'));
 }
 (() => {
   const kb = $('pnKb');
@@ -5234,7 +5319,7 @@ function pnLift(m) {
   let drag = null;
   const at = (e) => { const r = map.getBoundingClientRect(); return (e.clientX - r.left) / r.width * PNK.whites.length; };
   map.addEventListener('pointerdown', (e) => {
-    const p = at(e), inWin = p >= PNK.first && p <= PNK.first + PNK.view;
+    const p = at(e), inWin = p >= pnLowStart() && p <= PNK.first + PNK.view;
     drag = { off: inWin ? p - PNK.first : PNK.view / 2 }; map.classList.add('drag');
     try { map.setPointerCapture(e.pointerId); } catch (err) {}
     pnScrollTo(Math.round(p - drag.off), !inWin);
@@ -5252,9 +5337,9 @@ let pnOkTimer = 0;
 function pnStatusText() {
   const n = pnCur.notes;
   if (!n.length) return '';
-  const low = pnNoteName(n[0]);
+  const low = pnTone(n[0]);
   if (PN.inv === 'auto') return pnPrev ? `${PN_INV_NAME[pnCur.inv]}: kurzer Weg vom Akkord davor` : `${PN_INV_NAME[pnCur.inv]} · ${low} unten`;
-  return `${PN_INV_NAME[pnCur.inv]} · ${low} unten${pnCur.bass !== null ? ' · links ' + pnNoteName(pnCur.bass) : ''}`;
+  return `${PN_INV_NAME[pnCur.inv]} · ${low} unten${pnCur.bass !== null ? ' · links ' + pnTone(pnCur.bass) : ''}`;
 }
 function pnCheck() {
   const held = [...new Set(pnDown.values())].filter((m) => m !== null).sort((a, b) => a - b);
@@ -5288,7 +5373,7 @@ function pnPlayChord(broken) {
   // the keys go down with the sound
   const all = (pnCur.bass !== null ? [pnCur.bass] : []).concat(ns);
   all.forEach((m, i) => {
-    const el = PNK.els.get(m); if (!el) return;
+    const el = { classList: { add: (c) => pnEach(m, (k) => k.classList.add(c)), remove: (c) => pnEach(m, (k) => k.classList.remove(c)) } };
     const d = broken ? (pnCur.bass !== null ? i : i) * gap * 1000 : 0;
     setTimeout(() => { el.classList.add('down'); setTimeout(() => { if (![...pnDown.values()].includes(m)) el.classList.remove('down'); }, broken ? 260 : 380); }, d);
   });
@@ -5348,7 +5433,7 @@ function pnRender(animate) {
   $('pnName').textContent = chName();
   $('pnKind').textContent = t[4];
   // the notes of the chord from the bottom up, the lowest one bold
-  $('pnNotes').innerHTML = pnCur.notes.map((m, i) => i === 0 ? `<b>${pnNoteName(m)}</b>` : pnNoteName(m)).join(' · ');
+  $('pnNotes').innerHTML = pnCur.notes.map((m, i) => i === 0 ? `<b>${pnTone(m)}</b>` : pnTone(m)).join(' · ');
   $('pnPick').setAttribute('aria-label', `${chName()} ${t[4]}, ${PN_INV_NAME[pnCur.inv]}. Akkord wählen`);
   if (changed) { clearTimeout(pnOkTimer); $('pnStatus').classList.remove('ok'); }
   if (animate && changed) { const n = $('pnName'); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); }
@@ -5385,11 +5470,48 @@ $('pnTPedal').addEventListener('click', () => {
   PN.pedal = !PN.pedal; pnSave(); pnRender();
   if (!PN.pedal && ctx) { const held = new Set(pnDown.values()); for (const v of pnAll) if (!held.has(v.midi)) pnDamp(v, ctx.currentTime, 0.1); }
 });
+// Querformat: the app stays upright elsewhere; here a tap turns it (installed app on Android),
+// otherwise a hint to turn the phone. Leaving the piano turns it back.
+const pnPortrait = matchMedia('(orientation: portrait)');
+let pnTurned = false, pnFull = false;
+function pnSyncRotate() {
+  const b = $('pnTRotate'), land = !pnPortrait.matches;
+  b.querySelector('span').textContent = land ? 'Hoch' : 'Quer';
+  b.setAttribute('aria-label', land ? 'Zurück ins Hochformat' : 'Querformat: große Tastatur');
+}
+async function pnTurn(landscape) {
+  const o = screen.orientation;
+  if (!o || !o.lock) throw new Error('no lock');
+  try { await o.lock(landscape ? 'landscape' : 'portrait'); }
+  catch (e) {   // in a browser tab the lock needs full screen
+    if (!landscape || document.fullscreenElement || !document.documentElement.requestFullscreen) throw e;
+    await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); pnFull = true;
+    await o.lock('landscape');
+  }
+}
+$('pnTRotate').addEventListener('click', async () => {
+  const toLand = pnPortrait.matches;
+  try {
+    await pnTurn(toLand); pnTurned = toLand;
+    if (!toLand && pnFull && document.fullscreenElement) { pnFull = false; document.exitFullscreen().catch(() => {}); }
+  } catch (e) {
+    toast(toLand ? 'Bitte das Handy quer drehen (automatisches Drehen muss an sein)' : 'Bitte das Handy wieder hochkant drehen');
+  }
+});
+function pnUnturn() {
+  if (!pnTurned && !pnFull) return;
+  pnTurned = false;
+  try { screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
+  if (pnFull && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  pnFull = false;
+}
+pnPortrait.addEventListener('change', () => { pnSyncRotate(); if (view === 'piano') requestAnimationFrame(() => { pnLayout(); pnShowChord(false, true); }); });
+pnSyncRotate();
 function pnEnter() {
   loadPiano();
   requestAnimationFrame(() => { pnLayout(); pnRender(false); pnShowChord(false, true); });
 }
-function pnLeave() { pnSilence(); pnDown.clear(); for (const k of PNK.els.values()) k.classList.remove('down'); }
+function pnLeave() { pnUnturn(); pnSilence(); pnDown.clear(); for (const l of PNK.els.values()) for (const k of l) k.classList.remove('down'); }
 pnBuildKeys();
 try { const f = +localStorage.getItem('piano.first'); if (Number.isFinite(f) && f > 0) PNK.first = f; else PNK.first = pnWhiteIdx(55); } catch (e) { PNK.first = pnWhiteIdx(55); }
 addEventListener('resize', () => { if (view === 'piano') { pnLayout(); pnShowChord(false); } });
