@@ -17,11 +17,12 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 :root {
-  --bg: #f6f6f4; --fg: #111; --muted: #6b6b67; --soft: #e9e9e5; --card: #fff;
+  --bg: #f6f6f4; --fg: #111; --muted: #5f5f5b; --soft: #e9e9e5; --card: #fff;
   --tick: #d6d6d2; --ok: #16a34a; --ok-soft: #dcfce7; --ok-ink: #15803d;
   --warn: #e0861a; --shadow: 0 1px 4px rgba(0,0,0,.08);
   --fn-t: #1f8a5b; --fn-s: #2f6fd0; --fn-d: #d2691e;
   --tempo: hsl(170 80% 40%); --tempo-soft: hsl(170 80% 40% / .14);
+  --accent: #17707c; --accent-soft: rgba(23,112,124,.12);   /* the one accent colour (brand teal); themes set their own */
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -29,6 +30,7 @@
     --tick: #3a3a3f; --ok: #22c55e; --ok-soft: #12321f; --ok-ink: #4ade80;
     --warn: #f59e0b; --shadow: 0 1px 4px rgba(0,0,0,.4);
     --fn-t: #27a36d; --fn-s: #4a8be8; --fn-d: #e07f35;
+    --accent: #62c3cd; --accent-soft: rgba(98,195,205,.15);
   }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -581,7 +583,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .ch-keep:active { transform: scale(.94); }
 .ch-pickbar { width: 100%; display: flex; align-items: center; gap: 8px; }
 .ch-clear[hidden] { display: none; }
-.ch-picks:empty::before { content: "Noch keine Griffe gemerkt"; align-self: center; font-size: 13px; color: var(--muted); padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-picks:empty::before { content: "Noch keine Akkorde gemerkt"; align-self: center; font-size: 13px; color: var(--muted); padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ch-picks { flex: 1; display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
 .ch-picks::-webkit-scrollbar { display: none; }
 .ch-picks button { flex: none; display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 13px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); font-size: 16px; font-weight: 800; color: var(--fg); animation: pickIn .35s cubic-bezier(.3,1.5,.5,1); transition: background .2s, color .2s, transform .12s; }
@@ -865,11 +867,7 @@ button.st-cell:active { transform: scale(.94); }
 @media (max-width: 380px) { #chStrum svg { display: none; } .ch-actions { gap: 6px; } }
 /* five places in the bottom bar: on very narrow phones the settings button keeps only its gear */
 @media (max-width: 380px) { .st-tog { font-size: 10.5px; } }
-@media (max-width: 350px) {
-  .st-tog { font-size: 9.5px; }
-  .tabs button { font-size: 10.5px; padding-left: 1px; padding-right: 1px; }
-  .tabs #themeOpen { flex: 0 0 42px; font-size: 0; gap: 0; justify-content: center; }
-}
+@media (max-width: 350px) { .st-tog { font-size: 9.5px; } }
 /* chords: songs (named pick lists) and suggestions for the next chord */
 .ch-song { flex: none; max-width: 112px; display: flex; align-items: center; gap: 5px; padding: 7px 10px 7px 9px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-size: 13px; font-weight: 700; color: var(--fg); transition: transform .12s; }
 .ch-song svg { width: 15px; height: 15px; flex: none; color: var(--muted); }
@@ -980,7 +978,7 @@ button.st-cell:active { transform: scale(.94); }
 #viewPiano { max-width: none; padding: 8px 0 10px; gap: 8px; }
 .pn-top { width: 100%; max-width: 480px; padding: 0 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; }
 .pn-songbar .ch-picks button { font-size: 15px; padding: 6px 13px; }
-.pn-picks:empty::before { content: "Noch keine Akkorde im Lied"; }
+.pn-picks:empty::before { content: "Noch keine Akkorde gemerkt"; }
 .pn-head { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; }
 .pn-head .ch-hop { position: absolute; top: 50%; margin-top: -22px; background: none; color: var(--muted); }
 .pn-head .ch-hop[hidden] { display: none; }
@@ -1224,11 +1222,6 @@ button.st-cell:active { transform: scale(.94); }
 .pr-thint .icon-btn { width: 36px; height: 36px; background: none; color: var(--muted); }
 /* six places in the bottom bar: the settings button keeps only its gear on phones */
 .tabs button[hidden] { display: none; }
-@media (max-width: 440px) {
-  .tabs[data-n="6"] button { font-size: 10.5px; padding-left: 1px; padding-right: 1px; letter-spacing: -.01em; }
-  .tabs[data-n="6"] #themeOpen { flex: 0 0 40px; font-size: 0; gap: 0; justify-content: center; }
-}
-@media (max-width: 350px) { .tabs[data-n="6"] button svg { width: 23px; height: 23px; } .tabs[data-n="6"] button { font-size: 9.5px; } }
 .tabrow .mini.vis svg { transform: none !important; }
 .tabrow .mini.vis[aria-pressed="false"] { color: var(--muted); }
 .tabrow .mini.vis[aria-pressed="false"] svg { opacity: .45; }
@@ -1299,6 +1292,12 @@ button.sb-ch:active { background: var(--soft); }
 .sb-ch.ann { color: var(--muted); font-weight: 600; font-style: italic; }
 .sb-seg.nc::before { content: "\00a0"; font-size: .9em; line-height: 1.25; }
 .sb-w { white-space: pre; }
+.sb-u { white-space: nowrap; }
+.sb-u > .sb-seg { white-space: normal; }
+/* G3: a line that wraps continues indented, so a chord that moves down with its word reads as part of the line above */
+.sb-line { padding-left: 1.1em; text-indent: -1.1em; text-wrap: balance; }
+.sb-line + .sb-line { margin-top: .25em; }
+.sb-seg { text-indent: 0; }
 .sb-w.mid { padding-right: 0; }
 .sb-line.oc .sb-seg { margin-right: .8em; }
 .sb-line.oc .sb-w { display: none; }
@@ -1331,7 +1330,7 @@ button.sb-ch:active { background: var(--soft); }
 .sb-pop-h small { flex: 1; font-size: 11.5px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sb-pop-x { width: 30px; height: 30px; margin: -4px -4px 0 0; display: grid; place-items: center; color: var(--muted); }
 .sb-pop-x svg { width: 16px; height: 16px; }
-.sb-pop-d svg { display: block; width: 112px; height: 124px; margin: 2px auto 0; }
+.sb-pop-d svg { display: block; width: 112px; height: 144px; margin: 2px auto 0; }
 .sb-pop-v { text-align: center; font-size: 11px; color: var(--muted); min-height: 14px; }
 .sb-pop-a { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .sb-pop-a button { flex: 1 1 auto; height: 34px; padding: 0 8px; border-radius: 10px; background: var(--soft); font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 4px; }
@@ -1352,17 +1351,173 @@ button.sb-ch:active { background: var(--soft); }
 .sb-help summary { cursor: pointer; font-weight: 600; color: var(--fg); padding: 2px 0; }
 .sb-help p { margin-top: 4px; }
 .sb-help code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; background: var(--soft); padding: 0 4px; border-radius: 4px; color: var(--fg); }
-/* seven or eight places in the bottom bar */
+/* ================= Design-Prüfung 2 (Dez. 2026): ruhiger, eine Akzentfarbe, passt auf kleine Handys ================= */
+/* G1: settings sit as a gear in the header, the bar holds the areas only; the active area gets a soft pill */
+.apphead { position: relative; min-height: 28px; }
+.apphead .hd-gear { position: absolute; right: 6px; top: env(safe-area-inset-top); width: 44px; height: 36px; display: grid; place-items: center; border-radius: 12px; color: var(--muted); }
+.apphead .hd-gear svg { width: 21px; height: 21px; color: inherit; }
+.apphead .hd-gear:active { background: var(--soft); color: var(--fg); }
+.tabs button { min-width: 0; white-space: nowrap; }
+.tabs::before { background: color-mix(in srgb, var(--fg) 9%, var(--card)); box-shadow: none; }
+.tabs button[aria-selected="true"] { color: var(--fg); transform: none; }
 @media (max-width: 440px) {
-  .tabs[data-n="7"] { gap: 2px; padding-left: 6px; padding-right: 6px; }
-  .tabs[data-n="7"] button, .tabs[data-n="8"] button { font-size: 10px; padding-left: 0; padding-right: 0; letter-spacing: -.02em; min-width: 0; }
-  .tabs[data-n="7"] button svg { width: 24px; height: 24px; }
-  .tabs[data-n="8"] { gap: 0; padding-left: 4px; padding-right: 4px; }
-  .tabs[data-n="8"] button { font-size: 9px; }
-  .tabs[data-n="8"] button svg { width: 22px; height: 22px; }
-  .tabs[data-n="7"] #themeOpen, .tabs[data-n="8"] #themeOpen { flex: 0 0 34px; font-size: 0; gap: 0; justify-content: center; }
+  .tabs { margin-left: 6px; margin-right: 6px; width: calc(100% - 12px); padding: 4px; gap: 0; }
+  .tabs::before { top: 4px; bottom: 4px; border-radius: 16px; }
+  .tabs button { flex: 1 1 auto; font-size: 10.5px; letter-spacing: -.01em; padding: 6px 2px 5px; }   /* width follows the word, so "Metronom" never spills */
+  .tabs button svg { width: 24px; height: 24px; }
 }
-@media (max-width: 350px) { .tabs[data-n="7"] button, .tabs[data-n="8"] button { font-size: 8.5px; } }
+@media (max-width: 340px) { .tabs button { font-size: 10px; letter-spacing: -.03em; } .tabs button svg { width: 22px; height: 22px; } }
+/* landscape phones: one slim bar (icon beside the word) for every area */
+@media (orientation: landscape) and (max-height: 500px) {
+  .tabs { margin-top: 2px; margin-bottom: calc(env(safe-area-inset-bottom) + 4px); padding: 3px; max-width: 680px; }
+  .tabs::before { top: 3px; bottom: 3px; border-radius: 14px; }
+  .tabs button { flex: 1 1 auto; flex-direction: row; justify-content: center; gap: 6px; padding: 5px 4px; font-size: 12px; }
+  .tabs button svg { width: 20px; height: 20px; }
+}
+/* G4: a song in landscape (music stand): no app header, title + key/capo/size in one low row, chords below, the rest is text */
+@media (orientation: landscape) and (max-height: 500px) {
+  body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .apphead { display: none; }
+  #viewSongs { padding-top: calc(env(safe-area-inset-top) + 4px); }
+  #sbSongPane:not([hidden]) { display: grid; grid-template-columns: 40px minmax(110px, 1fr) minmax(0, auto) 40px; grid-template-rows: auto auto minmax(0, 1fr); column-gap: 6px; }
+  #sbSongPane .sb-top { display: contents; }
+  #sbBack { grid-area: 1 / 1; margin-left: 6px; } #sbMore { grid-area: 1 / 4; margin-right: 6px; }
+  #sbSongPane .sb-ttl { grid-area: 1 / 2; text-align: left; align-self: center; }
+  #sbSongPane .sb-ttl b { font-size: 15px; }
+  #sbSongPane .sb-tools { grid-area: 1 / 3; padding: 0; align-self: center; }
+  #sbSongPane .sb-step { height: 38px; flex: 0 1 auto; }
+  #sbSongPane .sb-step:not(.sb-fs) { min-width: 120px; }
+  #sbSongPane .sb-step > button { height: 34px; }
+  #sbSongPane .sb-mid { flex-direction: row; gap: 5px; align-items: baseline; justify-content: center; padding: 0 4px; }
+  #sbSongPane .sb-chordrow { grid-area: 2 / 1 / 3 / 5; padding-top: 5px; padding-bottom: 2px; }
+  #sbSongPane .sb-chip, #sbSongPane .sb-practice { height: 32px; }
+  #sbSongPane .sb-scroll { grid-area: 3 / 1 / 4 / 5; padding-top: 4px; padding-bottom: 70px; }
+  .sb-go-wrap { bottom: 8px; }
+  .sb-go { width: 46px; height: 46px; }
+  body.bar-away:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .tabs { display: none; }
+}
+/* G2: Griffe on small phones. The whole half wheel shows (both rings); legend, Kapo and "Tasten" share one row under it */
+.ch-pick.wheel .ch-next { order: 3; }
+.ch-pick.wheel .wh-leg { flex: 1; justify-content: flex-start; }
+/* the chosen chord stands out by an outline and a fuller tint, the functions stay pale */
+.wh-w.cur path, .wh-w.cur.dia path { fill: color-mix(in srgb, var(--fn, var(--fg)) 46%, var(--card)); stroke: var(--fg); stroke-width: 2.4; }
+.wh-w.cur:not(.dia) path { fill: var(--soft); }
+.wh-w.cur text, .wh-w.cur .wh-d, .wh-w.cur.dia .wh-d { fill: var(--fg); }
+.wh-w.sug1:not(.cur) path { stroke: color-mix(in srgb, var(--fg) 45%, transparent); stroke-width: 1.8; }
+:root[data-dark] .wh-w.dia.wh-maj path { fill: color-mix(in srgb, var(--fn) 18%, var(--card)); }
+:root[data-dark] .wh-w.dia.wh-min path { fill: color-mix(in srgb, var(--fn) 9%, var(--card)); }
+:root[data-dark] .wh-w.cur path { fill: color-mix(in srgb, var(--fn, var(--fg)) 34%, var(--card)); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .wh-w.dia.wh-maj path, :root[data-theme="system"] .wh-w.dia.wh-maj path { fill: color-mix(in srgb, var(--fn) 18%, var(--card)); }
+  :root:not([data-theme]) .wh-w.dia.wh-min path, :root[data-theme="system"] .wh-w.dia.wh-min path { fill: color-mix(in srgb, var(--fn) 9%, var(--card)); }
+  :root:not([data-theme]) .wh-w.cur path, :root[data-theme="system"] .wh-w.cur path { fill: color-mix(in srgb, var(--fn, var(--fg)) 34%, var(--card)); }
+}
+.ch-wheel { aspect-ratio: 2 / 1; }
+@media (max-width: 759px) { #viewChords > .ch-stage { min-height: clamp(150px, 26vh, 300px); } }
+/* chips that scroll sideways fade out at the edge that has more */
+.fade-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+.fade-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px); mask-image: linear-gradient(90deg, transparent, #000 36px); }
+.fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+.chips.ch-types { scroll-snap-type: x proximity; scrollbar-width: none; }
+.chips.ch-types::-webkit-scrollbar { display: none; }
+.chips.ch-types button { scroll-snap-align: start; }
+/* G6: one accent colour. Metronome dial, tempo name, beats, chords in songs, chips all use it; practice icons are neutral */
+#viewMetro, #cfg, #sheet, #themeSheet, .tabs { --tempo: var(--accent); --tempo-soft: var(--accent-soft); }
+.sb-ch, .sb-chip { color: var(--accent); }
+.pr-ic { background: var(--soft); color: var(--fg); }
+/* G7: one primary (dark) button per screen; everything else soft */
+.sb-btn.dark, .sb-practice { background: var(--soft); color: var(--fg); }
+.pr-play { width: 96px; height: 96px; background: var(--soft); color: var(--fg); font-size: 13px; }
+.pr-play svg { width: 34px; height: 34px; }
+#gateBtn.retry { background: var(--soft); color: var(--fg); }
+/* G11: small grey text readable: muted is darker (light), labels at least 11px */
+.sb-mid small, .wh-key, .ch-caporow .cp-f small, .fp-opts button small { font-size: 11px; }
+.scope-mode { font-size: 11px; }
+.fan-petal span { font-size: 11px; }
+/* G5: the tuner at rest shows a faint dash where the note will be, so the space reads as the note's place */
+.note.idle .l { opacity: .45; }
+.apphead > span.hd-note { color: var(--ok-ink); }
+/* G8: back chip 30px to see, 44px to hit; long titles end in an ellipsis */
+.navback { position: relative; height: 30px; border-radius: 15px; max-width: min(60vw, 380px); }
+.navback::after { content: ""; position: absolute; left: -6px; right: -6px; top: -7px; bottom: -7px; }
+/* G12: the song offer after tuning sits at the top (over instrument and tuning), compact, songs side by side, never over the pegs */
+.pr-thint { top: 6px; bottom: auto; gap: 6px; padding: 8px 6px 8px 14px; transform: translateY(-12px); }
+.pr-thead > span { font-size: 14px; } .pr-thead b { font-size: 15px; }
+.pr-tsongs { flex-direction: row; overflow-x: auto; scrollbar-width: none; padding: 0 8px 2px 0; }
+.pr-tsongs::-webkit-scrollbar { display: none; }
+.pr-tsongs .pr-song { flex: none; width: auto; max-width: 220px; padding: 8px 12px; gap: 8px; border-radius: 12px; }
+.pr-tsongs .pr-song b { font-size: 14px; } .pr-tsongs .pr-song small { font-size: 12px; }
+.pr-tsongs .pr-song svg { width: 18px; height: 18px; color: var(--fg); }
+.pr-song svg { color: var(--fg); }
+/* G15: the microphone notice follows the theme background (no dark block on Aurora); what is under it steps aside */
+#gate { background: transparent; }
+.readout:has(#gate:not([hidden])) > :not(#gate) { visibility: hidden; }
+/* G9: tuner on a landscape phone: note and scale on the left, instrument, strings and pitch on the right */
+@media (orientation: landscape) and (max-height: 500px) {
+  #viewTuner:not([hidden]) { display: grid; max-width: 860px; width: 100%; padding-top: 4px; padding-bottom: 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 20px; align-items: center; justify-items: center; }
+  #viewTuner > .seg { grid-area: 1 / 2; }
+  #viewTuner > .subs { grid-area: 2 / 2; margin-top: 6px; min-height: 0; }
+  #viewTuner > .readout { grid-area: 1 / 1 / 6 / 2; height: 100%; }
+  #viewTuner > .refs { grid-area: 3 / 2; margin-top: 6px; }
+  #viewTuner > .refs-label { grid-area: 4 / 2; }
+  #viewTuner > .foot { grid-area: 5 / 2; margin-top: 4px; }
+  #viewTuner > .refs.head { height: min(120px, 100%); margin-top: 6px; }
+  #viewTuner .seg button { padding: 5px 4px 4px; font-size: 11.5px; } #viewTuner .seg button svg { width: 20px; height: 20px; }
+  #viewTuner .scope { display: none; }
+  #viewTuner .scale { margin-top: 6px; height: 112px; }
+  #viewTuner .scale .ticks, #viewTuner .scale .band { height: 70px; } #viewTuner .pin { height: 94px; }
+  #viewTuner .hint { margin-top: 8px; }
+  #viewTuner .note .l { font-size: min(96px, 26vh); } #viewTuner .note .side { height: min(86px, 23vh); }
+}
+/* G22: sound and visible metronome read as on/off switches; soft, not black, when on; the hint ring stays small */
+.qbtn.mute.muted, .qbtn.vis.on { background: var(--card); color: var(--fg); }
+.qsw { position: relative; flex: none; width: 28px; height: 17px; border-radius: 9px; background: var(--tick); transition: background .2s; }
+.qsw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .2s; }
+.qbtn[aria-pressed="true"] .qsw { background: var(--accent); }
+.qbtn[aria-pressed="true"] .qsw::after { transform: translateX(11px); }
+.qbtn { gap: 7px; }
+@media (max-width: 380px) { .qbtn svg { display: none; } }
+@keyframes fanHint { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(1.18); opacity: 0; } }
+/* G10: the fan's "Alle" petal: one word, label hidden */
+.fan-petal.more span { display: none; }
+/* G13: quiz card fills the free height, so the answers sit low without a gap under them */
+.pr-q { max-height: 360px; }
+.pr-q .pr-fig { max-width: 200px; max-height: 250px; }
+/* G16 / G17: list footer scrolls with the list; scrolled content fades out under the header instead of being cut */
+.sb-items > .sb-lfoot { flex: none; margin-top: 8px; }
+#viewPractice { -webkit-mask-image: linear-gradient(transparent, #000 12px); mask-image: linear-gradient(transparent, #000 12px); }
+
+/* G18: upright piano: no big gaps; the keyboard takes the room (up to a natural key length) */
+@media (orientation: portrait) and (max-width: 759px) {
+  #viewPiano { justify-content: space-evenly; }
+  .pn-top { flex: none; }
+  .pn-kb { height: min(46vh, 330px); flex: 0 1 auto; min-height: 130px; }
+}
+/* G19: after a jump (e.g. "In Griffe" from a song) the empty "Mein Lied" sentence steps aside: the way back is in the header */
+body:has(#navBack:not([hidden])) .ch-picks:empty::before { content: none; }
+/* G20: chords in the song text and the chord chips are easier to hit (≥ 40px) without looking bigger */
+button.sb-ch { position: relative; }
+button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; top: -10px; bottom: -10px; }
+.sb-chip, .sb-practice { position: relative; }
+.sb-chip::after, .sb-practice::after { content: ""; position: absolute; inset: -4px -2px; }
+.sb-chips { padding-top: 6px; padding-bottom: 6px; margin-top: -4px; margin-bottom: -4px; }
+/* G21: Griffe on a landscape phone: diagram on the left, wheel and chord types on the right */
+@media (orientation: landscape) and (max-height: 500px) {
+  #viewChords:not([hidden]) { max-width: 900px; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 24px; row-gap: 4px; align-items: center; overflow: hidden; padding-top: 2px; padding-bottom: 6px; }
+  #viewChords > :not(.ch-pick) { grid-column: 1; }
+  #viewChords .ch-pickbar { grid-row: 1; } #viewChords .ch-head { grid-row: 2; } #viewChords .ch-vars { grid-row: 4; } #viewChords .ch-actions { grid-row: 5; }
+  #viewChords > .ch-stage { grid-row: 3; min-height: 0; height: 100%; align-self: stretch; }
+  #viewChords .ch-stage .ch-diagram { max-height: 100%; }
+  #viewChords .ch-pick { grid-column: 2; grid-row: 1 / -1; align-self: center; }
+  #viewChords .ch-name b { font-size: 34px; } #viewChords .ch-notes { margin-top: 0; }
+  #viewChords .ch-head { display: flex; align-items: baseline; justify-content: center; gap: 10px; }
+  #viewChords .ch-play { height: 38px; }
+  #viewChords .ch-wheel { max-width: min(340px, calc((100vh - 170px) * 2)); }
+  #viewChords .ch-pick { gap: 4px; }
+  #viewChords .ch-pick.wheel .ch-types { order: -1; }
+  #viewChords .chips.ch-types { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding: 2px 2px 4px; }
+  #viewChords .chips.ch-types button { padding: 5px 10px; font-size: 13px; }
+}
+.st-more { background: var(--soft); color: var(--fg); }   /* G7: Start is the one dark button on Anschlag */
 </style>
 </head>
 <body>
@@ -1459,7 +1614,7 @@ button.sb-ch:active { background: var(--soft); }
   </defs>
 </svg>
 
-<header class="apphead"><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug</span><button class="navback" id="navBack" type="button" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg><span id="navBackLbl"></span></button></header>
+<header class="apphead"><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug</span><button class="navback" id="navBack" type="button" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg><span id="navBackLbl"></span></button><button class="hd-gear" id="themeOpen" type="button" aria-haspopup="dialog" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></header>
 <div class="views">
 <main class="app" id="viewTuner">
   <div class="seg" role="radiogroup" aria-label="Instrument" id="inst">
@@ -1548,9 +1703,9 @@ button.sb-ch:active { background: var(--soft); }
     </div>
   </div>
   <div class="quick">
-    <button class="qbtn mute" id="muteBtn" type="button"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Ton an</span></button>
+    <button class="qbtn mute" id="muteBtn" type="button"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Ton</span><i class="qsw" aria-hidden="true"></i></button>
     <div class="fan" id="fan"><button class="fan-core" id="fanCore" type="button" aria-label="Takt, Klang und mehr" aria-expanded="false"><svg class="fc-a" aria-hidden="true"><use href="#i-sliders"/></svg><svg class="fc-b" aria-hidden="true"><use href="#i-x"/></svg><em id="fanSig" aria-hidden="true">4/4</em></button></div>
-    <button class="qbtn vis" id="visBtn" type="button" aria-label="Sichtbares Metronom"><svg aria-hidden="true"><use href="#i-eye"/></svg><span>Sichtbar aus</span></button>
+    <button class="qbtn vis" id="visBtn" type="button" aria-label="Sichtbares Metronom"><svg aria-hidden="true"><use href="#i-eye"/></svg><span>Sichtbar</span><i class="qsw" aria-hidden="true"></i></button>
   </div>
   <button class="summary" id="cfgOpen" type="button" aria-label="Metronom-Einstellungen"><i class="sum-ic"><svg aria-hidden="true"><use href="#i-sliders"/></svg></i><span class="sum-txt"><small>Takt · Klang · Begleitung</small><span id="cfgText">4/4</span></span><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   <div class="transport">
@@ -1707,11 +1862,11 @@ button.sb-ch:active { background: var(--soft); }
       <button type="button" role="radio" data-inst="piano" aria-checked="false">Klavier</button>
     </div>
     <div class="pr-list" id="prList">
-      <button class="pr-item" type="button" data-go="quiz"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><span><b>Akkord-Quiz</b><small>Griffbild oder Tasten sehen und den Akkord benennen. Ohne Instrument.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
-      <button class="pr-item" type="button" data-go="ear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-sound"/></svg></span><span><b>Gehörtraining</b><small>Akkorde hören und erkennen: Dur oder Moll, Akkordart, Stufe in der Tonart.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
-      <button class="pr-item" type="button" data-go="draw"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>Akkord zeichnen</b><small>Den Griff selbst aufs Griffbrett setzen oder die Tasten markieren. Die App prüft.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
-      <button class="pr-item" type="button" data-go="play"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span><b>Mitspielen</b><small>Akkordfolgen mit Schlagzeug. Die App hört zu und zeigt, ob du richtig greifst.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
-      <button class="pr-item" type="button" data-go="memo"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-eye"/></svg></span><span><b>Auswendig spielen</b><small>Wie Mitspielen, aber nur mit Akkordnamen. Die App hört, ob der Griff sitzt.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="quiz"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><span><b>Akkord-Quiz</b><small>Griffbild sehen, Akkord benennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="ear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-sound"/></svg></span><span><b>Gehörtraining</b><small>Akkorde hören und erkennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="draw"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>Akkord zeichnen</b><small>Griff selbst setzen, die App prüft.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="play"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span><b>Mitspielen</b><small>Mit Schlagzeug, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="memo"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-eye"/></svg></span><span><b>Auswendig spielen</b><small>Nur Akkordnamen, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
   </div>
 
@@ -1901,7 +2056,6 @@ button.sb-ch:active { background: var(--soft); }
   <button type="button" role="tab" data-view="piano"><svg aria-hidden="true"><use href="#i-piano"/></svg>Klavier</button>
   <button type="button" role="tab" data-view="songs"><svg aria-hidden="true"><use href="#i-book"/></svg>Lieder</button>
   <button type="button" role="tab" data-view="practice"><svg aria-hidden="true"><use href="#i-practice"/></svg>Üben</button>
-  <button type="button" id="themeOpen" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-gear"/></svg>Einstellungen</button>
 </nav>
 <button class="pill" id="update" type="button" hidden>Neue Version – tippen</button>
 <div id="flash"></div><div id="frame"></div><div class="edge" id="edgeL"></div><div class="edge" id="edgeR"></div>
@@ -4435,6 +4589,7 @@ function showGate(msg, lbl, help) {
   $('gateMsg').textContent = msg;
   $('gateHelp').textContent = help || '';
   $('gateBtn').textContent = lbl || 'Tippen zum Starten';
+  $('gateBtn').classList.toggle('retry', !!lbl);   // a retry is no main action: soft, not black
   gate.hidden = false;
 }
 function hideGate() { gate.hidden = true; }
@@ -5388,7 +5543,12 @@ function toast(msg, action, fn) {
 }
 function offlineToast() {
   try { if (localStorage.getItem('app.offlineSeen')) return; localStorage.setItem('app.offlineSeen', '1'); } catch (e) { return; }
-  toast('✓ Offline bereit: Die App funktioniert jetzt auch ohne Internet');
+  // G5: a quiet one-line note in the header instead of a toast over the tuner
+  const hd = document.querySelector('.apphead > span');
+  if (!hd || !$('navBack').hidden) { toast('✓ Offline bereit: Die App funktioniert jetzt auch ohne Internet'); return; }
+  const orig = hd.textContent;
+  hd.textContent = '✓ Offline bereit, auch ohne Internet'; hd.classList.add('hd-note');
+  setTimeout(() => { hd.textContent = orig; hd.classList.remove('hd-note'); }, 4500);
 }
 if (!('serviceWorker' in navigator) || !window.isSecureContext) showOffline(false);
 
@@ -5603,6 +5763,32 @@ function chVoicings(root, type) {
 // The diagram is built once; dots, barre and markers glide to their new places on every change.
 const CHG = { X0: 40, DX: 30, Y0: 46, DY: 40, N: 5 };
 let chEls = null;
+// G13: one look for every grip picture (Griffe, song popover, quiz): same nut, strings, names, dots as the Griffe page
+function gripSvg(v, opt = {}) {
+  const { X0, DX, Y0, DY, N } = CHG, fingers = opt.fingers === false ? [] : (v.fingers || []);
+  const fr = v.frets.filter((f) => f !== null && f > 0), hi = fr.length ? Math.max(...fr) : 0, lo = fr.length ? Math.min(...fr) : 0;
+  const start = hi <= 4 ? 1 : lo, sx = (i) => X0 + i * DX, fy = (f) => Y0 + (f - start + 0.5) * DY;
+  let s = `<svg viewBox="0 0 220 282" aria-hidden="true">`;
+  for (let k = 1; k <= N; k++) s += `<line x1="${X0}" x2="${X0 + 5 * DX}" y1="${Y0 + k * DY}" y2="${Y0 + k * DY}" stroke="var(--tick)" stroke-width="2" stroke-linecap="round"/>`;
+  s += `<line x1="${X0 - 1}" x2="${X0 + 5 * DX + 1}" y1="${Y0}" y2="${Y0}" stroke-linecap="round" stroke="${start === 1 ? 'var(--fg)' : 'var(--tick)'}" stroke-width="${start === 1 ? 7 : 2}"/>`;
+  for (let i = 0; i < 6; i++) s += `<line x1="${sx(i)}" x2="${sx(i)}" y1="${Y0}" y2="${Y0 + N * DY}" stroke="var(--muted)" stroke-width="${(1.2 + (5 - i) * 0.28).toFixed(2)}"/>`;
+  if (start > 1) s += `<text x="${X0 - 14}" y="${Y0 + DY * 0.5 + 6}" text-anchor="end" font-size="17" font-weight="700" fill="var(--muted)">${start}</text>`;
+  const bars = {};
+  v.frets.forEach((f, i) => { if (f && fingers[i]) { const k = fingers[i] + '@' + f; (bars[k] = bars[k] || []).push(i); } });
+  const bar = Object.entries(bars).find(([, x]) => x.length > 1), inBar = new Set();
+  if (bar) {
+    const f = +bar[0].split('@')[1], a = Math.min(...bar[1]), z = Math.max(...bar[1]);
+    s += `<rect x="${sx(a) - 12}" y="${fy(f) - 12}" width="${sx(z) - sx(a) + 24}" height="24" rx="12" fill="var(--fg)"/><text x="${(sx(a) + sx(z)) / 2}" y="${fy(f) + 5.5}" text-anchor="middle" font-size="15" font-weight="800" fill="var(--bg)">${bar[0].split('@')[0]}</text>`;
+    bar[1].forEach((i) => inBar.add(i));
+  }
+  v.frets.forEach((f, i) => {
+    if (f === null) s += `<path transform="translate(${sx(i)} ${Y0 - 19})" d="M-6 -6l12 12m0 -12l-12 12" stroke="var(--muted)" stroke-width="2.4" stroke-linecap="round"/>`;
+    else if (f === 0) s += `<circle cx="${sx(i)}" cy="${Y0 - 19}" r="6.5" fill="none" stroke="var(--fg)" stroke-width="2.4"/>`;
+    else if (!inBar.has(i)) s += `<circle cx="${sx(i)}" cy="${fy(f)}" r="13" fill="var(--fg)"/>` + (fingers[i] ? `<text x="${sx(i)}" y="${fy(f) + 5.5}" text-anchor="middle" font-size="15" font-weight="800" fill="var(--bg)">${fingers[i]}</text>` : '');
+    if (opt.names !== false) s += `<text x="${sx(i)}" y="${Y0 + N * DY + 24}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--muted)">${['E', 'A', 'D', 'G', 'H', 'e'][i]}</text>`;
+  });
+  return s + '</svg>';
+}
 function chBuild() {
   const { X0, DX, Y0, DY, N } = CHG, ns = 'http://www.w3.org/2000/svg', svg = $('chSvg');
   const el = (tag, attrs, parent = svg) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
@@ -6523,7 +6709,7 @@ function pulse(ev) {
     if (now - lastFlash < FLASH_GAP) return;
     lastFlash = now;
   }
-  const color = M.visColor === 'tempo' ? (ev.kind === 'accent' ? 'var(--tempo)' : 'var(--fg)') : VIS_HEX[M.visColor];
+  const color = M.visColor === 'tempo' ? (ev.kind === 'accent' ? 'var(--tempo-live, var(--tempo))' : 'var(--fg)') : VIS_HEX[M.visColor];
   const k = { soft: 0.45, mid: 0.75, strong: 1 }[M.visStr] || 0.75;
   const strength = k * (ev.kind === 'sub' ? 0.45 : ev.kind === 'beat' ? 0.8 : 1);
   const dur = Math.max(60, Math.min(260, ev.dt * (M.visStr === 'strong' ? 850 : 700)));
@@ -6566,7 +6752,7 @@ function syncOpts() {
   $('optRL').setAttribute('aria-pressed', M.rl ? 'true' : 'false');
   $('optAccent').setAttribute('aria-pressed', M.accent ? 'true' : 'false');
   $('optVisOne').setAttribute('aria-pressed', M.visOne ? 'true' : 'false');
-  $('visColorCur').style.background = M.visColor === 'tempo' ? 'var(--tempo)' : VIS_HEX[M.visColor];
+  $('visColorCur').style.background = M.visColor === 'tempo' ? 'var(--tempo-live, var(--tempo))' : VIS_HEX[M.visColor];
   $('visColorName').textContent = VIS_COLORS[M.visColor];
   for (const [id, val] of [['visColorSeg', M.visColor], ['visStrSeg', M.visStr], ['frameSeg', M.frameW]])
     for (const b of $(id).children) b.setAttribute('aria-checked', b.dataset.v === val ? 'true' : 'false');
@@ -6577,7 +6763,8 @@ function syncOpts() {
   for (const b of $('soundSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.sound ? 'true' : 'false');
   for (const b of $('visSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.visual ? 'true' : 'false');
   $('visBtn').classList.toggle('on', M.visual !== 'off');
-  $('visBtn').querySelector('span').textContent = M.visual === 'off' ? 'Sichtbar aus' : VISUALS[M.visual];
+  $('visBtn').querySelector('span').textContent = M.visual === 'off' ? 'Sichtbar' : VISUALS[M.visual];
+  $('visBtn').setAttribute('aria-pressed', M.visual !== 'off' ? 'true' : 'false');
   if ($('fanSig')) $('fanSig').textContent = M.sig;
   for (const b of $('grooves').children) b.setAttribute('aria-checked', b.dataset.g === M.groove ? 'true' : 'false');
   for (const b of $('sigs').children) b.setAttribute('aria-checked', b.textContent === M.sig ? 'true' : 'false');
@@ -6630,7 +6817,8 @@ function renderMute() {
   const b = $('muteBtn');
   b.classList.toggle('muted', M.mute);
   b.querySelector('use').setAttribute('href', M.mute ? '#i-mute' : '#i-sound');
-  b.querySelector('span').textContent = M.mute ? 'Lautlos' : 'Ton an';
+  b.querySelector('span').textContent = M.mute ? 'Lautlos' : 'Ton';
+  b.setAttribute('aria-pressed', M.mute ? 'false' : 'true');
   if (mBus) mBus.gain.setTargetAtTime(M.mute ? 0 : M.vol, mBus.context.currentTime, 0.01);
 }
 $('muteBtn').addEventListener('click', () => { M.mute = !M.mute; renderMute(); saveM(); });
@@ -6658,7 +6846,7 @@ segButtons($('visSeg'), VISUALS, (v) => { M.visual = v; changed(false); previewV
 for (const [v, name] of Object.entries(VIS_COLORS)) {
   const b = document.createElement('button');
   b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = v; b.setAttribute('aria-label', name); b.title = name;
-  b.style.background = v === 'tempo' ? 'var(--tempo)' : VIS_HEX[v];
+  b.style.background = v === 'tempo' ? 'var(--tempo-live, var(--tempo))' : VIS_HEX[v];
   b.addEventListener('click', () => { M.visColor = v; changed(false); previewVis(); setTimeout(() => toggleColors(false), 250); });
   $('visColorSeg').appendChild(b);
 }
@@ -6695,7 +6883,7 @@ const THEMES = {
   graphit: { name: 'Graphit', color: '#111111', dark: true, hue: [45, -40], sl: '95% 58%',
     v: { bg: '#111111', fg: '#f5f5f4', muted: '#8f8f8c', soft: '#1f1f1f', card: '#1a1a1a', tick: '#333333', ok: '#a3e635', 'ok-soft': '#2a3a12', 'ok-ink': '#bef264', warn: '#fb923c', shadow: '0 1px 4px rgba(0,0,0,.6)' } },
 };
-const THEME_VARS = ['knob', 'bg', 'fg', 'muted', 'soft', 'card', 'tick', 'ok', 'ok-soft', 'ok-ink', 'warn', 'shadow', 'tabs', 'bgimg'];
+const THEME_VARS = ['accent', 'accent-soft', 'knob', 'bg', 'fg', 'muted', 'soft', 'card', 'tick', 'ok', 'ok-soft', 'ok-ink', 'warn', 'shadow', 'tabs', 'bgimg'];
 let theme = 'system';
 try { theme = localStorage.getItem('app.theme') || 'system'; } catch (e) {}
 if (!THEMES[theme]) theme = 'system';
@@ -6711,6 +6899,11 @@ function applyTheme(key) {
   const T = THEMES[key], st = document.documentElement.style;
   for (const n of THEME_VARS) st.removeProperty('--' + n);
   if (T.v) for (const [n, val] of Object.entries(T.v)) st.setProperty('--' + n, val);
+  if (T.v) {   // one accent per theme, from its hue: dark enough to read as text on light themes, light enough on dark ones
+    const [sat, lig] = T.sl.split(' ').map(parseFloat), l = T.dark ? Math.max(lig, 66) : Math.min(lig, 34);
+    st.setProperty('--accent', `hsl(${T.hue[0]} ${Math.min(sat, 70)}% ${l}%)`);
+    st.setProperty('--accent-soft', `hsl(${T.hue[0]} ${Math.min(sat, 70)}% ${l}% / .14)`);
+  }
   document.documentElement.style.colorScheme = T.v ? (T.dark ? 'dark' : 'light') : '';
   document.documentElement.dataset.theme = key;
   if (T.dark) document.documentElement.dataset.dark = ''; else delete document.documentElement.dataset.dark;
@@ -6774,6 +6967,7 @@ function drawDial(v) {
   const sl = THEMES[theme].sl || '72% 52%';
   document.documentElement.style.setProperty('--tempo', `hsl(${h} ${sl})`);
   document.documentElement.style.setProperty('--tempo-soft', `hsl(${h} ${sl} / .16)`);
+  document.documentElement.style.setProperty('--tempo-live', `hsl(${h} ${sl})`);
 }
 function placeDial() {
   if (dialShown === null || reduceMotion) { dialShown = M.bpm; drawDial(M.bpm); return; }
@@ -8491,19 +8685,7 @@ function prFigure(c, small) {
     return s + '</svg>';
   }
   const v = (chVoicings(c.root, c.type) || [])[0]; if (!v) return '';
-  const fr = v.frets.filter((f) => f !== null && f > 0), lo = fr.length ? Math.min(...fr) : 1, hiF = fr.length ? Math.max(...fr) : 1;
-  const base = hiF <= 4 ? 1 : lo, X0 = 16, DX = 15, Y0 = 16, DY = 19, N = 4;
-  let s = `<svg xmlns="${ns}" viewBox="0 0 ${X0 * 2 + 5 * DX} ${Y0 + N * DY + 6}">`;
-  for (let k = 0; k <= N; k++) s += `<line x1="${X0}" x2="${X0 + 5 * DX}" y1="${Y0 + k * DY}" y2="${Y0 + k * DY}" stroke="var(--tick)" stroke-width="${k === 0 && base === 1 ? 4 : 1.6}" stroke-linecap="round"/>`;
-  for (let i = 0; i < 6; i++) s += `<line x1="${X0 + i * DX}" x2="${X0 + i * DX}" y1="${Y0}" y2="${Y0 + N * DY}" stroke="var(--muted)" stroke-width="${1 + (5 - i) * 0.2}"/>`;
-  if (base > 1) s += `<text x="${X0 - 6}" y="${Y0 + DY * 0.5 + 5}" text-anchor="end" font-size="12" font-weight="700" fill="var(--muted)">${base}</text>`;
-  v.frets.forEach((f, i) => {
-    const x = X0 + i * DX;
-    if (f === null) s += `<text x="${x}" y="${Y0 - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">×</text>`;
-    else if (f === 0) s += `<circle cx="${x}" cy="${Y0 - 8}" r="3.6" fill="none" stroke="var(--muted)" stroke-width="1.5"/>`;
-    else s += `<circle cx="${x}" cy="${Y0 + (f - base + 0.5) * DY}" r="6.3" fill="var(--fg)"/>`;
-  });
-  return s + '</svg>';
+  return gripSvg(v, { fingers: !small });
 }
 
 // ---- microphone: the tuner's stream and analyser; detection runs here only while "Üben" is open ----
@@ -8962,11 +9144,11 @@ function prDrawNext() {
   if (DR.n >= 10) return prDrawDone();
   const lvl = prDrawLevel(), set = lvl === 'mine' ? prMine() : PRQ_SETS[lvl];
   let c; do c = prPick(set); while (DR.cur && set.length > 1 && prLabel(c) === prLabel(DR.cur));
-  Object.assign(DR, { cur: c, frets: [null, null, null, null, null, null], base: 1, keys: new Set(), tries: 0, done: false });
+  Object.assign(DR, { cur: c, frets: [null, null, null, null, null, null], mut: new Set(), base: 1, keys: new Set(), tries: 0, done: false });   // G14: start empty, × only where tapped
   $('prDName').textContent = prLabel(c);
   $('prDKind').textContent = prLong(c);
   const st = $('prDStatus'); st.className = 'pr-status';
-  st.textContent = PR.inst === 'piano' ? 'Tippe die Tasten an, die zu diesem Akkord gehören.' : 'Tippe auf die Bünde. Oben über dem Sattel: leer (○) oder gedämpft (×).';
+  st.textContent = PR.inst === 'piano' ? 'Tippe die Tasten an, die zu diesem Akkord gehören.' : 'Tippe die Bünde. Über dem Sattel: ○ leer, × gedämpft.';
   $('prDCheck').textContent = 'Prüfen'; $('prDCheck').disabled = false;
   prDrawDots(); prDrawBoard();
 }
@@ -8989,12 +9171,12 @@ function prDrawBoard(solution) {
     const y = k === 0 ? 0 : Y0 + (k - 1) * DY;
     s += `<rect data-s="${i}" data-f="${k}" x="${X0 + i * DX - DX / 2}" y="${y}" width="${DX}" height="${k === 0 ? Y0 - 4 : DY}" fill="transparent"/>`;
   }
-  for (let k = 0; k <= N; k++) s += `<line x1="${X0}" x2="${X0 + 5 * DX}" y1="${Y0 + k * DY}" y2="${Y0 + k * DY}" stroke="var(--tick)" stroke-width="${k === 0 && base === 1 ? 6 : 2.2}" stroke-linecap="round" pointer-events="none"/>`;
+  for (let k = 0; k <= N; k++) s += `<line x1="${X0}" x2="${X0 + 5 * DX}" y1="${Y0 + k * DY}" y2="${Y0 + k * DY}" stroke="${k === 0 && base === 1 ? 'var(--fg)' : 'var(--tick)'}" stroke-width="${k === 0 && base === 1 ? 6 : 2.2}" stroke-linecap="round" pointer-events="none"/>`;
   for (let i = 0; i < 6; i++) s += `<line x1="${X0 + i * DX}" x2="${X0 + i * DX}" y1="${Y0}" y2="${Y0 + N * DY}" stroke="var(--muted)" stroke-width="${1.4 + (5 - i) * 0.3}" pointer-events="none"/>`;
   if (base > 1) s += `<text x="${X0 - 14}" y="${Y0 + DY * 0.5 + 6}" text-anchor="end" font-size="17" font-weight="700" fill="var(--muted)" pointer-events="none">${base}</text>`;
   fr.forEach((f, i) => {
     const x = X0 + i * DX;
-    if (f === null) s += `<text x="${x}" y="${Y0 - 13}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--muted)" pointer-events="none">×</text>`;
+    if (f === null) { if (solution || (DR.mut && DR.mut.has(i))) s += `<text x="${x}" y="${Y0 - 13}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--muted)" pointer-events="none">×</text>`; }
     else if (f === 0) s += `<circle cx="${x}" cy="${Y0 - 19}" r="8" fill="none" stroke="var(--fg)" stroke-width="2.4" pointer-events="none"/>`;
     else s += `<circle cx="${x}" cy="${Y0 + (f - base + 0.5) * DY}" r="14" fill="${solution ? 'var(--ok)' : 'var(--fg)'}" pointer-events="none"/>`;
   });
@@ -9008,8 +9190,9 @@ $('prDBoard').addEventListener('click', (e) => {
   if (t.dataset.k !== undefined) { const k = +t.dataset.k; DR.keys.has(k) ? DR.keys.delete(k) : DR.keys.add(k); if (PN_READY && DR.keys.has(k)) prHearNotes([48 + k]); }
   else {
     const i = +t.dataset.s, k = +t.dataset.f, cur = DR.frets[i];
-    if (k === 0) DR.frets[i] = cur === 0 ? null : 0;
-    else { const f = DR.base - 1 + k; DR.frets[i] = cur === f ? null : f; }
+    if (!DR.mut) DR.mut = new Set();
+    if (k === 0) { if (cur === 0) { DR.frets[i] = null; DR.mut.add(i); } else { DR.frets[i] = 0; DR.mut.delete(i); } }   // ○ → × → ○ …
+    else { const f = DR.base - 1 + k; DR.frets[i] = cur === f ? null : f; DR.mut.delete(i); }
     if (DR.frets[i] !== null) prHearNotes([CH_TUNING[i] + DR.frets[i]]);
   }
   prDrawBoard();
@@ -9115,9 +9298,9 @@ function goCfgGroup(key) {
       set: (x) => { M.visual = x; changed(false); previewVis(); } },
     { k: 'opts', ic: 'i-eighths', t: 'Unterteilung', v: () => SUBS[M.sub], cur: () => M.sub, opts: () => Object.entries(SUBS),
       set: (x) => { M.sub = x; changed(true); } },
-    { k: 'more', ic: 'i-sliders', t: 'Alle', v: () => 'Mehr…' },
+    { k: 'more', ic: 'i-sliders', t: 'Einstellungen', v: () => 'Alle' },
   ];
-  const n = items.length, R = 170;
+  const n = items.length, R = 170;   // G10: "Alle" petal shows one word, no ellipsis
   const petals = items.map((it, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'fan-petal' + (it.set ? '' : ' more'); b.dataset.g = it.k; b.tabIndex = -1;
@@ -9201,7 +9384,7 @@ function goCfgGroup(key) {
       fan.classList.remove('hint'); try { localStorage.setItem('metro.fanSeen', '1'); } catch (e) {}
       // spacing first: neighbours never touch; the arc grows as wide as the screen allows
       const r = core.getBoundingClientRect(), cx = r.left + r.width / 2, P = petals[0].offsetWidth || 64;
-      const rad = Math.min(R, Math.min(cx, innerWidth - cx) - P / 2 - 10);   // every petal stays fully on screen
+      const rad = Math.min(R, Math.min(cx, innerWidth - cx) - P / 2 - 14);   // every petal stays fully on screen
       const step = 2 * Math.asin(Math.min(1, (P + 7) / 2 / rad)), span = step * (n - 1);
       petals.forEach((b, i) => {
         const a = -Math.PI / 2 - span / 2 + step * i;
@@ -9516,7 +9699,18 @@ function sbOpen(id) {
 /* ---------- view ---------- */
 let sbScrollPos = 0, sbRun = false, sbLast = 0, sbRaf = 0, sbHold = false;
 function sbEnter() { sbLoad(); SB_READY = true; sbShow(); }
-function sbLeave() { sbStop(); sbPopClose(); }
+function sbLeave() { sbStop(); sbPopClose(); document.body.classList.remove('bar-away'); }
+// landscape song (music stand): the bottom bar steps aside while reading down, and comes back on scrolling up
+(function sbBarAway() {
+  const sc = document.getElementById('sbScroll'), mq = matchMedia('(orientation: landscape) and (max-height: 500px)');
+  let y = 0;
+  sc.addEventListener('scroll', () => {
+    const d = sc.scrollTop - y; y = sc.scrollTop;
+    if (!mq.matches || sc.scrollTop < 8) { document.body.classList.remove('bar-away'); return; }
+    if (d > 4) document.body.classList.add('bar-away'); else if (d < -6) document.body.classList.remove('bar-away');
+  }, { passive: true });
+  mq.addEventListener('change', () => document.body.classList.remove('bar-away'));
+})();
 function sbShow() {
   const id = SB.st.cur, V = id && sbView(id);
   $('sbListPane').hidden = !!V; $('sbSongPane').hidden = !V;
@@ -9549,8 +9743,10 @@ function sbRenderList() {
     e.textContent = q ? `Kein Lied mit „${$('sbSearch').value.trim()}“.` : 'Noch keine Lieder. Importiere eine ChordPro-Datei oder lege ein neues Lied an.';
     box.appendChild(e);
   }
+  box.appendChild(SB_LFOOT || (SB_LFOOT = document.querySelector('.sb-lfoot')));   // G16: the import hint and backup link close the list instead of standing fixed below it
   $('sbRestore').hidden = !SB.hidden.length;
 }
+var SB_LFOOT = SB_LFOOT || document.querySelector('.sb-lfoot');
 function sbRenderSong() {
   const V = sbView(SB.st.cur); if (!V) return;
   const { P } = V, m = P.meta;
@@ -9605,11 +9801,28 @@ function sbRenderSong() {
       const t = p.t, w = /^(\S*\s?)([\s\S]*)$/.exec(t);
       const first = document.createElement('span'); first.className = 'sb-w'; first.textContent = w[1] || (onlyChords ? '' : ' ');
       if (p.c !== null && w[1] && !/\s$/.test(w[1]) && !w[2]) first.classList.add('mid');
-      seg.appendChild(first); e.appendChild(seg);
+      seg.appendChild(first); sbGlue(e, seg);
       if (w[2]) e.appendChild(document.createTextNode(w[2]));
     }
     return e;
   };
+  // a chord inside a word (ma[G]ny) must not let the line break between "ma" and "ny": the word's pieces share one unbreakable group
+  function sbGlue(e, seg) {
+    const last = e.lastChild;
+    const txt = (n) => (n.nodeType === 3 ? n.nodeValue : n.classList.contains('sb-u') ? txt(n.lastChild) : (n.querySelector('.sb-w')?.textContent || ''));
+    if (!last || e.classList.contains('oc') || !txt(last) || /\s$/.test(txt(last))) { e.appendChild(seg); return; }
+    let g = last;
+    if (last.nodeType === 3) {
+      const m = /^([\s\S]*?)(\S+)$/.exec(last.nodeValue);
+      last.nodeValue = m[1];
+      g = document.createElement('span'); g.className = 'sb-u'; g.textContent = m[2];
+      if (!m[1]) last.remove();
+      e.appendChild(g);
+    } else if (!last.classList.contains('sb-u')) {
+      g = document.createElement('span'); g.className = 'sb-u'; e.replaceChild(g, last); g.appendChild(last);
+    }
+    g.appendChild(seg);
+  }
   const secLabel = { chorus: 'Refrain', verse: '', bridge: 'Bridge', tab: 'Tabulatur', grid: 'Raster' };
   for (const l of P.lines) {
     if (l.k === 'start') {
@@ -9667,22 +9880,7 @@ function sbCapoSheet() {
 }
 
 /* ---------- chord popover: the grip, tap to hear it ---------- */
-function sbDiagram(v) {
-  const X0 = 16, DX = 16, Y0 = 22, DY = 18, N = 5;
-  const fr = v.frets.filter((f) => f !== null && f > 0), max = fr.length ? Math.max(...fr) : 0, min = fr.length ? Math.min(...fr) : 0;
-  const base = max > N ? min : 1;
-  let s = `<svg viewBox="0 0 112 124" aria-hidden="true">`;
-  for (let k = 0; k <= N; k++) s += `<line x1="${X0}" x2="${X0 + 5 * DX}" y1="${Y0 + k * DY}" y2="${Y0 + k * DY}" stroke="var(--tick)" stroke-width="${k === 0 && base === 1 ? 4 : 1.5}"/>`;
-  for (let i = 0; i < 6; i++) s += `<line x1="${X0 + i * DX}" x2="${X0 + i * DX}" y1="${Y0}" y2="${Y0 + N * DY}" stroke="var(--muted)" stroke-width="1.2"/>`;
-  if (base > 1) s += `<text x="${X0 + 5 * DX + 6}" y="${Y0 + DY * 0.5 + 4}" font-size="11" font-weight="700" fill="var(--muted)">${base}</text>`;
-  v.frets.forEach((f, i) => {
-    const x = X0 + i * DX;
-    if (f === null) s += `<text x="${x}" y="${Y0 - 7}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">×</text>`;
-    else if (f === 0) s += `<circle cx="${x}" cy="${Y0 - 10}" r="4" fill="none" stroke="var(--fg)" stroke-width="1.6"/>`;
-    else s += `<circle cx="${x}" cy="${Y0 + (f - base + 0.5) * DY}" r="6.5" fill="var(--fg)"/>`;
-  });
-  return s + '</svg>';
-}
+function sbDiagram(v) { return gripSvg(v); }
 let sbPopV = 0;
 function sbPopOpen(btn) {
   const root = +btn.dataset.r, type = btn.dataset.t, list = chVoicings(root, type);
@@ -10008,6 +10206,20 @@ navSync();
 
 })();
 
+
+// sideways scrolling rows hint at more with a soft edge
+function fadeEdges(el) {
+  const upd = () => {
+    const more = el.scrollWidth - el.clientWidth > 2;
+    el.classList.toggle('fade-l', more && el.scrollLeft > 2);
+    el.classList.toggle('fade-r', more && el.scrollLeft < el.scrollWidth - el.clientWidth - 2);
+  };
+  el.addEventListener('scroll', upd, { passive: true });
+  new ResizeObserver(upd).observe(el);
+  new MutationObserver(upd).observe(el, { childList: true });
+  upd();
+}
+for (const id of ['chTypes', 'sbChords']) { const el = document.getElementById(id); if (el) fadeEdges(el); }
 </script>
 </body>
 </html>
