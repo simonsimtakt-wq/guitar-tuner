@@ -649,6 +649,38 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 @media (orientation: landscape) and (min-width: 1000px) { .refs.head { height: 136px !important; } #viewTuner:has(.refs.head) .note .l { font-size: min(200px, 15vh); } #viewTuner:has(.refs.head) .note .side { height: min(180px, 13.5vh); } }
 @media (max-height: 720px) { .refs.head { height: 106px; margin-top: 10px; } .refs.head .peg { height: 38px; margin-top: -19px; padding-top: 6px; width: 46px; } .refs.head .peg b { font-size: 16px; } }
 @media (min-width: 760px) and (min-height: 600px) { .refs.head { width: 380px; height: 170px; } .refs.head .peg { width: 62px; height: 50px; margin-top: -25px; padding-top: 11px; } .refs.head .peg b { font-size: 21px; } }
+/* Kammerton: button + card with stepper and presets */
+.pill.refbtn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px 8px 14px; color: var(--fg); box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 10%, transparent); }
+.pill.refbtn small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.pill.refbtn b { font-weight: 700; }
+.pill.refbtn svg { width: 14px; height: 14px; color: var(--muted); transition: transform .25s; }
+.pill.refbtn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.pill.refbtn.alt b { color: var(--acc, var(--fg)); }
+.ref-pop { position: fixed; z-index: 32; left: 50%; width: min(360px, calc(100vw - 24px)); padding: 14px; border-radius: 22px; background: var(--card); box-shadow: 0 0 0 1px var(--soft), 0 18px 40px -16px rgba(0,0,0,.45); transform: translate(-50%, 10px) scale(.96); opacity: 0; visibility: hidden; pointer-events: none; transition: transform .32s cubic-bezier(.34,1.56,.64,1), opacity .2s, visibility 0s linear .32s; }
+.ref-pop.on { transform: translate(-50%, 0) scale(1); opacity: 1; visibility: visible; pointer-events: auto; transition: transform .32s cubic-bezier(.34,1.56,.64,1), opacity .2s, visibility 0s; }
+.ref-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; text-align: center; }
+.ref-head b { font-size: 15px; } .ref-head small { font-size: 12px; color: var(--muted); }
+.ref-step { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ref-d { width: 52px; height: 52px; border-radius: 50%; background: var(--soft); font-size: 26px; font-weight: 500; line-height: 1; transition: transform .1s, background .15s; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.ref-d:active { transform: scale(.92); background: var(--fg); color: var(--bg); }
+.ref-d:disabled { opacity: .35; }
+.ref-val { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ref-val b { font-size: 34px; font-weight: 700; color: var(--fg); letter-spacing: -.02em; }
+.ref-pre { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 12px; padding: 3px; border-radius: 12px; background: var(--soft); }
+.ref-pre button { padding: 8px 0; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; transition: background .2s, color .2s, box-shadow .2s; }
+.ref-pre button[aria-checked="true"] { background: var(--card); color: var(--fg); box-shadow: var(--shadow); }
+.sheet .refctl .ref-d, .dock .refctl .ref-d { width: 44px; height: 44px; font-size: 22px; }
+/* Tap-Tempo: icon + clear label */
+.pillbtn.tapbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fg) 14%, transparent); }
+.tapbtn svg { width: 22px; height: 22px; flex: none; }
+.tap-t { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+.tap-t b { font-size: 16px; } .tap-t small { font-size: 11px; font-weight: 500; opacity: .7; white-space: nowrap; }
+#viewMetro.wide .tap-t b { font-size: 19px; } #viewMetro.wide .tap-t small { font-size: 12.5px; }
+.offline { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.offline i { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); opacity: .5; flex: none; }
+.offline.ok i { background: #22c55e; opacity: 1; box-shadow: 0 0 0 3px rgba(34,197,94,.18); }
+.toast { position: fixed; z-index: 40; left: 50%; top: calc(env(safe-area-inset-top) + 10px); transform: translate(-50%, -16px); opacity: 0; padding: 10px 16px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: 13px; font-weight: 600; box-shadow: var(--shadow); transition: transform .35s cubic-bezier(.34,1.56,.64,1), opacity .25s; max-width: calc(100vw - 24px); text-align: center; }
+.toast.on { transform: translate(-50%, 0); opacity: 1; }
 </style>
 </head>
 <body>
@@ -766,7 +798,8 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
   <div class="refs-label"><svg aria-hidden="true"><use href="#i-speaker"/></svg><span id="refsLabel">Tippen zum Anhören</span></div>
 
   <div class="foot">
-    <button class="pill" id="refSwitch" type="button" aria-label="Kammerton umschalten">A = 440 Hz</button>
+    <button class="pill refbtn" id="refSwitch" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Kammerton einstellen"><small>Kammerton</small> <b id="refTxt">A = 440 Hz</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+    <div class="ref-pop" id="refPop" role="dialog" aria-label="Kammerton"><div class="ref-head"><b>Kammerton A4</b><small>Üblich: 440 Hz · Orchester oft 442–443 Hz</small></div><div class="refctl" data-refctl></div></div>
   </div>
 
   <div id="gate" hidden>
@@ -809,7 +842,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
   </div>
   <button class="summary" id="cfgOpen" type="button" aria-label="Metronom-Einstellungen"><i class="sum-ic"><svg aria-hidden="true"><use href="#i-sliders"/></svg></i><span class="sum-txt"><small>Takt · Klang · Begleitung</small><span id="cfgText">4/4</span></span><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   <div class="transport">
-    <button class="pillbtn" id="tapBtn" type="button" aria-label="Tempo antippen">Tap</button>
+    <button class="pillbtn tapbtn" id="tapBtn" type="button" aria-label="Tap-Tempo: im Takt antippen"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10"/><path d="M12 9.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.8-2.4L4.3 15.5a1.6 1.6 0 0 1 2.4-2.1L9 15"/></svg><span class="tap-t"><b>Tap</b><small id="tapSub">Tempo tippen</small></span></button>
     <button class="play" id="playBtn" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Start</span></button>
     <button class="pillbtn one-btn" id="oneBtn" type="button" aria-label="Takt neu auf die 1 setzen"><span class="one-ring"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><b>1</b></span></button>
   </div>
@@ -848,7 +881,8 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
   <div class="sheet" role="dialog" aria-label="Einstellungen">
     <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="themeClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
-    <div class="group"><label>Kammerton</label><div class="segs" id="refSeg" role="radiogroup" aria-label="Kammerton"><button type="button" role="radio" data-hz="440">A = 440 Hz</button><button type="button" role="radio" data-hz="432">A = 432 Hz</button></div></div>
+    <div class="group"><label>Kammerton</label><div class="refctl" data-refctl></div></div>
+    <div class="group"><label>Offline</label><p class="offline" id="offState"><i></i><span>Wird geprüft…</span></p></div>
     <p class="tip">Tipp: Ein Symbol in der unteren Leiste gedrückt halten und zur Seite ziehen, um die Reihenfolge zu ändern.</p>
     <div class="brand"><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug · <b>DSolutions</b></span></div>
   </div>
@@ -1743,8 +1777,27 @@ function drawScope(t) {
 /* ================================================================
    440 / 432 reference
    ================================================================ */
-const refSwitch = $('refSwitch');
+const refSwitch = $('refSwitch'), refPop = $('refPop');
+const REF_MIN = 415, REF_MAX = 466, REF_PRESETS = [432, 438, 440, 441, 442, 443];
+const refCtls = [...document.querySelectorAll('[data-refctl]')];
+for (const box of refCtls) {
+  box.innerHTML = '<div class="ref-step"><button type="button" class="ref-d" data-d="-1" aria-label="Kammerton 1 Hz tiefer">−</button>' +
+    '<span class="ref-val"><b>440</b> Hz</span><button type="button" class="ref-d" data-d="1" aria-label="Kammerton 1 Hz höher">+</button></div>' +
+    '<div class="ref-pre" role="radiogroup" aria-label="Häufige Werte">' + REF_PRESETS.map((h) => `<button type="button" role="radio" data-hz="${h}">${h}</button>`).join('') + '</div>';
+  for (const b of box.querySelectorAll('.ref-pre button')) b.addEventListener('click', () => setReference(+b.dataset.hz, true));
+  for (const b of box.querySelectorAll('.ref-d')) {
+    // hold to keep stepping
+    let t = null, n = 0;
+    const step = () => setReference(Math.min(REF_MAX, Math.max(REF_MIN, A4 + +b.dataset.d)), true);
+    const stop = () => { clearTimeout(t); t = null; };
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); n = 0; step(); const go = () => { n++; step(); t = setTimeout(go, n > 6 ? 60 : 140); }; t = setTimeout(go, 420); });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+    b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+  }
+}
 function setReference(hz, save) {
+  hz = Math.round(hz);
+  if (!(hz >= REF_MIN && hz <= REF_MAX)) hz = 440;
   if (hz !== A4) {
     const shift = 12 * Math.log2(A4 / hz);        // keep the note being held continuous
     if (track.cur !== null) { track.cur += shift; track.note = Math.round(track.cur); }
@@ -1752,13 +1805,32 @@ function setReference(hz, save) {
     if (track.start) track.start.m += shift;
     A4 = hz;
   }
-  refSwitch.textContent = `A = ${hz} Hz`;
-  for (const b of document.querySelectorAll('#refSeg button')) b.setAttribute('aria-checked', +b.dataset.hz === hz ? 'true' : 'false');
+  $('refTxt').textContent = `A = ${hz} Hz`;
+  refSwitch.classList.toggle('alt', hz !== 440);
+  for (const box of refCtls) {
+    box.querySelector('.ref-val b').textContent = hz;
+    for (const b of box.querySelectorAll('.ref-pre button')) b.setAttribute('aria-checked', +b.dataset.hz === hz ? 'true' : 'false');
+    box.querySelector('[data-d="-1"]').disabled = hz <= REF_MIN;
+    box.querySelector('[data-d="1"]').disabled = hz >= REF_MAX;
+  }
   if (save) { try { localStorage.setItem('tuner.ref', String(hz)); } catch (e) {} }
 }
-refSwitch.addEventListener('click', () => setReference(A4 === 440 ? 432 : 440, true));
-for (const b of document.querySelectorAll('#refSeg button')) b.addEventListener('click', () => setReference(+b.dataset.hz, true));
-try { if (localStorage.getItem('tuner.ref') === '432') setReference(432, false); } catch (e) {}
+function placeRefPop() {
+  const r = refSwitch.getBoundingClientRect();
+  refPop.style.bottom = Math.max(8, innerHeight - r.top + 10) + 'px';
+}
+function openRefPop(on) {
+  refPop.classList.toggle('on', on);
+  refSwitch.setAttribute('aria-expanded', on ? 'true' : 'false');
+  if (on) placeRefPop();
+}
+refSwitch.addEventListener('click', (e) => { e.stopPropagation(); openRefPop(!refPop.classList.contains('on')); });
+document.addEventListener('pointerdown', (e) => { if (refPop.classList.contains('on') && !refPop.contains(e.target) && !refSwitch.contains(e.target)) openRefPop(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openRefPop(false); });
+addEventListener('resize', () => { if (refPop.classList.contains('on')) placeRefPop(); });
+document.body.appendChild(refPop);    // fixed card, above the bottom bar
+setReference(440, false);
+try { const v = +localStorage.getItem('tuner.ref'); if (v) setReference(v, false); } catch (e) {}
 
 /* ================================================================
    Progressive web app: offline-first, with "tap to update"
@@ -1790,8 +1862,23 @@ try { if (localStorage.getItem('tuner.ref') === '432') setReference(432, false);
     const check = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
     setInterval(check, 60 * 60 * 1000);
+    // offline status: everything is cached once the worker is active
+    reg.active ? showOffline(true) : navigator.serviceWorker.ready.then(() => { showOffline(true); offlineToast(); });
   }).catch(() => {});
 })();
+function showOffline(ok) {
+  const el = $('offState'); if (!el) return;
+  el.classList.toggle('ok', ok);
+  el.querySelector('span').textContent = ok ? 'Bereit: Die App läuft auch ohne Internet (Stimmgerät, Metronom, Griffe).' : 'Nur online: Offline-Modus braucht HTTPS bzw. die installierte App.';
+}
+function offlineToast() {
+  try { if (localStorage.getItem('app.offlineSeen')) return; localStorage.setItem('app.offlineSeen', '1'); } catch (e) { return; }
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status');
+  t.textContent = '✓ Offline bereit: Die App funktioniert jetzt auch ohne Internet';
+  document.body.appendChild(t); requestAnimationFrame(() => t.classList.add('on'));
+  setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 400); }, 4200);
+}
+if (!('serviceWorker' in navigator) || !window.isSecureContext) showOffline(false);
 
 
 /* ================================================================
@@ -2691,7 +2778,7 @@ for (const [id, d] of [['bpmMinus', -1], ['bpmPlus', 1]]) {
 }
 
 // tap tempo: average of the last taps, a pause of 2 s starts over
-let taps = [];
+let taps = [], tapSubT = null;
 $('tapBtn').addEventListener('pointerdown', (e) => {
   e.preventDefault();
   const now = performance.now();
@@ -2699,6 +2786,8 @@ $('tapBtn').addEventListener('pointerdown', (e) => {
   taps.push(now);
   if (taps.length > 6) taps.shift();
   if (taps.length >= 2) setBpm(60000 / ((taps[taps.length - 1] - taps[0]) / (taps.length - 1)));
+  const ts = $('tapSub'); ts.textContent = taps.length < 2 ? 'weiter tippen…' : `${taps.length}× getippt`;
+  clearTimeout(tapSubT); tapSubT = setTimeout(() => { ts.textContent = 'Tempo tippen'; }, 2200);
   const b = $('tapBtn'); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 90);
 });
 

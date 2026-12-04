@@ -1,7 +1,7 @@
 # Musikwerkzeug
 
 Werbefreies Musikwerkzeug für Gitarre, Bass, Geige und Saxophon: Stimmgerät, Metronom und Grifftabelle in einer App.
-Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App installieren. Nach dem ersten Öffnen funktioniert sie auch offline.
+Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App installieren. Nach dem ersten Öffnen funktioniert sie komplett offline (alles ist in der App enthalten, auch die Klänge); in den Einstellungen steht, ob der Offline-Modus bereit ist.
 
 **Live:** https://simonsimtakt-wq.github.io/guitar-tuner/
 
@@ -13,10 +13,10 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Kopfplatte mit Wirbeln: jeder Wirbel zeigt seinen Zielton (Gitarre 3+3, Bass 2+2 bzw. 3+2, Geige wie am Schneckenkopf), die erkannte Saite leuchtet auf, gestimmte Saiten bekommen ein Häkchen
 - Wirbel oder Ton antippen spielt den Referenzton (Saxophon: gegriffene Töne)
 - Oszilloskop: leuchtende Live-Wellenform des Mikrofons, wird stufenlos ruhiger und gleitet nach Grün, je näher der Ton am Ziel ist (auf sehr kleinen Bildschirmen ausgeblendet)
-- Kammerton A = 440 Hz oder 432 Hz
+- Kammerton frei einstellbar von 415 bis 466 Hz (Plus/Minus, gedrückt halten läuft weiter), Schnellwahl 432, 438, 440, 441, 442, 443 Hz
 
 ### Metronom
-- Tempo per Drehregler, Tap-Tempo und Plus/Minus; häufige Song-Tempi rasten ein (fest bei 60, 80, 90, 100, 120, 128, 140, 174, leicht bei weiteren)
+- Tempo per Drehregler, Tap-Tempo (Knopf „Tap“ links neben Start, zeigt die Zahl der Tipper) und Plus/Minus; häufige Song-Tempi rasten ein (fest bei 60, 80, 90, 100, 120, 128, 140, 174, leicht bei weiteren)
 - Taktarten 2/4 bis 12/8, Betonung der 1, Achtel mit eigener Lautstärke, Rechts-Links-Wechsel
 - Klicks: Holz, Weich, Glocke, Digital
 - Begleitung: Rock, Shuffle, Swing, Bossa Nova, Latin, Walzer, Ballade, Ballade 6/8, Pop, Funk, Disco, Reggae
