@@ -1061,9 +1061,12 @@ button.st-cell:active { transform: scale(.94); }
 .tabrow .mini.vis[aria-pressed="false"] { color: var(--muted); }
 .tabrow .mini.vis[aria-pressed="false"] svg { opacity: .45; }
 .tabrow.off > span, .tabrow.off > svg { opacity: .45; }
+/* iPhone: a solid strip under the camera/status bar, so content scrolling up never shows through it blurred */
+.safe-top { position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); pointer-events: none; }
 </style>
 </head>
 <body>
+<div class="safe-top" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-guitar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -1358,6 +1361,7 @@ button.st-cell:active { transform: scale(.94); }
     <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="themeClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="group"><label>Kammerton</label><div class="refctl" data-refctl></div></div>
+    <div class="group"><label>Bildschirm</label><div class="segs" id="awakeSeg" role="radiogroup" aria-label="Bildschirm anlassen"><button type="button" role="radio" data-awake="1">Immer an</button><button type="button" role="radio" data-awake="0">Normal abdunkeln</button></div><p class="tip" style="margin-top:6px">Solange die App offen ist, bleibt das Display an, damit du in Ruhe alle Saiten stimmen kannst.</p></div>
     <div class="group"><label>Offline</label><p class="offline" id="offState"><i></i><span>Wird geprüft…</span></p></div>
     <div class="group"><label>Untere Leiste</label><div class="rows" id="tabOrder" aria-label="Reihenfolge der unteren Leiste"></div></div>
     <div class="brand"><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug · <b>DSolutions</b></span></div>
@@ -1917,7 +1921,30 @@ async function start() {
   }
 }
 
+// keep the display on while the app is in front (tuning several strings, metronome, practising).
+// Screen Wake Lock where it exists; on iPhones a tiny silent looping video as well, because an
+// installed web app on iOS before 18.4 accepts the wake lock but still dims the screen.
+let keepAwake = true;
+try { keepAwake = localStorage.getItem('app.awake') !== '0'; } catch (e) {}
+const IOS = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let wakeVid = null;
+function wakeVideo(on) {
+  if (!IOS) return;
+  if (on) {
+    if (!wakeVid) {
+      wakeVid = document.createElement('video');
+      wakeVid.setAttribute('playsinline', ''); wakeVid.setAttribute('muted', ''); wakeVid.muted = true; wakeVid.loop = true;
+      wakeVid.setAttribute('aria-hidden', 'true'); wakeVid.title = 'Bildschirm anlassen';
+      wakeVid.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;left:0;bottom:0';
+      wakeVid.src = 'data:video/mp4;base64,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C58AAAu6AAAL1QAAC/QAAAAac2dwZAEAAAByb2xsAAAAAgAAAAH//wAAABxzYmdwAAAAAHJvbGwAAAABAAAAQgAAAAEAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAAETm1kYXTeAgBMYXZjNjAuMzEuMTAyAAIwQA4AAAJyBgX//27cRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MCByZWY9MyBkZWJsb2NrPTE6LTM6LTMgYW5hbHlzZT0weDE6MHgxMTEgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTIuMDA6MC43MCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTQgdGhyZWFkcz0yIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTUgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD00MCByYz1jcmYgbWJ0cmVlPTEgY3JmPTUxLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjIwAIAAAAAYZYiEBTOcmKAAIQMm5OTrdddddddddddeARggBwEYIAcBGCAHARggBwEYIAcAAAAHQZo4Cmc4RgEYIAcBGCAHARggBwEYIAcAAAAIQZpUApnOEYABGCAHARggBwEYIAcBGCAHAAAAB0GaYBTOcIwBGCAHARggBwEYIAcBGCAHARggBwAAAAdBmoAUznCMARggBwEYIAcBGCAHARggBwAAAAdBmqAUznCMARggBwEYIAcBGCAHARggBwAAAAdBmsAUznCMARggBwEYIAcBGCAHARggBwEYIAcAAAAHQZrgFM5wjAEYIAcBGCAHARggBwEYIAcAAAAHQZsAFM5wjAEYIAcBGCAHARggBwEYIAcAAAAHQZsgFM5wjAEYIAcBGCAHARggBwEYIAcBGCAHAAAAB0GbQBTOcIwBGCAHARggBwEYIAcBGCAHAAAAB0GbYBTOcIwBGCAHARggBwEYIAcBGCAHAAAAB0GbgBTOcIwBGCAHARggBwEYIAcBGCAHAAAAB0GboBPOcIwBGCAHARggBwEYIAcBGCAHARggBwAAAAdBm8ASznCMARggBwEYIAcBGCAHARggBw==';
+      document.body.appendChild(wakeVid);
+    }
+    if (wakeVid.paused) { const pr = wakeVid.play(); if (pr) pr.catch(() => {}); }
+  } else if (wakeVid && !wakeVid.paused) wakeVid.pause();
+}
 async function lockScreen() {
+  if (!keepAwake || document.visibilityState !== 'visible') return;
+  wakeVideo(true);
   try {
     if ('wakeLock' in navigator && !wake) {
       wake = await navigator.wakeLock.request('screen');
@@ -1925,6 +1952,21 @@ async function lockScreen() {
     }
   } catch (e) { wake = null; }
 }
+function unlockScreen() {
+  wakeVideo(false);
+  if (wake) { const w = wake; wake = null; w.release().catch(() => {}); }
+}
+function setKeepAwake(on) {
+  keepAwake = on;
+  try { localStorage.setItem('app.awake', on ? '1' : '0'); } catch (e) {}
+  for (const b of document.querySelectorAll('#awakeSeg button')) b.setAttribute('aria-checked', (b.dataset.awake === '1') === on ? 'true' : 'false');
+  on ? lockScreen() : unlockScreen();
+}
+for (const b of document.querySelectorAll('#awakeSeg button')) b.addEventListener('click', () => setKeepAwake(b.dataset.awake === '1'));
+setKeepAwake(keepAwake);
+// browsers only grant it after a touch and drop it when the app goes to the background:
+// ask again on every touch while it is missing (cheap), and whenever the app comes back
+document.addEventListener('pointerdown', () => { if (keepAwake && (!wake || (wakeVid && wakeVid.paused))) lockScreen(); }, { capture: true, passive: true });
 
 $('gateBtn').addEventListener('click', start);
 document.addEventListener('visibilitychange', () => {

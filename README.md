@@ -14,6 +14,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Kopfplatte mit Wirbeln: jeder Wirbel zeigt seinen Zielton (Gitarre 3+3, Bass 2+2 bzw. 3+2, Geige wie am Schneckenkopf), die erkannte Saite leuchtet auf, gestimmte Saiten bekommen ein Häkchen
 - Wirbel oder Ton antippen spielt den Referenzton (Saxophon: gegriffene Töne); die Geige spielt echte Aufnahmen (CC0, VSCO 2 CE, siehe sounds/README.md), exakt auf den Zielton gestimmt und auch offline verfügbar
 - Oszilloskop: leuchtende Live-Wellenform des Mikrofons, wird stufenlos ruhiger und gleitet nach Grün, je näher der Ton am Ziel ist (auf sehr kleinen Bildschirmen ausgeblendet)
+- Display bleibt an, solange die App offen ist (Wake Lock, auf dem iPhone zusätzlich ein stilles Mini-Video); in den Einstellungen abschaltbar
 - Kammerton frei einstellbar von 415 bis 466 Hz (Plus/Minus, gedrückt halten läuft weiter), Schnellwahl 432, 438, 440, 441, 442, 443 Hz
 
 ### Metronom
