@@ -1169,6 +1169,17 @@ button.st-cell:active { transform: scale(.94); }
 .pr-result b { font-size: 34px; } .pr-result span { font-size: 15px; color: var(--muted); }
 .pr-result .pr-start { width: 100%; flex: none; }
 @media (max-height: 700px) { .pr-ans button { height: 54px; font-size: 20px; } .pr-q { min-height: 110px; } .pr-play { width: 104px; height: 104px; } }
+.pr-dhead { display: flex; align-items: baseline; gap: 10px; }
+.pr-dhead .pr-big { font-size: 48px; }
+.pr-dboard { width: 100%; flex: 1; min-height: 160px; max-height: 360px; display: flex; align-items: center; justify-content: center; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); padding: 10px; }
+.pr-dboard[hidden], .pr-drow[hidden], .pr-lage[hidden] { display: none; }
+.pr-dboard svg { width: 100%; height: 100%; max-width: 320px; touch-action: manipulation; cursor: pointer; }
+.pr-dboard svg.pr-kb { max-width: 560px; }
+.pr-lage { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; }
+.pr-lage .icon-btn { font-size: 22px; font-weight: 700; }
+.pr-drow { width: 100%; display: flex; }
+.pr-drow .pr-start { flex: 1; }
+.pr-memo .pr-fig { visibility: hidden; }
 /* the tuner offers a song when it hears a chord */
 .pr-thint { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 18px; background: var(--card); box-shadow: 0 6px 24px rgba(0,0,0,.16); transform: translateY(12px); opacity: 0; transition: transform .25s, opacity .25s; }
 .pr-thint.on { transform: none; opacity: 1; }
@@ -1664,7 +1675,9 @@ button.sb-ch:active { background: var(--soft); }
       <button class="pr-item" type="button" data-go="hear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-mic"/></svg></span><span><b>Akkord anschlagen</b><small>Spiel einfach los: Die App erkennt den Akkord und schlägt Lieder dazu vor.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="quiz"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><span><b>Akkord-Quiz</b><small>Griffbild oder Tasten sehen und den Akkord benennen. Ohne Instrument.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="ear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-sound"/></svg></span><span><b>Gehörtraining</b><small>Akkorde hören und erkennen: Dur oder Moll, Akkordart, Stufe in der Tonart.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="draw"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>Akkord zeichnen</b><small>Den Griff selbst aufs Griffbrett setzen oder die Tasten markieren. Die App prüft.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="play"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span><b>Mitspielen</b><small>Akkordfolgen mit Schlagzeug. Die App hört zu und zeigt, ob du richtig greifst.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="memo"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-eye"/></svg></span><span><b>Auswendig spielen</b><small>Wie Mitspielen, aber nur mit Akkordnamen. Die App hört, ob der Griff sitzt.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
   </div>
 
@@ -1707,6 +1720,7 @@ button.sb-ch:active { background: var(--soft); }
       <button class="st-tog" id="prTDrums" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-drum"/></svg>Schlagzeug</button>
       <button class="st-tog" id="prTPiano" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-piano"/></svg>Klavier</button>
       <button class="st-tog" id="prTBars" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-count"/></svg><span id="prBarsLbl">1 Takt</span></button>
+      <button class="st-tog" id="prTMemo" type="button" aria-pressed="false" aria-label="Auswendig: Griffbilder ausblenden"><svg aria-hidden="true"><use href="#i-eye"/></svg>Auswendig</button>
     </div>
   </div>
   <div class="pr-panel" id="prDrill" hidden>
@@ -1720,6 +1734,21 @@ button.sb-ch:active { background: var(--soft); }
       <b id="prResScore">8 von 10</b>
       <span id="prResText"></span>
       <button class="pillbtn pr-start" id="prAgain" type="button">Nochmal</button>
+    </div>
+  </div>
+  <div class="pr-panel" id="prDraw" hidden>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Akkord zeichnen</b><span></span></div>
+    <div class="segs pr-lvl" id="prDLvl" role="radiogroup" aria-label="Stufe"></div>
+    <div class="pr-dots" id="prDDots" aria-hidden="true"></div>
+    <div class="pr-dhead"><span class="pr-big" id="prDName">G</span><span class="pr-kind" id="prDKind">G-Dur</span></div>
+    <div class="pr-dboard" id="prDBoard"></div>
+    <div class="pr-lage" id="prDLage" hidden><button class="icon-btn" id="prDLess" type="button" aria-label="Tiefere Lage">−</button><span id="prDBase">1. Bund</span><button class="icon-btn" id="prDMore" type="button" aria-label="Höhere Lage">+</button></div>
+    <p class="pr-status" id="prDStatus" role="status"></p>
+    <div class="pr-drow" id="prDRow"><button class="pillbtn pr-start" id="prDCheck" type="button">Prüfen</button></div>
+    <div class="pr-result" id="prDResult" hidden>
+      <b id="prDResScore">8 von 10</b>
+      <span id="prDResText"></span>
+      <button class="pillbtn pr-start" id="prDAgain" type="button">Nochmal</button>
     </div>
   </div>
 </section>
@@ -6891,12 +6920,12 @@ function prdFits(an, root, type) {
   return { ok: own >= 0.62 && own >= other - 0.02, own, other };
 }
 
-const PR = { inst: 'guitar', bpm: 80, listen: true, drums: true, piano: false, bars: 1, song: 'b:camp', tunerHint: true, qLevel: 'easy', eLevel: 'dm', best: {} };
+const PR = { inst: 'guitar', bpm: 80, listen: true, drums: true, piano: false, bars: 1, song: 'b:camp', tunerHint: true, qLevel: 'easy', eLevel: 'dm', dLevel: 'easy', memo: false, best: {} };
 loadSaved('practice.prefs', PR);
 if (PR.inst !== 'guitar' && PR.inst !== 'piano') PR.inst = 'guitar';
 PR.bpm = Number.isFinite(PR.bpm) ? Math.max(40, Math.min(160, Math.round(PR.bpm))) : 80;
 if (PR.bars !== 1 && PR.bars !== 2) PR.bars = 1;
-for (const k of ['listen', 'drums', 'piano', 'tunerHint']) PR[k] = PR[k] === true || PR[k] === 'true';
+for (const k of ['listen', 'drums', 'piano', 'tunerHint', 'memo']) PR[k] = PR[k] === true || PR[k] === 'true';
 if (PR.piano && PR.listen) PR.piano = false;
 const prSave = () => { try { localStorage.setItem('practice.prefs', JSON.stringify(PR)); } catch (e) {} };
 
@@ -7002,7 +7031,7 @@ function prListen() {
 let prScreen = 'home';
 function prShow(s) {
   prScreen = s;
-  $('prHome').hidden = s !== 'home'; $('prHear').hidden = s !== 'hear'; $('prPlay').hidden = s !== 'play'; $('prDrill').hidden = s !== 'drill';
+  $('prHome').hidden = s !== 'home'; $('prHear').hidden = s !== 'hear'; $('prPlay').hidden = s !== 'play'; $('prDrill').hidden = s !== 'drill'; $('prDraw').hidden = s !== 'draw';
   if (s !== 'drill') Q.cur = null;
   if (s !== 'play') prStop();
   if (s === 'hear') prHearStart();
@@ -7014,7 +7043,11 @@ function prSyncInst() { for (const b of $('prInst').children) b.setAttribute('ar
 $('prInst').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; PR.inst = b.dataset.inst; prSave(); prSyncInst(); });
 $('prList').addEventListener('click', (e) => {
   const b = e.target.closest('[data-go]'); if (!b) return;
-  if (b.dataset.go === 'quiz' || b.dataset.go === 'ear') { prShow('drill'); prDrillOpen(b.dataset.go); } else prShow(b.dataset.go);
+  const go = b.dataset.go;
+  if (go === 'quiz' || go === 'ear') { prShow('drill'); prDrillOpen(go); }
+  else if (go === 'draw') { prShow('draw'); prDrawOpen(); }
+  else if (go === 'memo' || go === 'play') { PR.memo = go === 'memo'; prSave(); prShow('play'); }
+  else prShow(go);
 });
 for (const b of document.querySelectorAll('#viewPractice [data-back]')) b.addEventListener('click', () => prShow('home'));
 
@@ -7086,6 +7119,7 @@ function prPlayRender() {
   }
   $('prBpm').textContent = PR.bpm;
   $('prTListen').setAttribute('aria-pressed', PR.listen); $('prTDrums').setAttribute('aria-pressed', PR.drums); $('prTPiano').setAttribute('aria-pressed', PR.piano);
+  $('prTMemo').setAttribute('aria-pressed', PR.memo); $('prPlay').classList.toggle('pr-memo', PR.memo);
   $('prTBars').setAttribute('aria-pressed', PR.bars === 2); $('prBarsLbl').textContent = PR.bars === 2 ? '2 Takte' : '1 Takt';
   prShowChord();
   if (!P.on) { const st = $('prPlayStatus'); st.className = 'pr-status'; st.textContent = PR.listen ? 'Start drücken: vier Klicks vorweg, dann mitspielen.' : 'Ohne Zuhören: einfach zur Begleitung spielen.'; }
@@ -7186,6 +7220,7 @@ $('prTPiano').addEventListener('click', () => {
   if (PR.piano && PR.listen) { PR.listen = false; toast('Zuhören aus, solange das Klavier mitspielt'); }
   prSave(); prPlayRender(); if (PR.piano) loadPiano();
 });
+$('prTMemo').addEventListener('click', () => { PR.memo = !PR.memo; prSave(); prPlayRender(); });
 $('prTBars').addEventListener('click', () => { if (P.on) prStop(); PR.bars = PR.bars === 2 ? 1 : 2; prSave(); prPlayRender(); });
 // song list
 function prRenderSheet() {
@@ -7319,12 +7354,13 @@ const PRQ_TYPES = [['maj', 'Dur'], ['min', 'Moll'], ['7', 'Sept'], ['dim', 'verm
 const Q = { kind: 'quiz', n: 0, right: 0, res: [], cur: null, locked: false, key: null };
 const prShuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const prPick = (a) => a[Math.floor(Math.random() * a.length)];
-function prLevel() { const l = Q.kind === 'quiz' ? PR.qLevel : PR.eLevel; return PRQ_LEVELS[Q.kind].some((x) => x[0] === l) ? l : PRQ_LEVELS[Q.kind][0][0]; }
+const prLevels = (kind) => (kind === 'quiz' ? prDrawLevels() : PRQ_LEVELS.ear);
+function prLevel() { const l = Q.kind === 'quiz' ? PR.qLevel : PR.eLevel; return prLevels(Q.kind).some((x) => x[0] === l) ? l : prLevels(Q.kind)[0][0]; }
 function prDrillOpen(kind) {
   Q.kind = kind;
   $('prDrillTitle').textContent = kind === 'quiz' ? 'Akkord-Quiz' : 'Gehörtraining';
   const seg = $('prLvl'); seg.textContent = '';
-  for (const [k, lbl] of PRQ_LEVELS[kind]) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.l = k; b.textContent = lbl; seg.appendChild(b); }
+  for (const [k, lbl] of prLevels(kind)) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.l = k; b.textContent = lbl; seg.appendChild(b); }
   prDrillRound();
   if (kind === 'ear') loadPiano();
 }
@@ -7347,7 +7383,7 @@ function prDots() {
 function prMakeQuestion() {
   const lvl = prLevel();
   if (Q.kind === 'quiz') {
-    const set = PRQ_SETS[lvl], last = Q.cur && Q.cur.chord;
+    const set = lvl === 'mine' ? prMine() : PRQ_SETS[lvl], last = Q.cur && Q.cur.chord;
     let c; do c = prPick(set); while (last && set.length > 1 && prLabel(c) === prLabel(last));
     // distractors: the same root as another kind, then neighbours of the same kind, then anything from the level
     const pool = set.filter((x) => prLabel(x) !== prLabel(c));
@@ -7434,6 +7470,137 @@ function prDrillDone() {
   prDots();
 }
 $('prAgain').addEventListener('click', prDrillRound);
+// ---- "Akkord zeichnen": set the grip yourself (guitar) or mark the keys (piano) ----
+const DR = { n: 0, right: 0, res: [], cur: null, frets: [], base: 1, keys: new Set(), tries: 0, done: false };
+function prDrawOpen() {
+  const seg = $('prDLvl'); seg.textContent = '';
+  for (const [k, lbl] of prDrawLevels()) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.l = k; b.textContent = lbl; seg.appendChild(b); }
+  prDrawRound();
+}
+function prMine() {   // the chords collected in "Griffe" (current song): the learner's own choice
+  try { return (curSong().items || []).filter((c) => c && Number.isInteger(c.root) && PRD_TYPES[c.type]).map((c) => ({ root: c.root, type: c.type })); } catch (e) { return []; }
+}
+function prDrawLevels() { const l = PRQ_LEVELS.quiz.slice(); if (prMine().length >= 2) l.push(['mine', 'Mein Lied']); return l; }
+function prDrawLevel() { return prDrawLevels().some((x) => x[0] === PR.dLevel) ? PR.dLevel : 'easy'; }
+$('prDLvl').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; PR.dLevel = b.dataset.l; prSave(); prDrawRound(); });
+function prDrawRound() {
+  Object.assign(DR, { n: 0, right: 0, res: [], cur: null });
+  for (const b of $('prDLvl').children) b.setAttribute('aria-checked', b.dataset.l === prDrawLevel() ? 'true' : 'false');
+  $('prDResult').hidden = true; $('prDBoard').hidden = false; $('prDRow').hidden = false;
+  prDrawNext();
+}
+function prDrawDots() {
+  const d = $('prDDots'); if (d.children.length !== 10) { d.textContent = ''; for (let i = 0; i < 10; i++) d.appendChild(document.createElement('i')); }
+  [...d.children].forEach((x, i) => { x.className = DR.res[i] === true ? 'ok' : DR.res[i] === false ? 'bad' : i === DR.n ? 'cur' : ''; });
+}
+function prDrawNext() {
+  if (DR.n >= 10) return prDrawDone();
+  const lvl = prDrawLevel(), set = lvl === 'mine' ? prMine() : PRQ_SETS[lvl];
+  let c; do c = prPick(set); while (DR.cur && set.length > 1 && prLabel(c) === prLabel(DR.cur));
+  Object.assign(DR, { cur: c, frets: [null, null, null, null, null, null], base: 1, keys: new Set(), tries: 0, done: false });
+  $('prDName').textContent = prLabel(c);
+  $('prDKind').textContent = prLong(c);
+  const st = $('prDStatus'); st.className = 'pr-status';
+  st.textContent = PR.inst === 'piano' ? 'Tippe die Tasten an, die zu diesem Akkord gehören.' : 'Tippe auf die Bünde. Oben über dem Sattel: leer (○) oder gedämpft (×).';
+  $('prDCheck').textContent = 'Prüfen'; $('prDCheck').disabled = false;
+  prDrawDots(); prDrawBoard();
+}
+// the board: guitar neck (6 strings, 5 frets, open/muted row) or two octaves of keys from C
+function prDrawBoard(solution) {
+  const box = $('prDBoard'), ns = 'http://www.w3.org/2000/svg';
+  if (PR.inst === 'piano') {
+    const whites = [0, 2, 4, 5, 7, 9, 11], W = 30, n = 14, on = solution || DR.keys;
+    let s = `<svg xmlns="${ns}" viewBox="0 0 ${n * W + 2} 132" role="group" aria-label="Tastatur" class="pr-kb">`;
+    for (let i = 0; i < n; i++) { const p = whites[i % 7] + 12 * Math.floor(i / 7); s += `<rect data-k="${p}" x="${i * W + 1}" y="1" width="${W - 2}" height="128" rx="5" fill="${on.has(p) ? 'var(--ok)' : 'var(--card)'}" stroke="var(--tick)" stroke-width="1.5"/>`; if (i % 7 === 0) s += `<text x="${i * W + W / 2}" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="${on.has(p) ? '#fff' : 'var(--muted)'}" pointer-events="none">C</text>`; }
+    for (let i = 0; i < n - 1; i++) { const p = whites[i % 7] + 12 * Math.floor(i / 7); if ([4, 11].includes(p % 12)) continue; s += `<rect data-k="${p + 1}" x="${i * W + W * 0.64}" y="1" width="${W * 0.72}" height="80" rx="4" fill="${on.has(p + 1) ? '#23845a' : 'var(--fg)'}"/>`; }
+    box.innerHTML = s + '</svg>';
+    $('prDLage').hidden = true;
+    return;
+  }
+  const fr = solution || DR.frets, base = solution ? (() => { const f = solution.filter((x) => x !== null && x > 0); return f.length && Math.max(...f) > 5 ? Math.min(...f) : 1; })() : DR.base;
+  const X0 = 30, DX = 40, Y0 = 44, DY = 52, N = 5;
+  let s = `<svg xmlns="${ns}" viewBox="0 0 ${X0 * 2 + 5 * DX} ${Y0 + N * DY + 10}" role="group" aria-label="Griffbrett">`;
+  for (let i = 0; i < 6; i++) for (let k = 0; k <= N; k++) {   // invisible tap areas: row 0 = open/muted
+    const y = k === 0 ? 0 : Y0 + (k - 1) * DY;
+    s += `<rect data-s="${i}" data-f="${k}" x="${X0 + i * DX - DX / 2}" y="${y}" width="${DX}" height="${k === 0 ? Y0 - 4 : DY}" fill="transparent"/>`;
+  }
+  for (let k = 0; k <= N; k++) s += `<line x1="${X0}" x2="${X0 + 5 * DX}" y1="${Y0 + k * DY}" y2="${Y0 + k * DY}" stroke="var(--tick)" stroke-width="${k === 0 && base === 1 ? 6 : 2.2}" stroke-linecap="round" pointer-events="none"/>`;
+  for (let i = 0; i < 6; i++) s += `<line x1="${X0 + i * DX}" x2="${X0 + i * DX}" y1="${Y0}" y2="${Y0 + N * DY}" stroke="var(--muted)" stroke-width="${1.4 + (5 - i) * 0.3}" pointer-events="none"/>`;
+  if (base > 1) s += `<text x="${X0 - 14}" y="${Y0 + DY * 0.5 + 6}" text-anchor="end" font-size="17" font-weight="700" fill="var(--muted)" pointer-events="none">${base}</text>`;
+  fr.forEach((f, i) => {
+    const x = X0 + i * DX;
+    if (f === null) s += `<text x="${x}" y="${Y0 - 13}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--muted)" pointer-events="none">×</text>`;
+    else if (f === 0) s += `<circle cx="${x}" cy="${Y0 - 19}" r="8" fill="none" stroke="var(--fg)" stroke-width="2.4" pointer-events="none"/>`;
+    else s += `<circle cx="${x}" cy="${Y0 + (f - base + 0.5) * DY}" r="14" fill="${solution ? 'var(--ok)' : 'var(--fg)'}" pointer-events="none"/>`;
+  });
+  box.innerHTML = s + '</svg>';
+  $('prDLage').hidden = solution ? true : !['hard', 'mine'].includes(prDrawLevel()) && DR.base === 1;
+  $('prDBase').textContent = DR.base + '. Bund';
+}
+$('prDBoard').addEventListener('click', (e) => {
+  if (DR.done) return;
+  const t = e.target.closest('[data-k], [data-s]'); if (!t) return;
+  if (t.dataset.k !== undefined) { const k = +t.dataset.k; DR.keys.has(k) ? DR.keys.delete(k) : DR.keys.add(k); if (PN_READY && DR.keys.has(k)) prHearNotes([48 + k]); }
+  else {
+    const i = +t.dataset.s, k = +t.dataset.f, cur = DR.frets[i];
+    if (k === 0) DR.frets[i] = cur === 0 ? null : 0;
+    else { const f = DR.base - 1 + k; DR.frets[i] = cur === f ? null : f; }
+    if (DR.frets[i] !== null) prHearNotes([CH_TUNING[i] + DR.frets[i]]);
+  }
+  prDrawBoard();
+});
+async function prHearNotes(midis, gap = 0) {
+  if (!audioContext()) return;
+  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  await loadPiano();
+  midis.forEach((m, i) => pnNote(m, i * gap, 0.55, 1.6));
+}
+$('prDLess').addEventListener('click', () => { if (DR.base > 1) { DR.base--; prDrawBoard(); } });
+$('prDMore').addEventListener('click', () => { if (DR.base < 10) { DR.base++; prDrawBoard(); } });
+function prDrawJudge() {
+  const c = DR.cur, iv = (CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3];
+  const want = iv.map((x) => (c.root + x) % 12), name = (x) => chSpell(c.root, c.type, (x - c.root + 12) % 12);
+  let notes;
+  if (PR.inst === 'piano') notes = [...DR.keys].sort((a, b) => a - b).map((k) => 48 + k);
+  else notes = DR.frets.map((f, i) => (f === null ? null : CH_TUNING[i] + f)).filter((m) => m !== null);
+  const pcs = new Set(notes.map((m) => m % 12));
+  if (notes.length < (PR.inst === 'piano' ? 3 : 3)) return { ok: false, msg: 'Es fehlen noch Töne: mindestens drei.' };
+  const extra = [...pcs].filter((p) => !want.includes(p));
+  if (extra.length) return { ok: false, msg: `${extra.map(name).join(', ')} gehört nicht zu ${prLabel(c)}.` };
+  // the fifth may be left out on the guitar; root, third and the special notes must sound
+  const need = want.filter((p, i) => !(PR.inst !== 'piano' && iv[i] === 7 && iv.length > 3));
+  const miss = need.filter((p) => !pcs.has(p));
+  if (miss.length) return { ok: false, msg: `Da fehlt noch ${miss.map(name).join(' und ')}.` };
+  if (PR.inst !== 'piano' && notes[0] % 12 !== c.root) return { ok: true, msg: `Richtig! Tipp: Der tiefste Ton ist ${name(notes[0] % 12)}, schöner klingt der Grundton ${name(c.root)} unten.` };
+  return { ok: true, msg: 'Richtig!' };
+}
+$('prDCheck').addEventListener('click', () => {
+  if (DR.done) { prDrawNext(); return; }
+  const r = prDrawJudge(), st = $('prDStatus');
+  st.textContent = (r.ok ? '✓ ' : '') + r.msg; st.className = 'pr-status' + (r.ok ? '' : ' warn');
+  if (r.ok || ++DR.tries >= 2) {
+    DR.done = true; DR.res[DR.n] = r.ok && DR.tries === 0; if (DR.res[DR.n]) DR.right++;
+    if (!r.ok) {   // second miss: show a good way to play it
+      if (PR.inst === 'piano') { const iv = (CH_TYPES.find((x) => x[0] === DR.cur.type) || CH_TYPES[0])[3]; prDrawBoard(new Set(iv.map((x) => DR.cur.root + x))); }
+      else { const v = (chVoicings(DR.cur.root, DR.cur.type) || [])[0]; if (v) prDrawBoard(v.frets); }
+      st.textContent = r.msg + ' So geht es:';
+    }
+    DR.n++; prDrawDots();
+    $('prDCheck').textContent = DR.n >= 10 ? 'Ergebnis' : 'Weiter';
+    try { navigator.vibrate && navigator.vibrate(r.ok ? 10 : [20, 40, 20]); } catch (e) {}
+    const notes = PR.inst === 'piano' ? [...DR.keys].sort((a, b) => a - b).map((k) => 48 + k) : DR.frets.map((f, i) => (f === null ? null : CH_TUNING[i] + f)).filter((m) => m !== null);
+    if (r.ok) prHearNotes(notes, PR.inst === 'piano' ? 0.012 : 0.03);
+  } else { try { navigator.vibrate && navigator.vibrate([20, 40, 20]); } catch (e) {} st.textContent += ' Noch ein Versuch.'; }
+});
+function prDrawDone() {
+  const key = 'draw:' + PR.inst + ':' + prDrawLevel(), old = +(PR.best[key] || 0);
+  PR.best[key] = Math.max(old, DR.right); prSave();
+  $('prDBoard').hidden = true; $('prDRow').hidden = true; $('prDStatus').textContent = ''; $('prDLage').hidden = true;
+  $('prDResScore').textContent = `${DR.right} von 10`;
+  $('prDResText').textContent = (DR.right >= 8 ? 'Sehr gut.' : DR.right >= 5 ? 'Gut, weiter so.' : 'Übung macht den Meister.') + (DR.right > old && DR.right ? ' Neuer Bestwert.' : old ? ` Bestwert: ${old} von 10.` : '');
+  $('prDResult').hidden = false; prDrawDots();
+}
+$('prDAgain').addEventListener('click', prDrawRound);
 PR_READY = true;
 
 /* ================================================================ */
