@@ -626,6 +626,29 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .fp-opts button:active { transform: scale(.95); }
 .fp-opts button[aria-checked="true"] { background: var(--tempo); color: #fff; } .fp-opts button[aria-checked="true"] small { color: rgba(255,255,255,.8); }
 .fan-petal.sel { box-shadow: 0 0 0 3px var(--fg), 0 8px 20px -10px rgba(0,0,0,.4); }
+
+/* headstock with tuning pegs */
+.refs.head { position: relative; display: block; width: min(300px, 100%); height: 150px; margin: 20px auto 0; flex: none; }
+.refs.head .hs { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hs-body { fill: var(--card); stroke: var(--tick); stroke-width: 1; vector-effect: non-scaling-stroke; filter: drop-shadow(0 1px 3px rgba(0,0,0,.08)); }
+.hs-scroll { fill: var(--card); stroke: var(--tick); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.hs-nut { fill: var(--tick); }
+.hs-post { fill: var(--muted); }
+.hs-shaft { stroke: var(--tick); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; transition: stroke .25s; }
+.hs-str { stroke: var(--muted); stroke-width: 1.4; vector-effect: non-scaling-stroke; opacity: .55; transition: stroke .25s, stroke-width .25s, opacity .25s; }
+.hs-str.cur, .hs-shaft.cur { stroke: var(--fg); opacity: 1; } .hs-str.cur { stroke-width: 2.6; }
+.hs-str.done, .hs-shaft.done { stroke: var(--ok); opacity: .9; }
+.refs.head .peg { position: absolute; width: 50px; height: 44px; margin-top: -22px; border-radius: 16px; display: flex; align-items: baseline; justify-content: center; gap: 1px; padding-top: 9px; }
+.refs.head .peg.L { left: 0; } .refs.head .peg.R { right: 0; }
+.refs.head .peg b { font-size: 18px; font-weight: 750; } .refs.head .peg small { font-size: 10px; font-weight: 600; opacity: .7; }
+.refs.head .peg i { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 11px; font-style: normal; font-weight: 800; line-height: 18px; text-align: center; transform: scale(0); transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+.refs.head .peg.done i { transform: scale(1); }
+.refs.head .peg.playing::after { border-radius: 18px; }
+#viewTuner:has(.refs.head) .refs-label { display: none; }
+@media (max-height: 720px) { #viewTuner:has(.refs.head) .note .l { font-size: min(150px, 13.5vh); } #viewTuner:has(.refs.head) .note .side { height: min(135px, 12.2vh); } #viewTuner:has(.refs.head) .scope { height: 46px; } }
+@media (orientation: landscape) and (min-width: 1000px) { .refs.head { height: 136px !important; } #viewTuner:has(.refs.head) .note .l { font-size: min(200px, 15vh); } #viewTuner:has(.refs.head) .note .side { height: min(180px, 13.5vh); } }
+@media (max-height: 720px) { .refs.head { height: 106px; margin-top: 10px; } .refs.head .peg { height: 38px; margin-top: -19px; padding-top: 6px; width: 46px; } .refs.head .peg b { font-size: 16px; } }
+@media (min-width: 760px) and (min-height: 600px) { .refs.head { width: 380px; height: 170px; } .refs.head .peg { width: 62px; height: 50px; margin-top: -25px; padding-top: 11px; } .refs.head .peg b { font-size: 21px; } }
 </style>
 </head>
 <body>
@@ -1020,6 +1043,8 @@ function buildRefs() {
   const box = $('refs');
   box.textContent = '';
   refButtons = [];
+  if (inst().kind === 'strings') { buildHead(box); return; }
+  box.classList.remove('head');
   const tr = transpose();
   const list = inst().kind === 'strings' ? stringsOf() : SAX_REFS.map((w) => w - tr);
   for (const midi of list) {
@@ -1032,7 +1057,59 @@ function buildRefs() {
     box.appendChild(b);
     refButtons.push({ el: b, midi });
   }
-  $('refsLabel').textContent = inst().kind === 'strings' ? 'Saite antippen zum Anhören' : 'Ton antippen zum Anhören (gegriffen)';
+  $('refsLabel').textContent = 'Ton antippen zum Anhören (gegriffen)';
+}
+// strings: a headstock with its tuning pegs, each peg labelled with the note it tunes to
+function buildHead(box) {
+  box.classList.add('head');
+  const list = stringsOf(), n = list.length, tr = transpose();
+  const nl = Math.ceil(n / 2);
+  const left = list.map((m, i) => i).slice(0, nl);                 // top → bottom
+  let right = list.map((m, i) => i).slice(nl).reverse();
+  if (instKey === 'violin') right = right.reverse();               // violin: A near the scroll, E near the fingerboard
+  const rows = Math.max(left.length, right.length);
+  const y = (r) => 14 + r * (66 / Math.max(1, rows - 1 || 1)) * (rows > 1 ? 1 : 0) + (rows === 1 ? 33 : 0);
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'hs'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+  const violin = instKey === 'violin';
+  const body = violin
+    ? 'M40 6 Q50 -2 60 6 L61 90 Q50 94 39 90 Z'
+    : 'M30 4 Q50 -3 70 4 L66 90 Q50 95 34 90 Z';
+  svg.innerHTML = `<path class="hs-body" d="${body}"/>` + (violin ? '<circle class="hs-scroll" cx="50" cy="5" r="7"/>' : '') + '<rect class="hs-nut" x="38" y="92" width="24" height="5" rx="2"/>';
+  box.appendChild(svg);
+  const place = (idx, side, row) => {
+    const midi = list[idx], written = midi + tr, yy = y(row);
+    const post = side === 'L' ? (violin ? 42 : 37) : (violin ? 58 : 63), nutX = 41 + 18 * (n === 1 ? .5 : idx / (n - 1));
+    const shaft = document.createElementNS(NS, 'line');
+    shaft.setAttribute('class', 'hs-shaft'); shaft.setAttribute('x1', side === 'L' ? 14 : 86); shaft.setAttribute('x2', post); shaft.setAttribute('y1', yy); shaft.setAttribute('y2', yy);
+    const str = document.createElementNS(NS, 'line');
+    str.setAttribute('class', 'hs-str'); str.setAttribute('x1', post); str.setAttribute('y1', yy); str.setAttribute('x2', nutX); str.setAttribute('y2', 100);
+    const dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('class', 'hs-post'); dot.setAttribute('cx', post); dot.setAttribute('cy', yy); dot.setAttribute('r', 2.2);
+    svg.append(shaft, str, dot);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'peg ' + side;
+    b.style.top = yy + '%';
+    b.innerHTML = `<b>${label(written)}</b><small>${octOf(written)}</small><i aria-hidden="true">✓</i>`;
+    b.setAttribute('aria-label', `Wirbel ${SPOKEN[((written % 12) + 12) % 12]} ${octOf(written)}, antippen zum Anhören`);
+    b.addEventListener('click', () => toggleTone(midi, b));
+    box.appendChild(b);
+    refButtons.push({ el: b, midi, line: str, shaft });
+  };
+  left.forEach((idx, r) => place(idx, 'L', r));
+  right.forEach((idx, r) => place(idx, 'R', r + (rows - right.length)));
+  refButtons.sort((a, b2) => a.midi - b2.midi);
+  $('refsLabel').textContent = 'Wirbel antippen zum Anhören';
+}
+function syncHead() {
+  for (const r of refButtons) {
+    if (!r.line) continue;
+    const c = r.el.classList.contains('cur') ? 'cur' : r.el.classList.contains('done') ? 'done' : '';
+    if (r.state === c) continue;
+    r.state = c;
+    r.line.setAttribute('class', 'hs-str ' + c); r.shaft.setAttribute('class', 'hs-shaft ' + c);
+  }
 }
 
 function syncSwitches() {
@@ -1540,6 +1617,7 @@ function render(t) {
     pinShown = true;
   }
   lastKey = key;
+  syncHead();
 
   // needle
   const goal = Math.max(-1, Math.min(1, cents / CENTS_RANGE));
