@@ -1510,14 +1510,87 @@ const DRUM_SRC = {
     for (let i = 0; i < n; i++) { const t = i / sr; m[i] *= Math.exp(-t / dec); }
     return SYN.fade(SYN.norm(m), sr);
   },
-  ride(sr) {   // stick "ping" (a few bright partials) over a short, airy wash
-    const n = Math.floor(sr * 0.9), x = new Float32Array(n);
-    const P = [[2920, 1, 0.11], [3480, 0.8, 0.09], [4130, 0.7, 0.08], [5270, 0.55, 0.06], [5980, 0.4, 0.05], [6810, 0.3, 0.04], [610, 0.12, 0.18], [920, 0.1, 0.14]];
-    for (const [f, a, d] of P) { const w = 2 * Math.PI * f / sr, ph = f % 6.28; for (let i = 0; i < n; i++) x[i] += a * Math.sin(w * i + ph) * Math.exp(-i / sr / d); }
-    let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v)); for (let i = 0; i < n; i++) x[i] /= pk;
-    const wash = SYN.biquad(SYN.biquad(SYN.noise(n), sr, 'hp', 4500), sr, 'lp', 12000);
-    for (let i = 0; i < n; i++) { const t = i / sr; x[i] = x[i] * 0.8 + wash[i] * (0.55 * Math.exp(-t / 0.3) + 0.35 * Math.exp(-t / 0.02)); x[i] *= Math.min(1, t / 0.0006); }
-    return SYN.fade(SYN.norm(x), sr, 60);
+  // Jazz ride: one cymbal body of ~100 ringing modes (rendered once), a short stick "ping" and tick on top.
+  // v picks one of a few stick variants so repeated hits are not identical; soft = lighter, darker stroke.
+  ride(sr, v = 0, soft = false) {
+    const n = Math.floor(sr * 2.6);
+    const body = DRUM_SRC._rideBody(sr, n);
+    let vs = 97 + v * 7919 + (soft ? 31 : 0); const vr = () => (vs = vs * 16807 % 2147483647) / 2147483647;
+    const ping = new Float32Array(n);
+    for (let k = 0; k < 18; k++) {   // stick definition: bright partials that die quickly
+      const f = 2200 * Math.pow(3.4, (k + vr()) / 18), dec = 0.04 + 0.12 * vr();
+      DRUM_SRC._mode(ping, sr, f, 0.6 + 0.6 * vr(), dec, vr() * 6.283);
+    }
+    let pk = 0; for (const v of ping) pk = Math.max(pk, Math.abs(v));
+    const tick = SYN.biquad(SYN.noise(Math.floor(sr * 0.02)), sr, 'bp', soft ? 4500 : 7000, 0.7);
+    const x = new Float32Array(n), P = (soft ? 0.55 : 1.15) / pk;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      x[i] = body[i] * 0.36 * Math.min(1, t / 0.0015) + ping[i] * P + (i < tick.length ? tick[i] * (soft ? 0.25 : 0.7) * Math.exp(-t / 0.002) : 0);
+      x[i] *= Math.min(1, t / 0.0003);
+    }
+    SYN.biquad(x, sr, 'hp', 260);
+    if (soft) SYN.biquad(x, sr, 'lp', 9000);
+    return SYN.fade(SYN.norm(x, 0.9), sr, 300);
+  },
+  _rideBody(sr, n) {
+    if (DRUM_SRC._rb && DRUM_SRC._rb.sr === sr) return DRUM_SRC._rb.x;
+    const x = new Float32Array(n);
+    let seed = 1234567; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;   // the same cymbal every time
+    for (let k = 0; k < 104; k++) {
+      const f = 330 * Math.pow(14000 / 330, (k + rnd() * 0.9) / 104);
+      const o = Math.log2(f / 4300);
+      const a = (Math.exp(-o * o / 3.2) + 0.35 * Math.exp(-Math.pow(Math.log2(f / 700), 2) / 0.5)) * (0.5 + rnd());
+      const dec = 1.5 * Math.pow(1000 / f, 0.45) * (0.7 + 0.6 * rnd());
+      const ph = rnd() * 6.283;
+      DRUM_SRC._mode(x, sr, f, a, dec, ph);
+      DRUM_SRC._mode(x, sr, f * (1.0004 + rnd() * 0.0009), a * 0.55, dec * 0.9, ph + 1);   // a slightly detuned twin: the shimmer
+    }
+    let m = 0; for (const v of x) m = Math.max(m, Math.abs(v)); for (let i = 0; i < n; i++) x[i] /= m;
+    DRUM_SRC._rb = { sr, x };
+    return x;
+  },
+  // one decaying sine, added into x (cheap recursive oscillator)
+  _mode(x, sr, f, a, dec, ph) {
+    if (f >= sr / 2.2) return;
+    const w = 2 * Math.PI * f / sr, r = Math.exp(-1 / (dec * sr)), a1 = 2 * r * Math.cos(w), a2 = r * r;
+    let y1 = a * Math.sin(ph), y2 = a * Math.sin(ph - w) / r;
+    const end = Math.min(x.length, Math.ceil(dec * sr * 9));
+    for (let i = 0; i < end; i++) { x[i] += y1; const y = a1 * y1 - a2 * y2; y2 = y1; y1 = y; }
+  },
+  // hi-hat closed with the foot on 2 and 4: a short "chk" of two cymbals meeting
+  pedal(sr, v = 0) {
+    const n = Math.floor(sr * 0.2), m = SYN.metal(n, sr, HAT_F.map((f) => f * (0.8 + v * 0.012))), nz = SYN.noise(n);
+    for (let i = 0; i < n; i++) m[i] = m[i] * 0.55 + nz[i] * 0.45;
+    SYN.biquad(m, sr, 'bp', 4300, 0.6); SYN.biquad(m, sr, 'hp', 650);
+    const chk = SYN.biquad(SYN.noise(n), sr, 'bp', 1150, 1.6);
+    const x = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      x[i] = m[i] * Math.min(1, t / 0.0025) * (0.8 * Math.exp(-t / 0.017) + 0.2 * Math.exp(-t / 0.07)) + chk[i] * 0.9 * Math.min(1, t / 0.0015) * Math.exp(-t / 0.011);
+    }
+    return SYN.fade(SYN.norm(x), sr, 20);
+  },
+  // feathered bass drum: a soft, round thump on every beat, felt more than heard
+  jkick(sr) {
+    const n = Math.floor(sr * 0.32), x = new Float32Array(n); let ph = 0;
+    const thump = SYN.biquad(SYN.noise(Math.floor(sr * 0.012)), sr, 'lp', 900);
+    for (let i = 0; i < n; i++) {
+      const t = i / sr; ph += 2 * Math.PI * (68 + 30 * Math.exp(-t / 0.02)) / sr;
+      x[i] = Math.sin(ph) * Math.exp(-t / 0.12) * Math.min(1, t / 0.004) + (i < thump.length ? thump[i] * 0.25 * (1 - i / thump.length) : 0);
+    }
+    return SYN.fade(SYN.norm(x), sr, 30);
+  },
+  // jazz snare, played lightly (comping / ghost notes): higher tuned, crisp wires
+  jsnare(sr, v = 0) {
+    const n = Math.floor(sr * 0.25), x = new Float32Array(n);
+    const wires = SYN.biquad(SYN.biquad(SYN.noise(n), sr, 'bp', 4800 + v * 300, 0.55), sr, 'hp', 1600);
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      const tone = 0.5 * Math.sin(2 * Math.PI * (232 + 20 * Math.exp(-t / 0.008)) * t) * Math.exp(-t / 0.045) + 0.22 * Math.sin(2 * Math.PI * 395 * t) * Math.exp(-t / 0.03);
+      x[i] = (tone + wires[i] * 0.85 * Math.exp(-t / 0.055)) * Math.min(1, t / 0.0006);
+    }
+    return SYN.fade(SYN.norm(x), sr);
   },
   swish(sr) {   // brush sweep: slow swell of filtered noise
     const n = Math.floor(sr * 0.5), x = SYN.biquad(SYN.biquad(SYN.noise(n), sr, 'bp', 3200, 0.6), sr, 'lp', 6500);
@@ -1547,11 +1620,35 @@ const DRUM_SRC = {
     return SYN.fade(SYN.norm(x), sr);
   },
 };
-const DRUM_MIX = { kick: 1, snare: 0.8, rim: 0.55, hat: 0.32, pedal: 0.3, open: 0.3, ride: 0.34, shaker: 0.22, brush: 0.4, swish: 0.22, skank: 0.45, bell: 0.35 };
+const DRUM_MIX = { kick: 1, snare: 0.8, rim: 0.55, hat: 0.32, pedal: 0.36, open: 0.3, ride: 0.4, jkick: 0.5, jsnare: 0.36, shaker: 0.22, brush: 0.4, swish: 0.22, skank: 0.45, bell: 0.35 };
+// a few instruments come in variants (and a soft stroke) so repeated hits do not sound copied
+const DRUM_VARS = { ride: 3, pedal: 2, jsnare: 2 }, DRUM_SOFT = { ride: true };
+const DRUM_PAN = { ride: 0.28, pedal: -0.3, jsnare: -0.08 };      // drummer's view: ride right, hi-hat left
+const DRUM_ROOM = { ride: 0.2, jsnare: 0.24, jkick: 0.08, pedal: 0.1 };   // swing kit: a little room around it
 const drumBufs = {};
-function drumBuf(k) {
-  if (!drumBufs[k] || drumBufs[k].sampleRate !== ctx.sampleRate) drumBufs[k] = SYN.buffer(DRUM_SRC[k](ctx.sampleRate));
-  return drumBufs[k];
+function drumBuf(k, v = 0, soft = false) {
+  const key = k + '|' + v + (soft ? 's' : '');
+  if (!drumBufs[key] || drumBufs[key].sampleRate !== ctx.sampleRate) drumBufs[key] = SYN.buffer(DRUM_SRC[k](ctx.sampleRate, v, soft));
+  return drumBufs[key];
+}
+function drumPrepare(k) {
+  for (let v = 0; v < (DRUM_VARS[k] || 1); v++) { drumBuf(k, v); if (DRUM_SOFT[k]) drumBuf(k, v, true); }
+}
+let roomIn = null;
+function roomSend() {   // small room: a short, dark stereo tail
+  if (!roomIn || roomIn.context !== ctx) {
+    const sr = ctx.sampleRate, n = Math.floor(sr * 1.2), ir = ctx.createBuffer(2, n, sr);
+    for (let c = 0; c < 2; c++) {
+      const d = SYN.biquad(SYN.noise(n), sr, 'lp', 5200);
+      for (let i = 0; i < n; i++) { const t = i / sr; d[i] *= t < 0.008 ? 0 : Math.exp(-(t - 0.008) / 0.24); }
+      ir.getChannelData(c).set(d);
+    }
+    const conv = ctx.createConvolver(); conv.buffer = ir;
+    const g = ctx.createGain(); g.gain.value = 0.5;
+    conv.connect(g); g.connect(drumBus());
+    roomIn = conv;
+  }
+  return roomIn;
 }
 let dBus = null;
 function drumBus() {   // gentle glue compression instead of the hard click limiter
@@ -1569,10 +1666,12 @@ function drumBus() {   // gentle glue compression instead of the hard click limi
   if (mBus && mBus.context === ctx) { /* keep */ } else bus();
   return dBus;
 }
-function drumHit(k, time, vel = 1, pan = 0) {
-  const src = ctx.createBufferSource(); src.buffer = drumBuf(k);
+function drumHit(k, time, vel = 1, pan = DRUM_PAN[k] || 0, soft = false) {
+  const n = DRUM_VARS[k] || 1;
+  const src = ctx.createBufferSource(); src.buffer = drumBuf(k, n > 1 ? Math.floor(Math.random() * n) : 0, soft && !!DRUM_SOFT[k]);
   const g = ctx.createGain(); g.gain.value = DRUM_MIX[k] * vel;
   src.connect(g);
+  if (DRUM_ROOM[k]) { const r = ctx.createGain(); r.gain.value = DRUM_ROOM[k]; g.connect(r); r.connect(roomSend()); }
   if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(drumBus()); } else g.connect(drumBus());
   play(src, time, src.buffer.duration);
 }
@@ -2035,7 +2134,7 @@ function showView(v) {
   for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.view === v ? 'true' : 'false');
   try { localStorage.setItem('app.view', v); } catch (e) {}
   if (v === 'tuner') { metroStop(); chStopSound(); if (!micAsked) start(); }
-  else if (v === 'metro') { stopTone(); chStopSound(); resetTrack(); placeDial(); }
+  else if (v === 'metro') { stopTone(); chStopSound(); resetTrack(); placeDial(); warmGroove(); }
   else { stopTone(); slideInd($('chRoots')); slideInd($('chTypes')); }   // chords: the metronome may keep running for practice
 }
 // the bottom bar can be rearranged in the settings ("Untere Leiste")
@@ -2361,8 +2460,13 @@ const GROOVES = {
              kick:  'x.......x.x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.' } },
   shuffle: { name: 'Shuffle', sig: '4/4', grid: 3, tracks: {
              kick:  'x.....x.....', snare: '...x.....x..', hat: 'x.xx.xx.xx.x' } },
-  swing:   { name: 'Swing', sig: '4/4', grid: 3, tracks: {
-             ride:  'x..X.ox..X.o', pedal: '...x.....x..' } },
+  // swing: ride "ding, ding-a ding, ding-a" with 2 and 4 stronger, hi-hat foot on 2 and 4, feathered bass drum,
+  // light snare comping that changes from bar to bar; the skip note moves with the tempo (see swingFrac)
+  swing:   { name: 'Swing', sig: '4/4', grid: 3, swing: true, human: true, bars: 2, tracks: {
+             ride:   'm..X.sm..X.s' + 'm..X.sm..X.s',
+             pedal:  '...x.....x..' + '...x.....x..',
+             jkick:  'f..f..f..f..' + 'f..f..f..f..',
+             jsnare: '...........g' + '.....g...g..' } },
   bossa:   { name: 'Bossa Nova', sig: '4/4', grid: 4, tracks: {
              kick:  'x..xx..xx..xx..x', rim: 'x..x..x...x..x..', hat: 'x.x.x.x.x.x.x.x.' } },
   latin:   { name: 'Latin', sig: '4/4', grid: 4, tracks: {
@@ -2404,7 +2508,10 @@ function secondary(b) {
 }
 const TEMPO_NAMES = [[60, 'Largo'], [66, 'Larghetto'], [76, 'Adagio'], [108, 'Andante'], [120, 'Moderato'], [168, 'Allegro'], [200, 'Presto'], [1e9, 'Prestissimo']];
 
-let mOn = false, nextT = 0, mStep = 0, clickN = 0, mTimer = null;
+let mOn = false, nextT = 0, mStep = 0, mBar = 0, clickN = 0, mTimer = null;
+// swing ratio (long:short) by tempo: jazz drummers play about 2.3:1 at medium-slow tempi and flatten toward
+// straight eighths when fast (Friberg & Sundström 2002; Honing & de Haas 2008)
+const swingFrac = () => { const r = Math.max(1.3, Math.min(2.4, 2.3 - (M.bpm - 120) * 0.0065)); return r / (1 + r); };
 const mQueue = [];     // clicks waiting to be shown
 const pending = [];    // scheduled oscillators that may still need cancelling
 let dots = [], litDot = null;
@@ -2475,20 +2582,27 @@ function clickVoice(time, kind, pan, lvl) {
   src.connect(g); out(g, pan); play(src, time, src.buffer.duration);
 }
 const DRUMS = {};
-// x: full on the beat, a bit softer between; X accent; o soft; g ghost
-const VEL = { X: 1, o: 0.42, g: 0.2 };
-for (const k of Object.keys(DRUM_SRC)) if (k[0] !== '_') DRUMS[k] = (t, acc, c) => drumHit(k, t, VEL[c] || (acc ? 1 : 0.72));
+// x: full on the beat, a bit softer between; X accent; o soft; g ghost; m medium; s skip note (soft stroke); f feathered
+const VEL = { X: 1, o: 0.42, g: 0.2, m: 0.8, s: 0.56, f: 0.32 };
+for (const k of Object.keys(DRUM_SRC)) if (k[0] !== '_') DRUMS[k] = (t, acc, c, h = 1) => drumHit(k, t, (VEL[c] || (acc ? 1 : 0.72)) * h, undefined, c === 's' || c === 'o' || c === 'g');
 function schedule() {
   if (!mOn) return;
   const total = sigInfo()[1] * perBeat();
   const dt = 60 / M.bpm / perBeat();
   while (nextT < ctx.currentTime + 0.12) {
-    if (mStep >= total) mStep = 0;
+    if (mStep >= total) { mStep = 0; mBar++; }
     const beat = Math.floor(mStep / perBeat()), off = mStep % perBeat();
     const kind = off ? 'sub' : (beat === 0 && M.accent) ? 'accent' : secondary(beat) ? 'mid' : 'beat';
     const G = groove();
     if (G.tracks) {
-      for (const k in G.tracks) { const c = G.tracks[k][mStep]; if (c && c !== '.') DRUMS[k](nextT, off === 0, c); }
+      const at = (G.bars ? (mBar % G.bars) * total : 0) + mStep;
+      // swing: the skip note (last triplet of a beat) sits later at slow tempi and nearer the middle when fast
+      const tt = G.swing && off === 2 ? nextT + (swingFrac() - 2 / 3) * 60 / M.bpm : nextT;
+      for (const k in G.tracks) {
+        const c = G.tracks[k][at]; if (!c || c === '.') continue;
+        if (G.human) DRUMS[k](tt + (Math.random() - 0.5) * 0.005, off === 0, c, 0.93 + Math.random() * 0.14);   // a player, not a machine
+        else DRUMS[k](tt, off === 0, c);
+      }
       if (!off) mQueue.push({ t: nextT, step: beat, kind, rl: beat % 2 ? 'L' : 'R', dt: dt * G.grid });
     } else {
       const rl = clickN % 2 ? 'L' : 'R';
@@ -2512,8 +2626,8 @@ async function metroStart() {
   if (!audioContext()) return;
   try { if (navigator.audioSession && !(stream && stream.active)) navigator.audioSession.type = 'playback'; } catch (e) {}
   if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))]); } catch (e) {} }
-  { const G = groove(); if (G.tracks) for (const k in G.tracks) drumBuf(k); }   // render samples before timing starts
-  mOn = true; mStep = 0; clickN = 0; mQueue.length = 0;
+  { const G = groove(); if (G.tracks) { for (const k in G.tracks) drumPrepare(k); if (G.human) roomSend(); } }   // render samples before timing starts
+  mOn = true; mStep = 0; mBar = 0; clickN = 0; mQueue.length = 0;
   nextT = ctx.currentTime + 0.05;
   schedule();
   clearInterval(mTimer); mTimer = setInterval(schedule, 25);
@@ -2528,7 +2642,7 @@ function metroStop() {
 function restartBar() {     // "Auf 1": the next click is beat one, right now
   if (!mOn) { metroStart(); return; }
   cancelScheduled();
-  mStep = 0; clickN = 0; nextT = ctx.currentTime + 0.02;
+  mStep = 0; mBar = 0; clickN = 0; nextT = ctx.currentTime + 0.02;
   schedule();
 }
 function renderPlay() {
@@ -2639,8 +2753,13 @@ function syncOpts() {
   if ($('railSig')) $('railSig').textContent = M.sig;
   renderVol();
 }
+// render a groove's drum samples ahead of time, so Start answers at once (the swing kit takes a moment)
+function warmGroove() {
+  const G = groove(); if (!G.tracks) return;
+  setTimeout(() => { try { if (!audioContext()) return; for (const k in G.tracks) drumPrepare(k); if (G.human) roomSend(); } catch (e) {} }, 250);
+}
 function changed(rebuild) {
-  saveM(); syncOpts();
+  saveM(); syncOpts(); warmGroove();
   if (rebuild) { buildBeats(); if (mOn) restartBar(); }
 }
 (function buildSigs() {
