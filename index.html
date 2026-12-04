@@ -5968,6 +5968,18 @@ function renderNext() {
    the diagram shows the shape, the wheel's small line names the shapes, a sheet compares the frets. */
 const CH_EASY = new Set(['0|maj', '2|maj', '4|maj', '7|maj', '9|maj', '9|min', '4|min', '2|min', '4|7', '9|7', '2|7', '7|7', '0|7', '11|7', '0|maj7', '5|maj7', '9|m7', '4|m7', '2|m7', '2|sus4', '9|sus4', '4|sus4', '2|sus2', '9|sus2', '0|add9', '7|6', '2|6', '9|6']);
 const chCapo = () => { const c = curSong().capo; return Number.isInteger(c) && c > 0 && c <= 9 ? c : 0; };
+// one capo per song everywhere: a song that came from the Liederbuch ('sb:<id>') shares it with the text there
+function chCapoSet(n) {
+  const sg = curSong(); sg.capo = n; savePicks();
+  if (sg.id.startsWith('sb:')) { try { const id = sg.id.slice(3); if (sbView(id)) { sbPrefs(id).capo = n; sbSave('prefs'); } } catch (e) {} }
+  CH.v = 0; chRender(true);
+}
+// the Liederbuch changed a song's capo: the Griffe list of that song follows
+function chCapoFromSongbook(id, n) {
+  const sg = SONGS.songs.find((x) => x.id === 'sb:' + id); if (!sg || sg.capo === n) return;
+  sg.capo = n; try { localStorage.setItem('chords.songs', JSON.stringify(SONGS)); } catch (e) {}
+  if (sg === curSong()) { CH.v = 0; chRender(false); }
+}
 // the key the capo is for: the song's once it is sure, otherwise the chosen chord as tonic
 function chCapoKey() {
   if (chSure) return chGuessKey(chPicks, { root: CH.root, type: CH.type });
@@ -5997,7 +6009,7 @@ function chCapoSheet() {
     const names = list.map((c) => { const nm = chShapeName(c, n); return CH_EASY.has(((c.root - n + 12) % 12) + '|' + c.type) ? `<i>${nm}</i>` : nm; });
     b.innerHTML = `<span class="cp-f">${n ? n + '<small>Bund</small>' : '0<small>ohne</small>'}</span><span class="cp-k"><b>${n ? 'wie ' + chKeyName(sk) : 'Ohne Kapo · ' + chKeyName(sk)}</b><span>${names.join(' · ')}</span></span>${n === best ? '<span class="cp-t">am leichtesten</span>' : ''}`;
     b.setAttribute('aria-label', `${n ? 'Kapo im ' + n + '. Bund' : 'Ohne Kapo'}: Griffe ${list.map((c) => chShapeName(c, n)).join(', ')}${n === best ? ', am leichtesten' : ''}`);
-    b.addEventListener('click', () => { curSong().capo = n; savePicks(); $('chCapoSheet').hidden = true; CH.v = 0; chRender(true); });
+    b.addEventListener('click', () => { $('chCapoSheet').hidden = true; chCapoSet(n); });
     box.appendChild(b);
   }
   $('chCapoSheet').hidden = false;
@@ -6006,7 +6018,7 @@ function chCapoSheet() {
 $('chCapoBtn').addEventListener('click', chCapoSheet);
 $('chCapoNote').addEventListener('click', chCapoSheet);
 $('chCapoClose').addEventListener('click', () => { $('chCapoSheet').hidden = true; });
-const chCapoOff = () => { if (!chCapo()) return; curSong().capo = 0; savePicks(); CH.v = 0; chRender(true); toast('Kapo abgenommen'); };
+const chCapoOff = () => { if (!chCapo()) return; chCapoSet(0); toast('Kapo abgenommen'); };
 $('chCapoOff').addEventListener('click', chCapoOff);
 $('chCapoOff2').addEventListener('click', chCapoOff);
 $('chCapoSheet').addEventListener('click', (e) => { if (e.target === $('chCapoSheet')) $('chCapoSheet').hidden = true; });
@@ -7309,10 +7321,11 @@ function stChordsOf(src) {
   if (src === 'picks') list = chPicks.map((c) => ({ root: c.root, type: c.type, v: c.v || 0 }));
   else if (ST_PRESETS[src]) list = ST_PRESETS[src].chords.map(([root, type]) => ({ root, type, v: 0 }));
   else list = [{ root: CH.root, type: CH.type, v: CH.v }];
-  const out = [];
+  const out = [], cap = ST_PRESETS[src] ? 0 : chCapo();   // with the song's capo: grip the shapes
   for (const c of list) {
-    const vs = chVoicings(c.root, c.type); if (!vs.length) continue;
-    out.push({ root: c.root, type: c.type, name: chNameOf(c), voicing: vs[Math.min(c.v, vs.length - 1)] });
+    const vs = chVoicings((c.root - cap + 12) % 12, c.type); if (!vs.length) continue;
+    const v = vs[Math.min(c.v, vs.length - 1)];
+    out.push({ root: c.root, type: c.type, name: cap ? chShapeName(c, cap) : chNameOf(c), cap, voicing: cap ? { ...v, cap } : v });
   }
   if (!out.length) { const vs = chVoicings(0, 'maj'); out.push({ root: 0, type: 'maj', name: 'C', voicing: vs[0] }); }
   return out;
@@ -7347,7 +7360,7 @@ function strumBus() {
   tBus.gain.value = 0.55 + 0.45 * M.vol;   // follows the metronome volume, never fully silent
   return tBus;
 }
-const stMidi = (voicing) => voicing.frets.map((f, i) => (f === null ? null : CH_TUNING[i] + f));
+const stMidi = (voicing) => voicing.frets.map((f, i) => (f === null ? null : CH_TUNING[i] + f + (voicing.cap || 0)));
 // one string: cuts the string's previous note (a new hit stops the old one, as on a real guitar)
 function stString(i, midi, t, vel, bright, len) {
   const prev = T.voices[i];
@@ -7665,7 +7678,7 @@ function stShowChord(ci, force) {
   nb.textContent = cur.name;
   if (!force) { nb.classList.remove('pop'); void nb.offsetWidth; nb.classList.add('pop'); }
   miniChord($('stMini'), cur.voicing);
-  $('stCNext').textContent = list.length > 1 ? `danach ${list[(ci + 1) % list.length].name} · ${ST.every === 1 ? 'jeder Takt' : 'alle 2 Takte'}` : (ST.src === 'picks' && !chPicks.length ? 'Merkliste leer: aktueller Griff' : 'ein Griff');
+  $('stCNext').textContent = (cur.cap ? `Kapo ${cur.cap} · ` : '') + (list.length > 1 ? `danach ${list[(ci + 1) % list.length].name} · ${ST.every === 1 ? 'jeder Takt' : 'alle 2 Takte'}` : (ST.src === 'picks' && !chPicks.length ? 'Merkliste leer: aktueller Griff' : 'ein Griff'));
   stShownChord = ci;
 }
 function strumVisual() {
@@ -9637,13 +9650,13 @@ function sbCapoSheet() {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', k === V.capo ? 'true' : 'false');
     b.textContent = k ? String(k) : 'ohne';
-    b.addEventListener('click', () => { sbPrefs(SB.st.cur).capo = k; sbSave('prefs'); sbRenderSong(); sbCapoSheet(); });
+    b.addEventListener('click', () => { sbPrefs(SB.st.cur).capo = k; sbSave('prefs'); chCapoFromSongbook(SB.st.cur, k); sbRenderSong(); sbCapoSheet(); });
     box.appendChild(b);
   }
   const sh = V.key ? sbNames((V.key.root + V.sound - best + 120) % 12, V.key.min)[(V.key.root + V.sound - best + 120) % 12] + (V.key.min ? 'm' : '') : '';
   $('sbCapoTip').textContent = best === V.capo ? 'Die Griffe sind so schon am einfachsten.' : `Am einfachsten: ${best ? 'Kapo ' + best : 'ohne Kapo'}${sh ? ` (Griffe wie ${sh})` : ''}.`;
   $('sbCapoBest').hidden = best === V.capo;
-  $('sbCapoBest').onclick = () => { sbPrefs(SB.st.cur).capo = best; sbSave('prefs'); sbRenderSong(); sbCapoSheet(); };
+  $('sbCapoBest').onclick = () => { sbPrefs(SB.st.cur).capo = best; sbSave('prefs'); chCapoFromSongbook(SB.st.cur, best); sbRenderSong(); sbCapoSheet(); };
   $('sbCapoSheet').hidden = false;
 }
 
@@ -9811,17 +9824,18 @@ function sbToGriffe() {
   const items = [], seen = new Set();
   for (const n of V.P.chordNames) {
     const c = sbChord(n, V.P.german); if (!c) continue;
-    const r = (c.root + V.shape + 120) % 12, k = r + '|' + c.type;
+    const r = (c.root + V.sound + 120) % 12, k = r + '|' + c.type;   // sounding chords, the capo goes along
     if (!seen.has(k)) { seen.add(k); items.push({ root: r, type: c.type, v: 0 }); }
   }
   if (!items.length) { toast('Dieses Lied hat keine Akkorde'); return; }
+  const capo = V.capo > 0 && V.capo <= 9 ? V.capo : 0;
   const gid = 'sb:' + SB.st.cur, name = (V.P.meta.title || 'Lied').slice(0, 40);
   let sg = SONGS.songs.find((x) => x.id === gid);
-  if (sg) { sg.items = items; sg.name = name; } else { sg = { id: gid, name, items }; SONGS.songs.push(sg); }
+  if (sg) { sg.items = items; sg.name = name; sg.capo = capo; } else { sg = { id: gid, name, items, capo }; SONGS.songs.push(sg); }
   sbPopClose();
   showView('chords');
   chUseSong(gid);
-  toast(`Akkorde von „${name}“ in Griffe, Klavier und Anschlag`);
+  toast(`Akkorde von „${name}“ in Griffe, Klavier und Anschlag${capo ? `, mit Kapo ${capo}` : ''}`);
 }
 
 /* ---------- wiring ---------- */
