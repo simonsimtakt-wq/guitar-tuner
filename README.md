@@ -37,12 +37,13 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Lieder: für jedes Lied eine eigene Griff-Liste (anlegen, umbenennen, löschen mit Rückgängig), Auswahl über den Knopf links in der Merkleiste
 - „Passt als Nächstes“: Vorschläge für den nächsten Akkord nach Stufentheorie. Die Tonart wird aus den Griffen des Lieds geschätzt (Dur und Moll), die Vorschläge stehen nach Häufigkeit sortiert mit ihrer Stufe (z. B. V, IV, vi, ii) da
 - Quintenzirkel-Rad: außen Dur, innen die parallelen Moll-Akkorde. Das Rad folgt dem gewählten Griff, er steht oben am Zeiger. Antippen wählt einen Griff, Drehen (mit Schwung) wählt den Griff, der oben einrastet. Farben zeigen die Funktion zum gewählten Griff: Tonika grün, Subdominante blau (links), Dominante orange (rechts), innen jeweils die Parallelen; der wahrscheinlichste nächste Akkord im Lied ist umrandet. „Tasten“ schaltet auf die einfachen Grundton-Knöpfe mit Vorschlagsliste um
-- Automatisch merken (Schalter im Lieder-Fenster, an): jeder gespielte oder gewählte Griff kommt ins aktuelle Lied
+- Automatisch merken (Schalter im Lieder-Fenster, an): jeder gespielte oder gewählte Griff kommt ins aktuelle Lied; der Knopf „Merken“ erscheint nur, wenn das aus ist
 
 ### Schlagmuster (Bereich „Anschlag“)
 - 24 bewährte Muster in fünf Stufen: Einstieg (Viertel, Bass und Akkord, Achtel, Walzer), Grundlagen (Westernschlag, Lagerfeuerschlag, Pop-Rock, Ballade, 3/4, 6/8), Akzente und Dämpfer (Dämpfer auf 2 und 4, Offbeat, Reggae, Palm-Mute-Rock, Shuffle, 6/8 Ballade), Sechzehntel (Galopp, umgekehrter Galopp, Sechzehntel-Pop, Funk), Zupfmuster (Arpeggio, Wechselbass/Travis, Walzer-Arpeggio, 6/8 Arpeggio)
 - Darstellung nach der Pendel-Methode: Ab auf den Zahlen, Auf bei „und“; Luftschläge sind blass sichtbar, gedämpfte Schläge mit ×, Bass mit B, Akzente mit >; darunter die Zählweise (1 + 2 + … bzw. 1 e + e)
 - Mitlaufende Markierung, hörbares Beispiel (Gitarre) und Klick einzeln abschaltbar, Einzählen, „Steigern“ (alle 4 Takte +4 BPM)
+- Mitspielen mit dem Bewegungssensor: Handy in die Schlaghand nehmen und die Schlagbewegung mitmachen. Die App erkennt Ab- und Aufschläge, vergleicht Richtung und Zeitpunkt mit dem Muster, markiert jeden Schlag (grün genau, orange ungenau, rot verfehlt) und zeigt Wertung und Bestwert je Muster. Luftschläge kosten nichts, eine feste Verzögerung von Sensor und Ton wird automatisch ausgeglichen. Ohne Sensor schaltet sich die Funktion mit Hinweis ab
 - Akkordwechsel zum Üben: aktueller Griff, die Merkliste aus „Griffe“ oder fertige Folgen (Pop in G, Pop in C, Folk in A, Moll), Wechsel jeden Takt oder alle 2 Takte, mit kleinem Griffbild
 - Eigenes Muster: 4/4, 3/4 oder 6/8, Achtel oder Sechzehntel, jeder Schlag per Antippen änderbar
 - Tempo und Klick-Klang kommen vom Metronom; Kurzanleitung „So übst du“ in der Musterliste
