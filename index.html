@@ -1389,6 +1389,7 @@ async function start() {
 
     if (ctx.state === 'running') {
       running = true;
+      prewarmBow();
       hideGate();
       lockScreen();
     } else {
@@ -1640,9 +1641,27 @@ function stringBuf(f, dur, bright = 0.5) {
   return (stringBufs[k] = SYN.buffer(SYN.fade(SYN.norm(x, 0.9), sr, 60)));
 }
 
+// real violin: CC0 recordings (VSCO 2 Community Edition, solo violin arco vibrato), one per open string,
+// cut, levelled and retuned so each sits on its note at A = 440 Hz; other reference pitches only change the speed
+const VIOLIN_SAMPLES = { 55: 'G3', 62: 'D4', 69: 'A4', 76: 'E5' };
+const violinBufs = {}, violinLoading = {};
+function loadViolin(midi) {
+  const name = VIOLIN_SAMPLES[midi];
+  if (!name || !ctx) return Promise.resolve(null);
+  if (violinBufs[midi]) return Promise.resolve(violinBufs[midi]);
+  if (!violinLoading[midi]) {
+    violinLoading[midi] = fetch(`sounds/violin-${name}.mp3`)
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((ab) => new Promise((ok, no) => ctx.decodeAudioData(ab, ok, no)))
+      .then((b) => (violinBufs[midi] = b))
+      .catch(() => { delete violinLoading[midi]; return null; });
+  }
+  return violinLoading[midi];
+}
 // render the violin's strings ahead of time, one per idle moment, so a tap sounds at once
 function prewarmBow() {
   if (!ctx || inst().voice !== 'bow') return;
+  for (const m of stringsOf()) loadViolin(m);
   const list = stringsOf().slice();
   const next = () => { const m = list.shift(); if (m === undefined || inst().voice !== 'bow') return; bowBuf(A4 * Math.pow(2, (m - 69) / 12), TONE_SECONDS.bow); setTimeout(next, 120); };
   setTimeout(next, 300);
@@ -1750,7 +1769,11 @@ function toggleTone(midi, btn) {
   const sampled = voice === 'pluck' || voice === 'bow';
   const osc = sampled ? ctx.createBufferSource() : ctx.createOscillator();
   if (voice === 'pluck') osc.buffer = stringBuf(f, dur, instKey === 'bass' ? 0.25 : 0.55);
-  else if (voice === 'bow') osc.buffer = bowBuf(f, dur);
+  else if (voice === 'bow') {
+    const rec = violinBufs[midi];
+    if (rec) { osc.buffer = rec; osc.playbackRate.value = A4 / 440; }
+    else osc.buffer = bowBuf(f, dur);          // recording not loaded yet: the synthesized violin stands in
+  }
   else {
     osc.setPeriodicWave(wave(voice)); osc.frequency.value = f;
     // gentle delayed vibrato, like a player would add
