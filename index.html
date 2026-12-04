@@ -1181,10 +1181,12 @@ button.st-cell:active { transform: scale(.94); }
 .pr-drow .pr-start { flex: 1; }
 .pr-memo .pr-fig { visibility: hidden; }
 /* the tuner offers a song when it hears a chord */
-.pr-thint { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 18px; background: var(--card); box-shadow: 0 6px 24px rgba(0,0,0,.16); transform: translateY(12px); opacity: 0; transition: transform .25s, opacity .25s; }
+.pr-thint { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 12px 10px 10px 16px; border-radius: 18px; background: var(--card); box-shadow: 0 6px 24px rgba(0,0,0,.16); transform: translateY(12px); opacity: 0; transition: transform .25s, opacity .25s; }
 .pr-thint.on { transform: none; opacity: 1; }
 .pr-thint[hidden] { display: none; }
-.pr-thint > span { flex: 1; min-width: 0; font-size: 15px; } .pr-thint b { font-size: 18px; }
+.pr-thead { display: flex; align-items: center; gap: 8px; } .pr-thead > span { flex: 1; min-width: 0; font-size: 15px; } .pr-thead b { font-size: 18px; }
+.pr-tsongs { display: flex; flex-direction: column; gap: 6px; padding-right: 6px; }
+.pr-tsongs .pr-song { background: var(--soft); box-shadow: none; padding: 11px 14px; }
 .pr-thint .pillbtn { flex: none; height: 44px; padding: 0 16px; font-size: 15px; background: var(--fg); color: var(--bg); }
 .pr-thint .icon-btn { width: 36px; height: 36px; background: none; color: var(--muted); }
 /* six places in the bottom bar: the settings button keeps only its gear on phones */
@@ -1482,10 +1484,9 @@ button.sb-ch:active { background: var(--soft); }
     <div class="ref-pop" id="refPop" role="dialog" aria-label="Kammerton"><div class="ref-head"><b>Kammerton A4</b><small>Üblich: 440 Hz · Orchester oft 442–443 Hz</small></div><div class="refctl" data-refctl></div></div>
   </div>
 
-  <div class="pr-thint" id="prTHint" hidden role="status">
-    <span>Erkannt: <b>G-Dur</b></span>
-    <button class="pillbtn" id="prTHintGo" type="button">Lied spielen</button>
-    <button class="icon-btn" id="prTHintX" type="button" aria-label="Hinweis schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+  <div class="pr-thint" id="prTHint" hidden role="dialog" aria-label="Liedvorschlag">
+    <div class="pr-thead"><span><b id="prTName">G-Dur</b> erkannt. Lust auf ein Lied?</span><button class="icon-btn" id="prTHintX" type="button" aria-label="Vorschlag schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="pr-tsongs" id="prTSongs"></div>
   </div>
 </main>
 
@@ -1672,26 +1673,11 @@ button.sb-ch:active { background: var(--soft); }
       <button type="button" role="radio" data-inst="piano" aria-checked="false">Klavier</button>
     </div>
     <div class="pr-list" id="prList">
-      <button class="pr-item" type="button" data-go="hear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-mic"/></svg></span><span><b>Akkord anschlagen</b><small>Spiel einfach los: Die App erkennt den Akkord und schlägt Lieder dazu vor.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="quiz"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><span><b>Akkord-Quiz</b><small>Griffbild oder Tasten sehen und den Akkord benennen. Ohne Instrument.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="ear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-sound"/></svg></span><span><b>Gehörtraining</b><small>Akkorde hören und erkennen: Dur oder Moll, Akkordart, Stufe in der Tonart.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="draw"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>Akkord zeichnen</b><small>Den Griff selbst aufs Griffbrett setzen oder die Tasten markieren. Die App prüft.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="play"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span><b>Mitspielen</b><small>Akkordfolgen mit Schlagzeug. Die App hört zu und zeigt, ob du richtig greifst.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="memo"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-eye"/></svg></span><span><b>Auswendig spielen</b><small>Wie Mitspielen, aber nur mit Akkordnamen. Die App hört, ob der Griff sitzt.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
-    </div>
-  </div>
-
-  <div class="pr-panel" id="prHear" hidden>
-    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Akkord anschlagen</b><span></span></div>
-    <div class="pr-ring" id="prRing" aria-live="polite">
-      <span class="pr-big" id="prHeardName">…</span>
-      <span class="pr-kind" id="prHeardKind"></span>
-    </div>
-    <p class="pr-status" id="prHearStatus" role="status">Schlag einen Akkord an und lass ihn klingen.</p>
-    <div class="pr-songs" id="prSongs" hidden>
-      <h3>Lieder mit diesem Akkord</h3>
-      <div id="prSongList"></div>
-      <button class="pr-link" id="prToChords" type="button">Griff in „Griffe“ ansehen</button>
     </div>
   </div>
 
@@ -7031,10 +7017,9 @@ function prListen() {
 let prScreen = 'home';
 function prShow(s) {
   prScreen = s;
-  $('prHome').hidden = s !== 'home'; $('prHear').hidden = s !== 'hear'; $('prPlay').hidden = s !== 'play'; $('prDrill').hidden = s !== 'drill'; $('prDraw').hidden = s !== 'draw';
+  $('prHome').hidden = s !== 'home'; $('prPlay').hidden = s !== 'play'; $('prDrill').hidden = s !== 'drill'; $('prDraw').hidden = s !== 'draw';
   if (s !== 'drill') Q.cur = null;
   if (s !== 'play') prStop();
-  if (s === 'hear') prHearStart();
   if (s === 'play') prPlayRender();
 }
 function prEnter() { prShow(prScreen); prSyncInst(); }
@@ -7051,40 +7036,6 @@ $('prList').addEventListener('click', (e) => {
 });
 for (const b of document.querySelectorAll('#viewPractice [data-back]')) b.addEventListener('click', () => prShow('home'));
 
-// ---- "Akkord anschlagen" ----
-let prHeard = null, prHeardT = 0;
-async function prHearStart() {
-  $('prRing').classList.remove('got');
-  if (!prHeard) { $('prHeardName').textContent = '…'; $('prHeardKind').textContent = ''; $('prSongs').hidden = true; }
-  const st = $('prHearStatus'); st.className = 'pr-status';
-  st.textContent = 'Schlag einen Akkord an und lass ihn klingen.';
-  if (!(await prMic())) prMicFail(st);
-}
-function prShowHeard(ch) {
-  prHeard = ch; prHeardT = performance.now();
-  const t = CH_TYPES.find((x) => x[0] === ch.type);
-  $('prHeardName').textContent = CH_NOTE[ch.root] + (ch.type === 'min' ? 'm' : '');
-  $('prHeardKind').textContent = t ? t[4] : '';
-  $('prRing').classList.add('got');
-  $('prHearStatus').textContent = 'Erkannt. Noch einer? Einfach anschlagen.';
-  const list = $('prSongList'); list.textContent = '';
-  for (const s of prFindSongs(ch)) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'pr-song';
-    b.innerHTML = '<span><b></b><small></small></span><svg aria-hidden="true"><use href="#i-play"/></svg>';
-    b.querySelector('b').textContent = s.name;
-    b.querySelector('small').textContent = s.chords.map(prLabel).join(' · ');
-    b.addEventListener('click', () => prOpenSong(s, true));
-    list.appendChild(b);
-  }
-  $('prSongs').hidden = false;
-  try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
-}
-$('prToChords').addEventListener('click', () => {
-  if (!prHeard) return;
-  CH.root = prHeard.root; CH.type = prHeard.type; CH.v = 0;
-  try { localStorage.setItem('chords.state', JSON.stringify(CH)); } catch (e) {}
-  chRender(false); showView('chords');
-});
 // a chord counts once the same one is heard several times in a row (a strum rings ~ a second)
 function prJudge(an, need) {
   prHist.push(an.loud && an.notes >= 3 && an.age > 90 && an.age < 1400 ? prdRank(an, ['maj', 'min'])[0] : null);
@@ -7301,7 +7252,9 @@ function prPlayFrame(t) {
 // ---- after tuning: a strummed chord offers a song ----
 let prTHist = [], prTOffer = { key: '', t: 0 }, prTHide = 0;
 function prTunerFrame(t) {
-  if (!PR.tunerHint || instKey !== 'guitar' || !tuned.size || t - prLastT < 70) return;
+  // only once every string is in tune (as the tuner shows "Alle Saiten gestimmt"), within the last five minutes
+  if (!PR.tunerHint || instKey !== 'guitar' || t - prLastT < 70) return;
+  if (!refButtons.length || !refButtons.every((r) => t - (tuned.get(r.midi) || -1e9) < 300000)) return;
   prLastT = t;
   const an = prListen();
   const saved = prHist; prHist = prTHist;
@@ -7311,33 +7264,25 @@ function prTunerFrame(t) {
   const key = ch.root + ch.type;
   if (key === prTOffer.key && t - prTOffer.t < 30000) return;
   prTOffer = { key, t };
-  const el = $('prTHint');
-  el.querySelector('b').textContent = prLong(ch);
-  el.dataset.root = ch.root; el.dataset.type = ch.type;
+  const el = $('prTHint'), box = $('prTSongs');
+  $('prTName').textContent = prLong(ch);
+  box.textContent = '';
+  for (const s of prFindSongs(ch).slice(0, 3)) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pr-song';
+    b.innerHTML = '<span><b></b><small></small></span><svg aria-hidden="true"><use href="#i-play"/></svg>';
+    b.querySelector('b').textContent = s.name; b.querySelector('small').textContent = s.chords.map(prLabel).join(' · ');
+    b.addEventListener('click', () => { prTHintHide(); showView('practice'); prOpenSong(s, false); });
+    box.appendChild(b);
+  }
   el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
-  clearTimeout(prTHide); prTHide = setTimeout(prTHintHide, 9000);
+  clearTimeout(prTHide); prTHide = setTimeout(prTHintHide, 15000);
 }
 function prTHintHide() { const el = $('prTHint'); el.classList.remove('on'); setTimeout(() => { if (!el.classList.contains('on')) el.hidden = true; }, 300); }
-$('prTHintGo').addEventListener('click', () => {
-  const el = $('prTHint'), ch = { root: +el.dataset.root, type: el.dataset.type };
-  prTHintHide();
-  const s = prFindSongs(ch)[0];
-  showView('practice');
-  prShowHeard(ch);
-  if (s) prOpenSong(s, false);
-});
 $('prTHintX').addEventListener('click', () => { prTHintHide(); prTOffer.t = performance.now() + 60000; });
 
 function prFrame(t) {
   if (view === 'practice') {
     if (prScreen === 'play' && P.on) prPlayFrame(t);
-    else if (prScreen === 'hear' && running && analyser && t - prLastT >= 60) {
-      prLastT = t;
-      const an = prListen();
-      $('prRing').style.setProperty('--lvl', an.loud ? Math.min(1, Math.sqrt(an.energy / (prFloor * 200 + 1e-6))).toFixed(2) : 0);
-      const ch = prJudge(an, 5);
-      if (ch && !(prHeard && prHeard.root === ch.root && prHeard.type === ch.type && !$('prSongs').hidden)) prShowHeard(ch);
-    }
   } else if (view === 'tuner' && running && analyser && !tone) prTunerFrame(t);
 }
 // ---- Quiz and ear training: ten questions, four (or two) big answers ----
