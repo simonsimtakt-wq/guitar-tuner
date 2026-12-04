@@ -1032,6 +1032,17 @@ button.st-cell:active { transform: scale(.94); }
   body:has(#viewPiano:not([hidden])) .tabs button svg { width: 20px; height: 20px; }
   .pn-togs { grid-template-columns: repeat(4, 1fr); }
 }
+/* portrait phone: kept simple. One row of keys at a natural height, the extra switches only in landscape,
+   and one clear button to turn the phone */
+@media (orientation: portrait) and (max-width: 759px) {
+  #viewPiano { justify-content: flex-end; }
+  .pn-top { flex: 1; justify-content: center; }
+  .pn-togs { display: flex; background: none; padding: 0; }
+  .pn-togs .st-tog:not(#pnTRotate) { display: none; }
+  .pn-togs #pnTRotate { flex: 1; height: 46px; border-radius: 999px; background: var(--card); color: var(--fg); box-shadow: var(--shadow); font-size: 15px; gap: 8px; }
+  .pn-togs #pnTRotate svg { opacity: 1; width: 20px; height: 20px; }
+  .pn-kb { flex: none; height: min(44vh, 260px); min-height: 0; }
+}
 /* six places in the bottom bar: the settings button keeps only its gear on phones */
 .tabs button[hidden] { display: none; }
 @media (max-width: 440px) {
@@ -5047,6 +5058,9 @@ const pnOct = (m) => Math.floor(m / 12) - 1;
 const PN = { inv: 0, bass: false, names: false, pedal: false };
 try { Object.assign(PN, JSON.parse(localStorage.getItem('piano.state') || '{}')); } catch (e) {}
 if (!(PN.inv === 'auto' || (Number.isInteger(PN.inv) && PN.inv >= 0 && PN.inv <= 3))) PN.inv = 0;
+// on an upright phone the piano is kept simple: Bass, Namen and Halten only count in landscape (where their switches are)
+const pnSimple = matchMedia('(orientation: portrait) and (max-width: 759px)');
+const pnOpt = (k) => !!PN[k] && !pnSimple.matches;
 const pnSave = () => { try { localStorage.setItem('piano.state', JSON.stringify(PN)); } catch (e) {} };
 
 // ---- sound ----
@@ -5104,7 +5118,7 @@ function pnNote(midi, when = 0, vel = 0.8, ring = null) {
   const v = { src, g, midi, t, held: ring === null, damped: false };
   src.onended = () => { pnAll = pnAll.filter((x) => x !== v); if (pnVoices.get(midi) === v) pnVoices.delete(midi); };
   pnVoices.set(midi, v); pnAll.push(v);
-  if (ring !== null && !PN.pedal && midi < 89) pnDamp(v, t + ring, 0.12);   // the top keys have no dampers
+  if (ring !== null && !pnOpt('pedal') && midi < 89) pnDamp(v, t + ring, 0.12);   // the top keys have no dampers
   // at most 28 voices: the oldest fade out
   const live = pnAll.filter((x) => !x.damped);
   if (live.length > 28) pnDamp(live[0], ctx.currentTime, 0.05);
@@ -5113,7 +5127,7 @@ function pnNote(midi, when = 0, vel = 0.8, ring = null) {
 function pnRelease(midi) {
   const v = pnVoices.get(midi); if (!v || !ctx) return;
   v.held = false;
-  if (PN.pedal || midi >= 89) return;
+  if (pnOpt('pedal') || midi >= 89) return;
   pnDamp(v, ctx.currentTime, 0.07);
 }
 function pnSilence() { if (!ctx) return; for (const v of pnAll) pnDamp(v, ctx.currentTime, 0.05); pnVoices.clear(); }
@@ -5154,7 +5168,7 @@ function pnCompute() {
   } else { inv = Math.min(PN.inv, pnInvCount()); notes = pnShape(inv); }
   // left hand: the root in the octave below the chord
   let bass = null;
-  if (PN.bass) { bass = notes[0] - ((notes[0] - CH.root) % 12 + 12) % 12; if (notes[0] - bass < 3) bass -= 12; while (bass > 57) bass -= 12; if (bass < PN_LO) bass += 12; }
+  if (pnOpt('bass')) { bass = notes[0] - ((notes[0] - CH.root) % 12 + 12) % 12; if (notes[0] - bass < 3) bass -= 12; while (bass > 57) bass -= 12; if (bass < PN_LO) bass += 12; }
   pnCur = { key, notes, inv, bass };
   return pnCur;
 }
@@ -5193,11 +5207,11 @@ function pnBuildKeys() {
 function pnLayout() {
   const kb = $('pnKb'); const W = kb.clientWidth; if (!W) return;
   const H = kb.clientHeight;
-  const target = W < 520 ? (PN.bass ? 30 : 36) : W < 900 ? (PN.bass ? 32 : 40) : 46;
+  const target = W < 520 ? (pnOpt('bass') ? 30 : 36) : W < 900 ? (PN.bass ? 32 : 40) : 46;
   const view = Math.max(7, Math.min(PNK.whites.length, Math.round(W / target)));
   const kw = W / view;
   // a white key looks right at about 1 : 4.5 to 1 : 6; much taller and the space goes to a second row
-  const rows = PNK.whites.length >= view * 2 && H / kw > 8.4 ? 2 : 1;
+  const rows = 1;   // one row everywhere: two rows on the phone felt odd (DimSim); landscape gives the big keyboard
   if (rows !== PNK.rows || !kb.firstChild) { PNK.rows = rows; pnBuildKeys(); pnMarks(); }
   PNK.view = view; PNK.kw = kw;
   kb.classList.toggle('two', rows === 2);
@@ -5248,7 +5262,7 @@ function pnMarks() {
       if (on || bass) { const x = iv.find((y) => y % 12 === pc); k.firstChild.textContent = chSpell(CH.root, CH.type, x ?? pc); }
     }
   }
-  $('pnKb').classList.toggle('names', PN.names);
+  $('pnKb').classList.toggle('names', pnOpt('names'));
   pnDrawMap();
 }
 // overview strip: the whole keyboard, the chord as dots, the frame = what is visible
@@ -5485,7 +5499,7 @@ const pnPortrait = matchMedia('(orientation: portrait)');
 let pnTurned = false, pnFull = false;
 function pnSyncRotate() {
   const b = $('pnTRotate'), land = !pnPortrait.matches;
-  b.querySelector('span').textContent = land ? 'Hoch' : 'Quer';
+  b.querySelector('span').textContent = land ? 'Hoch' : (matchMedia('(max-width: 759px)').matches ? 'Quer drehen: große Tastatur' : 'Quer');
   b.setAttribute('aria-label', land ? 'Zurück ins Hochformat' : 'Querformat: große Tastatur');
 }
 async function pnTurn(landscape) {
@@ -5514,7 +5528,7 @@ function pnUnturn() {
   if (pnFull && document.fullscreenElement) document.exitFullscreen().catch(() => {});
   pnFull = false;
 }
-pnPortrait.addEventListener('change', () => { pnSyncRotate(); if (view === 'piano') requestAnimationFrame(() => { pnLayout(); pnShowChord(false, true); }); });
+pnPortrait.addEventListener('change', () => { pnSyncRotate(); if (view === 'piano') requestAnimationFrame(() => { pnLayout(); pnRender(false); pnShowChord(false, true); }); });
 pnSyncRotate();
 function pnEnter() {
   loadPiano();
