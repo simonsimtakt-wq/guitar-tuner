@@ -721,6 +721,13 @@ body:has(.sheet-bg:not([hidden])) .toast { bottom: auto; top: calc(env(safe-area
 .st-title:active { background: var(--soft); }
 .st-title b { max-width: 100%; display: flex; align-items: center; gap: 6px; font-size: 21px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-title b svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
+.st-head .icon-btn { background: var(--soft); color: var(--fg); }
+.st-title { background: var(--card); box-shadow: var(--shadow); padding: 8px 6px 7px; }
+.st-title:active { background: var(--soft); }
+.st-more { display: flex; align-items: center; gap: 5px; margin-top: 2px; padding: 4px 11px 4px 9px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.st-more svg { width: 14px; height: 14px; }
+.st-title b span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-height: 700px) { .st-title small { display: none; } .st-title { padding: 6px 6px 6px; } }
 .st-title small { font-size: 12.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .st-chord { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); text-align: left; transition: transform .12s; }
 .st-chord:active { transform: scale(.98); }
@@ -1223,7 +1230,7 @@ button.st-cell:active { transform: scale(.94); }
 <section class="app" id="viewStrum" hidden aria-label="Schlagmuster">
   <div class="st-head">
     <button class="icon-btn" id="stPrev" type="button" aria-label="Vorheriges Schlagmuster"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
-    <button class="st-title" id="stOpen" type="button" aria-haspopup="dialog"><b><span id="stName">Lagerfeuerschlag</span><svg aria-hidden="true"><use href="#i-list"/></svg></b><small id="stMeta">Stufe 2 · 4/4 · Achtel</small></button>
+    <button class="st-title" id="stOpen" type="button" aria-haspopup="dialog"><b><span id="stName">Lagerfeuerschlag</span></b><small id="stMeta">Stufe 2 · 4/4 · Achtel</small><span class="st-more"><svg aria-hidden="true"><use href="#i-list"/></svg><span id="stMore">Alle Muster</span></span></button>
     <button class="icon-btn" id="stNext" type="button" aria-label="Nächstes Schlagmuster"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
   <button class="st-chord" id="stChordBtn" type="button" aria-haspopup="dialog">
@@ -4893,6 +4900,8 @@ function strumVisual() {
 function stSync() {
   const p = stPat();
   $('stName').textContent = p.name;
+  { const all = stAll(); $('stMore').textContent = `${all.findIndex((x) => x.id === p.id) + 1} von ${all.length} · Alle Muster`; }
+  $('stOpen').setAttribute('aria-label', `Schlagmuster ${p.name}. Alle Muster zeigen`);
   $('stMeta').textContent = (p.custom ? 'Eigenes' : `Stufe ${p.lvl}`) + ` · ${p.sig} · ${p.grid === 4 ? 'Sechzehntel' : 'Achtel'}` + (p.swing ? ' · Swing' : '') + (p.pick ? ' · Zupfen' : '') + (p.palm ? ' · Palm Mute' : '');
   $('stTip').textContent = p.tip;
   $('stBpm').textContent = M.bpm;

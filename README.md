@@ -40,6 +40,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Automatisch merken (Schalter im Lieder-Fenster, an): jeder gespielte oder gewählte Griff kommt ins aktuelle Lied; der Knopf „Merken“ erscheint nur, wenn das aus ist
 
 ### Schlagmuster (Bereich „Anschlag“)
+- Kopfzeile mit Zähler („6 von 25 · Alle Muster“) öffnet die Liste aller Muster, die Pfeile daneben blättern
 - 24 bewährte Muster in fünf Stufen: Einstieg (Viertel, Bass und Akkord, Achtel, Walzer), Grundlagen (Westernschlag, Lagerfeuerschlag, Pop-Rock, Ballade, 3/4, 6/8), Akzente und Dämpfer (Dämpfer auf 2 und 4, Offbeat, Reggae, Palm-Mute-Rock, Shuffle, 6/8 Ballade), Sechzehntel (Galopp, umgekehrter Galopp, Sechzehntel-Pop, Funk), Zupfmuster (Arpeggio, Wechselbass/Travis, Walzer-Arpeggio, 6/8 Arpeggio)
 - Darstellung nach der Pendel-Methode: Ab auf den Zahlen, Auf bei „und“; Luftschläge sind blass sichtbar, gedämpfte Schläge mit ×, Bass mit B, Akzente mit >; darunter die Zählweise (1 + 2 + … bzw. 1 e + e)
 - Mitlaufende Markierung, hörbares Beispiel (Gitarre) und Klick einzeln abschaltbar, Einzählen, „Steigern“ (alle 4 Takte +4 BPM)
