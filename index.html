@@ -45,6 +45,12 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .apphead svg { width: 22px; height: 22px; color: #105969; }
 :root[data-dark] .apphead svg { color: var(--fg); }
 @media (prefers-color-scheme: dark) { :root[data-theme="system"] .apphead svg { color: var(--fg); } }
+/* after a jump between areas the header shows the way back instead of the name */
+.navback { display: inline-flex; align-items: center; gap: 3px; max-width: min(78vw, 420px); height: 24px; margin: -1px 0; padding: 0 12px 0 6px; border-radius: 12px; background: var(--soft); color: var(--fg); font: inherit; font-weight: 600; letter-spacing: 0; }
+.navback span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apphead .navback svg { width: 18px; height: 18px; flex: none; color: inherit; }
+.navback[hidden] { display: none; }
+.apphead:has(.navback:not([hidden])) > svg, .apphead:has(.navback:not([hidden])) > span { display: none; }
 .views { flex: 1; min-height: 0; position: relative; }
 .app {
   position: relative; height: 100%; display: flex; flex-direction: column; align-items: center;
@@ -1453,7 +1459,7 @@ button.sb-ch:active { background: var(--soft); }
   </defs>
 </svg>
 
-<header class="apphead"><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug</span></header>
+<header class="apphead"><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug</span><button class="navback" id="navBack" type="button" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg><span id="navBackLbl"></span></button></header>
 <div class="views">
 <main class="app" id="viewTuner">
   <div class="seg" role="radiogroup" aria-label="Instrument" id="inst">
@@ -5478,7 +5484,7 @@ function showView(v) {
   };
   render();
 })();
-document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.view && b.dataset.view !== view) showView(b.dataset.view); });
+document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.view && b.dataset.view !== view) navTab(b.dataset.view); });
 
 /* ================================================================
    Chord chart (guitar, standard tuning)
@@ -8785,7 +8791,7 @@ function prTunerFrame(t) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pr-song';
     b.innerHTML = '<span><b></b><small></small></span><svg aria-hidden="true"><use href="#i-play"/></svg>';
     b.querySelector('b').textContent = s.name; b.querySelector('small').textContent = s.chords.map(prLabel).join(' · ');
-    b.addEventListener('click', () => { prTHintHide(); showView('practice'); prOpenSong(s, false); });
+    b.addEventListener('click', () => { prTHintHide(); goView('practice'); prOpenSong(s, false); });
     box.appendChild(b);
   }
   el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
@@ -9503,7 +9509,7 @@ function sbOpen(id) {
   sbLoad();
   if (!sbGet(id)) return false;
   SB.st.cur = id; sbSave('st');
-  if (view !== 'songs') showView('songs'); else sbShow();
+  if (view !== 'songs') goView('songs'); else sbShow();
   return true;
 }
 
@@ -9693,7 +9699,7 @@ function sbPopOpen(btn) {
   pop.querySelector('small').textContent = t ? t[4] + (sbChord(btn.dataset.n.replace(/♯/g, '#').replace(/♭/g, 'b'), true)?.exact === false ? ' (vereinfacht)' : '') : '';
   pop.querySelector('.sb-pop-n').onclick = () => { sbPopV = (sbPopV + 1) % list.length; draw(); sbPlay(list[sbPopV]); };
   pop.querySelector('.sb-pop-p').onclick = () => sbPlay(list[sbPopV]);
-  pop.querySelector('.sb-pop-g').onclick = () => { sbPopClose(); Object.assign(CH, { root, type, v: sbPopV }); chTrail = []; showView('chords'); chRender(true); };
+  pop.querySelector('.sb-pop-g').onclick = () => { sbPopClose(); Object.assign(CH, { root, type, v: sbPopV }); chTrail = []; goView('chords'); chRender(true); };
   draw();
   pop.hidden = false;
   const r = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
@@ -9750,7 +9756,7 @@ let sbEditId = null;
 function sbEdit(id) {
   sbEditId = id;
   const g = id && sbGet(id);
-  $('sbEditText').value = g ? g.rec.src : SB_TEMPLATE;
+  $('sbEditText').value = $('sbEditText').dataset.orig = g ? g.rec.src : SB_TEMPLATE;
   $('sbEditTitle').textContent = g ? 'Lied bearbeiten' : 'Neues Lied';
   $('sbEditSheet').hidden = false;
   requestAnimationFrame(() => { const t = $('sbEditText'); t.focus(); if (!g) { t.setSelectionRange(8, 18); } });
@@ -9833,7 +9839,7 @@ function sbToGriffe() {
   let sg = SONGS.songs.find((x) => x.id === gid);
   if (sg) { sg.items = items; sg.name = name; sg.capo = capo; } else { sg = { id: gid, name, items, capo }; SONGS.songs.push(sg); }
   sbPopClose();
-  showView('chords');
+  goView('chords');
   chUseSong(gid);
   toast(`Akkorde von „${name}“ in Griffe, Klavier und Anschlag${capo ? `, mit Kapo ${capo}` : ''}`);
 }
@@ -9902,7 +9908,103 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'Escape') sbPopClose();
 });
 
+/* ================================================================
+   Zurück: one rule for the system back (Android key and gesture, browser
+   back) and a visible way back after a jump from one area to another.
+   Back closes, in this order:
+     1. an open card, sheet or popover (the newest first)
+     2. the level inside an area (song → song list, exercise → overview),
+        unless that level is where a jump arrived: then 3 comes first
+     3. the jump: back to the area (and song) it came from
+   With nothing left, the system back leaves the app as usual. The page
+   keeps one extra history entry only while there is something to close.
+   Jumps are kept until one goes back or taps that area in the bar; the
+   header shows "‹ <where it came from>" meanwhile (no system key on iOS).
+   ================================================================ */
+var NAV_STACK = [];   // where jumps came from: { v, sb: open song in Lieder, arr: level the jump arrived at }
+const NAV_NAMES = { tuner: 'Stimmen', metro: 'Metronom', chords: 'Griffe', strum: 'Anschlag', piano: 'Klavier', songs: 'Lieder', practice: 'Üben' };
+function navSub() {   // the level inside the current area, '' at its top
+  if (view === 'songs' && SB_READY && SB.st.cur && !$('sbSongPane').hidden) return 'songs:' + SB.st.cur;
+  if (view === 'practice' && PR_READY && prScreen !== 'home') return 'practice:' + prScreen;
+  return '';
+}
+function goView(v) {   // a jump from one area to another (the bar is navTab)
+  if (v === view) return;
+  const i = NAV_STACK.findIndex((e) => e.v === v);
+  if (i >= 0) NAV_STACK.length = i;   // jumping to where we came from = going back there
+  else {
+    const e = { v: view, sb: view === 'songs' && SB_READY ? SB.st.cur : '', arr: null };
+    NAV_STACK.push(e); if (NAV_STACK.length > 8) NAV_STACK.shift();
+    queueMicrotask(() => { if (e.arr === null) e.arr = navSub(); });   // after the caller opened its song or screen
+  }
+  showView(v); navSync();
+}
+function navReturn(i) {   // back to the area of NAV_STACK[i]
+  const e = NAV_STACK[i]; NAV_STACK.length = i;
+  if (e.v === 'songs' && e.sb && SB_READY && sbGet(e.sb)) { SB.st.cur = e.sb; sbSave('st'); }
+  if (e.v === view) { if (e.v === 'songs') sbShow(); } else showView(e.v);
+  navSync();
+}
+function navTab(v) {
+  const i = NAV_STACK.findIndex((e) => e.v === v);
+  if (i >= 0) navReturn(i); else { showView(v); navSync(); }
+}
+// the newest open card/sheet/popover, with how to close it
+function navOverlay() {
+  const fan = $('fan'), scrim = document.querySelector('.fan-scrim');
+  if (fan && fan.classList.contains('open') && scrim) return () => scrim.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+  if ($('refPop') && $('refPop').classList.contains('on')) return () => openRefPop(false);
+  if (!$('sbPop').hidden) return () => sbPopClose();
+  if (!$('prTHint').hidden && $('prTHint').classList.contains('on')) return () => prTHintHide();
+  const open = [...document.querySelectorAll('.sheet-bg:not([hidden])')];
+  const top = open[open.length - 1];
+  if (top) {
+    if (top.id === 'sbEditSheet') {
+      const t = $('sbEditText');
+      if (t.value !== t.dataset.orig) return () => toast('Noch nicht gespeichert: „Speichern“ oder ✕ tippen');
+    }
+    const x = top.querySelector('[id$="Close"]');
+    return () => { if (x) x.click(); else top.hidden = true; };
+  }
+  return null;
+}
+function navStep() {
+  const close = navOverlay(); if (close) { close(); return; }
+  const sub = navSub(), last = NAV_STACK.length - 1;
+  if (last >= 0 && (!sub || NAV_STACK[last].arr === sub)) { navReturn(last); return; }
+  if (sub.startsWith('songs:')) { $('sbBack').click(); return; }
+  if (sub) { prShow('home'); return; }
+}
+let navGuard = false, navSkip = false, navT = 0;
+try { navGuard = !!(history.state && history.state.mwBack); } catch (e) {}
+function navSync() {
+  const last = NAV_STACK[NAV_STACK.length - 1], btn = $('navBack');
+  if (last && last.v !== view) {
+    let name = NAV_NAMES[last.v];
+    if (last.v === 'songs' && last.sb && SB_READY) { const V = sbView(last.sb); if (V && V.P.meta.title) name = V.P.meta.title; }
+    if ($('navBackLbl').textContent !== name) { $('navBackLbl').textContent = name; btn.setAttribute('aria-label', 'Zurück zu ' + name); }
+    if (btn.hidden) btn.hidden = false;
+  } else if (!btn.hidden) btn.hidden = true;
+  if (navSkip) return;   // our own history.back() is still on its way
+  const need = !!(navOverlay() || navSub() || NAV_STACK.length);
+  try {
+    if (need && !navGuard) { history.pushState({ mwBack: 1 }, ''); navGuard = true; }
+    else if (!need && navGuard) { navGuard = false; navSkip = true; history.back(); }
+  } catch (e) {}
+}
+addEventListener('popstate', () => {
+  if (navSkip) { navSkip = false; navSync(); return; }
+  navGuard = false;   // the system back used our entry
+  navStep();
+  navSync();
+});
+$('navBack').addEventListener('click', () => { if (NAV_STACK.length) navReturn(NAV_STACK.length - 1); });
+// cards and screens open and close in many places: follow them instead of wiring each one
+new MutationObserver(() => { if (!navT) navT = setTimeout(() => { navT = 0; navSync(); }, 30); })
+  .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+
 showView(view);
+navSync();
 
 })();
 
