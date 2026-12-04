@@ -75,6 +75,19 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 }
 .sub button[aria-checked="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .sub[hidden] { display: none; }
+.subs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+/* tuning picker + Auto/manual switch for string instruments */
+.tun-pill { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--fg); background: var(--soft); white-space: nowrap; }
+.tun-pill svg { width: 13px; height: 13px; flex: none; color: var(--muted); }
+.tun-pill select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.tun-pill:focus-within { outline: 2px solid var(--fg); outline-offset: 2px; }
+.tun-pill[hidden] { display: none; }
+.strtools .auto-sw { display: inline-flex; align-items: center; gap: 7px; padding: 6px 7px 6px 12px; border: 0; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); background: var(--soft); }
+.strtools .auto-sw i { position: relative; flex: none; width: 26px; height: 16px; border-radius: 8px; background: var(--tick); transition: background .2s; }
+.strtools .auto-sw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .2s; }
+.strtools .auto-sw[aria-checked="true"] { background: var(--soft); color: var(--fg); border-color: transparent; }
+.strtools .auto-sw[aria-checked="true"] i { background: var(--ok); }
+.strtools .auto-sw[aria-checked="true"] i::after { transform: translateX(10px); }
 
 /* note */
 .readout { flex: 1; overflow: hidden; container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 0; }
@@ -630,6 +643,10 @@ body:has(.sheet-bg:not([hidden])) .fan { visibility: hidden; }
 @media (max-height: 720px) { .scope { height: 54px; margin-top: 10px; } .readout .scale { min-height: 76px; } }
 @media (max-height: 860px) and (min-height: 721px) and (max-width: 759px) { .scope { height: 60px; margin-top: 12px; } }
 .scope.tiny { visibility: hidden; }
+.scope { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.scope-mode { position: absolute; top: 4px; right: 4px; display: flex; padding: 2px; border-radius: 999px; background: var(--bg); font: 600 10.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.scope-mode b { padding: 3.5px 8px; border-radius: 999px; color: var(--muted); font-weight: 600; transition: background .2s, color .2s; }
+.scope[data-mode="wave"] .scope-mode b[data-m="wave"], .scope[data-mode="trace"] .scope-mode b[data-m="trace"] { background: var(--card); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 @media (max-height: 600px) { .scope { display: none; } }
 @media (min-width: 760px) and (min-height: 600px) { .scope { max-width: 600px; height: 76px; margin-top: 18px; } }
 /* the fan button replaced the settings card; "Mehr…" in the fan opens all settings */
@@ -671,6 +688,7 @@ body:has(.sheet-bg:not([hidden])) .fan { visibility: hidden; }
 .refs.head .peg b { font-size: 18px; font-weight: 750; } .refs.head .peg small { font-size: 10px; font-weight: 600; opacity: .7; }
 .refs.head .peg i { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 11px; font-style: normal; font-weight: 800; line-height: 18px; text-align: center; transform: scale(0); transition: transform .22s ease-out; }
 .refs.head .peg.done i { transform: scale(1); }
+.refs.head .peg.sel:not(.cur) { box-shadow: inset 0 0 0 2px var(--fg); color: var(--fg); }
 .refs.head .peg.playing::after { border-radius: 18px; }
 #viewTuner:has(.refs.head) .refs-label { display: none; }
 @media (max-height: 720px) { #viewTuner:has(.refs.head) .note .l { font-size: min(150px, 13.5vh, 34cqh); } #viewTuner:has(.refs.head) .note .side { height: min(135px, 12.2vh, 30.6cqh); } #viewTuner:has(.refs.head) .scope { height: 46px; } }
@@ -1164,7 +1182,11 @@ button.st-cell:active { transform: scale(.94); }
   <div class="subs">
   <div class="sub" role="radiogroup" aria-label="Bass-Art" id="bassType" hidden>
     <button type="button" role="radio" data-bass="4">4 Saiten</button>
-    <button type="button" role="radio" data-bass="5">5 Saiten (tiefes H)</button>
+    <button type="button" role="radio" data-bass="5" aria-label="5 Saiten (tiefes H)">5 Saiten</button>
+  </div>
+  <div class="sub strtools" id="strTools" hidden>
+    <label class="tun-pill" id="tunPill"><span id="tunTxt">Standard</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><select id="tuning" aria-label="Stimmung"></select></label>
+    <button type="button" class="auto-sw" id="autoSw" role="switch" aria-checked="true" aria-label="Automatische Saitenerkennung"><span>Auto</span><i aria-hidden="true"></i></button>
   </div>
   <div class="sub" role="radiogroup" aria-label="Saxophon-Art" id="saxType" hidden>
     <button type="button" role="radio" data-sax="soprano">Sopran B</button>
@@ -1186,7 +1208,7 @@ button.st-cell:active { transform: scale(.94); }
       <div class="clabels"><span>♭ −50</span><span>0</span><span>+50 ♯</span></div>
       <div class="pin off" id="pin"><b id="cents">0 ct</b></div>
     </div>
-    <div class="scope" id="scope" aria-hidden="true"><canvas id="scopeCv"></canvas><span><i></i><b id="scopeHz">Signal</b></span></div>
+    <div class="scope" id="scope"><canvas id="scopeCv" aria-hidden="true"></canvas><span aria-hidden="true"><i></i><b id="scopeHz">Signal</b></span><button type="button" class="scope-mode" id="scopeMode" aria-label="Anzeige umschalten: Welle oder Tonhöhen-Verlauf" aria-pressed="false"><b data-m="wave">Welle</b><b data-m="trace">Verlauf</b></button></div>
     <div class="hint" id="hint" aria-live="polite">Starte…</div>
     <div id="gate" hidden>
       <div>
@@ -1625,6 +1647,31 @@ const INSTRUMENTS = {
             low: 'Zu tief – Mundstück weiter aufschieben', high: 'Zu hoch – Mundstück etwas herausziehen', idle: 'Spiel einen langen Ton', voice: 'reed' },
 };
 const BASS = { 4: [28, 33, 38, 43], 5: [23, 28, 33, 38, 43] };   // (H0) E1 A1 D2 G2
+// tunings per string set, low → high string; sp: how black keys are spelled ('b' Es/As/B…, '#' Fis/Gis…)
+const TUNINGS = {
+  guitar: [
+    { k: 'std',    n: 'Standard',       s: [40, 45, 50, 55, 59, 64] },
+    { k: 'dropd',  n: 'Drop D',         s: [38, 45, 50, 55, 59, 64] },
+    { k: 'half',   n: 'Halbton tiefer', s: [39, 44, 49, 54, 58, 63], sp: 'b' },
+    { k: 'whole',  n: 'Ganzton tiefer', s: [38, 43, 48, 53, 57, 62] },
+    { k: 'dropc',  n: 'Drop C',         s: [36, 43, 48, 53, 57, 62] },
+    { k: 'dadgad', n: 'DADGAD',         s: [38, 45, 50, 55, 57, 62] },
+    { k: 'openg',  n: 'Open G',         s: [38, 43, 50, 55, 59, 62] },
+    { k: 'opend',  n: 'Open D',         s: [38, 45, 50, 54, 57, 62], sp: '#' },
+    { k: 'opene',  n: 'Open E',         s: [40, 47, 52, 56, 59, 64], sp: '#' },
+  ],
+  bass4: [
+    { k: 'std',   n: 'Standard',       s: BASS[4] },
+    { k: 'dropd', n: 'Drop D',         s: [26, 33, 38, 43] },
+    { k: 'half',  n: 'Halbton tiefer', s: [27, 32, 37, 42], sp: 'b' },
+    { k: 'whole', n: 'Ganzton tiefer', s: [26, 31, 36, 41] },
+  ],
+  bass5: [
+    { k: 'std',   n: 'Standard',       s: BASS[5] },
+    { k: 'half',  n: 'Halbton tiefer', s: [22, 27, 32, 37, 42], sp: 'b' },
+    { k: 'dropa', n: 'Drop A',         s: [21, 28, 33, 38, 43] },
+  ],
+};
 const SAX = {
   soprano: { transpose: 2,  label: 'Sopran' },
   alto:    { transpose: 9,  label: 'Alt' },
@@ -1642,6 +1689,12 @@ const octOf = (midi) => Math.floor(midi / 12) - 1;
 const label = (midi) => nameOf(midi).join('');
 const FLAT = { 1: 'D♭', 6: 'G♭' };   // concert pitch reads in flats for wind players
 const concertLabel = (midi) => FLAT[((midi % 12) + 12) % 12] || label(midi);
+// string names follow the tuning's spelling: Halbton tiefer reads Es As Des Ges B Es, Open E has Gis
+const SPELL = { b: { 1: ['D', '♭', 'Des'], 6: ['G', '♭', 'Ges'] }, '#': { 3: ['D', '♯', 'Dis'], 8: ['G', '♯', 'Gis'] } };
+function strName(midi, tun) {
+  const t = tun || (instKey !== 'sax' && tuning()), pc = ((midi % 12) + 12) % 12, o = t && t.sp && SPELL[t.sp][pc];
+  return o ? { L: o[0], acc: o[1], spoken: o[2] } : { L: nameOf(midi)[0], acc: nameOf(midi)[1], spoken: SPOKEN[pc] };
+}
 
 let A4 = 440;
 const IN_TUNE_CENTS = 3;
@@ -1667,13 +1720,21 @@ function loadSaved(key, into) {
   return into;
 }
 let instKey = 'guitar', saxKey = 'alto', bassKey = '4';
+let tuningSel = {};            // string set → chosen tuning key, e.g. { guitar: 'dropd' }
+let autoMode = true;           // true: the nearest string is the target · false: the string picked on the headstock
+let selIdx = 0;                // manual mode: index of the picked string (low → high)
 try {
   const i = localStorage.getItem('tuner.inst'); if (INSTRUMENTS[i]) instKey = i;
   const s = localStorage.getItem('tuner.sax'); if (SAX[s]) saxKey = s;
   const bk = localStorage.getItem('tuner.bass'); if (BASS[bk]) bassKey = bk;
+  const ts = JSON.parse(localStorage.getItem('tuner.tuning') || '{}'); if (ts && typeof ts === 'object' && !Array.isArray(ts)) tuningSel = ts;
+  autoMode = localStorage.getItem('tuner.auto') !== '0';
 } catch (e) {}
 const inst = () => INSTRUMENTS[instKey];
-const stringsOf = () => instKey === 'bass' ? BASS[bassKey] : inst().strings;
+const tuningSet = () => instKey === 'bass' ? 'bass' + bassKey : instKey;
+const tunings = () => TUNINGS[tuningSet()] || null;
+const tuning = () => { const l = tunings(); return l ? (l.find((x) => x.k === tuningSel[tuningSet()]) || l[0]) : null; };
+const stringsOf = () => { const t = tuning(); return t ? t.s : inst().strings; };
 const transpose = () => instKey === 'sax' ? SAX[saxKey].transpose : 0;
 
 /* ================================================================
@@ -1746,16 +1807,40 @@ function buildHead(box) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'peg ' + side;
     b.style.top = yy + '%';
-    b.innerHTML = `<b>${label(written)}</b><small>${octOf(written)}</small><i aria-hidden="true">✓</i>`;
-    b.setAttribute('aria-label', `Wirbel ${SPOKEN[((written % 12) + 12) % 12]} ${octOf(written)}, antippen zum Anhören`);
-    b.addEventListener('click', () => toggleTone(midi, b));
+    const nm = strName(written);
+    b.innerHTML = `<b>${nm.L}${nm.acc}</b><small>${octOf(written)}</small><i aria-hidden="true">✓</i>`;
+    b.setAttribute('aria-label', `Wirbel ${nm.spoken} ${octOf(written)}`);
+    b.addEventListener('click', () => pegTap(idx, b));
     box.appendChild(b);
-    refButtons.push({ el: b, midi, line: str, shaft });
+    refButtons.push({ el: b, midi, idx, line: str, shaft });
   };
   left.forEach((idx, r) => place(idx, 'L', r));
   right.forEach((idx, r) => place(idx, 'R', r + (rows - right.length)));
   refButtons.sort((a, b2) => a.midi - b2.midi);
   $('refsLabel').textContent = 'Wirbel antippen zum Anhören';
+  if (selIdx >= n) selIdx = 0;
+  syncSel();
+}
+// manual mode: the picked string is outlined; tapping it again plays its tone
+let selHintUntil = 0;
+function syncSel() {
+  for (const r of refButtons) {
+    if (r.idx === undefined) continue;
+    const on = !autoMode && r.idx === selIdx;
+    r.el.classList.toggle('sel', on);
+    const nm = strName(r.midi);
+    r.el.setAttribute('aria-label', `Wirbel ${nm.spoken} ${octOf(r.midi)}, ` + (autoMode || on ? 'antippen zum Anhören' : 'antippen zum Auswählen'));
+    r.el.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+function pegTap(idx, b) {
+  const midi = stringsOf()[idx];
+  if (!autoMode && idx !== selIdx) {
+    selIdx = idx; stopTone(); syncSel(); resetTrack();
+    selHintUntil = performance.now() + 2200;
+    return;
+  }
+  toggleTone(midi, b);
 }
 function syncHead() {
   for (const r of refButtons) {
@@ -1774,7 +1859,41 @@ function syncSwitches() {
   $('saxType').hidden = instKey !== 'sax';
   for (const b of $('bassType').children) b.setAttribute('aria-checked', b.dataset.bass === bassKey ? 'true' : 'false');
   $('bassType').hidden = instKey !== 'bass';
+  // tunings + Auto switch: string instruments only; the tuning picker only when there is a choice
+  $('strTools').hidden = inst().kind !== 'strings';
+  const list = tunings(), sel = $('tuning'), cur = tuning();
+  $('tunPill').hidden = !list || list.length < 2;
+  if (list) {
+    const want = list.map((t) => t.k).join();
+    if (sel.dataset.set !== want) {
+      sel.textContent = '';
+      for (const t of list) {
+        const o = document.createElement('option');
+        o.value = t.k;
+        o.textContent = `${t.n} · ${t.s.map((m) => strName(m, t).spoken).join(' ')}`;
+        sel.appendChild(o);
+      }
+      sel.dataset.set = want;
+    }
+    sel.value = cur.k;
+    $('tunTxt').textContent = cur.n;
+  }
+  const a = $('autoSw'); a.setAttribute('aria-checked', autoMode ? 'true' : 'false');
+  a.title = autoMode ? 'Erkennt die Saite selbst' : 'Saite am Wirbel wählen';
 }
+function chooseTuning(k) {
+  tuningSel[tuningSet()] = k; stopTone(); tuned.clear(); selIdx = Math.min(selIdx, stringsOf().length - 1);
+  try { localStorage.setItem('tuner.tuning', JSON.stringify(tuningSel)); } catch (e) {}
+  syncSwitches(); buildRefs(); resetTrack();
+}
+$('tuning').addEventListener('change', (e) => chooseTuning(e.target.value));
+$('autoSw').addEventListener('click', () => {
+  autoMode = !autoMode; stopTone();
+  if (!autoMode && lastStr !== null) { const i = stringsOf().indexOf(lastStr); if (i >= 0) selIdx = i; }   // keep the string you were on
+  try { localStorage.setItem('tuner.auto', autoMode ? '1' : '0'); } catch (e) {}
+  syncSwitches(); syncSel();
+  if (!autoMode) selHintUntil = performance.now() + 2200;
+});
 function chooseInstrument(k) {
   instKey = k; stopTone(); tuned.clear();
   try { localStorage.setItem('tuner.inst', k); } catch (e) {}
@@ -2414,7 +2533,7 @@ let lastSound = -1e9;
 let toneEnded = -1e9;
 const QUIET_RMS = 0.004;
 let floorRms = 0.001;
-let pinPos = 0, pinShown = false;
+let pinPos = 0, pinShown = false, lastStr = null, lastCents = 0;
 const noteEl = $('note'), pinEl = $('pin'), centsEl = $('cents'), readoutEl = document.querySelector('.readout');
 let lastKey = '';
 
@@ -2435,28 +2554,42 @@ function render(t) {
       if (tone) setHint('Referenzton spielt…');
       else if (t - lastSound < 900) setHint('Ich höre etwas – spiel einen Ton');
       else if (I.kind === 'strings' && refButtons.length && refButtons.every((r) => (t - (tuned.get(r.midi) || -1e9)) < 60000)) setHint('Alle Saiten gestimmt ✓', 'good');
+      else if (I.kind === 'strings' && !autoMode) {
+        const m = stringsOf()[selIdx], nm = strName(m), sn = nm.L + nm.acc + octOf(m);
+        setHint(t < selHintUntil ? `${sn} gewählt · nochmal tippen zum Anhören` : I.idle.replace('eine Saite', `die ${sn}-Saite`));
+      }
       else setHint(I.idle);
     }
     for (const r of refButtons) r.el.classList.toggle('done', (t - (tuned.get(r.midi) || -1e9)) < 60000);
     for (const r of refButtons) r.el.classList.remove('cur');
   } else {
     // target note: nearest string when close to one, otherwise nearest semitone
-    let target = track.note, str = null;
+    let target = track.note, str = null, cur = track.cur;
     if (I.kind === 'strings') {
-      let best = null;
-      for (const s of stringsOf()) if (best === null || Math.abs(track.cur - s) < Math.abs(track.cur - best)) best = s;
-      if (Math.abs(track.cur - best) < STRING_WINDOW) { target = best; str = best; }
+      const list = stringsOf();
+      if (!autoMode) {
+        // manual: always measure against the picked string, however far off;
+        // a reading an octave away is an overtone, not a string tuned a whole octave wrong
+        target = str = list[Math.min(selIdx, list.length - 1)];
+        while (cur - target > 9) cur -= 12;
+        while (target - cur > 9) cur += 12;
+      } else {
+        let best = null;
+        for (const s of list) if (best === null || Math.abs(cur - s) < Math.abs(cur - best)) best = s;
+        if (Math.abs(cur - best) < STRING_WINDOW) { target = best; str = best; }
+      }
     }
-    cents = (track.cur - target) * 100;
+    lastStr = str;
+    cents = (cur - target) * 100;
     const good = Math.abs(cents) <= IN_TUNE_CENTS;
     const written = target + tr;
-    const [L, acc] = nameOf(written);
+    const nm = str !== null ? strName(written) : { L: nameOf(written)[0], acc: nameOf(written)[1], spoken: SPOKEN[((written % 12) + 12) % 12] };
     const hz = A4 * Math.pow(2, (track.cur - 69) / 12);
-    key = `${instKey}${saxKey}${bassKey}${written}${good ? 'g' : ''}`;
+    key = `${instKey}${saxKey}${bassKey}${tuning() ? tuning().k : ''}${written}${good ? 'g' : ''}`;
     if (key !== lastKey) {
       noteEl.className = 'note' + (good ? ' good' : ''); readoutEl.classList.remove('idle');
-      $('noteL').textContent = L; $('noteAcc').textContent = acc; $('noteOct').textContent = octOf(written);
-      noteEl.setAttribute('aria-label', `${SPOKEN[((written % 12) + 12) % 12]} ${octOf(written)}`);
+      $('noteL').textContent = nm.L; $('noteAcc').textContent = nm.acc; $('noteOct').textContent = octOf(written);
+      noteEl.setAttribute('aria-label', `${nm.spoken} ${octOf(written)}`);
     }
     const info = (tr ? `klingt ${concertLabel(target)}${octOf(target)} · ` : '') + hz.toFixed(1).replace('.', ',') + ' Hz';
     if ($('info').textContent !== info) $('info').textContent = info;
@@ -2474,6 +2607,7 @@ function render(t) {
   lastKey = key;
   syncHead();
 
+  lastCents = cents;
   // needle
   const goal = Math.max(-1, Math.min(1, cents / CENTS_RANGE));
   pinPos += (goal - pinPos) * 0.3;
@@ -2482,6 +2616,7 @@ function render(t) {
   const c = Math.round(cents);
   const ctext = (c > 0 ? '+' : c < 0 ? '−' : '±') + Math.abs(c) + ' ct';
   if (centsEl.textContent !== ctext) centsEl.textContent = ctext;
+  centsEl.style.transform = `translateX(${(-50 - 45 * pinPos).toFixed(1)}%)`;   // near an edge the label leans inward instead of being cut off
   pinEl.className = 'pin' + (!pinShown ? ' off' : Math.abs(cents) <= IN_TUNE_CENTS ? ' good' : '');
 }
 
@@ -2553,6 +2688,12 @@ function drawScope(t) {
   scopeOn += ((live && scopeHz ? 1 : 0) - scopeOn) * ease(5);
   if (!scopeCol || t - scopeColT > 1000) scopeColors();   // theme switches are picked up within a second
   const q = scopeNear, C = scopeCol, acc = C.far.map((v, i) => Math.round(v + (C.ok[i] - v) * q)).join(',');
+  // pitch history: one sample per frame, gaps where nothing was heard or the target string changed
+  const hv = live && pinShown ? lastCents : NaN, tk = live && pinShown ? lastKey.replace(/g$/, '') : '';
+  if (tk && tk !== histKey && histKey) pushHist(NaN);
+  if (tk) histKey = tk;
+  pushHist(hv);
+  if (scopeMode === 'trace') { drawTrace(W, H, x, C, live); scopeLabel(live); return; }
   // a soft afterglow: the old trace fades out, the themed background shows through the canvas
   x.globalCompositeOperation = 'destination-out';
   x.fillStyle = `rgba(0,0,0,${(0.5 - 0.2 * q).toFixed(3)})`; x.fillRect(0, 0, W, H);
@@ -2594,9 +2735,63 @@ function drawScope(t) {
   for (let i = 0; i < N; i++) { const px = i / (N - 1) * W, py = mid - scopePts[i] * amp; i ? x.lineTo(px, py) : x.moveTo(px, py); }
   x.stroke();
   const nearOn = q > 0.6; if (nearOn !== scopeEl.classList.contains('near')) scopeEl.classList.toggle('near', nearOn);
+  scopeLabel(live);
+}
+function scopeLabel(live) {
   const info = $('info').textContent;
   const label = live && info ? info : live ? 'Signal' : tone ? 'Referenzton' : 'Mikrofon aus';
   if (scopeHzEl.textContent !== label) scopeHzEl.textContent = label;
+}
+/* ---------- pitch history ("Verlauf"): cents against the target over the last seconds ---------- */
+const HIST_N = 180;   // ~6 s at the scope's 30 fps
+const hist = new Float32Array(HIST_N).fill(NaN);
+let histI = 0, histKey = '';
+function pushHist(v) { hist[histI] = v; histI = (histI + 1) % HIST_N; }
+let scopeMode = 'wave';
+try { if (localStorage.getItem('tuner.scope') === 'trace') scopeMode = 'trace'; } catch (e) {}
+function setScopeMode(m) {
+  scopeMode = m; scopeEl.dataset.mode = m;
+  $('scopeMode').setAttribute('aria-pressed', m === 'trace' ? 'true' : 'false');
+  scopeX.clearRect(0, 0, scopeW || 0, scopeH || 0);
+  try { localStorage.setItem('tuner.scope', m); } catch (e) {}
+}
+scopeEl.dataset.mode = scopeMode;
+$('scopeMode').setAttribute('aria-pressed', scopeMode === 'trace' ? 'true' : 'false');
+scopeEl.addEventListener('click', () => setScopeMode(scopeMode === 'wave' ? 'trace' : 'wave'));
+function drawTrace(W, H, x, C, live) {
+  x.clearRect(0, 0, W, H);
+  // the trace lives below the label row; a square-root scale gives the last few cents room
+  const top = 25, bot = H - 4, mid = (top + bot) / 2, span = (bot - top) / 2;
+  const yOf = (c) => { const r = Math.max(-1, Math.min(1, c / CENTS_RANGE)); return mid - Math.sign(r) * Math.sqrt(Math.abs(r)) * span; };
+  const rgb = (a) => a.join(',');
+  // in-tune band and guide lines at ±25 / ±50 cents
+  const b = Math.max(2, mid - yOf(IN_TUNE_CENTS));
+  x.fillStyle = `rgba(${rgb(C.ok)},.14)`; x.fillRect(0, mid - b, W, b * 2);
+  x.lineWidth = 1; x.strokeStyle = `rgba(${rgb(C.grid)},.22)`; x.beginPath();
+  for (const c of [-50, -15, 15, 50]) { const gy = Math.round(yOf(c)) + .5; x.moveTo(0, gy); x.lineTo(W, gy); }
+  x.stroke();
+  x.strokeStyle = `rgba(${rgb(C.ok)},.55)`; x.beginPath(); x.moveTo(0, Math.round(mid) + .5); x.lineTo(W, Math.round(mid) + .5); x.stroke();
+  // the trace: oldest on the left, newest at the right edge; colour by distance to the target
+  x.lineJoin = 'round'; x.lineCap = 'round'; x.lineWidth = 2.2;
+  const dx = (W - 22) / (HIST_N - 1);
+  let px = null, py = null, last = null;
+  for (let n = 0; n < HIST_N; n++) {
+    const v = hist[(histI + n) % HIST_N], X = n * dx;
+    if (v !== v) { px = null; continue; }
+    const Y = yOf(v);
+    if (px !== null) {
+      const qq = Math.max(0, Math.min(1, 1 - Math.abs(v) / 24)), age = 0.35 + 0.65 * n / HIST_N;
+      x.strokeStyle = `rgba(${C.far.map((c, i) => Math.round(c + (C.ok[i] - c) * qq)).join(',')},${age.toFixed(2)})`;
+      x.beginPath(); x.moveTo(px, py); x.lineTo(X, Y); x.stroke();
+    }
+    px = X; py = Y; last = n === HIST_N - 1 ? v : null;
+  }
+  if (last !== null) {
+    const ok = Math.abs(last) <= IN_TUNE_CENTS;
+    x.fillStyle = `rgb(${rgb(ok ? C.ok : C.far)})`; x.beginPath(); x.arc(px, py, 3.5, 0, Math.PI * 2); x.fill();
+  }
+  const nearOn = live && last !== null && Math.abs(last) <= IN_TUNE_CENTS;
+  if (nearOn !== scopeEl.classList.contains('near')) scopeEl.classList.toggle('near', nearOn);
 }
 
 /* ================================================================

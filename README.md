@@ -13,6 +13,9 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Zeiger mit Cent-Anzeige und Hinweis („Saite etwas spannen“)
 - Kopfplatte mit Wirbeln: jeder Wirbel zeigt seinen Zielton (Gitarre 3+3, Bass 2+2 bzw. 3+2, Geige wie am Schneckenkopf), die erkannte Saite leuchtet auf, gestimmte Saiten bekommen ein Häkchen
 - Wirbel oder Ton antippen spielt den Referenzton (Saxophon: gegriffene Töne); die Geige spielt echte Aufnahmen (CC0, VSCO 2 CE, siehe sounds/README.md), exakt auf den Zielton gestimmt und auch offline verfügbar
+- Stimmungen für Gitarre (Standard, Drop D, Halbton/Ganzton tiefer, Drop C, DADGAD, Open G, Open D, Open E) und Bass (Standard, Drop D/Drop A, Halbton/Ganzton tiefer); Wirbel und Notennamen folgen der Stimmung
+- Auto-Schalter: an erkennt die Saite selbst, aus misst immer gegen die am Wirbel gewählte Saite (nochmal tippen spielt den Ton)
+- Anzeige unter der Skala umschaltbar: Welle oder Verlauf (Tonhöhe der letzten Sekunden in Cent)
 - Oszilloskop: leuchtende Live-Wellenform des Mikrofons, wird stufenlos ruhiger und gleitet nach Grün, je näher der Ton am Ziel ist (auf sehr kleinen Bildschirmen ausgeblendet)
 - Display bleibt an, solange die App offen ist (Wake Lock, auf dem iPhone zusätzlich ein stilles Mini-Video); in den Einstellungen abschaltbar
 - Kammerton frei einstellbar von 415 bis 466 Hz (Plus/Minus, gedrückt halten läuft weiter), Schnellwahl 432, 438, 440, 441, 442, 443 Hz
