@@ -48,9 +48,18 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Eigenes Muster: 4/4, 3/4 oder 6/8, Achtel oder Sechzehntel, jeder Schlag per Antippen änderbar
 - Tempo und Klick-Klang kommen vom Metronom; Kurzanleitung „So übst du“ in der Musterliste
 
+### Klavier
+- Spielbare Tastatur mit echten Klavieraufnahmen (Upright Piano, CC0): mehrere Finger gleichzeitig, Wischen spielt über die Tasten, „Halten“ wirkt wie das Pedal; hohe Töne klingen wie am echten Klavier ohne Dämpfer aus
+- Übersicht über die ganzen fünf Oktaven (C2 bis C7): Rahmen ziehen oder antippen verschiebt den sichtbaren Ausschnitt; mehr Tasten im Querformat und auf dem Tablet
+- Akkorde lernen: der gewählte Akkord (gleiche Auswahl und gleiche Lieder wie bei „Griffe“) ist auf den Tasten markiert, Grundton grün; „Anschlagen“ und „Gebrochen“ spielen ihn vor
+- Lagen: Grundstellung, 1., 2. und bei Vierklängen 3. Umkehrung; „Auto“ wählt für jeden Akkord die Lage mit den kürzesten Wegen vom Akkord davor (Stimmführung, z. B. C → G als H-D-G)
+- „Bass“ legt den Grundton für die linke Hand eine Oktave tiefer dazu, „Namen“ beschriftet alle Tasten
+- Rückmeldung beim Üben: wer den Akkord greift, sieht „✓ richtig“ und welche Lage gespielt wurde
+- Am Computer spielen die Tasten A W S E D F T G Z H U J K wie eine Klaviatur
+
 ### Allgemein
 - 8 Farbschemata, heller und dunkler Modus
-- Schwebende untere Leiste, die Markierung federt unter den aktiven Bereich; Reihenfolge in den Einstellungen änderbar
+- Schwebende untere Leiste, die Markierung federt unter den aktiven Bereich; Reihenfolge in den Einstellungen änderbar, einzelne Bereiche lassen sich dort aus- und wieder einblenden
 - Alle Einstellungen bleiben auf dem Gerät gespeichert, es gibt kein Konto und kein Tracking
 
 ## Installieren
