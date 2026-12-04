@@ -2969,6 +2969,7 @@ function whBuild() {
   mk('path', { class: 'wh-pin', d: 'M-5 -101.5h10l-5 6z' }, svg);
   WH.built = true;
 }
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function whApply(animate) {
   const rot = $('chWheelSvg').querySelector('.wh-rot');
   rot.style.transition = animate && !reduceMotion ? 'transform .55s cubic-bezier(.3,1.25,.5,1)' : 'none';
@@ -3154,7 +3155,6 @@ addEventListener('resize', () => { slideInd($('chRoots')); slideInd($('chTypes')
    the lights follow the same clock in the animation loop.
    ================================================================ */
 let listDocked = false;   // setlist shown beside the metronome (tablet landscape)
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COMMON_SIGS = ['4/4', '3/4', '6/8'];   // shown big, first
 const SIGS = [['2/4', 2, 4], ['3/4', 3, 4], ['4/4', 4, 4], ['5/4', 5, 4], ['6/8', 6, 8], ['7/8', 7, 8], ['9/8', 9, 8], ['12/8', 12, 8]];
 const M = { bpm: 100, sig: '4/4', sub: false, rl: false, accent: true, sound: 'wood', visual: 'off', groove: 'click', mute: false, vol: 1, subVol: 0.6, visColor: 'tempo', visStr: 'mid', frameW: 'mid', visOne: false };
