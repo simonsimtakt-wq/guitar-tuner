@@ -4058,26 +4058,55 @@ document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.t
    are generated for every root.
    ================================================================ */
 const CH_TUNING = [40, 45, 50, 55, 59, 64];   // E2 A2 D3 G3 H3 E4
-const CH_ROOTS = [['C'], ['C♯', 'D♭'], ['D'], ['E♭', 'D♯'], ['E'], ['F'], ['F♯', 'G♭'], ['G'], ['A♭', 'G♯'], ['A'], ['B', 'A♯'], ['H']];
-const CH_NOTE = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B', 'H'];
+// Note names: H is the German B natural. Its flat is written out as Bb, never as a bare B,
+// and accidentals are plain # and b: every phone font has them, and "Bm" cannot be misread.
+const CH_ROOTS = [['C'], ['C#', 'Db'], ['D'], ['Eb', 'D#'], ['E'], ['F'], ['F#', 'Gb'], ['G'], ['Ab', 'G#'], ['A'], ['Bb', 'A#'], ['H']];
+const CH_NOTE = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'H'];
+// Spelling follows the key of the song: chF is its place on the circle of fifths (C = 0, G = 1, F = -1 …).
+// In c#-Moll the chord on G#/Ab is G#, in Ab-Dur it is Ab. Minor chords lean to sharps (C#m, F#m, G#m).
+// A key is only trusted from three different chords on (chSure). Before that every chord is spelled
+// by itself (Ab, F#m, Bbm …) and the wheel by the chord at its top.
+let chF = 0, chSure = false;
+const chKeyFifths = (k) => { const L = ((((k.minor ? k.t + 3 : k.t) % 12) * 7) % 12 + 12) % 12; return L > 6 || (L === 6 && k.minor) ? L - 12 : L; };   // eb-Moll rather than d#-Moll
+const chOwnFifths = (c) => { const q = CH_QUAL[c.type]; return chKeyFifths(q === 'dim' ? { t: (c.root + 1) % 12, minor: false } : { t: c.root, minor: q === 'min' }); };
+function chSetKey(key) {
+  const sure = new Set(chPicks.map((c) => c.root + ':' + CH_QUAL[c.type])).size >= 3, f = sure ? chKeyFifths(key) : chOwnFifths(CH);
+  if (f === chF && sure === chSure) return false;
+  chF = f; chSure = sure; return true;
+}
+function chPcName(pc, minor, f) {
+  if (f === undefined) f = chF;
+  let L = (((pc % 12) * 7) % 12 + 12) % 12;
+  const lo = f + (minor ? -3 : -5);
+  while (L < lo) L += 12;
+  while (L > lo + 11) L -= 12;
+  if (L < (minor ? -4 : -6)) L += 12;
+  if (L > 10) L -= 12;
+  const letter = 'FCGDAEH'[(((L + 1) % 7) + 7) % 7], acc = Math.floor((L + 1) / 7);
+  if (letter === 'H' && acc === -1) return 'Bb';
+  return letter + (acc > 0 ? '#' : acc < 0 ? 'b' : '');
+}
 const CH_TYPES = [
   // key, suffix, chip label, intervals, long name
   ['maj', '', 'Dur', [0, 4, 7], 'Dur'], ['min', 'm', 'Moll', [0, 3, 7], 'Moll'], ['7', '7', '7', [0, 4, 7, 10], 'Septakkord'],
   ['m7', 'm7', 'm7', [0, 3, 7, 10], 'Moll-Septakkord'], ['maj7', 'maj7', 'maj7', [0, 4, 7, 11], 'großer Septakkord'], ['sus2', 'sus2', 'sus2', [0, 2, 7], 'Sekunde statt Terz'],
   ['sus4', 'sus4', 'sus4', [0, 5, 7], 'Quarte statt Terz'], ['7sus4', '7sus4', '7sus4', [0, 5, 7, 10], 'Septakkord mit Quarte'], ['add9', 'add9', 'add9', [0, 4, 7, 14], 'mit None'],
   ['6', '6', '6', [0, 4, 7, 9], 'Sextakkord'], ['9', '9', '9', [0, 4, 7, 10, 14], 'Nonakkord'], ['dim', '°', 'vermindert', [0, 3, 6], 'vermindert'],
-  ['m7b5', 'm7♭5', 'halbvermindert', [0, 3, 6, 10], 'halbvermindert'], ['aug', '+', 'übermäßig', [0, 4, 8], 'übermäßig'],
+  ['m7b5', 'm7b5', 'halbvermindert', [0, 3, 6, 10], 'halbvermindert'], ['aug', '+', 'übermäßig', [0, 4, 8], 'übermäßig'],
 ];
 // chord tones spelled from the root's letter: H-Dur is H D♯ F♯ (not E♭), F-Moll is F A♭ C, C° is C E♭ G♭
 const CH_LETTER = ['C', 'D', 'E', 'F', 'G', 'A', 'H'], CH_LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
-const CH_ROOT_LETTER = [0, 0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];   // C C♯ D E♭ E F F♯ G A♭ A B H → letter of CH_NOTE
 const CH_IV_STEP = { 0: 0, 1: 1, 2: 1, 3: 2, 4: 2, 5: 3, 6: 4, 7: 4, 8: 4, 9: 5, 10: 6, 11: 6, 13: 1, 14: 1 };
 function chSpell(root, type, iv) {
-  const step = CH_IV_STEP[iv]; if (step === undefined) return CH_NOTE[(root + iv) % 12];
-  const L = (CH_ROOT_LETTER[root] + step) % 7, pc = (root + iv) % 12;
+  const q = CH_QUAL[type], rn = chPcName(root, q === 'min' || q === 'dim', chSure ? chF : chOwnFifths({ root, type }));
+  if (iv % 12 === 0) return rn;
+  const step = CH_IV_STEP[iv]; if (step === undefined) return chPcName(root + iv, false);
+  const L = ((rn[0] === 'B' ? 6 : CH_LETTER.indexOf(rn[0])) + step) % 7, pc = (root + iv) % 12;
   const acc = ((pc - CH_LETTER_PC[L]) % 12 + 18) % 12 - 6;   // −2 … +2
-  if (CH_LETTER[L] === 'H' && acc < 0) return acc === -1 ? 'B' : 'B♭';   // German: H flat is B
-  return CH_LETTER[L] + ({ '-2': '♭♭', '-1': '♭', 0: '', 1: '♯', 2: '♯♯' })[acc];
+  if (Math.abs(acc) > 1) return chPcName(pc, false);   // no double sharps or flats: name the key on the instrument
+  if (CH_LETTER[L] === 'H' && acc < 0) return 'Bb';
+  const nm = CH_LETTER[L] + (acc > 0 ? '#' : acc < 0 ? 'b' : '');
+  return { 'H#': 'C', 'E#': 'F', Cb: 'H', Fb: 'E' }[nm] || nm;   // the plain name is easier to find
 }
 // open chords: frets low E → high e ('x' muted), fingers (0 = open / none)
 const CH_OPEN = {
@@ -4215,10 +4244,15 @@ function slideInd(box) {
 }
 let chList = [];
 function chName() {
+  return chNameOf(CH);
+}
+function chNameSync() {
   const t = CH_TYPES.find((x) => x[0] === CH.type);
-  return CH_NOTE[CH.root] + t[1];
+  $('chName').textContent = chName();
+  $('chNotes').textContent = t[3].map((iv) => chSpell(CH.root, CH.type, iv)).join(' · ');
 }
 function chRender(animate) {
+  try { chSetKey(chGuessKey(chPicks, { root: CH.root, type: CH.type })); } catch (e) {}   // spelling follows the song's key
   chList = chVoicings(CH.root, CH.type);
   if (!(Number.isInteger(CH.v) && CH.v >= 0 && CH.v < chList.length)) CH.v = 0;
   const t = CH_TYPES.find((x) => x[0] === CH.type);
@@ -4365,7 +4399,7 @@ SONGS.cur = curSong().id;
 let chPicks = curSong().items;
 const chKey = (c) => `${c.root}|${c.type}`;
 const savePicks = () => { curSong().items = chPicks; try { localStorage.setItem('chords.songs', JSON.stringify(SONGS)); } catch (e) {} };
-function chNameOf(c) { const t = CH_TYPES.find((x) => x[0] === c.type); return CH_NOTE[c.root] + (t ? t[1] : ''); }
+function chNameOf(c) { const t = CH_TYPES.find((x) => x[0] === c.type), q = CH_QUAL[c.type]; return chPcName(c.root, q === 'min' || q === 'dim', chSure ? chF : chOwnFifths(c)) + (t ? t[1] : ''); }
 function renderPicks(added) {
   const box = $('chPicks');
   if (PN_READY) pnRenderSong();
@@ -4455,7 +4489,8 @@ function chGuessKey(song, cur) {
     if (chDegree(list[0], t, minor) === (minor ? 'i' : 'I')) sc += 0.6;
     if (!best || sc > best.sc) best = { t, minor, sc };
   }
-  if (!chDegree(cur, best.t, best.minor)) {   // the current chord doesn't fit: build the key on it
+  // the current chord doesn't fit: build the key on it. A song with three or more chords keeps its key, the chord is a guest there
+  if (!chDegree(cur, best.t, best.minor) && new Set(list.map((c) => c.root + ':' + CH_QUAL[c.type])).size < 3) {
     const q = CH_QUAL[cur.type];
     best = q === 'min' ? { t: cur.root, minor: true } : q === 'dim' ? { t: (cur.root + 1) % 12, minor: false } : { t: cur.root, minor: false };
   }
@@ -4463,7 +4498,7 @@ function chGuessKey(song, cur) {
 }
 // harmonic function of a degree: Tonika, Subdominante, Dominante (and their relatives)
 const CH_FN = { I: 't', vi: 't', i: 't', III: 't', IV: 's', ii: 's', iv: 's', VI: 's', V: 'd', iii: 'd', v: 'd', VII: 'd' };
-const chKeyName = (k) => k.minor ? `${CH_NOTE[k.t].toLowerCase()}-Moll` : `${CH_NOTE[k.t]}-Dur`;
+const chKeyName = (k) => { const n = chPcName(k.t, k.minor, chKeyFifths(k)); return k.minor ? `${n.toLowerCase()}-Moll` : `${n}-Dur`; };
 function chSuggest(cur, song, fixed) {
   const k = fixed || chGuessKey(song, cur), D = k.minor ? KEY_MIN : KEY_MAJ, N = k.minor ? NEXT_MIN : NEXT_MAJ;
   const deg = chDegree(cur, k.t, k.minor) || (k.minor ? 'i' : 'I');
@@ -4480,7 +4515,8 @@ function renderNext() {
   const box = $('chSugs'); if (!box) return;
   const cur = { root: CH.root, type: CH.type };
   const { key, list } = chSuggest(cur, chPicks);
-  $('chKey').textContent = chKeyName(key);
+  if (chSetKey(key)) { chNameSync(); try { renderPicks(); syncKeep(); } catch (e) {} }
+  $('chKey').textContent = (chSure ? '' : 'evtl. ') + chKeyName(key);
   box.textContent = '';
   const max = Math.max(...list.map((c) => c.w), 1);
   list.forEach((c, i) => {
@@ -4504,9 +4540,8 @@ const WH = { pos: 0, anim: 0, built: false, els: [] };
 const whMajRoot = (i) => (((i * 7) % 12) + 12) % 12;
 const whMinRoot = (i) => (whMajRoot(i) + 9) % 12;
 const whIdxOfMaj = (root) => { for (let i = 0; i < 12; i++) if (whMajRoot(i) === root) return i; return 0; };
-const WH_MAJ_NAME = { 1: 'D♭', 6: 'F♯' }, WH_MIN_NAME = { 8: 'G♯', 3: 'E♭', 1: 'C♯', 6: 'F♯' };
-const whMajName = (r) => WH_MAJ_NAME[r] || CH_NOTE[r];
-const whMinName = (r) => (WH_MIN_NAME[r] || CH_NOTE[r]) + 'm';
+const whMajName = (r) => chPcName(r, false);
+const whMinName = (r) => chPcName(r, true) + 'm';
 const whCenter = () => ((Math.round(WH.pos) % 12) + 12) % 12;
 const whMod = (i) => ((i % 12) + 12) % 12;
 // the column of a chord: minor chords sit under their relative major, vii° under its key
@@ -4533,7 +4568,7 @@ function whBuild() {
       const t = mk('text', { class: 'wh-n', 'text-anchor': 'middle', 'font-size': fs, transform: `rotate(${deg}) translate(0 ${-rn + fs * 0.36})` }, g);
       t.textContent = ring === 'maj' ? whMajName(whMajRoot(i)) : whMinName(whMinRoot(i));
       const d = mk('text', { class: 'wh-d', 'text-anchor': 'middle', 'font-size': ring === 'maj' ? 7.5 : 6.5, transform: `rotate(${deg}) translate(0 ${-rd + 2.5})` }, g);
-      row[ring] = { g, d };
+      row[ring] = { g, d, n: t };
     }
     WH.els.push(row);
   }
@@ -4557,7 +4592,7 @@ function whPaint(key, list) {
   const DG = q === 'min' ? DEG_MIN : DEG_MAJ, FN = ['s', 't', 'd'];
   const top = list[0], rest = list.slice(1);
   for (let i = 0; i < 12; i++) for (const ring of ['maj', 'min']) {
-    const { g, d } = WH.els[i][ring], root = ring === 'maj' ? whMajRoot(i) : whMinRoot(i);
+    const { g, d, n } = WH.els[i][ring], root = ring === 'maj' ? whMajRoot(i) : whMinRoot(i);
     const off = whMod(i - c + 6) - 6, dia = Math.abs(off) <= 1;
     const isCur = q === ring && root === CH.root;
     const sug = (s) => s && s.root === root && s.type === ring;
@@ -4565,10 +4600,13 @@ function whPaint(key, list) {
     for (const [k, fn] of FN.entries()) g.classList.toggle('fn-' + fn, dia && off + 1 === k);
     g.classList.toggle('sug1', !isCur && sug(top)); g.classList.toggle('sug', !isCur && rest.some(sug));
     d.textContent = dia ? DG[ring][off + 1] : '';
+    const label = ring === 'maj' ? whMajName(root) : whMinName(root);
+    if (n.textContent !== label) n.textContent = label;
     const name = ring === 'maj' ? whMajName(root) + '-Dur' : whMinName(root).slice(0, -1) + '-Moll';
     g.setAttribute('aria-label', name + (dia ? `, ${['Subdominante', 'Tonika', 'Dominante'][off + 1]}, Stufe ${DG[ring][off + 1]}` : '') + (isCur ? ', gewählt' : ''));
   }
-  WH.keyEl.textContent = 'Lied: ' + chKeyName(key);
+  // two chords do not make a key yet: say so
+  WH.keyEl.textContent = chSure ? 'Lied: ' + chKeyName(key) : 'Tonart noch offen';
   void cur;
 }
 // called on every chord change, after the suggestions are known
@@ -6420,7 +6458,7 @@ function pnCompute() {
 }
 const pnTone = (m) => { const pc = ((m - CH.root) % 12 + 12) % 12, x = pnIntervals().find((y) => y % 12 === pc); return chSpell(CH.root, CH.type, x ?? pc); };
 const PN_INV_NAME = ['Grundstellung', '1. Umkehrung', '2. Umkehrung', '3. Umkehrung'];
-const pnIvLabel = (iv) => ({ 0: '1', 1: '♭9', 2: '9', 3: '♭3', 4: '3', 5: '4', 6: '♭5', 7: '5', 8: '♯5', 9: '6', 10: '7', 11: 'maj7', 14: '9' })[iv] || '';
+const pnIvLabel = (iv) => ({ 0: '1', 1: 'b9', 2: '9', 3: 'b3', 4: '3', 5: '4', 6: 'b5', 7: '5', 8: '#5', 9: '6', 10: '7', 11: 'maj7', 14: '9' })[iv] || '';
 
 // ---- keyboard ----
 // On a tall phone screen the keyboard has two rows, like two hands: the lower part (left hand, bass)
@@ -7751,8 +7789,8 @@ addEventListener('keydown', (e) => {
    ================================================================ */
 var SB = null;   // {songs, prefs, hidden, st}
 var SB_READY = false;
-const SB_SHARP = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B', 'H'];
-const SB_FLAT = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B', 'H'];
+const SB_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'H'];
+const SB_FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'H'];
 const SB_LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, H: 11 };
 const SB_FS = [14, 15, 16, 17, 18, 20, 22, 24, 27, 30, 34];
 const SB_SPEED = [6, 9, 12, 15, 19, 24, 30, 37, 45, 55];   // px per second at the base font size
