@@ -77,10 +77,10 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .sub[hidden] { display: none; }
 
 /* note */
-.readout { flex: 1; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 0; }
+.readout { flex: 1; overflow: hidden; container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 0; }
 .note { display: flex; align-items: flex-start; font-weight: 800; line-height: .9; letter-spacing: -.04em; transition: color .2s; }
-.note .l { font-size: min(150px, 17vh); }
-.note .side { display: flex; flex-direction: column; justify-content: space-between; height: min(135px, 15.3vh); margin-left: 4px; }
+.note .l { font-size: min(150px, 17vh, 34cqh); }
+.note .side { display: flex; flex-direction: column; justify-content: space-between; height: min(135px, 15.3vh, 30.6cqh); margin-left: 4px; }
 .note .acc, .note .oct { font-size: min(44px, 5.4vh); font-weight: 600; color: var(--muted); letter-spacing: 0; line-height: 1; }
 .note.idle { color: var(--tick); }
 .note.idle .l { opacity: 0; }
@@ -104,7 +104,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 }
 .pin.good { background: var(--ok); }
 .pin.off { opacity: 0; }
-.hint { margin-top: 18px; height: 22px; font-size: 17px; font-weight: 600; color: var(--muted); text-align: center; }
+.hint { margin-top: 18px; min-height: 22px; line-height: 1.25; font-size: min(17px, 4.2vw); text-wrap: balance; font-weight: 600; color: var(--muted); text-align: center; }
 .hint.warn { color: var(--warn); }
 .hint.good { color: var(--ok); }
 
@@ -619,7 +619,7 @@ body:has(.sheet-bg:not([hidden])) .fan { visibility: hidden; }
 
 /* oscilloscope: the live microphone signal as a glowing trace */
 .readout > .note, .readout > .hint { flex-shrink: 0; }
-.readout .scale { min-height: 96px; }
+.readout .scale { min-height: 80px; }
 .readout .ticks, .readout .band { max-height: calc(100% - 44px); } .readout .pin { max-height: calc(100% - 22px); }
 .readout .sub-info { display: none; }   /* the scope label shows this text */
 .scope { position: relative; width: 100%; max-width: 360px; height: 74px; flex: none; margin-top: 16px; border-radius: 16px; overflow: hidden; background: var(--soft); }
@@ -627,7 +627,8 @@ body:has(.sheet-bg:not([hidden])) .fan { visibility: hidden; }
 .scope span { position: absolute; top: 6px; left: 10px; font: 600 11px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .02em; font-variant-numeric: tabular-nums; color: var(--muted); pointer-events: none; }
 .scope.near span { color: var(--ok-ink); }
 .scope span i { font-style: normal; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; background: currentColor; vertical-align: 1px; }
-@media (max-height: 720px) { .scope { height: 54px; margin-top: 10px; } .readout .scale { min-height: 90px; } }
+@media (max-height: 720px) { .scope { height: 54px; margin-top: 10px; } .readout .scale { min-height: 76px; } }
+@media (max-height: 860px) and (min-height: 721px) and (max-width: 759px) { .scope { height: 60px; margin-top: 12px; } }
 .scope.tiny { visibility: hidden; }
 @media (max-height: 600px) { .scope { display: none; } }
 @media (min-width: 760px) and (min-height: 600px) { .scope { max-width: 600px; height: 76px; margin-top: 18px; } }
@@ -672,7 +673,7 @@ body:has(.sheet-bg:not([hidden])) .fan { visibility: hidden; }
 .refs.head .peg.done i { transform: scale(1); }
 .refs.head .peg.playing::after { border-radius: 18px; }
 #viewTuner:has(.refs.head) .refs-label { display: none; }
-@media (max-height: 720px) { #viewTuner:has(.refs.head) .note .l { font-size: min(150px, 13.5vh); } #viewTuner:has(.refs.head) .note .side { height: min(135px, 12.2vh); } #viewTuner:has(.refs.head) .scope { height: 46px; } }
+@media (max-height: 720px) { #viewTuner:has(.refs.head) .note .l { font-size: min(150px, 13.5vh, 34cqh); } #viewTuner:has(.refs.head) .note .side { height: min(135px, 12.2vh, 30.6cqh); } #viewTuner:has(.refs.head) .scope { height: 46px; } }
 @media (orientation: landscape) and (min-width: 1000px) { .refs.head { height: 136px !important; } #viewTuner:has(.refs.head) .note .l { font-size: min(200px, 15vh); } #viewTuner:has(.refs.head) .note .side { height: min(180px, 13.5vh); } }
 @media (max-height: 720px) { .refs.head { height: 106px; margin-top: 10px; } .refs.head .peg { height: 38px; margin-top: -19px; padding-top: 6px; width: 46px; } .refs.head .peg b { font-size: 16px; } }
 @media (min-width: 760px) and (min-height: 600px) { .refs.head { width: 480px; height: clamp(180px, 24vh, 280px); } .refs.head .peg { width: 62px; height: 50px; margin-top: -25px; padding-top: 11px; } .refs.head .peg b { font-size: 21px; } }
@@ -1456,6 +1457,23 @@ const STRING_WINDOW = 3.5;   // semitones: closer than this to a string counts a
 const HOLD_MS = 650;
 
 const $ = (id) => document.getElementById(id);
+// Read saved settings into `into`, keeping only values whose type fits the default:
+// a wrong or stale value in storage (older version, hand edit) must never stop the app.
+function loadSaved(key, into) {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return into;
+  for (const k of Object.keys(into)) {
+    const d = into[k], v = s[k];
+    if (v === undefined || v === null) continue;
+    if (typeof d === 'number' ? typeof v === 'number' && isFinite(v)
+      : typeof d === 'string' ? typeof v === 'string'
+      : typeof d === 'boolean' ? typeof v === 'boolean' || typeof v === 'string'   // e.g. sub: false → 'off'/'eighth'
+      : d && typeof d === 'object' ? v && typeof v === 'object' && Array.isArray(v) === Array.isArray(d)
+      : true) into[k] = v;
+  }
+  return into;
+}
 let instKey = 'guitar', saxKey = 'alto', bassKey = '4';
 try {
   const i = localStorage.getItem('tuner.inst'); if (INSTRUMENTS[i]) instKey = i;
@@ -2185,7 +2203,7 @@ function render(t) {
     pinShown = false;
     if (running) {
       if (tone) setHint('Referenzton spielt…');
-      else if (t - lastSound < 900) setHint('Ich höre etwas – spiel einen einzelnen Ton');
+      else if (t - lastSound < 900) setHint('Ich höre etwas – spiel einen Ton');
       else if (I.kind === 'strings' && refButtons.length && refButtons.every((r) => (t - (tuned.get(r.midi) || -1e9)) < 60000)) setHint('Alle Saiten gestimmt ✓', 'good');
       else setHint(I.idle);
     }
@@ -2580,7 +2598,10 @@ const CH_ASHAPE = {
   m7b5: [[null, 0, 1, 0, 1, null], [0, 1, 3, 2, 4, 0]], aug: [[null, 0, 3, 2, 2, null], [0, 1, 4, 2, 3, 0]],
 };
 const CH = { root: 0, type: 'maj', v: 0 };
-try { Object.assign(CH, JSON.parse(localStorage.getItem('chords.state') || '{}')); } catch (e) {}
+loadSaved('chords.state', CH);
+if (!(Number.isInteger(CH.root) && CH.root >= 0 && CH.root < 12)) CH.root = 0;
+if (!CH_TYPES.some((t) => t[0] === CH.type)) CH.type = 'maj';
+if (!Number.isInteger(CH.v) || CH.v < 0) CH.v = 0;
 function chVoicings(root, type) {
   const out = [], seen = new Set();
   const add = (frets, fingers) => {
@@ -2681,7 +2702,7 @@ function chName() {
 }
 function chRender(animate) {
   chList = chVoicings(CH.root, CH.type);
-  if (CH.v >= chList.length) CH.v = 0;
+  if (!(Number.isInteger(CH.v) && CH.v >= 0 && CH.v < chList.length)) CH.v = 0;
   const t = CH_TYPES.find((x) => x[0] === CH.type);
   $('chName').textContent = chName();
   $('chKind').textContent = t[4];
@@ -3191,7 +3212,10 @@ let listDocked = false;   // setlist shown beside the metronome (tablet landscap
 const COMMON_SIGS = ['4/4', '3/4', '6/8'];   // shown big, first
 const SIGS = [['2/4', 2, 4], ['3/4', 3, 4], ['4/4', 4, 4], ['5/4', 5, 4], ['6/8', 6, 8], ['7/8', 7, 8], ['9/8', 9, 8], ['12/8', 12, 8]];
 const M = { bpm: 100, sig: '4/4', sub: false, rl: false, accent: true, sound: 'wood', visual: 'off', groove: 'click', mute: false, vol: 1, subVol: 0.6, visColor: 'tempo', visStr: 'mid', frameW: 'mid', visOne: false };
-try { Object.assign(M, JSON.parse(localStorage.getItem('metro.state') || '{}')); } catch (e) {}
+loadSaved('metro.state', M);
+M.bpm = Math.round(Math.min(300, Math.max(20, M.bpm)));
+M.vol = Math.min(1, Math.max(0.1, M.vol)); M.subVol = Math.min(1.5, Math.max(0, M.subVol));
+if (!SIGS.some((x) => x[0] === M.sig)) M.sig = '4/4';
 if (M.sound === true) M.sound = 'wood'; else if (M.sound === false) M.sound = 'off';
 const SOUNDS = { wood: 'Holz', soft: 'Weich', bell: 'Glocke', beep: 'Digital', off: 'Klang aus' };
 const SOUND_ORDER = ['wood', 'soft', 'bell', 'beep', 'off'];
@@ -3798,7 +3822,15 @@ $('tapBtn').addEventListener('pointerdown', (e) => {
 
 /* ---------------- setlists (saved on this device) ---------------- */
 let SL = { lists: [{ id: 'l1', name: 'Meine Setliste', items: [] }], cur: 'l1', idx: -1 };
-try { const x = JSON.parse(localStorage.getItem('metro.lists')); if (x && x.lists && x.lists.length) SL = x; } catch (e) {}
+try {
+  const x = JSON.parse(localStorage.getItem('metro.lists'));
+  const lists = x && Array.isArray(x.lists) ? x.lists.filter((l) => l && typeof l === 'object' && typeof l.id === 'string') : [];
+  for (const l of lists) {
+    l.name = String(l.name || 'Setliste');
+    l.items = Array.isArray(l.items) ? l.items.filter((it) => it && typeof it === 'object' && isFinite(it.bpm) && SIGS.some((s) => s[0] === it.sig)) : [];
+  }
+  if (lists.length) SL = { lists, cur: typeof x.cur === 'string' ? x.cur : lists[0].id, idx: Number.isInteger(x.idx) ? x.idx : -1 };
+} catch (e) {}
 const saveSL = () => { try { localStorage.setItem('metro.lists', JSON.stringify(SL)); } catch (e) {} };
 const curList = () => SL.lists.find((l) => l.id === SL.cur) || SL.lists[0];
 const meta = (it) => `${it.bpm} BPM · ${it.sig}` + (GROOVES[it.groove] && it.groove !== 'click' ? ` · ${GROOVES[it.groove].name}` : normSub(it.sub) !== 'off' ? ` · ${SUB_NAME[normSub(it.sub)]}` : '');
@@ -3965,7 +3997,7 @@ mqWide.addEventListener('change', layoutMetro); mqLand.addEventListener('change'
 layoutMetro();
 // ---- settings dock on tablets: drag its grip to resize; very narrow becomes an icon rail ----
 const DOCK = { w: 380, rail: false };
-try { Object.assign(DOCK, JSON.parse(localStorage.getItem('metro.dock') || '{}')); } catch (e) {}
+loadSaved('metro.dock', DOCK);
 const RAIL_W = 78, DOCK_MIN = 270;
 function dockMax() {
   const v = $('viewMetro'), land = v.classList.contains('land');
@@ -4195,7 +4227,7 @@ const ST_PRESETS = {
 };
 const ST = { pat: 'campfire', src: 'cur', every: 2, guitar: true, click: true, count: true, ramp: false, sensor: false, filter: 'all',
              custom: { sig: '4/4', grid: 2, s: 'D.DU.UDU' } };
-try { const s = JSON.parse(localStorage.getItem('strum.state') || '{}'); if (s && typeof s === 'object') Object.assign(ST, s); } catch (e) {}
+loadSaved('strum.state', ST);
 // guard against anything odd in storage
 if (!(ST.custom && typeof ST.custom === 'object' && ST_SIGS[ST.custom.sig] && (ST.custom.grid === 2 || ST.custom.grid === 4))) ST.custom = { sig: '4/4', grid: 2, s: 'D.DU.UDU' };
 if (ST.custom.sig === '6/8') ST.custom.grid = 2;
@@ -4856,7 +4888,7 @@ function goCfgGroup(key) {
     if (pickIt.range) {   // volume: a slider with the value beside it
       if (!box.querySelector('input')) {
         box.innerHTML = '<svg aria-hidden="true"><use href="#i-mute"/></svg><input type="range" min="10" max="100" step="1" aria-label="Lautstärke"><output></output>';
-        box.querySelector('input').addEventListener('input', (e) => { pickIt.set(e.target.value); paintVol(); sync(); });
+        box.querySelector('input').addEventListener('input', (e) => { if (!pickIt) return; pickIt.set(e.target.value); paintVol(); sync(); });
       }
       box.querySelector('input').value = cur; paintVol();
       return;
