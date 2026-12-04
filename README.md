@@ -36,9 +36,11 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Merkliste ganz oben als Schnellauswahl; mit den Pfeilen neben dem Namen oder Wischen über den Namen springt man zwischen den gemerkten Griffen
 - Lieder: für jedes Lied eine eigene Griff-Liste (anlegen, umbenennen, löschen mit Rückgängig), Auswahl über den Knopf links in der Merkleiste
 - „Passt als Nächstes“: Vorschläge für den nächsten Akkord nach Stufentheorie. Die Tonart wird aus den Griffen des Lieds geschätzt (Dur und Moll), die Vorschläge stehen nach Häufigkeit sortiert mit ihrer Stufe (z. B. V, IV, vi, ii) da
+- Quintenzirkel-Rad: außen Dur, innen die parallelen Moll-Akkorde. Antippen wählt den Griff, Drehen (mit Schwung) wechselt die Tonart und nimmt ihre Tonika. Die Akkorde der Tonart sind mit ihrer Stufe hervorgehoben, die wahrscheinlichsten nächsten Akkorde umrandet; das Rad dreht sich von selbst zur erkannten Tonart. „Tasten“ schaltet auf die einfachen Grundton-Knöpfe mit Vorschlagsliste um
+- Automatisch merken (Schalter im Lieder-Fenster, an): jeder gespielte oder gewählte Griff kommt ins aktuelle Lied
 
 ### Schlagmuster (Bereich „Anschlag“)
-- 17 bewährte Schlagmuster in vier Stufen: Einstieg (Viertel, Bass und Akkord, Achtel, Walzer), Grundlagen (Westernschlag, Lagerfeuerschlag, Pop-Rock, 3/4, 6/8), Akzente und Dämpfer (Dämpfer auf 2 und 4, Offbeat, Shuffle, 6/8 Ballade), Sechzehntel (Galopp, umgekehrter Galopp, Sechzehntel-Pop, Funk)
+- 24 bewährte Muster in fünf Stufen: Einstieg (Viertel, Bass und Akkord, Achtel, Walzer), Grundlagen (Westernschlag, Lagerfeuerschlag, Pop-Rock, Ballade, 3/4, 6/8), Akzente und Dämpfer (Dämpfer auf 2 und 4, Offbeat, Reggae, Palm-Mute-Rock, Shuffle, 6/8 Ballade), Sechzehntel (Galopp, umgekehrter Galopp, Sechzehntel-Pop, Funk), Zupfmuster (Arpeggio, Wechselbass/Travis, Walzer-Arpeggio, 6/8 Arpeggio)
 - Darstellung nach der Pendel-Methode: Ab auf den Zahlen, Auf bei „und“; Luftschläge sind blass sichtbar, gedämpfte Schläge mit ×, Bass mit B, Akzente mit >; darunter die Zählweise (1 + 2 + … bzw. 1 e + e)
 - Mitlaufende Markierung, hörbares Beispiel (Gitarre) und Klick einzeln abschaltbar, Einzählen, „Steigern“ (alle 4 Takte +4 BPM)
 - Akkordwechsel zum Üben: aktueller Griff, die Merkliste aus „Griffe“ oder fertige Folgen (Pop in G, Pop in C, Folk in A, Moll), Wechsel jeden Takt oder alle 2 Takte, mit kleinem Griffbild
