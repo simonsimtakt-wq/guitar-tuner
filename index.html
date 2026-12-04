@@ -1570,12 +1570,56 @@ function drumBus() {   // gentle glue compression instead of the hard click limi
   if (mBus && mBus.context === ctx) { /* keep */ } else bus();
   return dBus;
 }
+/* Recorded drum kit: a real jazz kit played with sticks ("Virtuosity Drums", CC0), close and overhead
+   mics mixed to mono, plus a brush sweep from GeneralUser GS (sources and licenses in sounds/LIZENZ.txt).
+   Per piece: level within the kit as recorded, the top velocity of each layer, alternate takes per layer.
+   The synthesized sounds above only play until the recordings are loaded (or if they can't be). */
+const KIT = {   // levels: equal loudness at the hardest layer, then the usual drum-mix balance
+  kick: [0.42, [31, 63, 127], 2], snare: [0.9, [27, 55, 84, 109, 127], 1], rim: [0.49, [63, 111], 1],
+  hat: [0.41, [63, 127], 2], pedal: [0.3, [85, 127], 2], open: [0.5, [95], 1], ride: [0.75, [42, 85, 127], 2],
+  bell: [0.28, [85, 127], 1], shaker: [0.13, [100], 2], swish: [0.17, [100], 1],
+};
+const KIT_LEVEL = 1.5;
+const kitBufs = {}, kitTake = {};
+let kitLoad = null;
+function loadKit() {
+  if (kitLoad) return kitLoad;
+  let dc = null;   // decode without waiting for a tap (an offline context needs no user gesture)
+  try { const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (OC) dc = new OC(1, 1, 44100); } catch (e) {}
+  const decode = (ab) => new Promise((res, rej) => {
+    const c = dc || audioContext(); if (!c) { rej(new Error('no audio')); return; }
+    const pr = c.decodeAudioData(ab, res, rej); if (pr && pr.then) pr.then(res, rej);
+  });
+  const jobs = [];
+  for (const k in KIT) for (const v of KIT[k][1]) for (let n = 1; n <= KIT[k][2]; n++) jobs.push((async () => {
+    const r = await fetch('sounds/' + k + '-' + v + (KIT[k][2] > 1 ? '-' + n : '') + '.mp3');
+    if (!r.ok) throw new Error('missing ' + k);
+    const b = await decode(await r.arrayBuffer());
+    // mp3 decoders may put a little silence in front: each hit starts at its real onset
+    const d = b.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
+    let on = 0; while (on < d.length && Math.abs(d[on]) < pk * 0.03) on++;
+    const L = kitBufs[k] || (kitBufs[k] = []);
+    L.push({ v, n, b, off: Math.max(0, on - Math.round(b.sampleRate * 0.001)) / b.sampleRate }); L.sort((x, y) => x.v - y.v || x.n - y.n);
+  })());
+  kitLoad = Promise.all(jobs).catch(() => { kitLoad = null; });   // try again next time
+  return kitLoad;
+}
 function drumHit(k, time, vel = 1, pan = 0) {
-  const src = ctx.createBufferSource(); src.buffer = drumBuf(k);
-  const g = ctx.createGain(); g.gain.value = DRUM_MIX[k] * vel;
+  const src = ctx.createBufferSource(), g = ctx.createGain(), L = kitBufs[k];
+  let off = 0;
+  if (L && L.length) {
+    // the softest layer recorded at least this hard, then scaled down within the layer (as the kit's own mapping does)
+    const mv = Math.max(1, Math.min(127, vel * 127));
+    const lv = (L.find((x) => x.v >= mv) || L[L.length - 1]).v, takes = L.filter((x) => x.v === lv);
+    const s = takes[(kitTake[k] = ((kitTake[k] || 0) + 1)) % takes.length];   // alternate takes: no machine-gun repeats
+    src.buffer = s.b; off = s.off;
+    g.gain.value = KIT[k][0] * KIT_LEVEL * Math.min(1, mv / lv);
+  } else {
+    src.buffer = drumBuf(k); g.gain.value = DRUM_MIX[k] * vel;
+  }
   src.connect(g);
   if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(drumBus()); } else g.connect(drumBus());
-  play(src, time, src.buffer.duration);
+  src.start(time, off); src.stop(time + src.buffer.duration); pending.push({ o: src, t: time });
 }
 // metronome clicks, rendered per sound and loudness step
 const CLICK_SRC = {
@@ -2115,7 +2159,7 @@ function showView(v) {
   for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.view === v ? 'true' : 'false');
   try { localStorage.setItem('app.view', v); } catch (e) {}
   if (v === 'tuner') { metroStop(); chStopSound(); if (!micAsked) start(); }
-  else if (v === 'metro') { stopTone(); chStopSound(); resetTrack(); placeDial(); }
+  else if (v === 'metro') { stopTone(); chStopSound(); resetTrack(); placeDial(); loadKit(); }
   else { stopTone(); slideInd($('chRoots')); slideInd($('chTypes')); }   // chords: the metronome may keep running for practice
 }
 // the bottom bar can be rearranged in the settings ("Untere Leiste")
@@ -2441,8 +2485,13 @@ const GROOVES = {
              kick:  'x.......x.x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.' } },
   shuffle: { name: 'Shuffle', sig: '4/4', grid: 3, tracks: {
              kick:  'x.....x.....', snare: '...x.....x..', hat: 'x.xx.xx.xx.x' } },
-  swing:   { name: 'Swing', sig: '4/4', grid: 3, tracks: {
-             ride:  'x..X.ox..X.o', pedal: '...x.....x..' } },
+  // swing: ride "ding, ding-a ding" with 2 and 4 stronger, hi-hat foot on 2 and 4, a barely heard bass drum
+  // and a few soft snare notes that change between the two bars; the skip note follows the tempo (swingFrac)
+  swing:   { name: 'Swing', sig: '4/4', grid: 3, swing: true, human: true, bars: 2, tracks: {
+             ride:   'm..X.sm..X.s' + 'm..X.sm..X.s',
+             pedal:  '...x.....x..' + '...x.....x..',
+             kick:   'f..f..f..f..' + 'f..f..f..f..',
+             snare:  '...........g' + '.....g...g..' } },
   bossa:   { name: 'Bossa Nova', sig: '4/4', grid: 4, tracks: {
              kick:  'x..xx..xx..xx..x', rim: 'x..x..x...x..x..', hat: 'x.x.x.x.x.x.x.x.' } },
   latin:   { name: 'Latin', sig: '4/4', grid: 4, tracks: {
@@ -2484,7 +2533,7 @@ function secondary(b) {
 }
 const TEMPO_NAMES = [[60, 'Largo'], [66, 'Larghetto'], [76, 'Adagio'], [108, 'Andante'], [120, 'Moderato'], [168, 'Allegro'], [200, 'Presto'], [1e9, 'Prestissimo']];
 
-let mOn = false, nextT = 0, mStep = 0, clickN = 0, mTimer = null;
+let mOn = false, nextT = 0, mStep = 0, mBar = 0, clickN = 0, mTimer = null;
 const mQueue = [];     // clicks waiting to be shown
 const pending = [];    // scheduled oscillators that may still need cancelling
 let dots = [], litDot = null;
@@ -2556,19 +2605,28 @@ function clickVoice(time, kind, pan, lvl) {
 }
 const DRUMS = {};
 // x: full on the beat, a bit softer between; X accent; o soft; g ghost
-const VEL = { X: 1, o: 0.42, g: 0.2 };
-for (const k of Object.keys(DRUM_SRC)) if (k[0] !== '_') DRUMS[k] = (t, acc, c) => drumHit(k, t, VEL[c] || (acc ? 1 : 0.72));
+const VEL = { X: 1, o: 0.42, g: 0.2, m: 0.62, s: 0.45, f: 0.3 };
+// swing: where the "a" of "ding-a" falls in the beat. Slow tempos swing harder, fast ones get straighter
+// (as measured in jazz recordings: about 2.3:1 at 120 BPM, 1.3:1 at 300 BPM)
+const swingFrac = () => { const r = Math.max(1.3, Math.min(2.4, 2.3 - (M.bpm - 120) * 0.0065)); return r / (1 + r); };
+for (const k of Object.keys(DRUM_SRC)) if (k[0] !== '_') DRUMS[k] = (t, acc, c, h = 1) => drumHit(k, t, (VEL[c] || (acc ? 1 : 0.72)) * h);
 function schedule() {
   if (!mOn) return;
   const total = sigInfo()[1] * perBeat();
   const dt = 60 / M.bpm / perBeat();
   while (nextT < ctx.currentTime + 0.12) {
-    if (mStep >= total) mStep = 0;
+    if (mStep >= total) { mStep = 0; mBar++; }
     const beat = Math.floor(mStep / perBeat()), off = mStep % perBeat();
     const kind = off ? 'sub' : (beat === 0 && M.accent) ? 'accent' : secondary(beat) ? 'mid' : 'beat';
     const G = groove();
     if (G.tracks) {
-      for (const k in G.tracks) { const c = G.tracks[k][mStep]; if (c && c !== '.') DRUMS[k](nextT, off === 0, c); }
+      const at = (G.bars ? (mBar % G.bars) * total : 0) + mStep;
+      const tt = G.swing && off === 2 ? nextT + (swingFrac() - 2 / 3) * 60 / M.bpm : nextT;
+      for (const k in G.tracks) {
+        const c = G.tracks[k][at]; if (!c || c === '.') continue;
+        if (G.human) DRUMS[k](tt + (Math.random() - 0.5) * 0.004, off === 0, c, 0.92 + Math.random() * 0.16);   // a player, not a machine
+        else DRUMS[k](tt, off === 0, c);
+      }
       if (!off) mQueue.push({ t: nextT, step: beat, kind, rl: beat % 2 ? 'L' : 'R', dt: dt * G.grid });
     } else {
       const rl = clickN % 2 ? 'L' : 'R';
@@ -2592,8 +2650,8 @@ async function metroStart() {
   if (!audioContext()) return;
   try { if (navigator.audioSession && !(stream && stream.active)) navigator.audioSession.type = 'playback'; } catch (e) {}
   if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))]); } catch (e) {} }
-  { const G = groove(); if (G.tracks) for (const k in G.tracks) drumBuf(k); }   // render samples before timing starts
-  mOn = true; mStep = 0; clickN = 0; mQueue.length = 0;
+  { const G = groove(); if (G.tracks) { await Promise.race([loadKit(), new Promise((r) => setTimeout(r, 1500))]); for (const k in G.tracks) if (!kitBufs[k]) drumBuf(k); } }   // recordings first, synth only as fallback
+  mOn = true; mStep = 0; mBar = 0; clickN = 0; mQueue.length = 0;
   nextT = ctx.currentTime + 0.05;
   schedule();
   clearInterval(mTimer); mTimer = setInterval(schedule, 25);
@@ -2608,7 +2666,7 @@ function metroStop() {
 function restartBar() {     // "Auf 1": the next click is beat one, right now
   if (!mOn) { metroStart(); return; }
   cancelScheduled();
-  mStep = 0; clickN = 0; nextT = ctx.currentTime + 0.02;
+  mStep = 0; mBar = 0; clickN = 0; nextT = ctx.currentTime + 0.02;
   schedule();
 }
 function renderPlay() {

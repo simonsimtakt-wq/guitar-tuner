@@ -21,6 +21,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Taktarten 2/4 bis 12/8, Betonung der 1, Achtel mit eigener Lautstärke, Rechts-Links-Wechsel
 - Klicks: Holz, Weich, Glocke, Digital
 - Begleitung: Rock, Shuffle, Swing, Bossa Nova, Latin, Walzer, Ballade, Ballade 6/8, Pop, Funk, Disco, Reggae
+- Echtes Schlagzeug: alle Begleitungen spielen Aufnahmen eines Jazz-Schlagzeugs (mehrere Anschlagstärken, abwechselnde Schläge); Swing mit Ride-Becken, Hi-Hat-Fuß auf 2 und 4, leiser Bassdrum und Snare-Akzenten, das Swing-Gefühl passt sich dem Tempo an
 - Optischer Klick (Rahmen oder Blinken) mit Farbe, Stärke, Rahmenbreite und „nur auf der 1“
 - Lautlos-Taste, Setlisten mit Titel, Tempo und Taktart
 - Fächermenü (farbiger Knopf zwischen Ton und Sichtbar): Antippen eines Blatts klappt alle Optionen auf (Takt, Begleitung, Klang, Sichtbar, Unterteilung), Lautstärke als Regler, „Mehr…“ öffnet alle Einstellungen
@@ -58,6 +59,7 @@ python3 -m http.server 8000
 | `index.html` | Die ganze App: Oberfläche, Styles, Tonerkennung (YIN), Klangerzeugung (Web Audio) |
 | `sw.js` | Service Worker für den Offline-Betrieb |
 | `manifest.webmanifest` | App-Name, Farben und Icons für die Installation |
+| `sounds/` | Schlagzeug-Aufnahmen für die Begleitung (Quellen und Lizenzen in `sounds/LIZENZ.txt`) |
 | `icons/` | App-Icons |
 
 **Neue Version veröffentlichen:** Wenn sich eine Datei ändert, muss `VERSION` in `sw.js` hochgezählt werden. Nur dann bekommen installierte Apps das Update. Sie zeigen es mit „Neue Version – tippen“ an.
