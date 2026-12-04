@@ -10,7 +10,8 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 ### Stimmgerät
 - Instrumente: Gitarre, Bass (4 und 5 Saiten, tiefes H), Geige, Saxophon (Sopran, Alt, Tenor, Bariton; B- und Es-Stimmung)
 - Automatische Tonerkennung über das Mikrofon, Zeiger mit Cent-Anzeige und Hinweis („Saite etwas spannen“)
-- Saite oder Ton antippen spielt den Referenzton
+- Kopfplatte mit Wirbeln: jeder Wirbel zeigt seinen Zielton (Gitarre 3+3, Bass 2+2 bzw. 3+2, Geige wie am Schneckenkopf), die erkannte Saite leuchtet auf, gestimmte Saiten bekommen ein Häkchen
+- Wirbel oder Ton antippen spielt den Referenzton (Saxophon: gegriffene Töne)
 - Oszilloskop: leuchtende Live-Wellenform des Mikrofons, wird stufenlos ruhiger und gleitet nach Grün, je näher der Ton am Ziel ist (auf sehr kleinen Bildschirmen ausgeblendet)
 - Kammerton A = 440 Hz oder 432 Hz
 
