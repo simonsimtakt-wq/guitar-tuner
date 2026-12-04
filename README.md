@@ -36,7 +36,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Merkliste ganz oben als Schnellauswahl; mit den Pfeilen neben dem Namen oder Wischen über den Namen springt man zwischen den gemerkten Griffen
 - Lieder: für jedes Lied eine eigene Griff-Liste (anlegen, umbenennen, löschen mit Rückgängig), Auswahl über den Knopf links in der Merkleiste
 - „Passt als Nächstes“: Vorschläge für den nächsten Akkord nach Stufentheorie. Die Tonart wird aus den Griffen des Lieds geschätzt (Dur und Moll), die Vorschläge stehen nach Häufigkeit sortiert mit ihrer Stufe (z. B. V, IV, vi, ii) da
-- Quintenzirkel-Rad: außen Dur, innen die parallelen Moll-Akkorde. Antippen wählt den Griff, Drehen (mit Schwung) wechselt die Tonart und nimmt ihre Tonika. Die Akkorde der Tonart sind mit ihrer Stufe hervorgehoben, die wahrscheinlichsten nächsten Akkorde umrandet; das Rad dreht sich von selbst zur erkannten Tonart. „Tasten“ schaltet auf die einfachen Grundton-Knöpfe mit Vorschlagsliste um
+- Quintenzirkel-Rad: außen Dur, innen die parallelen Moll-Akkorde. Das Rad folgt dem gewählten Griff, er steht oben am Zeiger. Antippen wählt einen Griff, Drehen (mit Schwung) wählt den Griff, der oben einrastet. Farben zeigen die Funktion zum gewählten Griff: Tonika grün, Subdominante blau (links), Dominante orange (rechts), innen jeweils die Parallelen; der wahrscheinlichste nächste Akkord im Lied ist umrandet. „Tasten“ schaltet auf die einfachen Grundton-Knöpfe mit Vorschlagsliste um
 - Automatisch merken (Schalter im Lieder-Fenster, an): jeder gespielte oder gewählte Griff kommt ins aktuelle Lied
 
 ### Schlagmuster (Bereich „Anschlag“)
