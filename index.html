@@ -508,7 +508,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
   #viewChords[hidden] { display: none; }
   #viewChords > :not(.ch-pick) { grid-column: 1; }
   #viewChords .ch-pick { grid-column: 2; grid-row: 1 / -1; align-self: center; }
-  #viewChords .ch-head { grid-row: 1; } #viewChords .ch-pickbar { grid-row: 2; } #viewChords .ch-stage { grid-row: 3; margin: 0; align-self: stretch; overflow: hidden; } #viewChords .ch-stage svg { max-height: 100%; height: 100%; } #viewChords .ch-vars { grid-row: 4; } #viewChords .ch-actions { grid-row: 5; }
+  #viewChords .ch-pickbar { grid-row: 1; } #viewChords .ch-head { grid-row: 2; } #viewChords .ch-stage { grid-row: 3; margin: 0; align-self: stretch; overflow: hidden; } #viewChords .ch-stage svg { max-height: 100%; height: 100%; } #viewChords .ch-vars { grid-row: 4; } #viewChords .ch-actions { grid-row: 5; }
   .ch-roots { grid-template-columns: repeat(4, 1fr); }
 }
 
@@ -708,6 +708,122 @@ body:has(.sheet-bg:not([hidden])) .fan { visibility: hidden; }
 .toast button { flex: none; min-height: 32px; padding: 0 12px; margin: -4px -8px -4px 0; border-radius: 999px; background: color-mix(in srgb, var(--bg) 18%, transparent); color: inherit; font-weight: 700; }
 .toast.on { transform: translate(-50%, 0); opacity: 1; }
 body:has(.sheet-bg:not([hidden])) .toast { bottom: auto; top: calc(env(safe-area-inset-top) + 12px); }
+/* strumming trainer ("Anschlag") */
+#viewStrum { gap: 12px; overflow-y: auto; scrollbar-width: none; }
+#viewStrum > * { flex-shrink: 0; }
+#viewStrum > .st-card { flex-shrink: 1; }
+.st-head { width: 100%; display: flex; align-items: center; gap: 6px; }
+.st-head .icon-btn { background: none; color: var(--muted); }
+.st-title { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; border-radius: 16px; transition: background .15s; }
+.st-title:active { background: var(--soft); }
+.st-title b { max-width: 100%; display: flex; align-items: center; gap: 6px; font-size: 21px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-title b svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
+.st-title small { font-size: 12.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.st-chord { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); text-align: left; transition: transform .12s; }
+.st-chord:active { transform: scale(.98); }
+.st-chord svg.st-mini { width: 56px; height: 62px; flex: none; }
+.st-chord .st-cname { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.st-chord .st-cname b { font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.st-chord .st-cname small { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-chord .st-cname b.pop { animation: chPop .38s cubic-bezier(.3,1.5,.5,1); display: inline-block; }
+.st-chord .st-cbtn { flex: none; display: flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 999px; background: var(--soft); font-size: 13px; font-weight: 700; }
+.st-chord .st-cbtn svg { width: 15px; height: 15px; }
+.st-count { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; border-radius: 22px; background: color-mix(in srgb, var(--card) 88%, transparent); font-size: 64px; font-weight: 800; color: var(--fg); opacity: 0; pointer-events: none; transition: opacity .15s; font-variant-numeric: tabular-nums; }
+.st-count small { display: block; font-size: 13px; font-weight: 700; color: var(--muted); text-align: center; letter-spacing: .04em; }
+.st-count.on { opacity: 1; }
+.st-card { position: relative; width: 100%; flex: 1; min-height: 118px; max-height: 300px; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 12px 8px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); }
+.st-row { display: grid; grid-template-columns: repeat(var(--n, 8), 1fr); gap: 3px; }
+.st-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 0 6px; border-radius: 12px; color: var(--fg); transition: background .08s, color .08s; }
+.st-cell svg { width: 100%; max-width: 34px; height: 62px; overflow: visible; }
+.st-cell .lbl { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--fg); }
+.st-cell.off .lbl { font-weight: 600; color: var(--muted); }
+.st-cell.air svg { color: var(--tick); }
+.st-cell.acc::before { content: ">"; position: absolute; top: -1px; left: 50%; transform: translateX(-50%) scaleX(1.3); font-size: 12px; font-weight: 800; color: var(--muted); }
+.st-cell.now { background: var(--fg); color: var(--bg); }
+.st-cell.now .lbl, .st-cell.now.acc::before { color: var(--bg); }
+.st-cell.now.air { background: var(--soft); }
+.st-cell.now.air svg { color: var(--muted); }
+.st-cell.now.air .lbl { color: var(--fg); }
+.st-card.dense .st-cell svg { height: 44px; }
+.st-card.dense .st-cell { padding-top: 15px; }
+.st-card.dense .st-cell.acc::before { font-size: 11px; top: -2px; }
+.st-card.dense .st-cell .lbl { font-size: 12.5px; }
+button.st-cell:active { transform: scale(.94); }
+.st-card.edit .st-cell { box-shadow: inset 0 0 0 1px var(--soft); }
+.st-tip { width: 100%; min-height: 34px; font-size: 13px; line-height: 1.35; color: var(--muted); text-align: center; text-wrap: balance; }
+.st-custom { width: 100%; display: flex; gap: 8px; }
+.st-custom[hidden] { display: none; }
+.st-custom .segs { flex: 1; }
+.st-tempo { width: 100%; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.st-tempo .nudge { width: 50px; height: 50px; background: var(--card); box-shadow: var(--shadow); }
+.st-bpm { min-width: 112px; display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.st-bpm b { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.st-bpm small { margin-top: 3px; font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+.st-togs { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.st-togs { padding: 3px; border-radius: 16px; background: var(--soft); gap: 3px; }
+.st-tog { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 7px; border-radius: 13px; font-size: 12px; font-weight: 700; color: var(--muted); transition: background .2s, color .2s, box-shadow .2s, transform .12s; }
+.st-tog svg { width: 20px; height: 20px; opacity: .7; }
+.st-tog::after { content: ""; position: absolute; top: 7px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: transparent; transition: background .2s; }
+.st-tog[aria-pressed="true"] { background: var(--card); color: var(--fg); box-shadow: var(--shadow); }
+.st-tog[aria-pressed="true"] svg { opacity: 1; }
+.st-tog[aria-pressed="true"]::after { background: var(--ok); }
+.st-tog:active { transform: scale(.95); }
+#viewStrum .transport { margin-top: 0; }
+#viewStrum .play { flex: none; width: min(100%, 320px); }
+/* pattern list */
+.st-list { display: flex; flex-direction: column; gap: 6px; }
+.st-list h3 { margin: 8px 2px 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.st-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); text-align: left; }
+.st-item.cur { box-shadow: 0 0 0 2px var(--fg); }
+.st-item span { flex: 1; min-width: 0; }
+.st-item span b { display: block; font-size: 15px; }
+.st-item span small { font-size: 12.5px; color: var(--muted); }
+.st-glyphs { flex: none; display: flex; gap: 1px; font-size: 13px; font-weight: 800; color: var(--fg); }
+.st-glyphs i { width: 9px; text-align: center; font-style: normal; }
+.st-glyphs i.a { color: var(--tick); }
+.st-glyphs i.gap { width: 4px; }
+.st-how { margin: 0; padding: 12px 14px 12px 30px; border-radius: 14px; background: var(--soft); font-size: 13.5px; line-height: 1.45; }
+.st-how li + li { margin-top: 5px; }
+.st-how b { font-weight: 700; }
+.st-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
+.st-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.st-legend svg { width: 12px; height: 18px; color: var(--fg); }
+.st-legend .air svg { color: var(--tick); }
+#stChordSheet .chips { margin-top: 0; flex-wrap: wrap; overflow: visible; }
+.st-src { display: flex; flex-direction: column; gap: 6px; }
+.st-src button { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); text-align: left; font-size: 15px; font-weight: 600; }
+.st-src button small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.st-src button span { flex: 1; }
+.st-src button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--fg); }
+.st-src button:disabled { opacity: .45; }
+@media (max-height: 700px) {
+  #viewStrum { gap: 8px; }
+  .st-title b { font-size: 18px; } .st-chord svg.st-mini { width: 46px; height: 50px; } .st-chord .st-cname b { font-size: 25px; }
+  .st-cell svg { height: 44px; } .st-cell { padding-top: 12px; } .st-card.dense .st-cell svg { height: 32px; }
+  .st-bpm b { font-size: 28px; } .st-tempo .nudge { width: 44px; height: 44px; }
+  .st-tog { padding: 6px 2px 5px; } .st-tog svg { width: 18px; height: 18px; }
+}
+@media (max-height: 600px) { .st-tip { display: none; } .st-chord { padding: 4px 10px 4px 6px; } }
+@media (min-width: 760px) and (min-height: 600px) {
+  #viewStrum { max-width: 640px; gap: 16px; }
+  .st-title b { font-size: 26px; } .st-cell svg { max-width: 44px; height: 84px; } .st-cell .lbl { font-size: 17px; }
+  .st-card.dense .st-cell svg { height: 60px; } .st-tip { font-size: 15px; } .st-tog { font-size: 14px; padding: 11px 4px; }
+  .st-chord svg.st-mini { width: 70px; height: 78px; } .st-chord .st-cname b { font-size: 38px; }
+}
+/* chords: strings react to touch, picks on top */
+.ch-head .ch-hop { position: absolute; top: 50%; margin-top: -22px; background: none; color: var(--muted); }
+.ch-head .ch-hop[hidden] { display: none; }
+#chHopL { left: 0; } #chHopR { right: 0; }
+.ch-diagram { touch-action: none; }
+.ch-str.hit { stroke: var(--fg); }
+.ch-actions .ch-play { font-size: 15px; gap: 6px; }
+#chPattern span { white-space: nowrap; }
+@media (max-width: 380px) { #chStrum svg { display: none; } .ch-actions { gap: 6px; } }
+/* five places in the bottom bar: on very narrow phones the settings button keeps only its gear */
+@media (max-width: 350px) {
+  .tabs button { font-size: 10.5px; padding-left: 1px; padding-right: 1px; }
+  .tabs #themeOpen { flex: 0 0 42px; font-size: 0; gap: 0; justify-content: center; }
+}
 </style>
 </head>
 <body>
@@ -782,6 +898,13 @@ body:has(.sheet-bg:not([hidden])) .toast { bottom: auto; top: calc(env(safe-area
     <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-count" viewBox="0 0 24 24"><text x="12" y="16.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="currentColor" font-family="-apple-system, Segoe UI, Roboto, Arial, sans-serif" letter-spacing="-.3">1 2 3</text></symbol>
+    <symbol id="i-strum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5v15M4.5 15 8 18.5l3.5-3.5"/><path d="M16 20.5v-15M12.5 9 16 5.5 19.5 9"/></symbol>
+    <symbol id="st-down" viewBox="0 0 24 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v36M5 32.5l7 7.5 7-7.5"/></symbol>
+    <symbol id="st-up" viewBox="0 0 24 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 42V6M5 13.5 12 6l7 7.5"/></symbol>
+    <symbol id="st-mute" viewBox="0 0 24 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v20M5 32.5l7 7.5 7-7.5M6 3l12 12M18 3 6 15"/></symbol>
+    <symbol id="st-mute-up" viewBox="0 0 24 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 26V6M5 13.5 12 6l7 7.5M6 31l12 12M18 31 6 43"/></symbol>
+    <symbol id="st-bass" viewBox="0 0 24 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v18M5 32.5l7 7.5 7-7.5"/><text x="12" y="15" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor" stroke="none" font-family="inherit">B</text></symbol>
   </defs>
 </svg>
 
@@ -879,15 +1002,49 @@ body:has(.sheet-bg:not([hidden])) .toast { bottom: auto; top: calc(env(safe-area
   <aside class="dock dock-cfg" id="dockCfg" hidden></aside>
   <aside class="dock dock-list" id="dockList" hidden></aside>
 </section>
-<section class="app" id="viewChords" hidden aria-label="Grifftabelle">
-  <div class="ch-head">
-    <div class="ch-name"><b id="chName">C</b><span id="chKind">Dur</span></div>
-    <div class="ch-notes" id="chNotes"></div>
+<section class="app" id="viewStrum" hidden aria-label="Schlagmuster">
+  <div class="st-head">
+    <button class="icon-btn" id="stPrev" type="button" aria-label="Vorheriges Schlagmuster"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+    <button class="st-title" id="stOpen" type="button" aria-haspopup="dialog"><b><span id="stName">Lagerfeuerschlag</span><svg aria-hidden="true"><use href="#i-list"/></svg></b><small id="stMeta">Stufe 2 · 4/4 · Achtel</small></button>
+    <button class="icon-btn" id="stNext" type="button" aria-label="Nächstes Schlagmuster"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
+  <button class="st-chord" id="stChordBtn" type="button" aria-haspopup="dialog">
+    <svg class="st-mini" id="stMini" viewBox="0 0 72 80" aria-hidden="true"></svg>
+    <span class="st-cname"><b id="stCName">C</b><small id="stCNext">Ein Griff</small></span>
+    <span class="st-cbtn"><svg aria-hidden="true"><use href="#i-chord"/></svg>Akkorde</span>
+  </button>
+  <div class="st-card" id="stCard"><div class="st-count" id="stCount" aria-hidden="true"></div></div>
+  <div class="st-custom" id="stCustom" hidden>
+    <div class="segs" id="stCSig" role="radiogroup" aria-label="Taktart des eigenen Musters"></div>
+    <div class="segs" id="stCGrid" role="radiogroup" aria-label="Raster des eigenen Musters"></div>
+  </div>
+  <p class="st-tip" id="stTip"></p>
+  <div class="st-tempo">
+    <button class="nudge" id="stMinus" type="button" aria-label="Langsamer">−</button>
+    <div class="st-bpm" role="status" aria-live="off"><b id="stBpm">80</b><small>BPM</small></div>
+    <button class="nudge" id="stPlus" type="button" aria-label="Schneller">+</button>
+  </div>
+  <div class="st-togs">
+    <button class="st-tog" id="stTGuitar" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-guitar"/></svg>Gitarre</button>
+    <button class="st-tog" id="stTClick" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-metro"/></svg>Klick</button>
+    <button class="st-tog" id="stTCount" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-count"/></svg>Einzählen</button>
+    <button class="st-tog" id="stTRamp" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-up"/></svg>Steigern</button>
+  </div>
+  <div class="transport">
+    <button class="play" id="stPlay" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Start</span></button>
+  </div>
+</section>
+<section class="app" id="viewChords" hidden aria-label="Grifftabelle">
   <div class="ch-pickbar">
     <button class="ch-keep" id="chKeep" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Merken</span></button>
     <div class="ch-picks" id="chPicks" aria-label="Gemerkte Griffe"></div>
     <button class="ch-clear" id="chPickClear" type="button" hidden>Verwerfen</button>
+  </div>
+  <div class="ch-head" id="chHead">
+    <button class="icon-btn ch-hop" id="chHopL" type="button" aria-label="Vorheriger gemerkter Griff" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+    <div class="ch-name"><b id="chName">C</b><span id="chKind">Dur</span></div>
+    <div class="ch-notes" id="chNotes"></div>
+    <button class="icon-btn ch-hop" id="chHopR" type="button" aria-label="Nächster gemerkter Griff" hidden><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
   <div class="ch-stage">
     <button class="icon-btn ch-nav" id="chPrev" type="button" aria-label="Vorheriger Griff"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
@@ -898,6 +1055,7 @@ body:has(.sheet-bg:not([hidden])) .toast { bottom: auto; top: calc(env(safe-area
   <div class="ch-actions">
     <button class="pillbtn ch-play" id="chStrum" type="button"><svg aria-hidden="true"><use href="#i-sound"/></svg>Anschlagen</button>
     <button class="pillbtn ch-play" id="chArp" type="button">Einzeln</button>
+    <button class="pillbtn ch-play" id="chPattern" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Muster</span></button>
   </div>
   <div class="ch-pick">
     <div class="ch-roots" id="chRoots" role="radiogroup" aria-label="Grundton"></div>
@@ -918,10 +1076,42 @@ body:has(.sheet-bg:not([hidden])) .toast { bottom: auto; top: calc(env(safe-area
   </div>
 </div>
 
+<div class="sheet-bg" id="stPatSheet" hidden>
+  <div class="sheet" role="dialog" aria-label="Schlagmuster">
+    <div class="sheet-title"><b>Schlagmuster</b><button class="icon-btn" id="stPatClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="segs" id="stFilter" role="radiogroup" aria-label="Taktart"></div>
+    <div class="st-list" id="stList"></div>
+    <div class="group"><label>So übst du</label>
+      <ol class="st-how">
+        <li><b>Die Hand pendelt immer:</b> ab auf den Zahlen, auf bei „und“. Fehlt ein Schlag, geht die Hand trotzdem weiter und trifft die Saiten nur nicht (Luftschlag).</li>
+        <li><b>Laut mitzählen:</b> „1 und 2 und …“, bei Sechzehnteln „1 e und e“.</li>
+        <li><b>Langsam anfangen:</b> erst wenn das Muster viermal sauber klappt, schneller werden. „Steigern“ erhöht das Tempo alle 4 Takte um 4 BPM.</li>
+        <li><b>Erst ein Griff, dann Wechsel:</b> den Akkord auf dem letzten „und“ wechseln, dort darf der Schlag auch Leersaiten treffen.</li>
+      </ol>
+    </div>
+    <div class="st-legend" aria-hidden="true">
+      <span><svg viewBox="0 0 24 46"><use href="#st-down"/></svg>Abschlag</span>
+      <span><svg viewBox="0 0 24 46"><use href="#st-up"/></svg>Aufschlag</span>
+      <span class="air"><svg viewBox="0 0 24 46"><use href="#st-down"/></svg>Luftschlag</span>
+      <span><svg viewBox="0 0 24 46"><use href="#st-mute"/></svg>gedämpft</span>
+      <span><svg viewBox="0 0 24 46"><use href="#st-bass"/></svg>Bass</span>
+    </div>
+  </div>
+</div>
+<div class="sheet-bg" id="stChordSheet" hidden>
+  <div class="sheet" role="dialog" aria-label="Akkorde zum Üben">
+    <div class="sheet-title"><b>Akkorde</b><button class="icon-btn" id="stChordClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="st-src" id="stSrc" role="radiogroup" aria-label="Akkorde"></div>
+    <div class="group"><label>Wechsel</label><div class="segs" id="stEvery" role="radiogroup" aria-label="Akkordwechsel"></div></div>
+    <p class="hint-sm">Eigene Folgen: im Bereich Griffe Akkorde mit „Merken“ sammeln.</p>
+  </div>
+</div>
+
 <nav class="tabs" role="tablist">
   <button type="button" role="tab" data-view="tuner"><svg aria-hidden="true"><use href="#i-fork"/></svg>Stimmen</button>
   <button type="button" role="tab" data-view="metro"><svg aria-hidden="true"><use href="#i-metro"/></svg>Metronom</button>
   <button type="button" role="tab" data-view="chords"><svg aria-hidden="true"><use href="#i-chord"/></svg>Griffe</button>
+  <button type="button" role="tab" data-view="strum"><svg aria-hidden="true"><use href="#i-strum"/></svg>Anschlag</button>
   <button type="button" id="themeOpen" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-gear"/></svg>Einstellungen</button>
 </nav>
 <button class="pill" id="update" type="button" hidden>Neue Version – tippen</button>
@@ -1389,6 +1579,7 @@ async function start() {
 
     if (ctx.state === 'running') {
       running = true;
+      prewarmBow();
       hideGate();
       lockScreen();
     } else {
@@ -1684,9 +1875,27 @@ function stringBuf(f, dur, bright = 0.5) {
   return (stringBufs[k] = SYN.buffer(SYN.fade(SYN.norm(x, 0.9), sr, 60)));
 }
 
+// real violin: CC0 recordings (VSCO 2 Community Edition, solo violin arco vibrato), one per open string,
+// cut, levelled and retuned so each sits on its note at A = 440 Hz; other reference pitches only change the speed
+const VIOLIN_SAMPLES = { 55: 'G3', 62: 'D4', 69: 'A4', 76: 'E5' };
+const violinBufs = {}, violinLoading = {};
+function loadViolin(midi) {
+  const name = VIOLIN_SAMPLES[midi];
+  if (!name || !ctx) return Promise.resolve(null);
+  if (violinBufs[midi]) return Promise.resolve(violinBufs[midi]);
+  if (!violinLoading[midi]) {
+    violinLoading[midi] = fetch(`sounds/violin-${name}.mp3`)
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((ab) => new Promise((ok, no) => ctx.decodeAudioData(ab, ok, no)))
+      .then((b) => (violinBufs[midi] = b))
+      .catch(() => { delete violinLoading[midi]; return null; });
+  }
+  return violinLoading[midi];
+}
 // render the violin's strings ahead of time, one per idle moment, so a tap sounds at once
 function prewarmBow() {
   if (!ctx || inst().voice !== 'bow') return;
+  for (const m of stringsOf()) loadViolin(m);
   const list = stringsOf().slice();
   const next = () => { const m = list.shift(); if (m === undefined || inst().voice !== 'bow') return; bowBuf(A4 * Math.pow(2, (m - 69) / 12), TONE_SECONDS.bow); setTimeout(next, 120); };
   setTimeout(next, 300);
@@ -1794,7 +2003,11 @@ function toggleTone(midi, btn) {
   const sampled = voice === 'pluck' || voice === 'bow';
   const osc = sampled ? ctx.createBufferSource() : ctx.createOscillator();
   if (voice === 'pluck') osc.buffer = stringBuf(f, dur, instKey === 'bass' ? 0.25 : 0.55);
-  else if (voice === 'bow') osc.buffer = bowBuf(f, dur);
+  else if (voice === 'bow') {
+    const rec = violinBufs[midi];
+    if (rec) { osc.buffer = rec; osc.playbackRate.value = A4 / 440; }
+    else osc.buffer = bowBuf(f, dur);          // recording not loaded yet: the synthesized violin stands in
+  }
   else {
     osc.setPeriodicWave(wave(voice)); osc.frequency.value = f;
     // gentle delayed vibrato, like a player would add
@@ -1917,6 +2130,7 @@ function render(t) {
 function frame(t) {
   requestAnimationFrame(frame);
   metroVisual();
+  strumVisual();
   if (view === 'tuner' && running && analyser && !tone && t - lastDetect >= detectGap) {
     lastDetect = t;
     analyser.getFloatTimeDomainData(buf);
@@ -2150,16 +2364,19 @@ if (!('serviceWorker' in navigator) || !window.isSecureContext) showOffline(fals
    Views: tuner / metronome
    ================================================================ */
 let view = 'tuner', micAsked = false;
-try { const v = localStorage.getItem('app.view'); if (v === 'metro' || v === 'chords') view = v; } catch (e) {}
+try { const v = localStorage.getItem('app.view'); if (v === 'metro' || v === 'chords' || v === 'strum') view = v; } catch (e) {}
 function showView(v) {
   view = v;
   $('viewTuner').hidden = v !== 'tuner';
   $('viewMetro').hidden = v !== 'metro';
   $('viewChords').hidden = v !== 'chords';
+  $('viewStrum').hidden = v !== 'strum';
+  strumStop();   // the trainer (and the pattern preview in Griffe) belongs to the view it was started in
   for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.view === v ? 'true' : 'false');
   try { localStorage.setItem('app.view', v); } catch (e) {}
   if (v === 'tuner') { metroStop(); chStopSound(); if (!micAsked) start(); }
   else if (v === 'metro') { stopTone(); chStopSound(); resetTrack(); placeDial(); loadKit(); }
+  else if (v === 'strum') { stopTone(); chStopSound(); resetTrack(); metroStop(); stShownChord = -1; stShowChord(0, true); stSync(); }
   else { stopTone(); slideInd($('chRoots')); slideInd($('chTypes')); }   // chords: the metronome may keep running for practice
 }
 // the bottom bar can be rearranged in the settings ("Untere Leiste")
@@ -2168,7 +2385,11 @@ function showView(v) {
   const key = (b) => b.dataset.view || b.id;
   try {
     const order = JSON.parse(localStorage.getItem('app.tabs') || '[]');
-    for (const k of order) { const b = [...bar.children].find((x) => key(x) === k); if (b) bar.appendChild(b); }
+    if (Array.isArray(order) && order.length) {
+      const def = [...bar.children].map(key);
+      for (let i = 0; i < def.length; i++) if (!order.includes(def[i])) { const j = i ? order.indexOf(def[i - 1]) : -1; order.splice(j + 1, 0, def[i]); }
+      for (const k of order) { const b = [...bar.children].find((x) => key(x) === k); if (b) bar.appendChild(b); }
+    }
   } catch (e) {}
   const render = (focusKey) => {
     box.textContent = '';
@@ -2361,7 +2582,7 @@ function chRender(animate) {
   if (animate) { const n = $('chName'); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); }
   $('chVars').innerHTML = chList.length > 1 ? chList.map((_, i) => `<i class="${i === CH.v ? 'on' : ''}"></i>`).join('') : '';
   $('chPrev').disabled = CH.v <= 0; $('chNext').disabled = CH.v >= chList.length - 1;
-  $('chDiagram').setAttribute('aria-label', `${chName()} anhören, Griff ${CH.v + 1} von ${chList.length}`);
+  $('chDiagram').setAttribute('aria-label', `${chName()} anschlagen, Griff ${CH.v + 1} von ${chList.length}. Eine Saite antippen spielt sie einzeln, über die Saiten wischen schlägt an.`);
   if (chList.length) chDraw(chList[CH.v]);
   try { renderPicks(); syncKeep(); } catch (e) {}
   try { localStorage.setItem('chords.state', JSON.stringify(CH)); } catch (e) {}
@@ -2381,14 +2602,9 @@ for (const [key, , label] of CH_TYPES) {
 const chStep = (d) => { const v = Math.max(0, Math.min(chList.length - 1, CH.v + d)); if (v !== CH.v) { CH.v = v; chRender(true); } };
 $('chPrev').addEventListener('click', () => chStep(-1));
 $('chNext').addEventListener('click', () => chStep(1));
-// swipe between voicings
-(() => { let x0 = null; const d = $('chDiagram');
-  d.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
-  d.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) { d.dataset.swiped = '1'; chStep(e.clientX < x0 ? 1 : -1); } x0 = null; });
-})();
 // play: a strum (low to high) or the notes one by one
-let chVoices = [];
-function chStopSound() { for (const o of chVoices) { try { o.stop(); } catch (e) {} } chVoices = []; }
+let chVoices = [], chStrVoices = [];
+function chStopSound() { for (const o of chVoices) { try { o.stop(); } catch (e) {} } chVoices = []; chStrVoices = []; }
 function chPlay(gap) {
   if (!audioContext()) return;
   if (ctx.state !== 'running') ctx.resume();
@@ -2409,7 +2625,73 @@ function chPlay(gap) {
   const btn = gap > 0.1 ? $('chArp') : $('chStrum');
   btn.classList.add('on'); setTimeout(() => btn.classList.remove('on'), 300 + k * gap * 1000);
 }
-$('chDiagram').addEventListener('click', () => { if ($('chDiagram').dataset.swiped) { delete $('chDiagram').dataset.swiped; return; } chPlay(0.032); });
+// one string: tap it to hear it alone; a muted string (×) gives a dull tick
+function chPlayString(i, delay) {
+  if (!audioContext()) return;
+  if (ctx.state !== 'running') ctx.resume();
+  stopTone();
+  const v = chList[CH.v]; if (!v) return;
+  const f = v.frets[i], t = ctx.currentTime + 0.01 + (delay || 0);
+  const midi = CH_TUNING[i] + (f === null ? 0 : f), fr = A4 * Math.pow(2, (midi - 69) / 12);
+  const old = chStrVoices[i];
+  if (old) { old.g.gain.setTargetAtTime(0, t, 0.015); try { old.o.stop(t + 0.15); } catch (e) {} }
+  const o = ctx.createBufferSource(); o.buffer = stringBuf(fr, 3.5, f === null ? 0.25 : 0.5);
+  const g = ctx.createGain(); g.gain.value = f === null ? 0.2 : 0.5;
+  if (f === null) g.gain.setTargetAtTime(0, t + 0.025, 0.01);
+  const p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+  o.connect(g); if (p) { p.pan.value = (i - 2.5) * 0.12; g.connect(p); p.connect(master()); } else g.connect(master());
+  o.start(t); o.stop(t + 3.5); chVoices.push(o); chStrVoices[i] = { o, g };
+  if (chEls) { const s = chEls.strings[i]; s.style.animationDelay = (delay || 0) + 's'; s.classList.remove('vib'); void s.getBoundingClientRect(); s.classList.add('vib'); }
+}
+// the diagram is a little guitar: tap a string to hear it, drag across the strings to strum
+(() => {
+  const d = $('chDiagram'), svg = $('chSvg');
+  let st = null;
+  const toSvg = (e) => { const m = svg.getScreenCTM(); return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()) : null; };
+  const strX = (i) => CHG.X0 + i * CHG.DX;
+  d.addEventListener('pointerdown', (e) => {
+    delete d.dataset.handled;
+    const p = toSvg(e); if (!p) return;
+    st = { cx: e.clientX, x: p.x, moved: false };
+    try { d.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  d.addEventListener('pointermove', (e) => {
+    if (!st) return;
+    if (!st.moved && Math.abs(e.clientX - st.cx) < 8) return;
+    const p = toSvg(e); if (!p) return;
+    if (!st.moved) { st.moved = true; d.dataset.handled = '1'; }
+    const a = st.x, b = p.x, hit = [];
+    for (let i = 0; i < 6; i++) { const x = strX(i); if ((x > a && x <= b) || (x < a && x >= b)) hit.push(i); }
+    if (b < a) hit.reverse();
+    hit.forEach((i, k) => chPlayString(i, k * 0.006));
+    st.x = b;
+  });
+  d.addEventListener('pointerup', () => {
+    if (!st) return;
+    const s = st; st = null;
+    if (s.moved) return;
+    d.dataset.handled = '1';
+    const i = Math.round((s.x - CHG.X0) / CHG.DX);
+    if (i >= 0 && i < 6 && Math.abs(s.x - strX(i)) <= CHG.DX / 2) chPlayString(i); else chPlay(0.032);
+  });
+  d.addEventListener('pointercancel', () => { st = null; });
+  // keyboard (Enter/Space) still strums the whole chord
+  d.addEventListener('click', () => { if (d.dataset.handled) { delete d.dataset.handled; return; } chPlay(0.032); });
+})();
+// picked chords: hop between them with the arrows beside the name or by swiping the name
+function chHop(dir) {
+  if (!chPicks.length) return;
+  const k = chPicks.findIndex((c) => chKey(c) === chKey(CH));
+  const j = k < 0 ? (dir > 0 ? 0 : chPicks.length - 1) : (k + dir + chPicks.length) % chPicks.length;
+  const c = chPicks[j]; Object.assign(CH, { root: c.root, type: c.type, v: c.v || 0 }); chRender(true);
+}
+$('chHopL').addEventListener('click', () => chHop(-1));
+$('chHopR').addEventListener('click', () => chHop(1));
+(() => { let x0 = null, y0 = 0; const h = $('chHead');
+  h.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; x0 = e.clientX; y0 = e.clientY; });
+  h.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 40 && Math.abs(e.clientX - x0) > Math.abs(e.clientY - y0)) chHop(e.clientX < x0 ? 1 : -1); x0 = null; });
+  h.addEventListener('pointercancel', () => { x0 = null; });
+})();
 $('chStrum').addEventListener('click', () => chPlay(0.032));
 $('chArp').addEventListener('click', () => chPlay(0.32));
 // picked chords ("Merken"): kept per device until discarded
@@ -2420,6 +2702,9 @@ const savePicks = () => { try { localStorage.setItem('chords.pick', JSON.stringi
 function chNameOf(c) { const t = CH_TYPES.find((x) => x[0] === c.type); return CH_NOTE[c.root] + (t ? t[1] : ''); }
 function renderPicks(added) {
   const box = $('chPicks');
+  const inPicks = chPicks.find((c) => chKey(c) === chKey(CH));
+  if (inPicks && (inPicks.v || 0) !== CH.v) { inPicks.v = CH.v; savePicks(); }
+  $('chHopL').hidden = $('chHopR').hidden = !chPicks.length || (chPicks.length === 1 && !!inPicks);
   $('chPickClear').hidden = !chPicks.length;
   box.textContent = '';
   for (const c of chPicks) {
@@ -2650,6 +2935,7 @@ async function metroStart() {
   if (!audioContext()) return;
   try { if (navigator.audioSession && !(stream && stream.active)) navigator.audioSession.type = 'playback'; } catch (e) {}
   if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))]); } catch (e) {} }
+  strumStop();
   { const G = groove(); if (G.tracks) { await Promise.race([loadKit(), new Promise((r) => setTimeout(r, 1500))]); for (const k in G.tracks) if (!kitBufs[k]) drumBuf(k); } }   // recordings first, synth only as fallback
   mOn = true; mStep = 0; mBar = 0; clickN = 0; mQueue.length = 0;
   nextT = ctx.currentTime + 0.05;
@@ -3406,6 +3692,448 @@ $('itemUpdate').addEventListener('click', () => {
 });
 
 setBpm(M.bpm, false); buildBeats(); syncOpts(); renderSet(); renderPlay();
+
+/* ================================================================
+   Strumming trainer ("Anschlag")
+   The hand swings like a pendulum: down on the beat, up on the "und".
+   A pattern only says which swings touch the strings. Steps on even
+   positions are downstrokes, odd positions upstrokes.
+   D down · U up · B bass note (down) · X muted down · x muted up · . air stroke (hand moves, no sound)
+   ================================================================ */
+const ST_LEVELS = ['Einstieg', 'Grundlagen', 'Akzente und Dämpfer', 'Sechzehntel'];
+const ST_PATTERNS = [
+  { id: 'quarters', lvl: 1, name: 'Viertel-Abschläge', sig: '4/4', grid: 2, s: 'D.D.D.D.',
+    tip: 'Nur auf 1 2 3 4 abschlagen. Beim „und“ geht die Hand trotzdem wieder hoch, ohne die Saiten zu treffen.' },
+  { id: 'bassstrum', lvl: 1, name: 'Bass und Akkord', sig: '4/4', grid: 2, s: 'B.D.B.D.', split: true,
+    tip: 'Auf 1 und 3 nur den Bass (tiefe Saite), auf 2 und 4 die hohen Saiten. Der Bass wechselt zwischen zwei Saiten.' },
+  { id: 'eighths', lvl: 1, name: 'Achtel ab und auf', sig: '4/4', grid: 2, s: 'DUDUDUDU',
+    tip: 'Durchgehend ab und auf, gleichmäßig wie ein Pendel. Aufschläge treffen nur die hohen Saiten und klingen leiser.' },
+  { id: 'waltz', lvl: 1, name: 'Walzer', sig: '3/4', grid: 2, s: 'B.D.D.', split: true,
+    tip: '„Bum – tschak – tschak“: auf der 1 der Bass, auf 2 und 3 die hohen Saiten.' },
+  { id: 'western', lvl: 2, name: 'Westernschlag', sig: '4/4', grid: 2, s: 'B.DUB.DU', split: true,
+    tip: 'Bass auf 1 und 3, danach ein Luftschlag. Zählen: „Eins – zwei und – drei – vier und“.' },
+  { id: 'campfire', lvl: 2, name: 'Lagerfeuerschlag', sig: '4/4', grid: 2, s: 'D.DU.UDU', acc: 0,
+    tip: 'Die 3 fällt weg: dort geht die Hand nur durch die Luft, dann folgen zwei Aufschläge. „Eins – zwei und – und vier und“.' },
+  { id: 'poprock', lvl: 2, name: 'Pop-Rock', sig: '4/4', grid: 2, s: 'D.DUD.DU',
+    tip: 'Zwei gleiche Hälften: „Eins – zwei und, drei – vier und“. Passt zu vielen Pop- und Rocksongs.' },
+  { id: 'waltz8', lvl: 2, name: 'Walzer mit Aufschlägen', sig: '3/4', grid: 2, s: 'D.DUDU',
+    tip: 'Auf der 1 ein langer Abschlag, danach „zwei und drei und“.' },
+  { id: 'six8', lvl: 2, name: '6/8 Grundschlag', sig: '6/8', grid: 2, s: 'D.D.D.D.D.D.', acc: [0, 6],
+    tip: 'Sechs Abschläge, 1 und 4 betont: „Eins zwei drei, vier fünf sechs“.' },
+  { id: 'chuck', lvl: 3, name: 'Lagerfeuer mit Dämpfer', sig: '4/4', grid: 2, s: 'D.XU.UXU', acc: [2, 6],
+    tip: 'Auf 2 und 4 dämpft die Schlaghand die Saiten mit dem Handballen: ein kurzes „tsch“ statt Akkord.' },
+  { id: 'offbeat', lvl: 3, name: 'Offbeat (Reggae, Ska)', sig: '4/4', grid: 2, s: '.U.U.U.U', short: true,
+    tip: 'Nur die „und“ spielen und sofort abdämpfen, damit es kurz klingt. Auf den Zahlen geht die Hand durch die Luft.' },
+  { id: 'shuffle', lvl: 3, name: 'Shuffle', sig: '4/4', grid: 2, s: 'DUDUDUDU', swing: true,
+    tip: 'Abschlag lang, Aufschlag kurz und spät, wie „Taa-da Taa-da“. Das gibt den Blues- und Swing-Groove.' },
+  { id: 'ballad68', lvl: 3, name: '6/8 Ballade', sig: '6/8', grid: 2, s: 'D.D.DUD.D.DU', acc: [0, 6],
+    tip: 'Auf 3 und 6 kommt ein Aufschlag dazu: „Eins zwei drei-und, vier fünf sechs-und“.' },
+  { id: 'gallop', lvl: 4, name: 'Galopp', sig: '4/4', grid: 4, s: 'D.DUD.DUD.DUD.DU',
+    tip: 'Pro Schlag „Eins – und e“: ein langer Abschlag, dann zwei schnelle. Die Hand pendelt jetzt doppelt so schnell.' },
+  { id: 'revgallop', lvl: 4, name: 'Umgekehrter Galopp', sig: '4/4', grid: 4, s: 'DUD.DUD.DUD.DUD.',
+    tip: 'Pro Schlag „Eins e und“: zwei schnelle Schläge, dann ein langer.' },
+  { id: 'pop16', lvl: 4, name: 'Sechzehntel-Pop', sig: '4/4', grid: 4, s: 'D.DU.UDUD.DU.UDU',
+    tip: 'Der Lagerfeuerschlag in doppelter Geschwindigkeit, zweimal pro Takt. Locker aus dem Handgelenk.' },
+  { id: 'funk', lvl: 4, name: 'Funk', sig: '4/4', grid: 4, s: 'D.DUX.DU.UDUX.DU', acc: [4, 12],
+    tip: 'Gedämpfte Schläge auf 2 und 4, dazwischen Sechzehntel. Die Hand hört nie auf zu pendeln.' },
+];
+const ST_SIGS = { '4/4': 4, '3/4': 3, '6/8': 6 };
+const ST_PRESETS = {
+  g:  { name: 'Pop in G', chords: [[7, 'maj'], [2, 'maj'], [4, 'min'], [0, 'maj']] },
+  c:  { name: 'Pop in C', chords: [[0, 'maj'], [9, 'min'], [5, 'maj'], [7, 'maj']] },
+  a:  { name: 'Folk in A', chords: [[9, 'maj'], [2, 'maj'], [4, 'maj'], [9, 'maj']] },
+  am: { name: 'Moll', chords: [[9, 'min'], [2, 'min'], [4, 'maj'], [9, 'min']] },
+};
+const ST = { pat: 'campfire', src: 'cur', every: 2, guitar: true, click: true, count: true, ramp: false, filter: 'all',
+             custom: { sig: '4/4', grid: 2, s: 'D.DU.UDU' } };
+try { const s = JSON.parse(localStorage.getItem('strum.state') || '{}'); if (s && typeof s === 'object') Object.assign(ST, s); } catch (e) {}
+// guard against anything odd in storage
+if (!(ST.custom && typeof ST.custom === 'object' && ST_SIGS[ST.custom.sig] && (ST.custom.grid === 2 || ST.custom.grid === 4))) ST.custom = { sig: '4/4', grid: 2, s: 'D.DU.UDU' };
+if (ST.custom.sig === '6/8') ST.custom.grid = 2;
+if (typeof ST.custom.s !== 'string' || ST.custom.s.length !== ST_SIGS[ST.custom.sig] * ST.custom.grid) ST.custom.s = stDefault(ST.custom.sig, ST.custom.grid);
+if (!['cur', 'picks', ...Object.keys(ST_PRESETS)].includes(ST.src)) ST.src = 'cur';
+if (ST.every !== 1 && ST.every !== 2) ST.every = 2;
+if (!['all', '4/4', '3/4', '6/8'].includes(ST.filter)) ST.filter = 'all';
+const saveST = () => { try { localStorage.setItem('strum.state', JSON.stringify(ST)); } catch (e) {} };
+function stDefault(sig, grid) { let s = ''; for (let i = 0; i < ST_SIGS[sig] * grid; i++) s += i % grid === 0 ? 'D' : '.'; return s; }
+function stCustom() { return { id: 'custom', lvl: 0, name: 'Eigenes Muster', sig: ST.custom.sig, grid: ST.custom.grid, s: ST.custom.s, custom: true,
+  tip: 'Tippe auf einen Schlag, um ihn zu ändern: Abschlag, Bass, gedämpft, Luftschlag (Aufschläge: auf, gedämpft, Luft).' }; }
+const stAll = () => [...ST_PATTERNS, stCustom()];
+const stPat = () => stAll().find((p) => p.id === ST.pat) || ST_PATTERNS[5];
+const stBeats = (p) => ST_SIGS[p.sig];
+const stAcc = (p, i) => Array.isArray(p.acc) ? p.acc.includes(i) : p.acc === i;
+// counting: 1 + 2 + … or 1 e + e …
+function stLabel(p, i) {
+  const b = Math.floor(i / p.grid) + 1, o = i % p.grid;
+  if (!o) return String(b);
+  return p.grid === 4 ? ['', 'e', '+', 'e'][o] : '+';
+}
+const ST_WORD = { D: 'Abschlag', U: 'Aufschlag', B: 'Bass', X: 'gedämpft ab', x: 'gedämpft auf', '.': 'Luftschlag' };
+
+/* ---------- chords to practise ---------- */
+function stChordsOf(src) {
+  let list;
+  if (src === 'picks') list = chPicks.map((c) => ({ root: c.root, type: c.type, v: c.v || 0 }));
+  else if (ST_PRESETS[src]) list = ST_PRESETS[src].chords.map(([root, type]) => ({ root, type, v: 0 }));
+  else list = [{ root: CH.root, type: CH.type, v: CH.v }];
+  const out = [];
+  for (const c of list) {
+    const vs = chVoicings(c.root, c.type); if (!vs.length) continue;
+    out.push({ root: c.root, type: c.type, name: chNameOf(c), voicing: vs[Math.min(c.v, vs.length - 1)] });
+  }
+  if (!out.length) { const vs = chVoicings(0, 'maj'); out.push({ root: 0, type: 'maj', name: 'C', voicing: vs[0] }); }
+  return out;
+}
+function stChords() { return (T.preview ? stChordsOf('cur') : stChordsOf(ST.src === 'picks' && !chPicks.length ? 'cur' : ST.src)); }
+function miniChord(svg, voicing) {
+  const ns = 'http://www.w3.org/2000/svg', X0 = 18, DX = 9.6, Y0 = 16, DY = 14.5, N = 4;
+  let h = '';
+  for (let k = 1; k <= N; k++) h += `<line x1="${X0}" x2="${X0 + 5 * DX}" y1="${Y0 + k * DY}" y2="${Y0 + k * DY}" stroke="var(--tick)" stroke-width="1.4"/>`;
+  for (let i = 0; i < 6; i++) h += `<line x1="${X0 + i * DX}" x2="${X0 + i * DX}" y1="${Y0}" y2="${Y0 + N * DY}" stroke="var(--muted)" stroke-width="1.2"/>`;
+  if (voicing) {
+    const played = voicing.frets.filter((f) => f !== null && f > 0);
+    const hi = played.length ? Math.max(...played) : 0, lo = played.length ? Math.min(...played) : 0;
+    const start = hi <= N ? 1 : lo;
+    h += `<line x1="${X0 - 1}" x2="${X0 + 5 * DX + 1}" y1="${Y0}" y2="${Y0}" stroke="${start === 1 ? 'var(--fg)' : 'var(--tick)'}" stroke-width="${start === 1 ? 4 : 1.4}" stroke-linecap="round"/>`;
+    if (start > 1) h += `<text x="${X0 - 6}" y="${Y0 + DY * 0.5 + 4}" text-anchor="end" font-size="11" font-weight="700" fill="var(--muted)">${start}</text>`;
+    voicing.frets.forEach((f, i) => {
+      const x = X0 + i * DX;
+      if (f === null) h += `<path d="M${x - 3} 4l6 6m0 -6l-6 6" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round"/>`;
+      else if (f === 0) h += `<circle cx="${x}" cy="7" r="3" fill="none" stroke="var(--fg)" stroke-width="1.5"/>`;
+      else if (f - start < N) h += `<circle cx="${x}" cy="${Y0 + (f - start + 0.5) * DY}" r="4.3" fill="var(--fg)"/>`;
+    });
+  }
+  svg.innerHTML = h; void ns;
+}
+
+/* ---------- sound: a strummed guitar built from the plucked-string samples ---------- */
+const T = { on: false, nextT: 0, step: 0, bar: 0, count: 0, timer: null, preview: false, queue: [], pending: [], voices: [], bassAlt: 0, lastBar: -1, chords: [] };
+let tBus = null;
+function strumBus() {
+  if (!tBus || tBus.context !== ctx) { tBus = ctx.createGain(); tBus.connect(master()); }
+  tBus.gain.value = 0.55 + 0.45 * M.vol;   // follows the metronome volume, never fully silent
+  return tBus;
+}
+const stMidi = (voicing) => voicing.frets.map((f, i) => (f === null ? null : CH_TUNING[i] + f));
+// one string: cuts the string's previous note (a new hit stops the old one, as on a real guitar)
+function stString(i, midi, t, vel, bright, len) {
+  const prev = T.voices[i];
+  if (prev && prev.t < t) { prev.cut.gain.setTargetAtTime(0, t, 0.012); try { prev.src.stop(t + 0.12); } catch (e) {} }
+  const fr = A4 * Math.pow(2, (midi - 69) / 12);
+  const src = ctx.createBufferSource(); src.buffer = stringBuf(fr, 3, bright);
+  const g = ctx.createGain(), cut = ctx.createGain();
+  g.gain.value = 0.3 * vel;
+  if (len) { g.gain.setValueAtTime(0.3 * vel, t + len); g.gain.setTargetAtTime(0, t + len, 0.018); }
+  src.connect(g); g.connect(cut);
+  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = (i - 2.5) * 0.08; cut.connect(p); p.connect(strumBus()); } else cut.connect(strumBus());
+  src.start(t); src.stop(t + (len ? len + 0.2 : 3));
+  T.voices[i] = { src, cut, t }; T.pending.push({ o: src, t });
+}
+function stDamp(t) {   // the palm lands on the strings: everything stops
+  for (let i = 0; i < 6; i++) { const v = T.voices[i]; if (v && v.t < t) { v.cut.gain.setTargetAtTime(0, t, 0.008); try { v.src.stop(t + 0.08); } catch (e) {} T.voices[i] = null; } }
+}
+function stChuck(t, vel, up) {
+  stDamp(t);
+  const n = noise(), f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = up ? 2600 : 1900; f.Q.value = 0.9;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.55 * vel, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  n.connect(f); f.connect(g); g.connect(strumBus()); n.start(t); n.stop(t + 0.07); T.pending.push({ o: n, t });
+}
+// a strum across the strings of a voicing; c = stroke letter
+function stStrum(t, c, chord, vel, stepDur, p) {
+  const notes = stMidi(chord.voicing), idx = notes.map((m, i) => (m === null ? -1 : i)).filter((i) => i >= 0);
+  if (!idx.length) return;
+  const gap = Math.max(0.006, Math.min(0.014, stepDur * 0.12));
+  const len = p.short ? Math.min(0.16, stepDur * 0.9) : 0;
+  if (c === 'B') {   // bass: alternate between the two lowest strings
+    const k = idx[Math.min(T.bassAlt++ % 2, idx.length - 1)];
+    stString(k, notes[k], t, vel * 1.05, 0.45, len);
+    return;
+  }
+  if (c === 'X' || c === 'x') {
+    const set = c === 'X' ? idx : idx.slice(-4);
+    stChuck(t, vel, c === 'x');
+    (c === 'X' ? set : [...set].reverse()).forEach((k, j) => stString(k, notes[k], t + j * gap * 0.6, vel * 0.32, 0.25, 0.028));
+    return;
+  }
+  let set = c === 'U' ? idx.slice(-4) : (p.split && idx.length > 4 ? idx.slice(-4) : idx);
+  if (c === 'U') set = [...set].reverse();
+  set.forEach((k, j) => stString(k, notes[k], t + j * gap, vel * (c === 'U' ? 0.72 : 1) * (1 - j * 0.03), c === 'U' ? 0.62 : 0.5, len));
+}
+function stClick(t, kind) {
+  const snd = CLICK_SRC[M.sound] ? M.sound : 'wood';
+  const src = ctx.createBufferSource(); src.buffer = clickBuf(snd, kind);
+  const g = ctx.createGain(); g.gain.value = (snd === 'bell' ? 0.22 : 0.34) * ({ accent: 1, mid: 0.85, beat: 0.7 }[kind] || 0.7);
+  src.connect(g); g.connect(strumBus()); src.start(t); T.pending.push({ o: src, t });
+}
+
+/* ---------- scheduler (same look-ahead idea as the metronome) ---------- */
+function stSchedule() {
+  if (!T.on) return;
+  const p = stPat(), n = p.s.length, beats = stBeats(p);
+  while (T.nextT < ctx.currentTime + 0.12) {
+    const beatDur = 60 / M.bpm, stepDur = beatDur / p.grid;
+    if (T.count > 0) {   // count-in: one bar of clicks
+      const b = beats - T.count;
+      stClick(T.nextT, b === 0 ? 'accent' : 'beat');
+      T.queue.push({ t: T.nextT, count: b + 1 });
+      T.count--; T.nextT += beatDur;
+      continue;
+    }
+    if (T.step >= n) { T.step = 0; T.bar++; }
+    const i = T.step, c = p.s[i];
+    if (i === 0) {
+      T.chords = stChords();
+      if (ST.ramp && !T.preview && T.bar > 0 && T.bar % 4 === 0 && T.bar !== T.lastBar && M.bpm < 200) { T.lastBar = T.bar; setBpm(Math.min(200, M.bpm + 4)); stSync(); }
+    }
+    const ci = Math.floor(T.bar / ST.every) % T.chords.length, chord = T.chords[ci];
+    // swing: the upstroke comes on the last third of the beat
+    const t = T.nextT + (p.swing && i % 2 ? beatDur / 6 : 0);
+    if (ST.click && !T.preview && i % p.grid === 0) {
+      const b = i / p.grid;
+      stClick(T.nextT, b === 0 ? 'accent' : (p.sig === '6/8' && b === 3) ? 'mid' : 'beat');
+    }
+    if (c !== '.' && (ST.guitar || T.preview)) {
+      const vel = stAcc(p, i) ? 1.2 : i === 0 ? 1.06 : 0.92;
+      stStrum(t, c, chord, vel, stepDur, p);
+    }
+    T.queue.push({ t, step: i, bar: T.bar, ci, c });
+    T.nextT += stepDur; T.step++;
+  }
+  while (T.pending.length && T.pending[0].t < ctx.currentTime - 0.3) T.pending.shift();
+}
+async function strumStart(preview) {
+  if (!audioContext()) return;
+  try { if (navigator.audioSession && !(stream && stream.active)) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))]); } catch (e) {} }
+  metroStop(); stopTone(); chStopSound();
+  T.preview = !!preview;
+  T.chords = stChords();
+  // render the string samples before the clock starts, so the first bars don't stutter
+  for (const ch of T.chords) for (const m of stMidi(ch.voicing)) if (m !== null) { const fr = A4 * Math.pow(2, (m - 69) / 12); stringBuf(fr, 3, 0.5); stringBuf(fr, 3, 0.62); stringBuf(fr, 3, 0.45); stringBuf(fr, 3, 0.25); }
+  T.on = true; T.step = 0; T.bar = 0; T.lastBar = -1; T.bassAlt = 0; T.queue.length = 0; T.voices = [];
+  T.count = (!T.preview && ST.count) ? stBeats(stPat()) : 0;
+  T.nextT = ctx.currentTime + 0.08;
+  stSchedule();
+  clearInterval(T.timer); T.timer = setInterval(stSchedule, 25);
+  lockScreen(); stRenderPlay();
+}
+function strumStop() {
+  if (!T.on) return;
+  T.on = false; T.preview = false; clearInterval(T.timer); T.timer = null;
+  if (ctx) {
+    const now = ctx.currentTime;
+    for (const x of T.pending) if (x.t > now) { try { x.o.stop(0); } catch (e) {} }
+    for (const v of T.voices) if (v) { v.cut.gain.setTargetAtTime(0, now, 0.06); try { v.src.stop(now + 0.4); } catch (e) {} }
+  }
+  T.pending.length = 0; T.queue.length = 0; T.voices = [];
+  stLight(null); $('stCount').classList.remove('on');
+  stRenderPlay();
+}
+// switching the pattern while playing: start the new one cleanly on the next step
+function strumRestart() {
+  if (!T.on) return;
+  const now = ctx.currentTime;
+  for (const x of T.pending) if (x.t > now) { try { x.o.stop(0); } catch (e) {} }
+  T.pending.length = 0; T.queue.length = 0;
+  T.step = 0; T.bar = 0; T.lastBar = -1; T.count = 0; T.nextT = now + 0.06;
+  stSchedule();
+}
+function stRenderPlay() {
+  $('stPlay').querySelector('use').setAttribute('href', T.on && !T.preview ? '#i-stop' : '#i-play');
+  $('stPlay').querySelector('span').textContent = T.on && !T.preview ? 'Stopp' : 'Start';
+  const pb = $('chPattern');
+  pb.classList.toggle('on', T.on && T.preview);
+  pb.querySelector('use').setAttribute('href', T.on && T.preview ? '#i-stop' : '#i-play');
+  pb.querySelector('span').textContent = T.on && T.preview ? 'Stopp' : 'Muster';
+}
+
+/* ---------- picture ---------- */
+let stCells = [], stLit = null, stShownChord = -1;
+function stGlyph(c, up) {
+  if (c === 'B') return '#st-bass';
+  if (c === 'X' || c === 'x') return c === 'X' ? '#st-mute' : '#st-mute-up';
+  return up ? '#st-up' : '#st-down';
+}
+function stBuild() {
+  const p = stPat(), card = $('stCard'), n = p.s.length;
+  for (const r of card.querySelectorAll('.st-row')) r.remove();
+  stCells = []; stLit = null;
+  const per = n > 8 ? n / 2 : n;
+  card.classList.toggle('dense', n > 8);
+  card.classList.toggle('edit', !!p.custom);
+  card.setAttribute('role', p.custom ? 'group' : 'img');
+  card.setAttribute('aria-label', p.custom ? 'Eigenes Muster bearbeiten' : `${p.name}: ` + [...p.s].map((c, i) => `${stLabel(p, i)} ${ST_WORD[c]}`).join(', '));
+  for (let r = 0; r < n / per; r++) {
+    const row = document.createElement('div'); row.className = 'st-row'; row.style.setProperty('--n', per);
+    for (let j = 0; j < per; j++) {
+      const i = r * per + j, c = p.s[i], up = i % 2 === 1;
+      const cell = document.createElement(p.custom ? 'button' : 'div');
+      cell.className = 'st-cell' + (c === '.' ? ' air' : '') + (i % p.grid ? ' off' : '') + (stAcc(p, i) ? ' acc' : '');
+      cell.innerHTML = `<svg viewBox="0 0 24 46" aria-hidden="true"><use href="${stGlyph(c, up)}"/></svg><span class="lbl">${stLabel(p, i)}</span>`;
+      if (p.custom) {
+        cell.type = 'button';
+        cell.setAttribute('aria-label', `${stLabel(p, i)}: ${ST_WORD[c]}`);
+        cell.addEventListener('click', () => {
+          const cyc = up ? ['U', 'x', '.'] : ['D', 'B', 'X', '.'];
+          const s = [...ST.custom.s]; s[i] = cyc[(cyc.indexOf(s[i]) + 1) % cyc.length];
+          ST.custom.s = s.join(''); saveST(); stBuild();
+          const again = $('stCard').querySelectorAll('.st-cell')[i]; if (again) again.focus();
+        });
+      } else cell.setAttribute('aria-hidden', 'true');
+      row.appendChild(cell); stCells.push(cell);
+    }
+    card.appendChild(row);
+  }
+}
+function stLight(i) {
+  if (stLit) stLit.classList.remove('now');
+  stLit = i === null ? null : stCells[i] || null;
+  if (stLit) stLit.classList.add('now');
+}
+function stShowChord(ci, force) {
+  const list = T.on ? T.chords : stChords();
+  if (!list.length) return;
+  ci = ((ci % list.length) + list.length) % list.length;
+  if (ci === stShownChord && !force) return;
+  const cur = list[ci], nb = $('stCName');
+  nb.textContent = cur.name;
+  if (!force) { nb.classList.remove('pop'); void nb.offsetWidth; nb.classList.add('pop'); }
+  miniChord($('stMini'), cur.voicing);
+  $('stCNext').textContent = list.length > 1 ? `danach ${list[(ci + 1) % list.length].name} · ${ST.every === 1 ? 'jeder Takt' : 'alle 2 Takte'}` : (ST.src === 'picks' && !chPicks.length ? 'Merkliste leer: aktueller Griff' : 'ein Griff');
+  stShownChord = ci;
+}
+function strumVisual() {
+  if (!T.on || !ctx) return;
+  const now = ctx.currentTime;
+  let ev = null;
+  while (T.queue.length && T.queue[0].t <= now) ev = T.queue.shift();
+  if (!ev) return;
+  if (ev.count) { const c = $('stCount'); c.innerHTML = `<div>${ev.count}<small>EINZÄHLEN</small></div>`; c.classList.add('on'); return; }
+  $('stCount').classList.remove('on');
+  if (T.preview) { if (ev.c !== '.' && view === 'chords') chShiver(ev.c === 'U' || ev.c === 'x' ? 0.008 : 0.012); return; }
+  stLight(ev.step);
+  stShowChord(ev.ci);
+}
+function stSync() {
+  const p = stPat();
+  $('stName').textContent = p.name;
+  $('stMeta').textContent = (p.custom ? 'Eigenes' : `Stufe ${p.lvl}`) + ` · ${p.sig} · ${p.grid === 4 ? 'Sechzehntel' : 'Achtel'}` + (p.swing ? ' · Swing' : '');
+  $('stTip').textContent = p.tip;
+  $('stBpm').textContent = M.bpm;
+  $('stCustom').hidden = !p.custom;
+  for (const [id, k] of [['stTGuitar', 'guitar'], ['stTClick', 'click'], ['stTCount', 'count'], ['stTRamp', 'ramp']]) $(id).setAttribute('aria-pressed', ST[k] ? 'true' : 'false');
+  $('stChordBtn').setAttribute('aria-label', `Akkorde zum Üben: ${stChords().map((c) => c.name).join(', ')}. Ändern`);
+  $('chPattern').setAttribute('aria-label', `Mit Schlagmuster ${p.name} anschlagen`);
+}
+function stChoose(id) {
+  ST.pat = id; saveST(); stBuild(); stSync(); stShownChord = -1; stShowChord(0, true);
+  if (T.on && !T.preview) strumRestart();
+}
+function stStep(d) {
+  const all = stAll(), i = all.findIndex((p) => p.id === stPat().id);
+  stChoose(all[(i + d + all.length) % all.length].id);
+}
+
+/* ---------- controls ---------- */
+$('stPlay').addEventListener('click', () => { if (T.on && !T.preview) strumStop(); else { strumStop(); strumStart(false); } });
+$('chPattern').addEventListener('click', () => { if (T.on && T.preview) strumStop(); else { strumStop(); strumStart(true); } });
+$('stPrev').addEventListener('click', () => stStep(-1));
+$('stNext').addEventListener('click', () => stStep(1));
+// swipe across the pattern card for the next/previous pattern (not on the editable one: taps edit there)
+(() => { let x0 = null, y0 = 0; const c = $('stCard');
+  c.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
+  c.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 50 && Math.abs(e.clientX - x0) > Math.abs(e.clientY - y0) * 1.5) stStep(e.clientX < x0 ? 1 : -1); x0 = null; });
+  c.addEventListener('pointercancel', () => { x0 = null; });
+})();
+for (const [id, k] of [['stTGuitar', 'guitar'], ['stTClick', 'click'], ['stTCount', 'count'], ['stTRamp', 'ramp']]) {
+  $(id).addEventListener('click', () => {
+    ST[k] = !ST[k];
+    if (k === 'guitar' && !ST.guitar && !ST.click) ST.click = true;   // never both silent
+    if (k === 'click' && !ST.click && !ST.guitar) ST.guitar = true;
+    saveST(); stSync();
+  });
+}
+for (const [id, d] of [['stMinus', -1], ['stPlus', 1]]) {
+  const b = $(id); let tm = null, n = 0;
+  const step = () => { setBpm(M.bpm + d); stSync(); };
+  const stop = () => { clearTimeout(tm); tm = null; };
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); n = 0; step(); const go = () => { n++; setBpm(M.bpm + d * (n > 8 ? 5 : 1)); stSync(); tm = setTimeout(go, n > 8 ? 160 : 110); }; tm = setTimeout(go, 420); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+  b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
+}
+// own pattern: time signature and grid
+segButtons($('stCSig'), { '4/4': '4/4', '3/4': '3/4', '6/8': '6/8' }, (v) => {
+  ST.custom.sig = v; if (v === '6/8') ST.custom.grid = 2;
+  ST.custom.s = stDefault(v, ST.custom.grid); saveST(); stBuild(); stSync(); stCustomSegs(); if (T.on) strumRestart();
+});
+segButtons($('stCGrid'), { 2: 'Achtel', 4: '16tel' }, (v) => {
+  ST.custom.grid = +v; ST.custom.s = stDefault(ST.custom.sig, ST.custom.grid); saveST(); stBuild(); stSync(); stCustomSegs(); if (T.on) strumRestart();
+});
+function stCustomSegs() {
+  for (const b of $('stCSig').children) b.setAttribute('aria-checked', b.dataset.v === ST.custom.sig ? 'true' : 'false');
+  for (const b of $('stCGrid').children) { b.setAttribute('aria-checked', +b.dataset.v === ST.custom.grid ? 'true' : 'false'); b.disabled = ST.custom.sig === '6/8' && b.dataset.v === '4'; }
+}
+// pattern list
+function stGlyphs(p) {
+  return [...p.s].map((c, i) => (i && i % p.grid === 0 ? '<i class="gap"></i>' : '') + (c === '.' ? '<i class="a">·</i>' : `<i>${{ D: '↓', U: '↑', B: 'B', X: '×', x: '×' }[c]}</i>`)).join('');
+}
+function stRenderList() {
+  const box = $('stList'); box.textContent = '';
+  const show = (p) => ST.filter === 'all' || p.sig === ST.filter;
+  const add = (p) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'st-item' + (p.id === ST.pat ? ' cur' : '');
+    b.innerHTML = `<span><b>${p.name}</b><small>${p.sig} · ${p.grid === 4 ? 'Sechzehntel' : 'Achtel'}${p.swing ? ' · Swing' : ''}</small></span><em class="st-glyphs" aria-hidden="true">${stGlyphs(p)}</em>`;
+    b.addEventListener('click', () => { stChoose(p.id); $('stPatSheet').hidden = true; });
+    box.appendChild(b);
+  };
+  ST_LEVELS.forEach((lv, k) => {
+    const ps = ST_PATTERNS.filter((p) => p.lvl === k + 1 && show(p)); if (!ps.length) return;
+    const h = document.createElement('h3'); h.textContent = `Stufe ${k + 1} · ${lv}`; box.appendChild(h);
+    ps.forEach(add);
+  });
+  const cu = stCustom();
+  if (show(cu) || ST.filter !== 'all') { const h = document.createElement('h3'); h.textContent = 'Selbst gebaut'; box.appendChild(h); add(cu); }
+  for (const b of $('stFilter').children) b.setAttribute('aria-checked', b.dataset.v === ST.filter ? 'true' : 'false');
+}
+segButtons($('stFilter'), { all: 'Alle', '4/4': '4/4', '3/4': '3/4', '6/8': '6/8' }, (v) => { ST.filter = v; saveST(); stRenderList(); });
+$('stOpen').addEventListener('click', () => {
+  stRenderList(); $('stPatSheet').hidden = false;
+  const cur = $('stList').querySelector('.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
+});
+$('stPatClose').addEventListener('click', () => { $('stPatSheet').hidden = true; });
+$('stPatSheet').addEventListener('click', (e) => { if (e.target === $('stPatSheet')) $('stPatSheet').hidden = true; });
+// chords to practise
+function stRenderSrc() {
+  const box = $('stSrc'); box.textContent = '';
+  const opts = [['cur', 'Aktueller Griff', `${chNameOf(CH)} aus dem Bereich Griffe`],
+    ['picks', 'Merkliste', chPicks.length ? chPicks.map(chNameOf).join(' · ') : 'Noch leer: im Bereich Griffe „Merken“ antippen'],
+    ...Object.entries(ST_PRESETS).map(([k, pr]) => [k, pr.name, pr.chords.map(([r, t]) => chNameOf({ root: r, type: t })).join(' · ')])];
+  for (const [k, name, sub] of opts) {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', ST.src === k ? 'true' : 'false');
+    b.innerHTML = `<span>${name}<small>${sub}</small></span>`;
+    b.addEventListener('click', () => { ST.src = k; saveST(); stRenderSrc(); stShownChord = -1; stShowChord(0, true); stSync(); });
+    box.appendChild(b);
+  }
+  for (const b of $('stEvery').children) b.setAttribute('aria-checked', +b.dataset.v === ST.every ? 'true' : 'false');
+}
+segButtons($('stEvery'), { 1: 'Jeden Takt', 2: 'Alle 2 Takte' }, (v) => { ST.every = +v; saveST(); stRenderSrc(); stShowChord(stShownChord, true); });
+$('stChordBtn').addEventListener('click', () => { stRenderSrc(); $('stChordSheet').hidden = false; });
+$('stChordClose').addEventListener('click', () => { $('stChordSheet').hidden = true; });
+$('stChordSheet').addEventListener('click', (e) => { if (e.target === $('stChordSheet')) $('stChordSheet').hidden = true; });
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!$('stPatSheet').hidden) $('stPatSheet').hidden = true;
+  if (!$('stChordSheet').hidden) $('stChordSheet').hidden = true;
+});
+// Space starts and stops in this view
+addEventListener('keydown', (e) => {
+  if (view !== 'strum' || e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if ((t.closest && t.closest('button, input, select, textarea')) || !$('stPatSheet').hidden || !$('stChordSheet').hidden || !$('themeSheet').hidden) return;
+  e.preventDefault(); $('stPlay').click();
+});
+stBuild(); stSync(); stCustomSegs(); stShowChord(0, true); stRenderPlay();
 
 /* ================================================================ */
 syncSwitches();

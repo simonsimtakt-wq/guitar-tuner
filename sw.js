@@ -1,10 +1,10 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v43';
+const VERSION = 'app-v44';
 
 // The whole app shell. Every path here must exist, or install fails.
-// (CSS, JS and images are inline in index.html; fonts are system fonts; drum samples are in sounds/.)
+// (CSS, JS and images are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
 const SHELL = [
   './',                          // = manifest start_url
   './index.html',
@@ -15,6 +15,10 @@ const SHELL = [
   './icons/maskable-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
+  './sounds/violin-G3.mp3',       // real violin reference tones (CC0, VSCO 2 CE)
+  './sounds/violin-D4.mp3',
+  './sounds/violin-A4.mp3',
+  './sounds/violin-E5.mp3',
   // recorded drum kit for the accompaniment grooves
   './sounds/bell-127.mp3',
   './sounds/bell-85.mp3',
