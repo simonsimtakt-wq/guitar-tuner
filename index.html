@@ -854,6 +854,16 @@ button.st-cell:active { transform: scale(.94); }
 }
 @media (max-height: 600px) { .ch-next-h > span { visibility: hidden; } }
 :root[data-dark] { --fn-t: #27a36d; --fn-s: #4a8be8; --fn-d: #e07f35; }
+/* phones: the chord diagram comes first. It gets a third of the screen, the chord types share one scrolling row */
+@media (max-width: 759px) {
+  #viewChords { gap: 6px; }
+  #viewChords > .ch-stage { min-height: clamp(170px, 30vh, 310px); }
+  .ch-play { height: 44px; }
+  .ch-pick { gap: 6px; }
+  .ch-pick.wheel .ch-types { order: -1; }   /* the wheel sits last: if the screen is short only its lower rim is cut */
+  .ch-wheel { aspect-ratio: 2 / .8; }
+  .chips.ch-types { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding: 2px 2px 4px; }
+}
 @media (min-width: 760px) and (min-height: 600px) { .ch-sugs button { height: 70px; } .ch-sugs button b { font-size: 26px; } .ch-sugs button small { font-size: 13px; } }
 .songs .item .mini svg { width: 18px; height: 18px; }
 .songs .item input { flex: 1; min-width: 0; height: 40px; margin: 4px 0 4px 8px; border-radius: 10px; border: 1px solid var(--soft); background: var(--bg); color: var(--fg); padding: 0 10px; font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text; }
