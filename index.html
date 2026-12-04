@@ -1810,7 +1810,7 @@ function drumBus() {   // gentle glue compression instead of the hard click limi
    The synthesized sounds above only play until the recordings are loaded (or if they can't be). */
 const KIT = {   // levels: equal loudness at the hardest layer, then the usual drum-mix balance
   kick: [0.42, [31, 63, 127], 2], snare: [0.9, [27, 55, 84, 109, 127], 1], rim: [0.49, [63, 111], 1],
-  hat: [0.41, [63, 127], 2], pedal: [0.3, [85, 127], 2], open: [0.5, [95], 1], ride: [0.75, [42, 85, 127], 2],
+  hat: [0.41, [63, 127], 2], pedal: [0.3, [85, 127], 2], open: [0.5, [95], 1], ride: [1.05, [42, 85, 127], 2],   // ride higher: swing only plays its medium layer
   bell: [0.28, [85, 127], 1], shaker: [0.13, [100], 2], swish: [0.17, [100], 1],
 };
 const KIT_LEVEL = 1.5;
@@ -2947,10 +2947,11 @@ const GROOVES = {
              kick:  'x.......x.x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.' } },
   shuffle: { name: 'Shuffle', sig: '4/4', grid: 3, tracks: {
              kick:  'x.....x.....', snare: '...x.....x..', hat: 'x.xx.xx.xx.x' } },
-  // swing: ride "ding, ding-a ding" with 2 and 4 stronger, hi-hat foot on 2 and 4, a barely heard bass drum
+  // swing: ride "ding, ding-a ding" with 2 and 4 a little stronger (never the hardest, crash-like layer), hi-hat foot
+  // on 2 and 4 exactly with the ride, a barely heard bass drum
   // and a few soft snare notes that change between the two bars; the skip note follows the tempo (swingFrac)
   swing:   { name: 'Swing', sig: '4/4', grid: 3, swing: true, human: true, bars: 2, tracks: {
-             ride:   'm..X.sm..X.s' + 'm..X.sm..X.s',
+             ride:   'm..A.sm..A.s' + 'm..A.sm..A.s',
              pedal:  '...x.....x..' + '...x.....x..',
              kick:   'f..f..f..f..' + 'f..f..f..f..',
              snare:  '...........g' + '.....g...g..' } },
@@ -3067,7 +3068,7 @@ function clickVoice(time, kind, pan, lvl) {
 }
 const DRUMS = {};
 // x: full on the beat, a bit softer between; X accent; o soft; g ghost
-const VEL = { X: 1, o: 0.42, g: 0.2, m: 0.62, s: 0.45, f: 0.3 };
+const VEL = { X: 1, o: 0.42, g: 0.2, A: 0.67, m: 0.5, s: 0.38, f: 0.3 };   // A/m/s: jazz ride, all on the medium stick layer
 // swing: where the "a" of "ding-a" falls in the beat. Slow tempos swing harder, fast ones get straighter
 // (as measured in jazz recordings: about 2.3:1 at 120 BPM, 1.3:1 at 300 BPM)
 const swingFrac = () => { const r = Math.max(1.3, Math.min(2.4, 2.3 - (M.bpm - 120) * 0.0065)); return r / (1 + r); };
