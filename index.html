@@ -868,7 +868,7 @@ body:has(.sheet-bg:not([hidden])) .toast { bottom: auto; top: calc(env(safe-area
   <div class="quick">
     <button class="qbtn mute" id="muteBtn" type="button"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Ton an</span></button>
     <div class="fan" id="fan"><button class="fan-core" id="fanCore" type="button" aria-label="Takt, Klang und mehr" aria-expanded="false"><svg class="fc-a" aria-hidden="true"><use href="#i-sliders"/></svg><svg class="fc-b" aria-hidden="true"><use href="#i-x"/></svg><em id="fanSig" aria-hidden="true">4/4</em></button></div>
-    <button class="qbtn vis" id="visBtn" type="button"><svg aria-hidden="true"><use href="#i-eye"/></svg><span>Licht aus</span></button>
+    <button class="qbtn vis" id="visBtn" type="button" aria-label="Sichtbares Metronom"><svg aria-hidden="true"><use href="#i-eye"/></svg><span>Sichtbar aus</span></button>
   </div>
   <button class="summary" id="cfgOpen" type="button" aria-label="Metronom-Einstellungen"><i class="sum-ic"><svg aria-hidden="true"><use href="#i-sliders"/></svg></i><span class="sum-txt"><small>Takt · Klang · Begleitung</small><span id="cfgText">4/4</span></span><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   <div class="transport">
@@ -2626,7 +2626,7 @@ function syncOpts() {
   for (const b of $('soundSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.sound ? 'true' : 'false');
   for (const b of $('visSeg').children) b.setAttribute('aria-checked', b.dataset.v === M.visual ? 'true' : 'false');
   $('visBtn').classList.toggle('on', M.visual !== 'off');
-  $('visBtn').querySelector('span').textContent = M.visual === 'off' ? 'Licht aus' : 'Licht an';
+  $('visBtn').querySelector('span').textContent = M.visual === 'off' ? 'Sichtbar aus' : VISUALS[M.visual];
   if ($('fanSig')) $('fanSig').textContent = M.sig;
   for (const b of $('grooves').children) b.setAttribute('aria-checked', b.dataset.g === M.groove ? 'true' : 'false');
   for (const b of $('sigs').children) b.setAttribute('aria-checked', b.textContent === M.sig ? 'true' : 'false');
@@ -2683,8 +2683,8 @@ function renderMute() {
   if (mBus) mBus.gain.setTargetAtTime(M.mute ? 0 : M.vol, mBus.context.currentTime, 0.01);
 }
 $('muteBtn').addEventListener('click', () => { M.mute = !M.mute; renderMute(); saveM(); });
-$('visBtn').addEventListener('click', () => {      // on/off; the kind (frame or flash) is chosen in the settings
-  if (M.visual !== 'off') { M.visLast = M.visual; M.visual = 'off'; } else M.visual = M.visLast === 'flash' ? 'flash' : 'frame';
+$('visBtn').addEventListener('click', () => {      // off → Blinken → Rahmen → off
+  M.visual = { off: 'flash', flash: 'frame', frame: 'off' }[M.visual] || 'off';
   changed(false);
   previewVis();   // show right away what it looks like
 });
