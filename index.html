@@ -1547,6 +1547,85 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
 @media (max-height: 600px) { .st-keys { height: 42px; } }
 /* Streicher und Bläser: six reference tones stay on one row on small phones (360 px) */
 @media (max-width: 380px) { .refs:not(.head) { gap: 7px; } .refs:not(.head) button { width: 46px; height: 46px; } }
+/* Lieder: Favoriten und eigene Listen als Pillen über der Liste */
+.sb-lists { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: -2px -16px; padding: 2px 16px; }
+.sb-lists::-webkit-scrollbar { display: none; }
+.sb-lists button, .sb-pick button { flex: none; display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; transition: background .2s, color .2s; }
+.sb-lists button svg, .sb-pick button svg { width: 15px; height: 15px; flex: none; }
+.sb-lists button small { font-size: 12px; font-weight: 600; opacity: .7; }
+.sb-lists button[aria-pressed="true"], .sb-pick button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.sb-lists button[aria-pressed="true"] .fav, .sb-pick button[aria-pressed="true"] .fav { --star-fill: currentColor; }
+.sb-lists .sb-ladd { background: transparent; box-shadow: inset 0 0 0 1.5px var(--soft); padding: 0 12px 0 9px; }
+.sb-lists button:active, .sb-pick button:active { transform: scale(.96); }
+.sb-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.sb-pick button { height: 38px; font-size: 15px; }
+.sb-pick button .ok { display: none; }
+.sb-pick button[aria-pressed="true"] .ok { display: block; }
+.sb-newlist { display: flex; gap: 8px; }
+.sb-newlist input { flex: 1; min-width: 0; height: 40px; border-radius: 12px; border: 0; background: var(--soft); color: var(--fg); padding: 0 12px; font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text; }
+.sb-newlist .sb-btn { height: 40px; padding: 0 16px; }
+.sb-item.fav b::before { content: "★ "; color: var(--accent); }
+#sbFav[aria-pressed="true"] { color: var(--accent); --star-fill: currentColor; }
+#sbFav svg { transition: transform .15s; }
+#sbFav:active svg { transform: scale(.85); }
+@media (orientation: landscape) and (max-height: 500px) {
+  #sbSongPane:not([hidden]) { grid-template-columns: 40px minmax(110px, 1fr) minmax(0, auto) 40px 40px; }
+  #sbFav { grid-area: 1 / 4; } #sbMore { grid-area: 1 / 5; }
+  #sbSongPane .sb-chordrow { grid-area: 2 / 1 / 3 / 6; }
+  #sbSongPane .sb-scroll { grid-area: 3 / 1 / 4 / 6; }
+}
+.st-learn { width: 100%; display: flex; gap: 4px; padding: 3px; border-radius: 14px; background: var(--soft); }
+.st-learn[hidden] { display: none; }
+.st-learn button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 11px; font-size: 12.5px; font-weight: 700; line-height: 1.15; color: var(--muted); }
+.st-learn button small { font-size: 10.5px; font-weight: 600; opacity: .8; }
+.st-learn button[aria-checked="true"] { background: var(--card); color: var(--fg); box-shadow: var(--shadow); }
+.st-learn button:disabled { opacity: .35; }
+.st-stepbtn { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 74px; align-self: stretch; border-radius: 22px; background: var(--soft); color: var(--fg); font-size: 12.5px; font-weight: 700; }
+.st-stepbtn[hidden] { display: none; }
+.st-stepbtn svg { width: 20px; height: 20px; }
+#viewStrum.piano .play { width: auto; flex: 1; max-width: 320px; }
+.st-card.only-l .rh, .st-card.only-r .lh { opacity: .22; }
+.st-keys .hand { fill: color-mix(in srgb, var(--fg) 10%, var(--card)); }
+.st-keys .hand.off { opacity: .3; }
+.st-keys .fg { stroke: color-mix(in srgb, var(--fg) 22%, var(--card)); stroke-width: 5.6; stroke-linecap: round; }
+.st-keys .ft { fill: var(--card); stroke: color-mix(in srgb, var(--fg) 30%, var(--card)); stroke-width: .9; }
+.st-keys .fn { font-size: 5.6px; font-weight: 800; fill: var(--muted); }
+.st-keys .f.on .fg { stroke: color-mix(in srgb, var(--accent) 55%, var(--card)); }
+.st-keys .f.on .ft { fill: var(--accent); stroke: var(--accent); }
+.st-keys .f.on .fn { fill: #fff; }
+.st-keys .hl { font-size: 6px; font-weight: 800; fill: var(--muted); letter-spacing: .04em; }
+.st-keys { height: 104px; }
+@media (max-height: 700px) { .st-keys { height: 84px; } .st-learn button small { display: none; } }
+@media (max-height: 600px) { .st-keys { height: 70px; } }
+#viewStrum.piano .st-chord { padding-top: 4px; padding-bottom: 4px; }
+#viewStrum.piano .st-chord .st-cname { flex-direction: row; align-items: baseline; gap: 10px; }
+#viewStrum.piano .st-chord .st-cname b { font-size: 24px; }
+#viewStrum.piano .st-card { min-height: 104px; padding: 6px 8px; }
+#viewStrum.piano .st-tip { min-height: 0; }
+#viewStrum.piano .st-tempo .nudge { width: 44px; height: 44px; }
+#viewStrum.piano .st-bpm b { font-size: 28px; }
+.st-keys { height: 128px; padding: 4px 6px 6px; }
+@media (max-height: 700px) { .st-keys { height: 100px; } #viewStrum.piano .st-cell svg { height: 40px; } }
+@media (max-height: 600px) { .st-keys { height: 80px; } }
+#viewStrum.piano { gap: 8px; }
+#viewStrum.piano .st-title small { display: none; }
+#viewStrum.piano .st-title { padding: 5px 6px; }
+#viewStrum.piano .st-title b { font-size: 19px; }
+#viewStrum.piano .st-card { min-height: 92px; }
+.st-keys { height: 112px; }
+#viewStrum.piano .st-tog { padding: 6px 2px 5px; }
+#viewStrum.piano .st-tog svg { width: 18px; height: 18px; }
+@media (max-height: 700px) {
+  #viewStrum.piano { gap: 6px; }
+  .st-keys { height: 88px; }
+  #viewStrum.piano .st-tog svg { display: none; }
+  #viewStrum.piano .st-tog { padding: 9px 2px; }
+  #viewStrum.piano .st-tip { font-size: 12.5px; line-height: 1.3; }
+  #viewStrum.piano .st-card { min-height: 80px; padding: 4px 8px; }
+  #viewStrum.piano .st-cell { padding-top: 6px; }
+  .st-learn button { padding: 7px 2px; }
+  #viewStrum.piano .play { min-height: 52px; }
+}
 </style>
 </head>
 <body>
@@ -1624,6 +1703,7 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
     <symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M6 12v7h12v-7"/></symbol>
     <symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path style="fill: var(--star-fill, none)" d="M12 3.6l2.55 5.2 5.7.83-4.13 4.02.98 5.68L12 16.65l-5.1 2.68.98-5.68-4.13-4.02 5.7-.83z"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
@@ -1764,7 +1844,8 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
     <span class="st-cbtn"><svg aria-hidden="true"><use href="#i-chord"/></svg>Akkorde</span>
   </button>
   <div class="st-card" id="stCard"><div class="st-count" id="stCount" aria-hidden="true"></div></div>
-  <div class="st-keys" id="stKeys" hidden aria-hidden="true"><svg id="stKeysSvg" preserveAspectRatio="none"></svg></div>
+  <div class="st-keys" id="stKeys" hidden aria-hidden="true"><svg id="stKeysSvg"></svg></div>
+  <div class="st-learn" id="stLearn" role="radiogroup" aria-label="Lernweg: Schritt für Schritt vorspielen lassen" hidden></div>
   <div class="st-custom" id="stCustom" hidden>
     <div class="segs" id="stCSig" role="radiogroup" aria-label="Taktart des eigenen Musters"></div>
     <div class="segs" id="stCGrid" role="radiogroup" aria-label="Raster des eigenen Musters"></div>
@@ -1785,6 +1866,7 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
   </div>
   <div class="transport">
     <button class="play" id="stPlay" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Start</span></button>
+    <button class="st-stepbtn" id="stStepBtn" type="button" hidden aria-label="Einen Schritt weiter, langsam zum Nachspielen"><svg aria-hidden="true"><use href="#i-next"/></svg><span>Schritt</span></button>
   </div>
 </section>
 <section class="app" id="viewChords" hidden aria-label="Grifftabelle">
@@ -1858,9 +1940,10 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
       <button class="sb-btn dark" id="sbNew" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>Neu</button>
     </div>
     <input class="sb-search" id="sbSearch" type="search" placeholder="Titel, Text oder Name suchen" autocomplete="off" aria-label="Lieder suchen">
+    <div class="sb-lists" id="sbLists" role="group" aria-label="Liste wählen"></div>
     <div class="sb-items" id="sbItems"></div>
     <div class="sb-lfoot">
-      <p>ChordPro-Dateien (.cho, .chopro, .pro, .txt) importieren, gern viele auf einmal oder als ZIP, oder Text mit Akkorden einfügen. Eigene Lieder bleiben auf diesem Gerät.</p>
+      <p>ChordPro-Dateien (.cho, .chopro, .pro, .txt) importieren, gern viele auf einmal oder als ZIP, oder Text mit Akkorden einfügen. Eigene Lieder, Favoriten und Listen bleiben auf diesem Gerät.</p>
       <div class="sb-lbtns"><button type="button" id="sbBackup">Eigene Lieder sichern</button><button type="button" id="sbRestore" hidden>Startpaket vollständig zeigen</button></div>
     </div>
     <input type="file" id="sbFile" accept=".cho,.chopro,.chordpro,.crd,.pro,.txt,.zip,text/plain,application/zip" multiple hidden>
@@ -1869,6 +1952,7 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
     <div class="sb-top">
       <button class="icon-btn" id="sbBack" type="button" aria-label="Zur Liederliste"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
       <div class="sb-ttl"><b id="sbTitle"></b><span id="sbSub"></span></div>
+      <button class="icon-btn" id="sbFav" type="button" aria-pressed="false" aria-label="Favorit"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
       <button class="icon-btn" id="sbMore" type="button" aria-haspopup="dialog" aria-label="Mehr zum Lied"><svg aria-hidden="true"><use href="#i-dots"/></svg></button>
     </div>
     <div class="sb-tools" id="sbTools">
@@ -2013,6 +2097,7 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
   <div class="sheet" role="dialog" aria-label="Lied">
     <div class="sheet-title"><b>Lied</b><button class="icon-btn" id="sbMoreClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="rows">
+      <button class="row" id="sbMList" type="button"><svg aria-hidden="true"><use href="#i-list"/></svg><span>Zu Liste hinzufügen<small id="sbMListSub">Favoriten oder eigene Liste</small></span></button>
       <button class="row" id="sbMGriffe" type="button"><svg aria-hidden="true"><use href="#i-chord"/></svg><span>In Griffe üben<small>Die Akkorde kommen als Lied in Griffe, Klavier und Anschlag</small></span></button>
       <button class="row" id="sbMEdit" type="button"><svg aria-hidden="true"><use href="#i-pen"/></svg><span>Bearbeiten<small>Text und Akkorde im ChordPro-Format</small></span></button>
       <button class="row" id="sbMExport" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Teilen oder speichern<small>Als ChordPro-Datei (.cho)</small></span></button>
@@ -2020,6 +2105,20 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
       <button class="row" id="sbMDel" type="button"><svg aria-hidden="true"><use href="#i-trash"/></svg><span>Lied löschen<small>Rückgängig ist möglich</small></span></button>
     </div>
     <p class="sb-info" id="sbMInfo"></p>
+  </div>
+</div>
+<div class="sheet-bg" id="sbListSheet" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="sbListTitle">
+    <div class="sheet-title"><b id="sbListTitle">In Listen</b><button class="icon-btn" id="sbListClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="sb-pick" id="sbPick" role="group" aria-label="Listen für dieses Lied"></div>
+    <form class="sb-newlist" id="sbNewList"><input id="sbNewName" type="text" maxlength="40" placeholder="Neue Liste, z. B. Sonntag" autocomplete="off" aria-label="Name der neuen Liste"><button type="submit" class="sb-btn">Anlegen</button></form>
+  </div>
+</div>
+<div class="sheet-bg" id="sbLEditSheet" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="sbLEditTitle">
+    <div class="sheet-title"><b id="sbLEditTitle">Liste</b><button class="icon-btn" id="sbLEditClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <form class="sb-newlist" id="sbLEditForm"><input id="sbLEditName" type="text" maxlength="40" placeholder="Name der Liste" autocomplete="off" aria-label="Name der Liste"><button type="submit" class="sb-btn dark" id="sbLEditSave">Speichern</button></form>
+    <div class="rows" id="sbLEditRows"><button class="row" id="sbLEditDel" type="button"><svg aria-hidden="true"><use href="#i-trash"/></svg><span>Liste löschen<small>Die Lieder selbst bleiben erhalten</small></span></button></div>
   </div>
 </div>
 <div class="sheet-bg" id="sbEditSheet" hidden>
@@ -7678,7 +7777,7 @@ const ST_PRESETS = {
   a:  { name: 'Folk in A', chords: [[9, 'maj'], [2, 'maj'], [4, 'maj'], [9, 'maj']] },
   am: { name: 'Moll', chords: [[9, 'min'], [2, 'min'], [4, 'maj'], [9, 'min']] },
 };
-const ST = { inst: 'guitar', pat: 'campfire', ppat: 'p-whole', src: 'cur', every: 2, guitar: true, click: true, count: true, ramp: false, sensor: false, filter: 'all',
+const ST = { inst: 'guitar', pat: 'campfire', ppat: 'p-whole', pstage: 3, src: 'cur', every: 2, guitar: true, click: true, count: true, ramp: false, sensor: false, filter: 'all',
              custom: { sig: '4/4', grid: 2, s: 'D.DU.UDU' } };
 loadSaved('strum.state', ST);
 // guard against anything odd in storage
@@ -7689,6 +7788,7 @@ if (!['cur', 'picks', ...Object.keys(ST_PRESETS)].includes(ST.src)) ST.src = 'cu
 if (ST.every !== 1 && ST.every !== 2) ST.every = 2;
 if (!['all', '4/4', '3/4', '6/8'].includes(ST.filter)) ST.filter = 'all';
 if (ST.inst !== 'piano') ST.inst = 'guitar';
+if (![0, 1, 2, 3].includes(ST.pstage)) ST.pstage = 3;
 const saveST = () => { try { localStorage.setItem('strum.state', JSON.stringify(ST)); } catch (e) {} };
 function stDefault(sig, grid) { let s = ''; for (let i = 0; i < ST_SIGS[sig] * grid; i++) s += i % grid === 0 ? 'D' : '.'; return s; }
 function stCustom() { return { id: 'custom', lvl: 0, name: 'Eigenes Muster', sig: ST.custom.sig, grid: ST.custom.grid, s: ST.custom.s, custom: true,
@@ -7738,7 +7838,7 @@ const PNP = [
     tip: 'Links fließende Achtel, die rechte Hand ist frei für die Melodie. Die 1 etwas betonen.' },
   { id: 'p-arp68', lvl: 3, name: '6/8 Ballade', sig: '6/8', grid: 1, s: ['1A', '5', '8', 'T', '8', '5'], acc: [0, 3], ped: true,
     tip: 'Sechs Töne pro Takt bis zur Dezime (die Terz über der Oktave). 1 und 4 tragen, alles dazwischen leise.' },
-  { id: 'p-pop8', lvl: 4, name: 'Pop-Achtel', sig: '4/4', grid: 2, s: ['BA', 'A', 'A', 'A', 'BA', 'A', 'A', 'A'], acc: [0, 4],
+  { id: 'p-pop8', lvl: 4, bpm: 92, name: 'Pop-Achtel', sig: '4/4', grid: 2, s: ['BA', 'A', 'A', 'A', 'BA', 'A', 'A', 'A'], acc: [0, 4],
     tip: 'Rechts gleichmäßige Achtel, links der Grundton auf 1 und 3. Locker aus dem Handgelenk, nicht aus dem Arm.' },
   { id: 'p-sync', lvl: 4, name: 'Synkope 3-3-2', sig: '4/4', grid: 2, s: ['BA', '', '', 'A', '', '', 'A', ''], acc: [0, 3, 6],
     tip: 'Drei Anschläge auf „Eins – zwei und – vier“. Das Rückgrat vieler moderner Lobpreis- und Poplieder.' },
@@ -7750,11 +7850,17 @@ const PNP = [
     tip: 'Die linke Hand springt: tiefer Oktavbass auf 1, Quinte auf 3, dazwischen kurze Akkorde. Erst langsam, Blick auf die Tasten.' },
   { id: 'p-bossa', lvl: 5, name: 'Bossa Nova', sig: '4/4', grid: 2, s: ['BA', '', '', 'A', 'F', '', 'A', ''], acc: [3, 6],
     tip: 'Links ruhig Grundton und Quinte, rechts synkopiert auf „zwei und“ und „vier“. Weich und leise spielen.' },
-  { id: 'p-arp16', lvl: 5, name: 'Arpeggio über zwei Oktaven', sig: '4/4', grid: 4, s: ['1A', '5', '8', 'T', 'Q', 'T', '8', '5', '1', '5', '8', 'T', 'Q', 'T', '8', '5'], acc: [0, 8], ped: true,
+  { id: 'p-arp16', lvl: 5, bpm: 66, name: 'Arpeggio über zwei Oktaven', sig: '4/4', grid: 4, s: ['1A', '5', '8', 'T', 'Q', 'T', '8', '5', '1', '5', '8', 'T', 'Q', 'T', '8', '5'], acc: [0, 8], ped: true,
     tip: 'Links in Sechzehnteln bis zur Duodezime und zurück. Die Hand wandert, der Daumen untersetzt nach der Oktave.' },
 ];
 const PNP_DIGIT = { 1: '1', 3: '3', 5: '5', 7: '7', 8: '8', T: '10', Q: '12' };
 const stPiano = () => ST.inst === 'piano' && !T.preview;
+// Lernweg: left hand alone, right hand alone, together slowly, at tempo (the app plays what is chosen)
+const PNP_STAGES = [['Links', 'allein'], ['Rechts', 'allein'], ['Zusammen', 'langsam'], ['Im Tempo', '']];
+const stHandSel = () => ['l', 'r'][ST.pstage] || 'b';
+const pnpTarget = (p) => p.bpm || [80, 90, 76, 88, 96][p.lvl - 1] || 80;
+const pnpSlow = (p) => Math.max(50, Math.round(pnpTarget(p) * 0.65 / 2) * 2);
+const pnpUses = (p, hand) => p.s.some((t) => pnpHands(t, p)[hand]);
 const pnpIv = (type) => (CH_TYPES.find((x) => x[0] === type) || CH_TYPES[0])[3];
 const pnpAt = (pc, lo) => lo + ((pc - lo) % 12 + 12) % 12;   // the key of pitch class pc in lo … lo+11
 function pnpTone(tok, base, iv) {
@@ -7784,7 +7890,7 @@ function pnpVoice(chord, prev, p) {
     if (best) rh = best.sh;
   }
   if (!rh) rh = pnpShape(root, iv, 0, 55);
-  return { rh, bass: pnpAt(root % 12, 40), top: pnpAt(root % 12, 55), iv };
+  return { rh, bass: pnpAt(root % 12, 40), top: pnpAt(root % 12, 55), iv, root, type: chord.type };
 }
 function pnpHands(tok, p) {
   let r = false, l = false;
@@ -7813,7 +7919,10 @@ function pnpStep(t, i, v, stepDur, p, vel) {
     if (x) T.pending.push({ o: x.src, t });
     keys.push({ m, t, end: t + down * 0.94 });
   };
+  const sel = T.on || stStepActive ? stHandSel() : 'b';
   for (const ch of tok) {
+    const hand = ch === 'A' || ch === 'K' || (PNP_DIGIT[ch] && p.arp === 'R') ? 'r' : 'l';
+    if (sel !== 'b' && sel !== hand) continue;
     if (ch === 'A' || ch === 'K') v.rh.forEach((m) => play(m, (0.5 - v.rh.length * 0.02) * vel, 'r', ch === 'K'));
     else if (ch === 'B') play(v.bass, 0.66 * vel, 'l');
     else if (ch === 'F') play(v.bass + v.iv[2], 0.6 * vel, 'l');
@@ -7838,7 +7947,7 @@ function pnpCell(tok, p) {
     else if (lh) { const d = ch === 'B' ? '1' : ch === 'F' ? '5' : ch === 'O' ? '1·8' : PNP_DIGIT[ch]; low = `<circle cx="12" cy="35.5" r="10" fill="currentColor" opacity=".16"/>${txt(d, 35.5)}`; }
     else if (PNP_DIGIT[ch]) top = `<circle cx="12" cy="10.5" r="9.2" fill="none" stroke="currentColor" stroke-width="1.6"/>${txt(PNP_DIGIT[ch], 10.5)}`;
   }
-  return `<svg viewBox="0 0 24 46" aria-hidden="true">${top}${low}</svg>`;
+  return `<svg viewBox="0 0 24 46" aria-hidden="true"><g class="rh">${top}</g><g class="lh">${low}</g></svg>`;
 }
 const PNP_LANE = '<svg viewBox="0 0 9 46" aria-hidden="true"><text x="4.5" y="14" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor">R</text><text x="4.5" y="39" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor">L</text></svg>';
 const pnpGlyph = (tok) => {
@@ -7849,37 +7958,168 @@ const pnpGlyph = (tok) => {
 };
 
 /* the little keyboard under the pattern: where the hands lie, and which keys sound now */
-const SK_LO = 36, SK_HI = 76, SK_WHITE = [0, 2, 4, 5, 7, 9, 11];
-let skEls = new Map(), skLive = new Map();
-function stKeysBuild() {
-  const svg = $('stKeysSvg'); if (!svg || skEls.size) return;
+const SK_WHITE = [0, 2, 4, 5, 7, 9, 11], SK_Y = 28, SK_H = 34;   // the hands above the keys
+let skEls = new Map(), skLive = new Map(), stFing = null, skLo = 0, skHi = 0;
+const skWhite = (m) => SK_WHITE.includes(((m % 12) + 12) % 12);
+// only the keys the pattern needs, so the keys and the hands are big enough to read
+function stKeysRange(p, list) {
+  if (!list || !list.length) return;
+  let v = null, lo = 127, hi = 0;
+  const add = (m) => { lo = Math.min(lo, m); hi = Math.max(hi, m); };
+  for (let k = 0; k < list.length * 2; k++) {
+    v = pnpVoice(list[k % list.length], v, p);
+    add(v.bass); v.rh.forEach(add);
+    for (const tok of p.s) for (const ch of tok) {
+      if (ch === 'F') add(v.bass + v.iv[2]); else if (ch === 'O') add(v.bass + 12);
+      else if (PNP_DIGIT[ch]) add(pnpTone(ch, p.arp === 'R' ? v.top : v.bass, v.iv));
+    }
+  }
+  lo -= 2; hi += 2;
+  while (!skWhite(lo)) lo--; while (!skWhite(hi)) hi++;
+  let whites = 0; for (let m = lo; m <= hi; m++) if (skWhite(m)) whites++;
+  for (let k = 0; whites < 17; k++) { if (k % 2) { do lo--; while (!skWhite(lo)); } else { do hi++; while (!skWhite(hi)); } whites++; }
+  stKeysBuild(lo, hi);
+}
+function stKeysBuild(lo, hi) {
+  const svg = $('stKeysSvg'); if (!svg) return;
+  if (lo === undefined) { if (skEls.size) return; lo = 48; hi = 76; }
+  if (lo === skLo && hi === skHi && skEls.size) return;
+  skLo = lo; skHi = hi; skLive.clear();
   let w = '', b = '', x = 0; const pos = {};
-  for (let m = SK_LO; m <= SK_HI; m++) if (SK_WHITE.includes(m % 12)) {
+  for (let m = lo; m <= hi; m++) if (skWhite(m)) {
     pos[m] = x;
-    w += `<rect class="kw" data-m="${m}" x="${x * 10 + 0.5}" y="0.5" width="9" height="39" rx="1.6"/>`;
-    if (m % 12 === 0) w += `<text class="kc" x="${x * 10 + 5}" y="37.6" text-anchor="middle">C${m / 12 - 1}</text>`;
+    w += `<rect class="kw" data-m="${m}" x="${x * 10 + 0.5}" y="${SK_Y + 0.5}" width="9" height="${SK_H - 1}" rx="1.6"/>`;
+    if (m % 12 === 0) w += `<text class="kc" x="${x * 10 + 5}" y="${SK_Y + SK_H - 2.6}" text-anchor="middle">C${m / 12 - 1}</text>`;
     x++;
   }
-  for (let m = SK_LO; m <= SK_HI; m++) if (!SK_WHITE.includes(m % 12)) b += `<rect class="kb" data-m="${m}" x="${pos[m - 1] * 10 + 6.8}" y="0.5" width="6.4" height="24" rx="1.2"/>`;
-  svg.setAttribute('viewBox', `0 0 ${x * 10} 40`);
-  svg.innerHTML = w + b + '<g id="stKeysMk"></g>';
+  for (let m = lo + 1; m <= hi; m++) if (!skWhite(m)) b += `<rect class="kb" data-m="${m}" x="${pos[m - 1] * 10 + 6.8}" y="${SK_Y + 0.5}" width="6.4" height="${SK_H * 0.6}" rx="1.2"/>`;
+  svg.setAttribute('viewBox', `0 0 ${x * 10} ${SK_Y + SK_H}`);
+  svg.innerHTML = '<g id="stHandsG"></g>' + w + b + '<g id="stKeysMk"></g>';
   skEls = new Map([...svg.querySelectorAll('rect')].map((r) => [+r.dataset.m, r]));
 }
+const skX = (m) => { const r = skEls.get(Math.max(skLo, Math.min(skHi, m))); return r ? +r.getAttribute('x') + +r.getAttribute('width') / 2 : 0; };
 function stKeysChord(v) {
   stKeysBuild();
   const g = $('stKeysMk'); if (!g) return;
   let h = '';
   const dot = (m, cls) => {
     const r = skEls.get(m); if (!r) return;
-    const black = r.classList.contains('kb'), cx = +r.getAttribute('x') + +r.getAttribute('width') / 2;
-    h += `<circle class="mk${cls}" cx="${cx}" cy="${black ? 19 : 29.5}" r="${black ? 2.3 : 2.7}"/>`;
+    const black = r.classList.contains('kb');
+    h += `<circle class="mk${cls}" cx="${skX(m)}" cy="${SK_Y + (black ? SK_H * 0.6 - 4.5 : SK_H - 10)}" r="${black ? 2.3 : 2.7}"/>`;
   };
   if (v) { v.rh.forEach((m) => dot(m, '')); dot(v.bass, ' lh'); }
   g.innerHTML = h;
 }
-function stKeysHit(list) { for (const k of list) { const r = skEls.get(k.m); if (!r) continue; r.classList.add('hit'); skLive.set(k.m, k.end); } }
-function stKeysTick(now) { for (const [m, end] of skLive) if (end <= now) { const r = skEls.get(m); if (r) r.classList.remove('hit'); skLive.delete(m); } }
-function stKeysClear() { for (const m of skLive.keys()) { const r = skEls.get(m); if (r) r.classList.remove('hit'); } skLive.clear(); }
+// which finger lies on which key (1 = thumb … 5 = little finger)
+function pnpFingers(p, v, i) {
+  const iv = v.iv, b = v.bass, tok = p.s[i] || '', all = p.s.join('');
+  const wide = all.includes('O') || (p.arp !== 'R' && /[8TQ]/.test(all));
+  let l, r;
+  if (p.arp !== 'R' && /[TQ]/.test(tok)) l = { 3: b + 12, 2: b + 12 + iv[1], 1: b + 12 + iv[2] };   // the hand has moved up
+  else if (wide) l = { 5: b, 3: b + iv[1], 2: b + iv[2], 1: b + 12 };
+  else l = { 5: b, 3: b + iv[1], 1: b + iv[2] };
+  if (p.arp === 'R') r = { 1: v.top, 2: v.top + iv[1], 3: v.top + iv[2], 5: v.top + 12 };
+  else if (v.rh.length >= 4) r = { 1: v.rh[0], 2: v.rh[1], 3: v.rh[2], 5: v.rh[3] };
+  else r = { 1: v.rh[0], 3: v.rh[1], 5: v.rh[2] };
+  return { l: pnpUses(p, 'l') ? l : null, r: pnpUses(p, 'r') ? r : null };
+}
+// a hand seen from above: palm, five fingers, the fingertips on their keys; pressed fingers light up
+function stHandSvg(fm, right, off) {
+  const dir = right ? 1 : -1, xs = [], known = Object.keys(fm).map(Number).sort((a, b) => a - b);
+  for (let f = 1; f <= 5; f++) {
+    if (fm[f] !== undefined) { xs[f] = skX(fm[f]); continue; }
+    const lo = known.filter((k) => k < f).pop(), hi = known.find((k) => k > f);
+    if (lo !== undefined && hi !== undefined) xs[f] = skX(fm[lo]) + (skX(fm[hi]) - skX(fm[lo])) * (f - lo) / (hi - lo);
+    else if (lo !== undefined) xs[f] = skX(fm[lo]) + dir * 8 * (f - lo);
+    else xs[f] = skX(fm[hi]) - dir * 8 * (hi - f);
+  }
+  const x0 = Math.min(...xs.slice(1)) - 5, x1 = Math.max(...xs.slice(1)) + 5, cx = (x0 + x1) / 2;
+  let h = `<g class="hand-g${off ? ' off' : ''}"><rect class="hand${off ? ' off' : ''}" x="${x0}" y="0.5" width="${x1 - x0}" height="9" rx="4.5"/>`;
+  for (let f = 1; f <= 5; f++) {
+    const ty = f === 1 ? 19.5 : f === 3 ? 23.5 : f === 5 ? 21 : 22.6, on = fm[f] !== undefined && skLive.has(fm[f]) && !off;
+    h += `<g class="f${on ? ' on' : ''}"><line class="fg" x1="${cx + (xs[f] - cx) * 0.7}" y1="8" x2="${xs[f]}" y2="${ty}"/><circle class="ft" cx="${xs[f]}" cy="${ty}" r="4.2"/><text class="fn" x="${xs[f]}" y="${ty + 2}" text-anchor="middle">${f}</text></g>`;
+  }
+  return h + `<text class="hl" x="${cx}" y="7" text-anchor="middle">${right ? 'RECHTS' : 'LINKS'}</text></g>`;
+}
+function stHands() {
+  const g = $('stHandsG'); if (!g) return;
+  if (!stFing || !stPiano()) { g.innerHTML = ''; return; }
+  const sel = stHandSel();
+  g.innerHTML = (stFing.l ? stHandSvg(stFing.l, false, sel === 'r') : '') + (stFing.r ? stHandSvg(stFing.r, true, sel === 'l') : '');
+}
+const pnpName = (m, v) => { const pc = ((m - v.root) % 12 + 12) % 12, x = v.iv.find((y) => y % 12 === pc); return chSpell(v.root, v.type, x ?? pc); };
+// the keys one hand plays in this pattern, as "5 auf C, 2 auf G"
+function pnpFingerText(p, v, hand) {
+  const used = new Set();
+  for (const tok of p.s) for (const ch of tok) {
+    const r = ch === 'A' || ch === 'K' || (PNP_DIGIT[ch] && p.arp === 'R');
+    if ((hand === 'r') !== r) continue;
+    if (ch === 'A' || ch === 'K') v.rh.forEach((m) => used.add(m));
+    else if (ch === 'B') used.add(v.bass); else if (ch === 'F') used.add(v.bass + v.iv[2]);
+    else if (ch === 'O') { used.add(v.bass); used.add(v.bass + 12); }
+    else if (PNP_DIGIT[ch] && !/[TQ]/.test(ch)) used.add(pnpTone(ch, r ? v.top : v.bass, v.iv));
+  }
+  const fm = pnpFingers(p, v, 0)[hand] || {};
+  const parts = Object.keys(fm).map(Number).filter((f) => used.has(fm[f])).sort((a, b) => hand === 'l' ? b - a : a - b).map((f) => `${f} auf ${pnpName(fm[f], v)}`);
+  return parts.join(', ');
+}
+function stLearnText(p, v) {
+  const st = ST.pstage;
+  if (!v) return p.tip;
+  if (st === 0) return `Linke Hand allein, Finger ${pnpFingerText(p, v, 'l')}${/[TQ]/.test(p.s.join('')) ? ', dann die Hand eine Oktave höher' : ''}. 1 ist der Daumen, 5 der kleine Finger.`;
+  if (st === 1) return `Rechte Hand allein, Finger ${pnpFingerText(p, v, 'r')}.${p.s.some((t) => t.includes('K')) ? ' Kurz anschlagen und sofort hochfedern.' : ''} 1 ist der Daumen, 5 der kleine Finger.`;
+  if (st === 2) return 'Beide Hände langsam: ' + p.tip;
+  return p.tip;
+}
+function stLearnRender() {
+  const box = $('stLearn'), p = stPat();
+  if (!box.children.length) PNP_STAGES.forEach(([a, b], k) => {
+    const el = document.createElement('button'); el.type = 'button'; el.setAttribute('role', 'radio'); el.dataset.k = k;
+    el.innerHTML = `<span>${a}</span><small>${b}</small>`;
+    el.addEventListener('click', () => stLearnPick(k));
+    box.appendChild(el);
+  });
+  [...box.children].forEach((el, k) => {
+    el.setAttribute('aria-checked', ST.pstage === k ? 'true' : 'false');
+    el.disabled = (k === 0 && !pnpUses(p, 'l')) || (k === 1 && !pnpUses(p, 'r'));
+    el.querySelector('small').textContent = k === 3 ? `${pnpTarget(p)} BPM` : k === 2 ? `${pnpSlow(p)} BPM` : PNP_STAGES[k][1];
+  });
+}
+// choosing a stage plays it to you right away
+function stLearnPick(k) {
+  const p = stPat();
+  ST.pstage = k; saveST();
+  setBpm(k === 3 ? pnpTarget(p) : pnpSlow(p));
+  stSync(); stHands();
+  if (!(T.on && !T.preview)) { stStepActive = false; strumStop(); strumStart(false); }
+}
+let stStepActive = false, stStepI = -1, stStepBar = 0, stStepPv = null;
+const stStepReset = () => { const was = stStepActive; stStepI = -1; stStepBar = 0; stStepPv = null; stStepActive = false; if (was) { stKeysClear(); stLight(null); } };
+// one step at a time, as slowly as you like: the keys stay lit until the next tap
+async function stStepOnce() {
+  if (T.on) strumStop();
+  if (!audioContext()) return;
+  if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))]); } catch (e) {} }
+  const ld = loadPiano();
+  if (ld && Object.keys(pnBufs).length < PIANO_SAMPLES.length) await Promise.race([ld, new Promise((r) => setTimeout(r, 5000))]);
+  const p = stPat(), n = p.s.length, list = stChords(), sel = stHandSel();
+  stKeysRange(p, list);
+  const has = (tok) => !!tok && (sel === 'b' || pnpHands(tok, p)[sel]);
+  if (!p.s.some(has)) return;
+  stStepActive = true;
+  do { stStepI++; if (stStepI >= n) { stStepI = 0; stStepBar++; } } while (!has(p.s[stStepI]));
+  const ci = Math.floor(stStepBar / ST.every) % list.length;
+  if (!stStepPv || stStepPv.ci !== ci) { const v = pnpVoice(list[ci], stStepPv, p); v.ci = ci; stStepPv = v; }
+  const keys = pnpStep(ctx.currentTime + 0.03, stStepI, stStepPv, Math.max(60 / M.bpm / p.grid, 0.45), p, stAcc(p, stStepI) ? 1.15 : 1);
+  stShowChord(ci);
+  stKeysPv = stStepPv; stKeysChord(stStepPv); stFing = pnpFingers(p, stStepPv, stStepI);
+  stKeysClear(); for (const k of keys) k.end = Infinity; stKeysHit(keys);
+  stLight(stStepI);
+  $('stTip').textContent = stLearnText(p, stStepPv);
+}
+function stKeysHit(list) { for (const k of list) { const r = skEls.get(k.m); if (!r) continue; r.classList.add('hit'); skLive.set(k.m, k.end); } if (list.length) stHands(); }
+function stKeysTick(now) { let ch = false; for (const [m, end] of skLive) if (end <= now) { const r = skEls.get(m); if (r) r.classList.remove('hit'); skLive.delete(m); ch = true; } if (ch) stHands(); }
+function stKeysClear() { for (const m of skLive.keys()) { const r = skEls.get(m); if (r) r.classList.remove('hit'); } skLive.clear(); stHands(); }
 
 /* ---------- chords to practise ---------- */
 function stChordsOf(src, piano) {
@@ -8021,7 +8261,7 @@ function stSchedule() {
       const vel = stAcc(p, i) ? 1.2 : i === 0 ? 1.06 : 0.92;
       stStrum(t, c, chord, vel, stepDur, p);
     }
-    T.queue.push({ t, step: i, bar: T.bar, ci, c, keys, pv: T.piano ? T.pv : null });
+    T.queue.push({ t, step: i, bar: T.bar, ci, c, keys, pv: T.piano ? T.pv : null, fing: T.piano ? pnpFingers(p, T.pv, i) : null });
     T.nextT += stepDur; T.step++;
   }
   while (T.pending.length && T.pending[0].t < ctx.currentTime - 0.3) T.pending.shift();
@@ -8033,7 +8273,9 @@ async function strumStart(preview) {
   metroStop(); stopTone(); chStopSound();
   T.preview = !!preview;
   T.piano = stPiano();
+  if (stStepActive) stStepReset();
   T.chords = stChords();
+  if (T.piano) stKeysRange(stPat(), T.chords);
   if (T.piano) {   // the piano recordings must be there before the first bar
     const ld = loadPiano();
     if (ld && Object.keys(pnBufs).length < PIANO_SAMPLES.length) await Promise.race([ld, new Promise((r) => setTimeout(r, 5000))]);
@@ -8260,7 +8502,7 @@ function stShowChord(ci, force) {
   nb.textContent = cur.name;
   if (!force) { nb.classList.remove('pop'); void nb.offsetWidth; nb.classList.add('pop'); }
   if (stPiano()) {   // at rest: show where the hands lie for this chord (playing: the scheduler's choice)
-    if (!T.on) { const p = stPat(); let v = null; for (let k = 0; k <= ci; k++) v = pnpVoice(list[k], v, p); stKeysPv = v; stKeysChord(v); }
+    if (!T.on && !stStepActive) { const p = stPat(); stKeysRange(p, list); let v = null; for (let k = 0; k <= ci; k++) v = pnpVoice(list[k], v, p); stKeysPv = v; stKeysChord(v); stFing = pnpFingers(p, v, 0); stHands(); $('stTip').textContent = stLearnText(p, v); }
   } else miniChord($('stMini'), cur.voicing);
   $('stCNext').textContent = (cur.cap ? `Kapo ${cur.cap} · ` : '') + (list.length > 1 ? `danach ${list[(ci + 1) % list.length].name} · ${ST.every === 1 ? 'jeder Takt' : 'alle 2 Takte'}` : (ST.src === 'picks' && !chPicks.length ? 'Merkliste leer: aktueller Griff' : 'ein Griff'));
   stShownChord = ci;
@@ -8270,14 +8512,15 @@ function strumVisual() {
   const now = ctx.currentTime;
   let ev = null;
   if (T.piano) stKeysTick(now);
-  while (T.queue.length && T.queue[0].t <= now) { ev = T.queue.shift(); if (ev.keys && ev.keys.length) stKeysHit(ev.keys); }
+  while (T.queue.length && T.queue[0].t <= now) { ev = T.queue.shift(); if (ev.fing) stFing = ev.fing; if (ev.keys && ev.keys.length) stKeysHit(ev.keys); }
   if (!ev) return;
   if (ev.count) { const c = $('stCount'); c.innerHTML = `<div>${ev.count}<small>EINZÄHLEN</small></div>`; c.classList.add('on'); return; }
   $('stCount').classList.remove('on');
   if (T.preview) { if (ev.c !== '.' && view === 'chords') chShiver(ev.c === 'U' || ev.c === 'x' ? 0.008 : 0.012); return; }
   stLight(ev.step);
   stShowChord(ev.ci);
-  if (ev.pv && ev.pv !== stKeysPv) { stKeysPv = ev.pv; stKeysChord(ev.pv); }
+  if (ev.pv && ev.pv !== stKeysPv) { stKeysPv = ev.pv; stKeysChord(ev.pv); $('stTip').textContent = stLearnText(stPat(), ev.pv); }
+  if (ev.fing) stHands();
 }
 function stSync() {
   const p = stPat(), piano = stPiano();
@@ -8285,6 +8528,10 @@ function stSync() {
   $('viewStrum').setAttribute('aria-label', piano ? 'Klavier-Begleitmuster' : 'Schlagmuster');
   for (const b of $('stInst').children) b.setAttribute('aria-checked', b.dataset.inst === ST.inst ? 'true' : 'false');
   $('stKeys').hidden = !piano;
+  $('stLearn').hidden = !piano; $('stStepBtn').hidden = !piano;
+  $('stCard').classList.toggle('only-l', piano && stHandSel() === 'l');
+  $('stCard').classList.toggle('only-r', piano && stHandSel() === 'r');
+  if (piano) stLearnRender();
   $('stPatSheet').classList.toggle('piano', piano);
   $('stPatTitle').textContent = piano ? 'Begleitmuster' : 'Schlagmuster';
   $('stTGuitar').querySelector('span').textContent = piano ? 'Klavier' : 'Gitarre';
@@ -8295,7 +8542,7 @@ function stSync() {
   { const all = stAll(); $('stMore').textContent = `${all.findIndex((x) => x.id === p.id) + 1} von ${all.length} · Alle Muster`; }
   $('stOpen').setAttribute('aria-label', `${piano ? 'Begleitmuster' : 'Schlagmuster'} ${p.name}. Alle Muster zeigen`);
   $('stMeta').textContent = (p.custom ? 'Eigenes' : `Stufe ${p.lvl}`) + ` · ${p.sig} · ${piano ? stGridName(p) : p.grid === 4 ? 'Sechzehntel' : 'Achtel'}` + (p.swing ? ' · Swing' : '') + (p.pick ? ' · Zupfen' : '') + (p.palm ? ' · Palm Mute' : '') + (p.ped ? ' · Pedal' : '');
-  $('stTip').textContent = p.tip;
+  $('stTip').textContent = piano ? stLearnText(p, stKeysPv) : p.tip;
   $('stBpm').textContent = M.bpm;
   $('stCustom').hidden = !p.custom;
   for (const [id, k] of [['stTGuitar', 'guitar'], ['stTClick', 'click'], ['stTCount', 'count'], ['stTRamp', 'ramp'], ['stTSensor', 'sensor']]) $(id).setAttribute('aria-pressed', ST[k] ? 'true' : 'false');
@@ -8305,6 +8552,7 @@ function stSync() {
 }
 function stChoose(id) {
   if (stPiano()) ST.ppat = id; else ST.pat = id;
+  stStepReset();
   saveST(); stBuild(); stSync(); stShownChord = -1; stShowChord(0, true);
   if (T.on && !T.preview) strumRestart();
 }
@@ -8326,12 +8574,13 @@ $('stInst').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || b.dataset.inst === ST.inst) return;
   const was = T.on && !T.preview;
   strumStop();
-  ST.inst = b.dataset.inst; saveST();
+  ST.inst = b.dataset.inst; saveST(); stStepReset();
   if (ST.inst === 'piano' && PN_READY) loadPiano();
   stBuild(); stSync(); stShownChord = -1; stShowChord(0, true);
   if (was) strumStart(false);
 });
 $('stPrev').addEventListener('click', () => stStep(-1));
+$('stStepBtn').addEventListener('click', () => stStepOnce());
 $('stNext').addEventListener('click', () => stStep(1));
 // swipe across the pattern card for the next/previous pattern (not on the editable one: taps edit there)
 (() => { let x0 = null, y0 = 0; const c = $('stCard');
@@ -8410,7 +8659,7 @@ function stRenderSrc() {
     b.setAttribute('aria-checked', ST.src === k ? 'true' : 'false');
     const sp = document.createElement('span'), sm = document.createElement('small');
     sp.textContent = name; sm.textContent = sub; sp.appendChild(sm); b.appendChild(sp);
-    b.addEventListener('click', () => { ST.src = k; saveST(); stRenderSrc(); stShownChord = -1; stShowChord(0, true); stSync(); });
+    b.addEventListener('click', () => { ST.src = k; saveST(); stStepReset(); stRenderSrc(); stShownChord = -1; stShowChord(0, true); stSync(); });
     box.appendChild(b);
   }
   for (const b of $('stEvery').children) b.setAttribute('aria-checked', +b.dataset.v === ST.every ? 'true' : 'false');
@@ -10022,6 +10271,16 @@ function sbLoad() {
     }
   } catch (e) {}
   try { const h = JSON.parse(localStorage.getItem('songbook.hidden') || '[]'); if (Array.isArray(h)) SB.hidden = h.filter((x) => typeof x === 'string'); } catch (e) {}
+  SB.lists = { fav: [], lists: [], cur: 'all' };
+  try {
+    const L = JSON.parse(localStorage.getItem('songbook.lists') || 'null');
+    const ids = (a) => Array.isArray(a) ? [...new Set(a.filter((x) => typeof x === 'string'))] : [];
+    if (L && typeof L === 'object') {
+      SB.lists.fav = ids(L.fav);
+      if (Array.isArray(L.lists)) SB.lists.lists = L.lists.filter((x) => x && typeof x.id === 'string' && typeof x.name === 'string').map((x) => ({ id: x.id, name: x.name.slice(0, 40), ids: ids(x.ids) }));
+      if (typeof L.cur === 'string' && (L.cur === 'fav' || SB.lists.lists.some((x) => x.id === L.cur))) SB.lists.cur = L.cur;
+    }
+  } catch (e) {}
   loadSaved('songbook.state', SB.st);
   if (!(Number.isInteger(SB.st.fs) && SB.st.fs >= 0 && SB.st.fs < SB_FS.length)) SB.st.fs = 4;
   if (!(Number.isInteger(SB.st.speed) && SB.st.speed >= 0 && SB.st.speed < SB_SPEED.length)) SB.st.speed = 3;
@@ -10035,6 +10294,7 @@ function sbSave(what) {
     if (!what || what === 'prefs') localStorage.setItem('songbook.prefs', JSON.stringify(SB.prefs));
     if (!what || what === 'hidden') localStorage.setItem('songbook.hidden', JSON.stringify(SB.hidden));
     if (!what || what === 'st') localStorage.setItem('songbook.state', JSON.stringify(SB.st));
+    if (!what || what === 'lists') localStorage.setItem('songbook.lists', JSON.stringify(SB.lists));
   } catch (e) { toast('Speicher voll: Lied konnte nicht gesichert werden'); }
 }
 const sbCache = new Map();
@@ -10130,13 +10390,18 @@ function sbRenderList() {
   const box = $('sbItems'); box.textContent = '';
   const all = sbList();
   const match = (s) => !q || (s.title + ' ' + s.artist).toLowerCase().includes(q) || sbGet(s.id).rec.src.toLowerCase().includes(q);
-  const groups = [['Meine Lieder', all.filter((s) => !s.pd && match(s))], ['Startpaket · gemeinfrei', all.filter((s) => s.pd && match(s))]];
-  for (const [label, list] of groups) {
+  sbRenderLists(all);
+  const cur = SB.lists.cur, fav = new Set(SB.lists.fav), own = cur !== 'all' && cur !== 'fav' && SB.lists.lists.find((x) => x.id === cur);
+  let groups;
+  if (cur === 'fav') groups = [['', all.filter((s) => fav.has(s.id) && match(s))]];
+  else if (own) { const byId = new Map(all.map((s) => [s.id, s])); groups = [['', own.ids.map((id) => byId.get(id)).filter((s) => s && match(s)), true]]; }   // own list: in the order the songs were added
+  else groups = [['Meine Lieder', all.filter((s) => !s.pd && match(s))], ['Startpaket · gemeinfrei', all.filter((s) => s.pd && match(s))]];
+  for (const [label, list, keep] of groups) {
     if (!list.length) continue;
-    const h = document.createElement('div'); h.className = 'sb-group'; h.textContent = label; box.appendChild(h);
-    list.sort((a, b) => a.title.localeCompare(b.title, 'de'));
+    if (label) { const h = document.createElement('div'); h.className = 'sb-group'; h.textContent = label; box.appendChild(h); }
+    if (!keep) list.sort((a, b) => a.title.localeCompare(b.title, 'de'));
     for (const s of list) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'sb-item';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sb-item' + (cur !== 'fav' && fav.has(s.id) ? ' fav' : '');
       const names = s.key ? sbNames(s.key.root, s.key.min) : CH_NOTE;
       const t = document.createElement('b'); t.textContent = s.title;
       const sub = document.createElement('span');
@@ -10149,7 +10414,10 @@ function sbRenderList() {
   }
   if (!box.children.length) {
     const e = document.createElement('p'); e.className = 'empty';
-    e.textContent = q ? `Kein Lied mit „${$('sbSearch').value.trim()}“.` : 'Noch keine Lieder. Importiere eine ChordPro-Datei oder lege ein neues Lied an.';
+    e.textContent = q ? `Kein Lied mit „${$('sbSearch').value.trim()}“${cur !== 'all' ? ' in dieser Liste' : ''}.`
+      : cur === 'fav' ? 'Noch keine Favoriten. Öffne ein Lied und tippe oben auf den Stern.'
+      : own ? `„${own.name}“ ist noch leer. Öffne ein Lied und tippe auf ⋯ › Zu Liste hinzufügen.`
+      : 'Noch keine Lieder. Importiere eine ChordPro-Datei oder lege ein neues Lied an.';
     box.appendChild(e);
   }
   box.appendChild(SB_LFOOT || (SB_LFOOT = document.querySelector('.sb-lfoot')));   // G16: the import hint and backup link close the list instead of standing fixed below it
@@ -10160,6 +10428,7 @@ function sbRenderSong() {
   const V = sbView(SB.st.cur); if (!V) return;
   const { P } = V, m = P.meta;
   $('sbTitle').textContent = m.title || 'Ohne Titel';
+  sbSyncFav();
   $('sbSub').textContent = [m.subtitle, m.artist || [m.lyricist, m.composer].filter((x, i, a) => x && a.indexOf(x) === i).join(' / ')].filter(Boolean).join(' · ');
   const keyNames = V.key ? sbNames((V.key.root + V.sound + 120) % 12, V.key.min) : CH_NOTE;
   const shapeKey = V.key ? (V.key.root + V.shape + 120) % 12 : null;
@@ -10390,6 +10659,7 @@ function sbSaveEdit() {
   if (g && g.rec.pd) {   // an edited starter song becomes an own song, the original is put aside
     id = sbStore(text, null);
     if (!SB.hidden.includes(g.rec.id)) SB.hidden.push(g.rec.id);
+    sbListsRename(g.rec.id, id);
   } else id = sbStore(text, g ? sbEditId : null);
   sbSave();
   $('sbEditSheet').hidden = true;
@@ -10442,8 +10712,11 @@ async function sbImportFiles(files) {
     if (f.size > 2e6) { bad++; continue; }
     try { items.push({ name: f.name, text: await sbReadFile(f) }); } catch (e) { bad++; }
   }
+  const heads = [];
   for (const it of items) {
     if (it.skip) { bad++; continue; }
+    it.text = String(it.text).replace(SB_LHEAD_RE, (m0, j) => { heads.push(j); return ''; });
+    if (!/\S/.test(it.text)) continue;
     const base = it.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
     const songs = sbHasChordPro(it.text) ? sbSplit(it.text) : [sbFromPlain(it.text, base)];
     for (let s of songs) {
@@ -10455,20 +10728,25 @@ async function sbImportFiles(files) {
       last = sbStore(s, null); n++;
     }
   }
-  const extra = (dup ? `, ${dup} schon vorhanden` : '') + (bad ? `, ${bad} nicht lesbar` : '');
-  if (!n) { toast(dup ? `Alle ${dup} Lieder sind schon vorhanden` : 'Keine Lieder gefunden'); return; }
+  let extra = (dup ? `, ${dup} schon vorhanden` : '') + (bad ? `, ${bad} nicht lesbar` : '');
+  if (!n) {
+    const lt = heads.length ? sbListsApply(heads) : '';
+    if (lt) { sbShow(); toast(lt + (dup ? `, ${dup} Lieder schon vorhanden` : '')); return; }
+    toast(dup ? `Alle ${dup} Lieder sind schon vorhanden` : 'Keine Lieder gefunden'); return;
+  }
   try { localStorage.setItem('songbook.songs', JSON.stringify({ songs: SB.songs })); }
   catch (e) {   // localStorage is full: keep what was there before and say so
     SB.songs = JSON.parse(snap); sbCache.clear();
     toast(`Speicher voll: ${n} Lieder passen nicht mehr auf dieses Gerät. Bitte in kleineren Teilen importieren.`);
     return;
   }
+  if (heads.length) { const lt = sbListsApply(heads); if (lt) extra += ', ' + lt; }
   if (n === 1) { SB.st.cur = last; sbScrollPos = 0; } else SB.st.cur = '';
   sbSave('st'); sbShow();
   toast((n === 1 ? 'Lied importiert' : `${n} Lieder importiert`) + extra, 'Rückgängig', () => { SB.songs = JSON.parse(snap); sbSave('songs'); SB.st.cur = ''; sbShow(); });
 }
-async function sbExport(ids, name) {
-  const text = ids.map((id) => sbGet(id).rec.src.trim()).join('\n\n{new_song}\n');
+async function sbExport(ids, name, head) {
+  const text = (head ? head + '\n' : '') + ids.map((id) => sbGet(id).rec.src.trim()).join('\n\n{new_song}\n');
   const fname = sbSlug(name) + '.cho';
   const file = typeof File === 'function' ? new File([text + '\n'], fname, { type: 'text/plain' }) : null;
   if (file && navigator.canShare && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [file] })) {
@@ -10498,13 +10776,157 @@ function sbToGriffe() {
   toast(`Akkorde von „${name}“ in Griffe, Klavier und Anschlag${capo ? `, mit Kapo ${capo}` : ''}`);
 }
 
+/* ---------- Favoriten und eigene Listen ----------
+   songbook.lists {fav:[songId], lists:[{id, name, ids:[songId]}], cur:'all'|'fav'|listId}. Only on this device;
+   "Eigene Lieder sichern" writes them as one comment line on top of the .cho file (by title, so pack songs work too). */
+const SB_LHEAD_RE = /^#\s*musikwerkzeug-listen:\s*(\{.*\})[ \t]*\n?/mg;
+let sbListFor = '', sbLEditId = '';
+function sbIsFav(id) { return SB.lists.fav.includes(id); }
+function sbListsRename(from, to) {
+  if (!from || !to || from === to) return;
+  const sw = (a) => a.map((x) => x === from ? to : x);
+  SB.lists.fav = sw(SB.lists.fav); for (const L of SB.lists.lists) L.ids = sw(L.ids);
+  sbSave('lists');
+}
+function sbSetList(cur) { SB.lists.cur = cur; sbSave('lists'); $('sbItems').scrollTop = 0; sbRenderList(); }
+function sbRenderLists(all) {
+  const box = $('sbLists'); box.textContent = '';
+  const have = new Set(all.map((s) => s.id)), count = (ids) => ids.filter((id) => have.has(id)).length;
+  const pill = (label, cur, n, icon) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', SB.lists.cur === cur ? 'true' : 'false');
+    if (icon) b.insertAdjacentHTML('beforeend', `<svg class="${icon === 'i-star' ? 'fav' : ''}" aria-hidden="true"><use href="#${icon}"/></svg>`);
+    b.append(label);
+    if (n !== null) { const c = document.createElement('small'); c.textContent = n; b.appendChild(c); }
+    b.addEventListener('click', () => {
+      if (SB.lists.cur === cur && cur !== 'all' && cur !== 'fav') { sbListEdit(cur); return; }   // tapping the open own list again: rename or delete it
+      sbSetList(cur);
+    });
+    box.appendChild(b); return b;
+  };
+  pill('Alle', 'all', null);
+  pill('Favoriten', 'fav', count(SB.lists.fav), 'i-star');
+  for (const L of SB.lists.lists) {
+    const b = pill(L.name, L.id, count(L.ids), SB.lists.cur === L.id ? 'i-pen' : null);
+    if (SB.lists.cur === L.id) { b.setAttribute('aria-label', `${L.name}, ${count(L.ids)} Lieder. Nochmal antippen zum Umbenennen oder Löschen`); }
+  }
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'sb-ladd'; add.setAttribute('aria-label', 'Neue Liste');
+  add.innerHTML = '<svg aria-hidden="true"><use href="#i-plus"/></svg>Liste';
+  add.addEventListener('click', () => sbListEdit(''));
+  box.appendChild(add);
+  const on = box.querySelector('[aria-pressed="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function sbSyncFav() {
+  const on = sbIsFav(SB.st.cur);
+  $('sbFav').setAttribute('aria-pressed', on ? 'true' : 'false');
+  $('sbFav').setAttribute('aria-label', on ? 'Favorit, antippen entfernt' : 'Als Favorit markieren');
+}
+function sbToggleFav() {
+  const id = SB.st.cur; if (!id) return;
+  if (sbIsFav(id)) { SB.lists.fav = SB.lists.fav.filter((x) => x !== id); sbSave('lists'); sbSyncFav(); toast('Aus Favoriten entfernt', 'Rückgängig', () => { if (!sbIsFav(id)) SB.lists.fav.push(id); sbSave('lists'); sbSyncFav(); }); return; }
+  SB.lists.fav.push(id); sbSave('lists'); sbSyncFav();
+  toast('Zu Favoriten hinzugefügt', 'Andere Liste', () => sbListPick(id));
+}
+function sbListsOf(id) { return SB.lists.lists.filter((L) => L.ids.includes(id)).map((L) => L.name); }
+// which lists hold this song: pills to tap on and off, plus a field for a new list
+function sbListPick(id) {
+  sbListFor = id || SB.st.cur; const g = sbGet(sbListFor); if (!g) return;
+  $('sbListTitle').textContent = 'In Listen speichern';
+  const box = $('sbPick'); box.textContent = '';
+  const add = (label, on, toggle, star) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.innerHTML = star ? '<svg class="fav" aria-hidden="true"><use href="#i-star"/></svg>' : '<svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    b.append(label);
+    b.addEventListener('click', () => { const v = toggle(); b.setAttribute('aria-pressed', v ? 'true' : 'false'); sbSave('lists'); sbSyncFav(); sbMListSub(); });
+    box.appendChild(b);
+  };
+  add('Favoriten', sbIsFav(sbListFor), () => { const f = sbIsFav(sbListFor); SB.lists.fav = f ? SB.lists.fav.filter((x) => x !== sbListFor) : SB.lists.fav.concat(sbListFor); return !f; }, true);
+  for (const L of SB.lists.lists) add(L.name, L.ids.includes(sbListFor), () => { const f = L.ids.includes(sbListFor); L.ids = f ? L.ids.filter((x) => x !== sbListFor) : L.ids.concat(sbListFor); return !f; });
+  $('sbNewName').value = '';
+  $('sbMoreSheet').hidden = true; $('sbListSheet').hidden = false;
+}
+function sbMListSub() {
+  const names = (sbIsFav(SB.st.cur) ? ['Favoriten'] : []).concat(sbListsOf(SB.st.cur));
+  $('sbMListSub').textContent = names.length ? 'In: ' + names.join(', ') : 'Favoriten oder eigene Liste';
+}
+function sbListName(name, except) {   // trimmed, and not twice the same name
+  name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  if (!name) return '';
+  if (SB.lists.lists.some((L) => L.id !== except && L.name.toLowerCase() === name.toLowerCase()) || name.toLowerCase() === 'favoriten' || name.toLowerCase() === 'alle') { toast(`„${name}“ gibt es schon`); return ''; }
+  return name;
+}
+function sbListNew(name, ids) { const L = { id: 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, ids: ids || [] }; SB.lists.lists.push(L); return L; }
+function sbListEdit(id) {
+  sbLEditId = id; const L = SB.lists.lists.find((x) => x.id === id);
+  $('sbLEditTitle').textContent = L ? 'Liste bearbeiten' : 'Neue Liste';
+  $('sbLEditName').value = L ? L.name : '';
+  $('sbLEditSave').textContent = L ? 'Speichern' : 'Anlegen';
+  $('sbLEditRows').hidden = !L;
+  $('sbLEditSheet').hidden = false;
+  if (!L) requestAnimationFrame(() => $('sbLEditName').focus());
+}
+// the backup line: {fav:[title], lists:[{name, songs:[title]}]}
+function sbListsHead() {
+  const all = sbList(), title = new Map(all.map((s) => [s.id, s.title])), t = (ids) => ids.map((id) => title.get(id)).filter(Boolean);
+  const o = { fav: t(SB.lists.fav), lists: SB.lists.lists.map((L) => ({ name: L.name, songs: t(L.ids) })) };
+  if (!o.fav.length && !o.lists.length) return '';
+  return '# musikwerkzeug-listen: ' + JSON.stringify(o);
+}
+function sbListsApply(heads) {
+  const all = sbList(), byTitle = new Map();
+  for (const s of all) { const k = s.title.toLowerCase(); if (!byTitle.has(k) || (byTitle.get(k).pd && !s.pd)) byTitle.set(k, s); }
+  const ids = (a) => (Array.isArray(a) ? a : []).map((x) => typeof x === 'string' && byTitle.get(x.toLowerCase())).filter(Boolean).map((s) => s.id);
+  let nf = 0, nl = 0;
+  for (const j of heads) {
+    let o; try { o = JSON.parse(j); } catch (e) { continue; }
+    if (!o || typeof o !== 'object') continue;
+    for (const id of ids(o.fav)) if (!sbIsFav(id)) { SB.lists.fav.push(id); nf++; }
+    for (const x of Array.isArray(o.lists) ? o.lists : []) {
+      if (!x || typeof x.name !== 'string' || !x.name.trim()) continue;
+      const name = x.name.replace(/\s+/g, ' ').trim().slice(0, 40);
+      let L = SB.lists.lists.find((y) => y.name.toLowerCase() === name.toLowerCase());
+      if (!L) { L = sbListNew(name); nl++; }
+      for (const id of ids(x.songs)) if (!L.ids.includes(id)) L.ids.push(id);
+    }
+  }
+  sbSave('lists');
+  return [nf && (nf === 1 ? '1 Favorit' : `${nf} Favoriten`), nl && (nl === 1 ? '1 Liste' : `${nl} Listen`)].filter(Boolean).join(' und ') + (nf || nl ? ' übernommen' : '');
+}
+
 /* ---------- wiring ---------- */
+$('sbFav').addEventListener('click', sbToggleFav);
+$('sbMList').addEventListener('click', () => sbListPick(SB.st.cur));
+$('sbListClose').addEventListener('click', () => { $('sbListSheet').hidden = true; });
+$('sbNewList').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = sbListName($('sbNewName').value); if (!name) { $('sbNewName').focus(); return; }
+  sbListNew(name, [sbListFor]); sbSave('lists'); sbMListSub();
+  sbListPick(sbListFor); toast(`In neuer Liste „${name}“`);
+});
+$('sbLEditClose').addEventListener('click', () => { $('sbLEditSheet').hidden = true; });
+$('sbLEditForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const L = SB.lists.lists.find((x) => x.id === sbLEditId);
+  const name = sbListName($('sbLEditName').value, sbLEditId); if (!name) { $('sbLEditName').focus(); return; }
+  if (L) L.name = name; else SB.lists.cur = sbListNew(name).id;
+  sbSave('lists'); $('sbLEditSheet').hidden = true; sbRenderList();
+});
+$('sbLEditDel').addEventListener('click', () => {
+  const L = SB.lists.lists.find((x) => x.id === sbLEditId); if (!L) return;
+  const snap = JSON.stringify(SB.lists);
+  SB.lists.lists = SB.lists.lists.filter((x) => x !== L); if (SB.lists.cur === L.id) SB.lists.cur = 'all';
+  sbSave('lists'); $('sbLEditSheet').hidden = true; sbRenderList();
+  toast(`Liste „${L.name}“ gelöscht`, 'Rückgängig', () => { SB.lists = JSON.parse(snap); sbSave('lists'); sbRenderList(); });
+});
 $('sbSearch').addEventListener('input', () => { sbRenderList(); });
 $('sbNew').addEventListener('click', () => sbEdit(null));
 $('sbImport').addEventListener('click', () => $('sbFile').click());
 $('sbFile').addEventListener('change', (e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) sbImportFiles(f); });
 $('sbRestore').addEventListener('click', () => { const h = SB.hidden; SB.hidden = []; sbSave('hidden'); sbRenderList(); toast('Startpaket wieder vollständig', 'Rückgängig', () => { SB.hidden = h; sbSave('hidden'); sbRenderList(); }); });
-$('sbBackup').addEventListener('click', () => { if (!SB.songs.length) { toast('Noch keine eigenen Lieder'); return; } sbExport(SB.songs.map((s) => s.id), 'liederbuch'); });
+$('sbBackup').addEventListener('click', () => {
+  const head = sbListsHead();
+  if (!SB.songs.length && !head) { toast('Noch keine eigenen Lieder'); return; }
+  sbExport(SB.songs.map((s) => s.id), 'liederbuch', head);
+});
 $('sbBack').addEventListener('click', () => { sbStop(); sbPopClose(); SB.st.cur = ''; sbSave('st'); sbShow(); });
 $('sbTrDown').addEventListener('click', () => sbTranspose(-1));
 $('sbTrUp').addEventListener('click', () => sbTranspose(1));
@@ -10520,6 +10942,7 @@ $('sbPractice').addEventListener('click', sbToGriffe);
 $('sbMore').addEventListener('click', () => {
   const V = sbView(SB.st.cur); if (!V) return;
   $('sbMPlain').setAttribute('aria-pressed', SB.st.plain ? 'true' : 'false');
+  sbMListSub();
   $('sbMDel').querySelector('span').firstChild.textContent = V.rec.pd ? 'Aus der Liste nehmen' : 'Lied löschen';
   $('sbMInfo').textContent = V.P.meta.copyright || (V.rec.pd ? '' : 'Eigenes Lied, nur auf diesem Gerät gespeichert.');
   $('sbMoreSheet').hidden = false;
@@ -10538,7 +10961,7 @@ $('sbMDel').addEventListener('click', () => {
 });
 $('sbEditClose').addEventListener('click', () => { $('sbEditSheet').hidden = true; });
 $('sbEditSave').addEventListener('click', sbSaveEdit);
-for (const id of ['sbCapoSheet', 'sbMoreSheet', 'sbEditSheet']) $(id).addEventListener('click', (e) => { if (e.target === $(id) && id !== 'sbEditSheet') $(id).hidden = true; });
+for (const id of ['sbCapoSheet', 'sbMoreSheet', 'sbEditSheet', 'sbListSheet', 'sbLEditSheet']) $(id).addEventListener('click', (e) => { if (e.target === $(id) && id !== 'sbEditSheet') $(id).hidden = true; });
 $('sbChords').addEventListener('click', (e) => { const b = e.target.closest('.sb-chip'); if (b) sbPopOpen(b); });
 $('sbBody').addEventListener('click', (e) => { const b = e.target.closest('button.sb-ch'); if (b) sbPopOpen(b); else sbPopClose(); });
 $('sbPop').querySelector('.sb-pop-x').addEventListener('click', sbPopClose);
@@ -10554,7 +10977,7 @@ $('sbPop').querySelector('.sb-pop-x').addEventListener('click', sbPopClose);
 addEventListener('keydown', (e) => {
   if (view !== 'songs' || e.ctrlKey || e.metaKey || e.altKey || $('sbSongPane').hidden) return;
   const t = e.target; if (t.closest && t.closest('input, textarea, select')) return;
-  if (!$('sbEditSheet').hidden || !$('sbMoreSheet').hidden || !$('sbCapoSheet').hidden) { if (e.key === 'Escape') { $('sbEditSheet').hidden = $('sbMoreSheet').hidden = $('sbCapoSheet').hidden = true; } return; }
+  if (!$('sbEditSheet').hidden || !$('sbMoreSheet').hidden || !$('sbCapoSheet').hidden || !$('sbListSheet').hidden) { if (e.key === 'Escape') { $('sbEditSheet').hidden = $('sbMoreSheet').hidden = $('sbCapoSheet').hidden = $('sbListSheet').hidden = true; } return; }
   const sc = $('sbScroll'), page = sc.clientHeight * 0.85;
   if (e.key === 'PageDown' || e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); sc.scrollBy({ top: e.key === 'ArrowDown' ? 60 : page, behavior: 'smooth' }); }
   else if (e.key === 'PageUp' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); sc.scrollBy({ top: e.key === 'ArrowUp' ? -60 : -page, behavior: 'smooth' }); }
