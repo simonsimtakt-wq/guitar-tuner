@@ -2350,14 +2350,14 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
       <div class="py-opts" id="pyOpts" hidden>
         <div class="py-chips py-style" id="pyStyle" role="radiogroup" aria-label="Spielweise">
           <button type="button" role="radio" data-st="pad">Liegend</button>
-          <button type="button" role="radio" data-st="syn">Synkope</button>
-          <button type="button" role="radio" data-st="puls">Puls</button>
+          <button type="button" role="radio" data-st="puls">Viertel</button>
+          <button type="button" role="radio" data-st="syn">Vorgezogen</button>
           <button type="button" role="radio" data-st="arp">Gebrochen</button>
           <button type="button" role="radio" data-st="grow">Aufbauen</button>
         </div>
         <div class="pr-ctl">
           <button class="icon-btn" id="pySlower" type="button" aria-label="Langsamer">−</button>
-          <span class="pr-bpm"><b id="pyBpm">66</b><small>BPM</small></span>
+          <span class="pr-bpm"><b id="pyBpm">58</b><small>BPM</small></span>
           <button class="icon-btn" id="pyFaster" type="button" aria-label="Schneller">+</button>
           <button class="st-tog py-bars" id="pyBars" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-count"/></svg><span id="pyBarsLbl">1 Takt</span></button>
         </div>
@@ -10415,24 +10415,25 @@ var PY_TIPS = {
   guitar: ['Mit den Fingern zupfen statt mit dem Plektrum schlagen.', 'Mit Kapo klingen die offenen Griffe auch in schweren Tonarten.'],
   style: {
     pad: { piano: 'Liegend: den Akkord einmal weich anschlagen und mit Pedal liegen lassen. Dazwischen nur einzelne Töne nachlegen, nie den ganzen Akkord.', guitar: 'Liegend: einmal langsam über die Saiten streichen und klingen lassen. Dazwischen nur einzelne hohe Töne zupfen.' },
-    syn: { piano: 'Synkope: Akkord auf 1, auf „2 und“ und auf 4. Den nächsten Akkord greift die rechte Hand eine Achtel früher, der Bass kommt erst auf die 1.', guitar: 'Synkope: Abschlag auf 1, leichter Aufschlag auf „2 und“, Abschlag auf 4. Den nächsten Griff eine Achtel früher anschlagen.' },
-    puls: { piano: 'Puls: Der rechte Daumen tippt leise durchgehende Achtel. Die oberen Töne kommen nur auf 1, „2 und“ und 4 dazu, links liegt der Bass.', guitar: 'Puls: Der Daumen spielt den Bass auf 1 und 3, die Finger zupfen leise Achtel auf den hohen Saiten.' },
+    puls: { piano: 'Viertel: Rechts den Akkord leise auf jeden Schlag wiederholen, die 1 etwas deutlicher. Links liegt der Bass den ganzen Takt.', guitar: 'Viertel: auf jeden Schlag ein leiser Abschlag über die hohen Saiten, auf die 1 mit Bass.' },
+    syn: { piano: 'Vorgezogen: rechts auf 1 und auf „2 und“, links auf 1 und 3. Den nächsten Akkord greift die rechte Hand eine Achtel früher, der Bass kommt erst auf die 1.', guitar: 'Vorgezogen: Abschlag auf 1, leichter Aufschlag auf „2 und“. Den nächsten Griff eine Achtel früher anschlagen.' },
     arp: { piano: 'Gebrochen: links Grundton, Quinte, Oktave, dann rechts die Akkordtöne nacheinander, mal aufwärts, mal abwärts. Das Pedal hält alles zusammen.', guitar: 'Gebrochen: Daumen auf dem Bass, dann Zeige-, Mittel- und Ringfinger auf den hohen Saiten, jede Runde etwas anders.' },
     grow: { piano: 'Aufbauen: Jede Runde kommt etwas dazu. So wächst die Musik mit dem Gebet.', guitar: 'Aufbauen: Jede Runde kommt etwas dazu. So wächst die Musik mit dem Gebet.' },
   },
   rounds: {
-    piano: ['Runde 1: nur die rechte Hand, liegend und ganz leise.', 'Runde 2: Links kommt der Bass dazu, weiter liegend.', 'Runde 3: Synkope, die Musik bekommt Bewegung.', 'Runde 4: gebrochen, die Töne fließen.', 'Runde 5: Puls, etwas kräftiger. Wird es still, geh wieder zurück.'],
-    guitar: ['Runde 1: nur die hohen Saiten, ganz leise.', 'Runde 2: der ganze Griff, liegend.', 'Runde 3: Synkope, die Musik bekommt Bewegung.', 'Runde 4: gezupft, die Töne fließen.', 'Runde 5: Puls, etwas kräftiger. Wird es still, geh wieder zurück.'],
+    piano: ['Runde 1: nur die rechte Hand, liegend und ganz leise.', 'Runde 2: Links kommt der Bass dazu, weiter liegend.', 'Runde 3: Viertel, ein ruhiger Puls entsteht.', 'Runde 4: vorgezogen, die Musik bekommt Bewegung.', 'Runde 5: gebrochen und etwas kräftiger. Wird es still, geh wieder zurück.'],
+    guitar: ['Runde 1: nur die hohen Saiten, ganz leise.', 'Runde 2: der ganze Griff, liegend.', 'Runde 3: Viertel, ein ruhiger Puls entsteht.', 'Runde 4: vorgezogen, die Musik bekommt Bewegung.', 'Runde 5: gezupft und etwas kräftiger. Wird es still, geh wieder zurück.'],
   },
 };
 var PY_DEG = [0, 2, 4, 5, 7, 9, 11];
 var PY_Q = { '': 'maj', m: 'min', m7: 'm7', sus4: 'sus4', sus2: 'sus2', add9: 'add9', maj7: 'maj7', '7': '7' };
-var PY = { key: 2, prog: 'schleife', style: 'pad', bpm: 66, bars: 1, mode: 'loop', from: 7, to: 9, way: 'fuenf' };
+var PY = { v: 0, key: 2, prog: 'schleife', style: 'pad', bpm: 58, bars: 1, mode: 'loop', from: 7, to: 9, way: 'fuenf' };
 loadSaved('pray.prefs', PY);
 if (!(Number.isInteger(PY.key) && PY.key >= 0 && PY.key < 12)) PY.key = 2;
 if (!PY_PROG.some((p) => p.id === PY.prog)) PY.prog = 'schleife';
 if (!['pad', 'syn', 'puls', 'arp', 'grow'].includes(PY.style)) PY.style = 'pad';
-PY.bpm = Number.isFinite(PY.bpm) ? Math.max(40, Math.min(110, Math.round(PY.bpm))) : 66;
+PY.bpm = Number.isFinite(PY.bpm) ? Math.max(36, Math.min(100, Math.round(PY.bpm))) : 58;
+if (PY.v < 2) { PY.v = 2; PY.bpm = Math.min(PY.bpm, 58); }   // the first default (66) was too fast for prayer
 if (PY.bars !== 1 && PY.bars !== 2) PY.bars = 1;
 if (PY.mode !== 'mod') PY.mode = 'loop';
 for (const k of ['from', 'to']) if (!(Number.isInteger(PY[k]) && PY[k] >= 0 && PY[k] < 12)) PY[k] = k === 'from' ? 7 : 9;
@@ -10620,7 +10621,7 @@ function pyBuild() {
     PYS.sel = +b.dataset.i; if (!PYS.on) { pyHear(PYS.sel); pyMark(PYS.sel); }
   });
   $('pyStart').addEventListener('click', () => (PYS.on ? pyStop() : pyStart()));
-  const tempo = (d) => { PY.bpm = Math.max(40, Math.min(110, PY.bpm + d)); $('pyBpm').textContent = PY.bpm; pySave(); };
+  const tempo = (d) => { PY.bpm = Math.max(36, Math.min(100, PY.bpm + d)); $('pyBpm').textContent = PY.bpm; pySave(); };
   $('pySlower').addEventListener('click', () => tempo(-4));
   $('pyFaster').addEventListener('click', () => tempo(4));
   $('pyBars').addEventListener('click', () => { PY.bars = PY.bars === 2 ? 1 : 2; pySave(); pyRender(); pyRestart(); });
@@ -10735,18 +10736,22 @@ function pyGtrNotes(c, D, i) {
 // loudness, rolled chords, the top note a little clearer, the pedal holds until the chord changes.
 function pyPlaySlot(D, i, inBar, inChord, round, when) {
   const n = D.chs.length, c = D.chs[i], per = 8 * PY.bars;
-  const st = PY.style === 'grow' ? (D.mod ? 'pad' : ['rh', 'pad', 'syn', 'arp', 'puls'][Math.min(4, round)]) : PY.style;
-  const e8 = 30 / PY.bpm, rem = (per - inChord) * e8 + 0.1, loud = st === 'puls' && PY.style === 'grow' ? 1.15 : 1;
+  const st = PY.style === 'grow' ? (D.mod ? 'pad' : ['rh', 'pad', 'puls', 'syn', 'arp'][Math.min(4, round)]) : PY.style;
+  const e8 = 30 / PY.bpm, rem = (per - inChord) * e8 + 0.1, loud = PY.style === 'grow' && round >= 4 && !D.mod ? 1.15 : 1;
   const bar = Math.floor(inChord / 8), lastBar = inChord >= per - 8, vary = (i + round + bar) % 3;
   const hasNext = !(D.mod && i === n - 1), ni = (i + 1) % n, first = i === 0 && round === 0;
-  const J = (dt) => Math.max(0, when + dt + (Math.random() - 0.5) * 0.018), Vv = (v) => v * loud * (0.88 + Math.random() * 0.24);
+  // lying chords may breathe in time; anything rhythmic sits exactly on the grid and only varies in loudness
+  const free = st === 'rh' || st === 'pad', jit = free ? 0.018 : 0.003;
+  const J = (dt) => Math.max(0, when + dt + (Math.random() - 0.5) * jit), Vv = (v) => v * loud * (free ? 0.88 + Math.random() * 0.24 : 0.94 + Math.random() * 0.12);
   // syncopated playing takes the next chord an eighth early; its One then only gets the bass
   const early = st === 'syn' && inChord === 0 && !first;
   if (pyPiano()) {
     const v = D.vs[i], rh = v.rh, top = rh[rh.length - 1];
     const N = (m, dt, vel, ring) => pnNote(m, J(dt), Math.min(0.95, Vv(vel)), ring);
     const roll = (notes, dt, vel, ring, gap = 0.032) => notes.forEach((m, k) => N(m, dt + k * gap * (0.8 + Math.random() * 0.5), vel * (k === notes.length - 1 ? 1.14 : 1), ring));
-    const bass = (vel) => v.lh.forEach((m, k) => N(m, -0.012 + k * 0.01, vel * (k ? 0.85 : 1), rem));
+    const bass = (vel) => v.lh.forEach((m, k) => N(m, free ? -0.012 + k * 0.01 : 0, vel * (k ? 0.85 : 1), rem));
+    // a rhythmic hit: all notes together (a hair of spread, low to high), the top note a little clearer
+    const hit = (notes, vel, ring) => notes.forEach((m, k) => N(m, k * 0.005, vel * (k === notes.length - 1 ? 1.12 : 0.94), ring));
     if (st === 'rh' || st === 'pad') {
       // lying: one soft chord under the pedal, then only single notes laid on top
       if (inChord === 0) { if (st === 'pad') bass(0.36); roll(rh, 0.015, 0.3, rem, 0.045); }
@@ -10760,18 +10765,17 @@ function pyPlaySlot(D, i, inBar, inChord, round, when) {
         if (vary === 2 && b === 7) N(top, 0, 0.2, rem);
       }
     } else if (st === 'syn') {
-      // 3 + 3 + 2: on 1, on "2 and", on 4
-      if (inBar === 0) { bass(inChord === 0 ? 0.36 : 0.28); if (!early) roll(rh, 0.01, 0.31, 3 * e8 + 0.1); }
-      if (inBar === 3) roll(rh, 0, 0.24, 3 * e8 + 0.1, 0.02);
-      if (inBar === 6) { roll(rh.slice(-2), 0, 0.22, 2 * e8 + 0.05, 0.02); if (v.lh.length > 1) N(v.lh[1], 0, 0.2, 2 * e8); }
-      if (inBar === 7 && lastBar && hasNext) roll(D.vs[ni].rh, 0, 0.28, 4 * e8 + 0.1, 0.025);
-    } else if (st === 'puls') {
-      // the thumb ticks quiet eighths, the upper notes join on 1, "2 and" and 4
-      const acc = inBar === 0 || inBar === 3 || inBar === 6;
-      if (inBar === 0) bass(inChord === 0 ? 0.36 : 0.27);
+      // the pushed pattern as it is taught: right hand on 1 and on "2 and", left hand on 1 and 3;
+      // the next chord comes an eighth early and is tied over the bar line
+      const tie = lastBar && hasNext;
+      if (inBar === 0) { bass(inChord === 0 ? 0.38 : 0.3); if (!early) hit(rh, 0.32, 3 * e8 + 0.15); }
+      if (inBar === 3) hit(rh, 0.22, (tie ? 4 : 5) * e8 + 0.15);
       if (inBar === 4) N(v.lh[v.lh.length - 1], 0, 0.2, 4 * e8);
-      N(rh[0], 0, acc ? 0.22 : 0.15, e8 * 1.6);
-      if (acc) rh.slice(1).forEach((m, k) => N(m, 0.006 * (k + 1), inBar === 0 ? 0.28 : 0.23, 3 * e8));
+      if (inBar === 7 && tie) hit(D.vs[ni].rh, 0.29, 4 * e8 + 0.15);
+    } else if (st === 'puls') {
+      // block chords: the right hand repeats the chord softly on every beat, the left holds the bass
+      if (inBar === 0) bass(inChord === 0 ? 0.37 : 0.29);
+      if (inBar % 2 === 0) hit(rh, [0.28, 0.18, 0.23, 0.18][inBar / 2], 2 * e8 + 0.12);
     } else {
       // broken: bass, the next chord tone above it, the octave, then the right hand up or down
       const tones = new Set((CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3].map((x) => (c.root + x) % 12));
@@ -10797,15 +10801,14 @@ function pyPlaySlot(D, i, inBar, inChord, round, when) {
         if (vary === 2 && b === 7) G(top[2], 0, 0.16);
       }
     } else if (st === 'syn') {
-      if (inBar === 0) { G(g[0], 0, 0.28); if (!early) strum(g.slice(1), 0.02, 0.022, 0.22); }
-      if (inBar === 3) strum(top.slice().reverse(), 0, 0.016, 0.15);
-      if (inBar === 6) strum(g.slice(-4), 0, 0.02, 0.19);
-      if (inBar === 7 && lastBar && hasNext) { const nx = pyGtrNotes(D.chs[ni], D, ni); strum(nx.slice(-3).reverse(), 0, 0.016, 0.18); }
+      const tie = lastBar && hasNext, fast = (notes, vel) => notes.forEach((m, k) => G(m, k * 0.009, vel));
+      if (inBar === 0) { G(g[0], 0, 0.3); if (!early) fast(g.slice(1), 0.23); }
+      if (inBar === 3) fast(top.slice().reverse(), 0.15);
+      if (inBar === 7 && tie) { const nx = pyGtrNotes(D.chs[ni], D, ni); fast(nx.slice(1), 0.22); }
     } else if (st === 'puls') {
-      const acc = inBar === 0 || inBar === 3 || inBar === 6;
-      if (inBar === 0) G(g[0], 0, 0.28);
-      if (inBar === 4) G(g[Math.min(1, g.length - 1)], 0, 0.2);
-      if (acc) strum(top.slice(-2), 0, 0.012, 0.19); else G(top[inBar % 2 ? 1 : 0], 0, 0.13);
+      const fast = (notes, vel) => notes.forEach((m, k) => G(m, k * 0.009, vel));
+      if (inBar === 0) { G(g[0], 0, 0.28); fast(g.slice(1), 0.2); }
+      else if (inBar % 2 === 0) fast(g.slice(-4), [0, 0.13, 0.17, 0.13][inBar / 2]);
     } else {
       const pat = [[0, -3, -2, -1, 1, -3, -2, -1], [0, -3, -1, -2, 1, -2, -1, -3], [0, -2, -3, -1, 1, -3, -1, -2]][vary], p = pat[inBar];
       const m = p >= 0 ? g[Math.min(p, g.length - 1)] : g[g.length + p];
