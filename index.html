@@ -956,6 +956,26 @@ button.st-cell:active { transform: scale(.94); }
 .wh-key b { font-size: 13px; font-weight: 700; color: var(--fg); }
 .wh-key:empty { display: none; }
 .wh-w.capo .wh-d { font-family: inherit; font-weight: 800; }
+.ch-head > .ch-notes { display: inline-block; vertical-align: middle; }
+.ch-bassbar { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; vertical-align: middle; }
+.ch-head > .ch-capobar { display: flex; width: fit-content; margin: 6px auto 0; }
+.ch-head > .ch-capobar[hidden] { display: none; }
+.ch-bassbar .ch-capox[hidden], .pn-bassrow .ch-capox[hidden] { display: none; }
+.ch-bassbtn { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1px var(--tick); font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.ch-bassbtn svg { width: 12px; height: 12px; }
+.ch-bassbtn.on { background: var(--soft); box-shadow: none; }
+.ch-bassbtn b { color: var(--fg); font-weight: 800; }
+.ch-bassbtn:active { transform: scale(.96); }
+.pn-bassrow { display: flex; align-items: center; gap: 4px; margin-top: 10px; }
+.pn-bassrow .ch-bassbtn { height: 34px; padding: 0 14px; font-size: 13.5px; }
+.ch-bassgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+@media (min-width: 560px) { .ch-bassgrid { grid-template-columns: repeat(6, 1fr); } }
+.ch-bassgrid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; height: 54px; border-radius: 12px; background: var(--soft); font-size: 17px; font-weight: 700; color: var(--fg); transition: background .2s, color .2s, transform .12s; }
+.ch-bassgrid button small { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+.ch-bassgrid button.tone { box-shadow: inset 0 0 0 1.5px var(--accent-soft); }
+.ch-bassgrid button[aria-checked="true"] { background: var(--fg); color: var(--bg); box-shadow: none; }
+.ch-bassgrid button[aria-checked="true"] small { color: inherit; opacity: .8; }
+.ch-bassgrid button:active { transform: scale(.95); }
 .ch-capo { display: inline-flex; align-items: center; gap: 0; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--soft); font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .ch-capo b { color: var(--fg); font-weight: 800; }
 .ch-capolist { display: flex; flex-direction: column; gap: 4px; }
@@ -2148,6 +2168,7 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
     <button class="icon-btn ch-hop" id="chHopL" type="button" aria-label="Vorheriger gemerkter Griff" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
     <div class="ch-name"><b id="chName">C</b><span id="chKind">Dur</span></div>
     <div class="ch-notes" id="chNotes"></div>
+    <span class="ch-bassbar"><button type="button" class="ch-bassbtn" id="chBassBtn" aria-haspopup="dialog"></button><button type="button" class="ch-capox" id="chBassOff" aria-label="Basston entfernen" hidden><svg aria-hidden="true"><use href="#i-x"/></svg></button></span>
     <span class="ch-capobar" id="chCapoBar" hidden><button type="button" class="ch-capo" id="chCapoNote" aria-haspopup="dialog"></button><button type="button" class="ch-capox" id="chCapoOff2" aria-label="Kapo abnehmen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></span>
     <button class="icon-btn ch-hop" id="chHopR" type="button" aria-label="Nächster gemerkter Griff" hidden><svg aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
@@ -2377,6 +2398,7 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
     <div class="sheet-title"><b>Akkord</b><button class="icon-btn" id="pnChordClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="ch-roots" id="pnRoots" role="radiogroup" aria-label="Grundton"></div>
     <div class="chips ch-types pn-types" id="pnTypes" role="radiogroup" aria-label="Akkordart"></div>
+    <div class="pn-bassrow"><button type="button" class="ch-bassbtn" id="pnBassBtn" aria-haspopup="dialog"></button><button type="button" class="ch-capox" id="pnBassOff" aria-label="Basston entfernen" hidden><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <p class="hint-sm">Gleiche Auswahl wie bei Griffe. Lieder und gemerkte Akkorde gelten für beide.</p>
   </div>
 </div>
@@ -2405,6 +2427,13 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
     <p class="hint-sm" style="text-align:left">Das Lied klingt gleich, nur die Griffe ändern sich. Bund wählen, auf den der Kapodaster kommt.</p>
     <div class="chips sb-capochips" id="sbCapoChips" role="radiogroup" aria-label="Bund"></div>
     <div class="sb-capotip"><span id="sbCapoTip"></span><button type="button" id="sbCapoBest">Übernehmen</button></div>
+  </div>
+</div>
+<div class="sheet-bg" id="chBassSheet" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="chBassTitle">
+    <div class="sheet-title"><b id="chBassTitle">Basston</b><button class="icon-btn" id="chBassClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <p class="hint-sm" style="text-align:left" id="chBassHint"></p>
+    <div class="ch-bassgrid" id="chBassGrid" role="radiogroup" aria-label="Ton im Bass"></div>
   </div>
 </div>
 <div class="sheet-bg" id="chCapoSheet" hidden>
@@ -6369,12 +6398,96 @@ const CH_ASHAPE = {
   add9: [[null, 0, 2, 4, 2, null], [0, 1, 2, 4, 3, 0]], dim: [[null, 0, 1, 2, 1, null], [0, 1, 2, 4, 3, 0]],
   m7b5: [[null, 0, 1, 0, 1, null], [0, 1, 3, 2, 4, 0]], aug: [[null, 0, 3, 2, 2, null], [0, 1, 4, 2, 3, 0]],
 };
-const CH = { root: 0, type: 'maj', v: 0 };
+// bass: another note in the bass (slash chord D/F#, G/A …), null = the root
+const CH = { root: 0, type: 'maj', v: 0, bass: null };
 loadSaved('chords.state', CH);
 if (!(Number.isInteger(CH.root) && CH.root >= 0 && CH.root < 12)) CH.root = 0;
 if (!CH_TYPES.some((t) => t[0] === CH.type)) CH.type = 'maj';
 if (!Number.isInteger(CH.v) || CH.v < 0) CH.v = 0;
-function chVoicings(root, type) {
+const chBassOf = (c) => c && Number.isInteger(c.bass) && c.bass >= 0 && c.bass < 12 && c.bass !== c.root ? c.bass : null;
+CH.bass = chBassOf(CH);
+/* Slash chords on the guitar: every grip with the wanted note on the lowest sounding string (E, A or D),
+   the other strings only chord tones, at most a four-fret stretch and four fingers (or a barre).
+   Well-known shapes win: the grip of the plain chord with one string changed, open strings, low on the neck. */
+const CH_SLASH_CACHE = new Map();
+function chFingersFor(frets) {
+  const fr = []; frets.forEach((f, i) => { if (f) fr.push([i, f]); });
+  if (!fr.length) return frets.map(() => 0);
+  const lo = Math.min(...fr.map((x) => x[1])), out = frets.map(() => 0);
+  const assign = (notes, k) => {
+    notes.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+    for (const [i, f] of notes) { const g = Math.max(k, f - lo + 1); if (g > 4) return false; out[i] = g; k = g + 1; }
+    return true;
+  };
+  if (fr.length <= 4 && assign(fr.slice(), 1)) return out;
+  // a barre with the first finger on the lowest fret, from the lowest of those strings up to the highest
+  const at = fr.filter((x) => x[1] === lo).map((x) => x[0]), a = Math.min(...at), z = Math.max(...at);
+  if (at.length < 2) return null;
+  for (let i = a; i <= z; i++) if (!frets[i] || frets[i] < lo) return null;
+  out.fill(0); for (let i = a; i <= z; i++) if (frets[i] === lo) out[i] = 1;
+  return assign(fr.filter((x) => !(x[1] === lo && x[0] >= a && x[0] <= z)), 2) ? out : null;
+}
+function chSlashVoicings(root, type, bass) {
+  const ck = root + '|' + type + '|' + bass;
+  if (CH_SLASH_CACHE.has(ck)) return CH_SLASH_CACHE.get(ck).map((v) => ({ frets: v.frets.slice(), fingers: v.fingers.slice() }));
+  const iv = (CH_TYPES.find((x) => x[0] === type) || CH_TYPES[0])[3].map((x) => x % 12);
+  const tones = new Set(iv.map((x) => (root + x) % 12)), ok = new Set([...tones, bass]);
+  // what must sound: everything but the fifth (the bass counts too)
+  const need = [...new Set(iv.filter((x) => x !== 7 || type === 'aug' || type === 'dim' || type === 'm7b5'))].map((x) => (root + x) % 12);
+  const plain = chVoicings(root, type), found = [];
+  for (let s0 = 0; s0 <= 2; s0++) {
+    for (let f0 = 0; f0 <= 12; f0++) {
+      const low = CH_TUNING[s0] + f0; if (low % 12 !== bass) continue;
+      const frets = [null, null, null, null, null, null]; frets[s0] = f0;
+      const walk = (i) => {
+        if (i === 6) { found.push(frets.slice()); return; }
+        const opts = [];
+        if (i === s0 + 1 || i === 5) opts.push(null);   // one string right above the bass or the top string may stay silent
+        for (let f = 0; f <= 15; f++) {
+          const m = CH_TUNING[i] + f; if (m <= low || !ok.has(m % 12)) continue;
+          if (f > 0) { const fr = frets.filter((x) => x).concat(f); if (Math.max(...fr) - Math.min(...fr) > 3) continue; }
+          opts.push(f);
+        }
+        for (const f of opts) { frets[i] = f; walk(i + 1); }
+        frets[i] = null;
+      };
+      walk(s0 + 1);
+    }
+  }
+  const scored = [];
+  for (const fr of found) {
+    const snd = fr.map((f, i) => f === null ? null : CH_TUNING[i] + f).filter((m) => m !== null);
+    if (snd.length < 4) continue;
+    const pcs = new Set(snd.map((m) => m % 12)); if (!need.every((p) => pcs.has(p))) continue;
+    const s0 = fr.findIndex((f) => f !== null);
+    if (fr.slice(s0).filter((f) => f === null).length > 1 || (fr[s0 + 1] === null && fr[5] === null)) continue;
+    const fingers = chFingersFor(fr); if (!fingers) continue;
+    const used = fr.filter((f) => f), lo = used.length ? Math.min(...used) : 0, hi = used.length ? Math.max(...used) : 0;
+    let cost = (hi > 4 ? lo * 1.3 : 0) + (hi - lo) * 0.8 + new Set(fingers.filter((g) => g)).size * 0.6;
+    cost += fr.filter((f) => f === 0).length * -0.5 + (6 - snd.length) * 1.1 + (fr[s0 + 1] === null ? 0.8 : 0) + (fr[5] === null ? 1 : 0);
+    if (fingers.filter((g) => g === 1).length > 1) cost += 2.5;   // barre
+    if (!tones.has(bass) && snd.slice(1).some((m) => m % 12 === bass)) cost += 0.6;
+    if (snd.length > 1 && snd[1] % 12 === bass) cost += 1.2;   // the bass twice at the bottom sounds muddy
+    // the grip of the plain chord with a new bass: easy to learn
+    for (const v of plain) {
+      let same = 0, diff = 0;
+      for (let i = s0 + 1; i < 6; i++) if (fr[i] !== null) { if (v.frets[i] === fr[i]) same++; else diff++; }
+      if (!diff && same >= 3) { cost -= 3; break; }
+    }
+    scored.push({ frets: fr, fingers, cost, lo, s0 });
+  }
+  scored.sort((a, b) => a.cost - b.cost);
+  const out = [], pos = new Set();
+  for (const v of scored) {
+    const k = (v.lo > 4 ? Math.floor(v.lo / 3) : 0) + '|' + v.s0;   // one grip per place on the neck
+    if (pos.has(k)) continue; pos.add(k); out.push({ frets: v.frets, fingers: v.fingers });
+    if (out.length >= 5) break;
+  }
+  CH_SLASH_CACHE.set(ck, out);
+  return out.map((v) => ({ frets: v.frets.slice(), fingers: v.fingers.slice() }));
+}
+function chVoicings(root, type, bass) {
+  if (Number.isInteger(bass) && bass !== root) { const sl = chSlashVoicings(root, type, bass); if (sl.length) return sl; }
   const out = [], seen = new Set();
   const add = (frets, fingers) => {
     const k = frets.join(','); if (seen.has(k)) return; seen.add(k); out.push({ frets, fingers });
@@ -6501,16 +6614,20 @@ function chNameSync() {
   const t = CH_TYPES.find((x) => x[0] === CH.type);
   $('chName').textContent = chName();
   $('chNotes').textContent = t[3].map((iv) => chSpell(CH.root, CH.type, iv)).join(' · ');
+  chBassSync();
 }
 function chRender(animate) {
   try { chSetKey(chGuessKey(chPicks, { root: CH.root, type: CH.type })); } catch (e) {}   // spelling follows the song's key
   const cap = chCapo();
-  chList = chVoicings((CH.root - cap + 12) % 12, CH.type);   // with a capo: the shape you grip
+  CH.bass = chBassOf(CH);
+  const bass = CH.bass;
+  chList = chVoicings((CH.root - cap + 12) % 12, CH.type, bass === null ? null : (bass - cap + 12) % 12);   // with a capo: the shape you grip
   if (!(Number.isInteger(CH.v) && CH.v >= 0 && CH.v < chList.length)) CH.v = 0;
   const t = CH_TYPES.find((x) => x[0] === CH.type);
   $('chName').textContent = chName();
   $('chKind').textContent = t[4];
   $('chNotes').textContent = t[3].map((iv) => chSpell(CH.root, CH.type, iv)).join(' · ');
+  chBassSync();
   $('chCapoBar').hidden = !cap;
   if (cap) $('chCapoNote').innerHTML = `Kapo ${cap} · Griff&nbsp;<b>${chShapeName(CH, cap)}</b>`;
   for (const b of $('chRoots').querySelectorAll('button')) b.setAttribute('aria-checked', +b.dataset.v === CH.root ? 'true' : 'false');
@@ -6530,7 +6647,7 @@ CH_ROOTS.forEach((names, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = i;
   b.innerHTML = names[0] + (names[1] ? `<small>/${names[1]}</small>` : '');
   b.setAttribute('aria-label', names.join(' oder '));
-  b.addEventListener('click', () => { CH.root = i; CH.v = 0; chTrail = []; chRender(true); });
+  b.addEventListener('click', () => { CH.root = i; CH.v = 0; CH.bass = null; chTrail = []; chRender(true); });
   $('chRoots').appendChild(b);
 });
 for (const [key, , label] of CH_TYPES) {
@@ -6624,7 +6741,7 @@ function chHop(dir) {
   if (!chPicks.length) return;
   const k = chPicks.findIndex((c) => chKey(c) === chKey(CH));
   const j = k < 0 ? (dir > 0 ? 0 : chPicks.length - 1) : (k + dir + chPicks.length) % chPicks.length;
-  const c = chPicks[j]; Object.assign(CH, { root: c.root, type: c.type, v: c.v || 0 }); chRender(true);
+  const c = chPicks[j]; Object.assign(CH, { root: c.root, type: c.type, v: c.v || 0, bass: chBassOf(c) }); chRender(true);
 }
 $('chHopL').addEventListener('click', () => chHop(-1));
 $('chHopR').addEventListener('click', () => chHop(1));
@@ -6635,9 +6752,59 @@ $('chHopR').addEventListener('click', () => chHop(1));
 })();
 $('chStrum').addEventListener('click', () => chPlay(0.032));
 $('chArp').addEventListener('click', () => chPlay(0.32));
+// another note in the bass (D/F#, G/A, C/E …): a quiet extra under the chord's notes, a sheet with the twelve notes
+var CH_BASS_ROLE = { 0: 'Grundton', 3: 'Terz', 4: 'Terz', 6: 'Quinte', 7: 'Quinte', 8: 'Quinte', 9: 'Sexte', 10: 'Septime', 11: 'Septime' };
+function chBassRole(c, pc) {
+  const d = ((pc - c.root) % 12 + 12) % 12, iv = (CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3].map((x) => x % 12);
+  if (d === 0) return 'Grundton';
+  if (!iv.includes(d)) return '';
+  if (d === 2) return c.type === 'sus2' ? 'Sekunde' : 'None';
+  if (d === 5) return 'Quarte';
+  return CH_BASS_ROLE[d] || '';
+}
+function chBassName(pc) { return chPcName(pc, false, chSure ? chF : chOwnFifths(CH)); }
+function chBassSync() {
+  const b = chBassOf(CH);
+  for (const [btn, off] of [['chBassBtn', 'chBassOff'], ['pnBassBtn', 'pnBassOff']]) {
+    const el = $(btn); if (!el) continue;
+    el.classList.toggle('on', b !== null);
+    el.innerHTML = b === null ? '<svg aria-hidden="true"><use href="#i-plus"/></svg>Bass' : `Bass&nbsp;<b>${chBassName(b)}</b>`;
+    el.setAttribute('aria-label', b === null ? 'Anderen Ton in den Bass legen, zum Beispiel D/F#' : `${chBassName(b)} im Bass, ändern`);
+    $(off).hidden = b === null;
+  }
+  if (!$('chBassSheet').hidden) chBassFill();
+}
+function chBassFill() {
+  const plain = chNameOf({ root: CH.root, type: CH.type }), b = chBassOf(CH);
+  $('chBassTitle').textContent = `Basston für ${plain}`;
+  $('chBassHint').textContent = `Welcher Ton liegt unten? ${plain}/… heißt: ${plain} mit diesem Ton im Bass. Akkordtöne sind beschriftet.`;
+  const box = $('chBassGrid'); box.textContent = '';
+  for (let k = 0; k < 12; k++) {
+    const pc = (CH.root + k) % 12, role = chBassRole(CH, pc), on = k === 0 ? b === null : b === pc;
+    const btn = document.createElement('button'); btn.type = 'button'; btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (role) btn.className = 'tone';
+    btn.innerHTML = `${k === 0 ? plain : plain + '/' + chBassName(pc)}<small>${k === 0 ? 'ohne' : role || '&nbsp;'}</small>`;
+    btn.addEventListener('click', () => { chBassSet(k === 0 ? null : pc); $('chBassSheet').hidden = true; });
+    box.appendChild(btn);
+  }
+}
+function chBassSet(pc) {
+  CH.bass = pc; CH.v = 0; CH.bass = chBassOf(CH);
+  chRender(true);
+  if (view === 'piano') pnPlayChord(false);
+}
+function chBassOpen() { chBassFill(); $('chBassSheet').hidden = false; }
+$('chBassBtn').addEventListener('click', chBassOpen);
+$('chBassOff').addEventListener('click', () => chBassSet(null));
+$('pnBassBtn').addEventListener('click', () => { $('pnChordSheet').hidden = true; chBassOpen(); });
+$('pnBassOff').addEventListener('click', () => chBassSet(null));
+$('chBassClose').addEventListener('click', () => { $('chBassSheet').hidden = true; });
+$('chBassSheet').addEventListener('click', (e) => { if (e.target === $('chBassSheet')) $('chBassSheet').hidden = true; });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('chBassSheet').hidden) $('chBassSheet').hidden = true; });
 // picked chords ("Merken"): kept per device until discarded
 // songs: every song keeps its own list of picked chords (like the setlists in the metronome)
-const chValid = (c) => c && Number.isInteger(c.root) && c.root >= 0 && c.root < 12 && CH_TYPES.some((t) => t[0] === c.type);
+const chValid = (c) => c && Number.isInteger(c.root) && c.root >= 0 && c.root < 12 && CH_TYPES.some((t) => t[0] === c.type) && (c.bass == null || (Number.isInteger(c.bass) && c.bass >= 0 && c.bass < 12));
 let SONGS = { songs: [{ id: 's1', name: 'Mein Lied', items: [] }], cur: 's1' };
 try {
   const sv = JSON.parse(localStorage.getItem('chords.songs') || 'null');
@@ -6652,9 +6819,10 @@ try {
 const curSong = () => SONGS.songs.find((x) => x.id === SONGS.cur) || SONGS.songs[0];
 SONGS.cur = curSong().id;
 let chPicks = curSong().items;
-const chKey = (c) => `${c.root}|${c.type}`;
+const chCur = () => { const c = { root: CH.root, type: CH.type, v: CH.v }; if (chBassOf(CH) !== null) c.bass = CH.bass; return c; };
+const chKey = (c) => `${c.root}|${c.type}` + (chBassOf(c) !== null ? '/' + c.bass : '');
 const savePicks = () => { curSong().items = chPicks; try { localStorage.setItem('chords.songs', JSON.stringify(SONGS)); } catch (e) {} };
-function chNameOf(c) { const t = CH_TYPES.find((x) => x[0] === c.type), q = CH_QUAL[c.type]; return chPcName(c.root, q === 'min' || q === 'dim', chSure ? chF : chOwnFifths(c)) + (t ? t[1] : ''); }
+function chNameOf(c) { const t = CH_TYPES.find((x) => x[0] === c.type), q = CH_QUAL[c.type], f = chSure ? chF : chOwnFifths(c), b = chBassOf(c); return chPcName(c.root, q === 'min' || q === 'dim', f) + (t ? t[1] : '') + (b !== null ? '/' + chPcName(b, false, f) : ''); }
 function renderPicks(added) {
   const box = $('chPicks');
   if (PN_READY) pnRenderSong();
@@ -6676,7 +6844,7 @@ function renderPicks(added) {
         setTimeout(() => { chPicks = chPicks.filter((x) => chKey(x) !== chKey(c)); savePicks(); renderPicks(); syncKeep(); }, 200);
         return;
       }
-      Object.assign(CH, { root: c.root, type: c.type, v: c.v || 0 }); chRender(true);
+      Object.assign(CH, { root: c.root, type: c.type, v: c.v || 0, bass: chBassOf(c) }); chRender(true);
     });
     box.appendChild(b);
   }
@@ -6692,7 +6860,7 @@ let chAutoOn = true;
 try { chAutoOn = localStorage.getItem('chords.auto') !== '0'; } catch (e) {}
 function chAutoPick() {
   if (!chAutoOn || chPicks.some((c) => chKey(c) === chKey(CH))) return;
-  chPicks.push({ root: CH.root, type: CH.type, v: CH.v }); savePicks(); renderPicks(chKey(CH)); syncKeep();
+  chPicks.push(chCur()); savePicks(); renderPicks(chKey(CH)); syncKeep();
 }
 // with automatic keeping the Merken button has no job; it comes back when that is switched off
 $('chKeep').hidden = chAutoOn;
@@ -6704,7 +6872,7 @@ $('chAuto').addEventListener('click', () => {
 $('chKeep').addEventListener('click', () => {
   const k = chKey(CH);
   if (chPicks.some((c) => chKey(c) === k)) chPicks = chPicks.filter((c) => chKey(c) !== k);
-  else chPicks.push({ root: CH.root, type: CH.type, v: CH.v });
+  else chPicks.push(chCur());
   savePicks(); renderPicks(k); syncKeep();
 });
 $('chPickClear').addEventListener('click', () => {
@@ -6779,7 +6947,7 @@ function renderNext() {
     b.dataset.fn = CH_FN[c.deg] || '';
     b.innerHTML = `<b>${chNameOf(c)}</b><small>${c.deg}</small><i style="--p:${Math.round(c.w / max * 70)}%"></i>`;
     b.setAttribute('aria-label', `${chNameOf(c)}, Stufe ${c.deg} in ${chKeyName(key)}${i === 0 ? ', am häufigsten' : ''}`);
-    b.addEventListener('click', () => { chTrail = [...chTrail, { root: CH.root, type: CH.type }].slice(-4); Object.assign(CH, { root: c.root, type: c.type, v: 0 }); chRender(true); chAutoPick(); });
+    b.addEventListener('click', () => { chTrail = [...chTrail, { root: CH.root, type: CH.type }].slice(-4); Object.assign(CH, { root: c.root, type: c.type, v: 0, bass: null }); chRender(true); chAutoPick(); });
     box.appendChild(b);
   });
   box.style.gridTemplateColumns = `repeat(${Math.max(list.length, 1)}, 1fr)`;
@@ -6812,7 +6980,8 @@ function chCapoKey() {
 function chShapeName(c, cap) {
   const t = CH_TYPES.find((x) => x[0] === c.type), q = CH_QUAL[c.type], ck = chCapoKey();
   const f = chKeyFifths({ t: (ck.t - cap + 12) % 12, minor: ck.minor });
-  return chPcName((c.root - cap + 12) % 12, q === 'min' || q === 'dim', f) + (t ? t[1] : '');
+  const b = chBassOf(c);
+  return chPcName((c.root - cap + 12) % 12, q === 'min' || q === 'dim', f) + (t ? t[1] : '') + (b !== null ? '/' + chPcName((b - cap + 12) % 12, false, f) : '');
 }
 // the chords the comparison is about: the song's, or the main chords of the key
 function chCapoChords(k) {
@@ -6948,7 +7117,7 @@ function whSync(key, list) {
 function whTake(i, ring) {
   const root = ring === 'maj' ? whMajRoot(i) : whMinRoot(i);
   chTrail = [...chTrail, { root: CH.root, type: CH.type }].slice(-4);
-  Object.assign(CH, { root, type: ring, v: 0 }); chRender(true); chAutoPick();
+  Object.assign(CH, { root, type: ring, v: 0, bass: null }); chRender(true); chAutoPick();
 }
 function whTick() { try { if (navigator.vibrate) navigator.vibrate(4); } catch (e) {} }
 (function wheelInput() {
@@ -6962,7 +7131,7 @@ function whTick() { try { if (navigator.vibrate) navigator.vibrate(4); } catch (
     if (whMod(target) !== c0) {   // another chord at the top: take it, minor stays minor
       const minor = CH_QUAL[CH.type] === 'min';
       chTrail = [...chTrail, { root: CH.root, type: CH.type }].slice(-4);
-      Object.assign(CH, { root: minor ? whMinRoot(whMod(target)) : whMajRoot(whMod(target)), type: minor ? 'min' : 'maj', v: 0 }); chRender(true);
+      Object.assign(CH, { root: minor ? whMinRoot(whMod(target)) : whMajRoot(whMod(target)), type: minor ? 'min' : 'maj', v: 0, bass: null }); chRender(true);
     }
   };
   svg.addEventListener('pointerdown', (e) => {
@@ -7028,7 +7197,7 @@ const snapSongs = () => JSON.stringify(SONGS);
 function chUseSong(id) {
   SONGS.cur = id; chPicks = curSong().items; savePicks();
   const first = chPicks[0];
-  if (first) Object.assign(CH, { root: first.root, type: first.type, v: first.v || 0 });
+  if (first) Object.assign(CH, { root: first.root, type: first.type, v: first.v || 0, bass: chBassOf(first) });
   chRender(!!first);   // also when empty: the song may have another capo
 }
 function renderSongs(editId) {
@@ -8061,7 +8230,7 @@ setBpm(M.bpm, false); buildBeats(); syncOpts(); renderSet(); renderPlay();
    positions are downstrokes, odd positions upstrokes.
    D down · U up · B bass note (down) · X muted down · x muted up · . air stroke (hand moves, no sound)
    ================================================================ */
-const ST_LEVELS = ['Einstieg', 'Grundlagen', 'Akzente und Dämpfer', 'Sechzehntel', 'Zupfmuster'];
+const ST_LEVELS = ['Einstieg', 'Grundlagen', 'Akzente und Dämpfer', 'Sechzehntel', 'Zupfmuster', 'Latin und Swing'];
 const ST_PATTERNS = [
   { id: 'quarters', lvl: 1, name: 'Viertel-Abschläge', sig: '4/4', grid: 2, s: 'D.D.D.D.',
     tip: 'Nur auf 1 2 3 4 abschlagen. Beim „und“ geht die Hand trotzdem wieder hoch, ohne die Saiten zu treffen.' },
@@ -8112,6 +8281,25 @@ const ST_PATTERNS = [
     tip: 'Bass, dann die drei hohen Saiten hinauf und wieder hinunter. Gleichmäßig und leise.' },
   { id: 'arp68', lvl: 5, name: '6/8 Arpeggio', sig: '6/8', grid: 1, s: 'B32123', pick: true, acc: [0, 3],
     tip: 'Sechs gleichmäßige Töne pro Takt, 1 und 4 etwas stärker. Der bekannte Klang langsamer Folk-Balladen.' },
+  // Dec 2026: more syncopation, Latin and swing
+  { id: 'sync332', lvl: 3, name: 'Synkope 3-3-2', sig: '4/4', grid: 2, s: 'D..U..D.', acc: [0, 3, 6],
+    tip: 'Drei Schläge auf „Eins – zwei und – vier“, dazwischen pendelt die Hand durch die Luft. Der Aufschlag auf „zwei und“ kommt so kräftig wie die Abschläge.' },
+  { id: 'push', lvl: 3, name: 'Vorgezogen', sig: '4/4', grid: 2, s: 'D.DU.UDU', acc: [3, 5],
+    tip: 'Die 3 wird vorgezogen: sie kommt schon auf „zwei und“ und klingt über die 3 hinweg. Betone die beiden Aufschläge.' },
+  { id: 'sync16', lvl: 4, name: 'Sechzehntel-Synkope', sig: '4/4', grid: 4, s: 'D..U..D...U.D.U.', acc: [0, 3, 6, 10],
+    tip: 'Zählen „1 e + e“: Schläge auf 1, „e“ nach der 1, „und“ der 2, „und“ der 3 und auf der 4. Die Hand pendelt in Sechzehnteln weiter.' },
+  { id: 'chacha', lvl: 6, bpm: 100, name: 'Cha-Cha', sig: '4/4', grid: 2, s: 'D.D.D.DU', acc: [0, 6, 7], short: true,
+    tip: 'Drei Viertel, dann das „Cha-Cha-Cha“ auf „vier und eins“. Kurz und federnd anschlagen.' },
+  { id: 'bossa', lvl: 6, bpm: 120, name: 'Bossa Nova', sig: '4/4', grid: 2, s: 'B..UB.U.', split: true, acc: [3, 6],
+    tip: 'Der Daumen spielt ruhig den Bass auf 1 und 3, die Finger zupfen die hohen Saiten auf „zwei und“ und „vier“. Leise und weich.' },
+  { id: 'samba', lvl: 6, bpm: 84, name: 'Samba', sig: '4/4', grid: 4, s: 'B..UD.U.B..UD.U.', split: true, acc: [3, 6, 11, 14],
+    tip: 'Zwei gleiche Hälften: Bass, Aufschlag kurz vor dem nächsten Schlag, Akkord, Aufschlag. Locker, mit Betonung auf den Aufschlägen.' },
+  { id: 'swing4', lvl: 6, bpm: 120, name: 'Swing (vier pro Takt)', sig: '4/4', grid: 2, s: 'D.D.D.D.', acc: [2, 6], short: true,
+    tip: 'Der Big-Band-Klassiker: vier kurze Abschläge, 2 und 4 etwas stärker. Sofort abdämpfen, die Gitarre ist hier Schlagzeug.' },
+  { id: 'swingch', lvl: 6, bpm: 112, name: 'Swing-Charleston', sig: '4/4', grid: 2, s: 'D..U....', swing: true, short: true, acc: [3],
+    tip: 'Auf der 1 und auf dem späten „zwei und“ (triolisch, „Taa-da“), dann Pause. Das Leerlassen gibt den Swing.' },
+  { id: 'swing8', lvl: 6, bpm: 132, name: 'Swing-Achtel', sig: '4/4', grid: 2, s: 'D.DUD.DU', swing: true, acc: [2, 6],
+    tip: 'Achtel lang-kurz wie „Taa-da“, der Aufschlag kommt spät auf dem letzten Drittel. 2 und 4 betonen, nicht 1 und 3.' },
 ];
 const ST_SIGS = { '4/4': 4, '3/4': 3, '6/8': 6 };
 const ST_PRESETS = {
@@ -8155,7 +8343,7 @@ const ST_PICK = { B: 'B', b: 'B', P: 'B+e', 3: 'G', 2: 'H', 1: 'e' };
    Left hand (bottom lane): B root, F fifth, O root and octave together.
    Digits are single tones of the broken chord, in the hand p.arp names ('L' unless 'R'):
    1 root, 3 third, 5 fifth, 7 seventh, 8 octave, T tenth (third above the octave), Q twelfth. */
-const PNP_LEVELS = ['Einstieg', 'Bass und Akkord', 'Gebrochene Akkorde', 'Rhythmus', 'Für Fortgeschrittene'];
+const PNP_LEVELS = ['Einstieg', 'Bass und Akkord', 'Gebrochene Akkorde', 'Rhythmus', 'Für Fortgeschrittene', 'Latin', 'Swing'];
 const PNP = [
   { id: 'p-whole', lvl: 1, name: 'Akkord halten', sig: '4/4', grid: 1, s: ['BA', '', '', ''], root: true,
     tip: 'Links den Grundton, rechts den Akkord in Grundstellung, beides auf der 1 und vier Schläge halten. So übst du zuerst nur die Wechsel.' },
@@ -8195,19 +8383,42 @@ const PNP = [
     tip: 'Links ruhig Grundton und Quinte, rechts synkopiert auf „zwei und“ und „vier“. Weich und leise spielen.' },
   { id: 'p-arp16', lvl: 5, bpm: 66, name: 'Arpeggio über zwei Oktaven', sig: '4/4', grid: 4, s: ['1A', '5', '8', 'T', 'Q', 'T', '8', '5', '1', '5', '8', 'T', 'Q', 'T', '8', '5'], acc: [0, 8], ped: true,
     tip: 'Links in Sechzehnteln bis zur Duodezime und zurück. Die Hand wandert, der Daumen untersetzt nach der Oktave.' },
+  // Dec 2026: more syncopation, Latin and swing
+  { id: 'p-push', lvl: 4, name: 'Vorgezogen', sig: '4/4', grid: 2, s: ['BA', '', '', 'A', '', 'A', '', ''], acc: [3, 5],
+    tip: 'Rechts auf 1, „zwei und“ und „drei und“: die 3 kommt eine Achtel zu früh und klingt über den Schlag. Links nur der Grundton auf der 1.' },
+  { id: 'p-tresillo', lvl: 4, name: 'Tresillo links', sig: '4/4', grid: 2, s: ['B', '', 'K', 'F', '', '', 'OK', ''], acc: [3, 6],
+    tip: 'Links 3-3-2: Grundton, Quinte auf „zwei und“, Oktave auf der 4. Rechts kurze Akkorde auf 2 und 4 dagegen.' },
+  { id: 'p-sync16', lvl: 5, bpm: 76, name: 'Sechzehntel-Synkope', sig: '4/4', grid: 4, s: ['BA', '', '', 'A', '', '', 'A', '', 'F', '', 'A', '', 'A', '', '', ''], acc: [0, 3, 6, 10],
+    tip: 'Zählen „1 e + e“: rechts auf 1, „e“, „zwei und“, „drei und“ und 4, links Grundton und Quinte auf 1 und 3. Gleichmäßig weiterzählen, nicht hetzen.' },
+  { id: 'p-chacha', lvl: 6, bpm: 100, name: 'Cha-Cha', sig: '4/4', grid: 2, s: ['BK', '', 'K', '', 'FK', '', 'K', 'K'], acc: [6, 7],
+    tip: 'Rechts kurz auf jedem Schlag, dazu „vier und“: das ist das „Cha-Cha-Cha“ auf 4, „und“, 1. Links Grundton und Quinte.' },
+  { id: 'p-montuno', lvl: 6, bpm: 96, name: 'Montuno', sig: '4/4', grid: 2, s: ['', 'K', '', 'FK', 'K', '', 'B', 'K'], acc: [3, 6],
+    tip: 'Salsa-Klavier: rechts kurze Akkorde vor und nach den Schlägen. Links der Tumbao: Quinte auf „zwei und“, Grundton auf 4, die 1 bleibt leer.' },
+  { id: 'p-habanera', lvl: 6, bpm: 72, name: 'Habanera', sig: '4/4', grid: 4, s: ['1A', '', '', '5', '1', '', '5', '', '1', '', '', '5', '1K', '', '5', ''], acc: [0, 3, 8, 11],
+    tip: 'Links „Taam – ta ta ta“: lang, kurz, dann zwei gleiche. Der Tango- und Habanera-Rhythmus, rechts der Akkord auf 1 und 4.' },
+  { id: 'p-samba', lvl: 6, bpm: 84, name: 'Samba', sig: '4/4', grid: 4, s: ['B', '', '', 'K', '', '', 'K', 'F', 'B', '', '', 'K', '', '', 'K', 'F'], acc: [3, 6, 11, 14],
+    tip: 'Links wie die Surdo-Trommel: Grundton auf 1 und 3, kurz davor die Quinte. Rechts kurz vor und nach den Schlägen, federnd.' },
+  { id: 'p-swingch', lvl: 7, bpm: 112, name: 'Swing-Charleston', sig: '4/4', grid: 2, s: ['BA', '', '', 'K', 'F', '', '', ''], swing: true, acc: [3],
+    tip: 'Rechts auf der 1 und auf dem späten „zwei und“ (triolisch, „Taa-da“). Links Grundton und Quinte. Die Pausen machen den Swing.' },
+  { id: 'p-swing24', lvl: 7, bpm: 120, name: 'Swing auf 2 und 4', sig: '4/4', grid: 2, s: ['1', '', '3K', '', '5', '', '6K', '5'], swing: true, acc: [2, 6],
+    tip: 'Links geht der Bass 1, 3, 5, 6 mit einem späten Vorschlag. Rechts kurze Akkorde auf 2 und 4, dort sitzt im Swing die Betonung.' },
+  { id: 'p-walk', lvl: 7, bpm: 108, name: 'Walking Bass', sig: '4/4', grid: 2, s: ['1A', '', '3', '', '5', 'K', '6', ''], swing: true, acc: [0, 5],
+    tip: 'Links jeder Schlag ein Ton: 1, 3, 5, 6, dann zum nächsten Akkord. Rechts der Akkord auf der 1 und vorgezogen auf „drei und“.' },
+  { id: 'p-shuffle', lvl: 7, bpm: 104, name: 'Blues-Shuffle', sig: '4/4', grid: 2, s: ['15', '15', '16K', '16', '15', '15', '16K', '16'], swing: true, acc: [2, 6],
+    tip: 'Links pendelt die Hand zwischen Quinte und Sexte über dem Grundton, lang-kurz geswingt. Rechts kurze Akkorde auf 2 und 4.' },
 ];
-const PNP_DIGIT = { 1: '1', 3: '3', 5: '5', 7: '7', 8: '8', T: '10', Q: '12' };
+const PNP_DIGIT = { 1: '1', 3: '3', 5: '5', 6: '6', 7: '7', 8: '8', T: '10', Q: '12' };
 const stPiano = () => ST.inst === 'piano' && !T.preview;
 // Lernweg: left hand alone, right hand alone, together slowly, at tempo (the app plays what is chosen)
 const PNP_STAGES = [['Links', 'allein'], ['Rechts', 'allein'], ['Zusammen', 'langsam'], ['Im Tempo', '']];
 const stHandSel = () => ['l', 'r'][ST.pstage] || 'b';
-const pnpTarget = (p) => p.bpm || [80, 90, 76, 88, 96][p.lvl - 1] || 80;
+const pnpTarget = (p) => p.bpm || [80, 90, 76, 88, 96, 96, 112][p.lvl - 1] || 80;
 const pnpSlow = (p) => Math.max(50, Math.round(pnpTarget(p) * 0.65 / 2) * 2);
 const pnpUses = (p, hand) => p.s.some((t) => pnpHands(t, p)[hand]);
 const pnpIv = (type) => (CH_TYPES.find((x) => x[0] === type) || CH_TYPES[0])[3];
 const pnpAt = (pc, lo) => lo + ((pc - lo) % 12 + 12) % 12;   // the key of pitch class pc in lo … lo+11
 function pnpTone(tok, base, iv) {
-  return { 1: base, 3: base + iv[1], 5: base + iv[2], 7: base + (iv[3] ?? 12), 8: base + 12, T: base + 12 + iv[1], Q: base + 12 + iv[2] }[tok] ?? null;
+  return { 1: base, 3: base + iv[1], 5: base + iv[2], 6: base + 9, 7: base + (iv[3] ?? 12), 8: base + 12, T: base + 12 + iv[1], Q: base + 12 + iv[2] }[tok] ?? null;
 }
 // right-hand chord in one inversion, its lowest key in lo … lo+11
 function pnpShape(root, iv, inv, lo) {
@@ -8233,8 +8444,12 @@ function pnpVoice(chord, prev, p) {
     if (best) rh = best.sh;
   }
   if (!rh) rh = pnpShape(root, iv, 0, 55);
-  return { rh, bass: pnpAt(root % 12, 40), top: pnpAt(root % 12, 55), iv, root, type: chord.type };
+  // slash chord (D/F#): the written bass at the bottom, the left hand's other chord tones from the root above it
+  const sl = chBassOf(chord), bass = pnpAt((sl === null ? root : sl) % 12, 40);
+  return { rh, bass, lb: bass + ((root - bass) % 12 + 12) % 12, top: pnpAt(root % 12, 55), iv, root, type: chord.type };
 }
+// a left-hand tone of a pattern; in a slash chord the 1 is the written bass
+function pnpLeft(tok, v) { return tok === '1' ? v.bass : pnpTone(tok, v.lb ?? v.bass, v.iv); }
 function pnpHands(tok, p) {
   let r = false, l = false;
   for (const ch of tok || '') {
@@ -8268,9 +8483,9 @@ function pnpStep(t, i, v, stepDur, p, vel) {
     if (sel !== 'b' && sel !== hand) continue;
     if (ch === 'A' || ch === 'K') v.rh.forEach((m) => play(m, (0.5 - v.rh.length * 0.02) * vel, 'r', ch === 'K'));
     else if (ch === 'B') play(v.bass, 0.66 * vel, 'l');
-    else if (ch === 'F') play(v.bass + v.iv[2], 0.6 * vel, 'l');
+    else if (ch === 'F') play((v.lb ?? v.bass) + v.iv[2], 0.6 * vel, 'l');
     else if (ch === 'O') { play(v.bass, 0.62 * vel, 'l'); play(v.bass + 12, 0.5 * vel, 'l'); }
-    else if (PNP_DIGIT[ch]) { const r = p.arp === 'R'; play(pnpTone(ch, r ? v.top : v.bass, v.iv), (r ? 0.58 : 0.55) * vel, r ? 'r' : 'l'); }
+    else if (PNP_DIGIT[ch]) { const r = p.arp === 'R'; play(r ? pnpTone(ch, v.top, v.iv) : pnpLeft(ch, v), (r ? 0.58 : 0.55) * vel, r ? 'r' : 'l'); }
   }
   return keys;
 }
@@ -8313,8 +8528,8 @@ function stKeysRange(p, list) {
     v = pnpVoice(list[k % list.length], v, p);
     add(v.bass); v.rh.forEach(add);
     for (const tok of p.s) for (const ch of tok) {
-      if (ch === 'F') add(v.bass + v.iv[2]); else if (ch === 'O') add(v.bass + 12);
-      else if (PNP_DIGIT[ch]) add(pnpTone(ch, p.arp === 'R' ? v.top : v.bass, v.iv));
+      if (ch === 'F') add((v.lb ?? v.bass) + v.iv[2]); else if (ch === 'O') add(v.bass + 12);
+      else if (PNP_DIGIT[ch]) add(p.arp === 'R' ? pnpTone(ch, v.top, v.iv) : pnpLeft(ch, v));
     }
   }
   lo -= 2; hi += 2;
@@ -8325,8 +8540,8 @@ function stKeysRange(p, list) {
   const asp = box && box.clientHeight > 20 ? (box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / (box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) : 0;
   const wide = stWide.matches && box && box.clientWidth > 300;
   const innerW = box ? box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : 0;
-  // tablet: keys and hands stay phone-sized (about 19 px per white key), the extra width shows more octaves
-  const need = wide ? Math.min(45, Math.max(15, Math.floor(innerW / 19))) : Math.min(40, Math.max(15, Math.floor(asp * SK_T / 10)));
+  // tablet: a little larger than on the phone (about 24 px per white key), the extra width shows some more octaves, not all
+  const need = wide ? Math.min(36, Math.max(15, Math.floor(innerW / 24))) : Math.min(40, Math.max(15, Math.floor(asp * SK_T / 10)));
   for (let k = 0; whites < need; k++) { if (k % 2) { do lo--; while (!skWhite(lo)); } else { do hi++; while (!skWhite(hi)); } whites++; }
   stKeysBuild(lo, hi);
   if (box) box.style.height = wide ? Math.round(innerW / whites * SK_T / 10 + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) + 'px' : '';
@@ -8372,12 +8587,12 @@ function stKeysChord(v) {
 }
 // which finger lies on which key (1 = thumb … 5 = little finger)
 function pnpFingers(p, v, i) {
-  const iv = v.iv, b = v.bass, tok = p.s[i] || '', all = p.s.join('');
+  const iv = v.iv, b = v.lb ?? v.bass, tok = p.s[i] || '', all = p.s.join('');
   const wide = all.includes('O') || (p.arp !== 'R' && /[8TQ]/.test(all));
   let l, r;
   if (p.arp !== 'R' && /[TQ]/.test(tok)) l = { 3: b + 12, 2: b + 12 + iv[1], 1: b + 12 + iv[2] };   // the hand has moved up
-  else if (wide) l = { 5: b, 3: b + iv[1], 2: b + iv[2], 1: b + 12 };
-  else l = { 5: b, 3: b + iv[1], 1: b + iv[2] };
+  else if (wide) l = { 5: v.bass, 3: b + iv[1], 2: b + iv[2], 1: b + 12 };
+  else l = { 5: v.bass, 3: b + iv[1], 1: b + iv[2] };
   if (p.arp === 'R') r = { 1: v.top, 2: v.top + iv[1], 3: v.top + iv[2], 5: v.top + 12 };
   else if (v.rh.length >= 4) r = { 1: v.rh[0], 2: v.rh[1], 3: v.rh[2], 5: v.rh[3] };
   else r = { 1: v.rh[0], 3: v.rh[1], 5: v.rh[2] };
@@ -8433,9 +8648,9 @@ function pnpFingerText(p, v, hand) {
     const r = ch === 'A' || ch === 'K' || (PNP_DIGIT[ch] && p.arp === 'R');
     if ((hand === 'r') !== r) continue;
     if (ch === 'A' || ch === 'K') v.rh.forEach((m) => used.add(m));
-    else if (ch === 'B') used.add(v.bass); else if (ch === 'F') used.add(v.bass + v.iv[2]);
+    else if (ch === 'B') used.add(v.bass); else if (ch === 'F') used.add((v.lb ?? v.bass) + v.iv[2]);
     else if (ch === 'O') { used.add(v.bass); used.add(v.bass + 12); }
-    else if (PNP_DIGIT[ch] && !/[TQ]/.test(ch)) used.add(pnpTone(ch, r ? v.top : v.bass, v.iv));
+    else if (PNP_DIGIT[ch] && !/[TQ]/.test(ch)) used.add(r ? pnpTone(ch, v.top, v.iv) : pnpLeft(ch, v));
   }
   const fm = pnpFingers(p, v, 0)[hand] || {};
   const parts = Object.keys(fm).map(Number).filter((f) => used.has(fm[f])).sort((a, b) => hand === 'l' ? b - a : a - b).map((f) => `${f} auf ${pnpName(fm[f], v)}`);
@@ -8502,14 +8717,14 @@ function stKeysClear() { for (const m of skLive.keys()) { const r = skEls.get(m)
 /* ---------- chords to practise ---------- */
 function stChordsOf(src, piano) {
   let list;
-  if (src === 'picks') list = chPicks.map((c) => ({ root: c.root, type: c.type, v: c.v || 0 }));
+  if (src === 'picks') list = chPicks.map((c) => ({ root: c.root, type: c.type, v: c.v || 0, bass: chBassOf(c) }));
   else if (ST_PRESETS[src]) list = ST_PRESETS[src].chords.map(([root, type]) => ({ root, type, v: 0 }));
-  else list = [{ root: CH.root, type: CH.type, v: CH.v }];
+  else list = [{ root: CH.root, type: CH.type, v: CH.v, bass: chBassOf(CH) }];
   const out = [], cap = ST_PRESETS[src] || piano ? 0 : chCapo();   // with the song's capo: grip the shapes (the piano plays what sounds)
   for (const c of list) {
-    const vs = chVoicings((c.root - cap + 12) % 12, c.type); if (!vs.length) continue;
+    const b = chBassOf(c), vs = chVoicings((c.root - cap + 12) % 12, c.type, b === null ? null : (b - cap + 12) % 12); if (!vs.length) continue;
     const v = vs[Math.min(c.v, vs.length - 1)];
-    out.push({ root: c.root, type: c.type, name: cap ? chShapeName(c, cap) : chNameOf(c), cap, voicing: cap ? { ...v, cap } : v });
+    out.push({ root: c.root, type: c.type, bass: b, name: cap ? chShapeName(c, cap) : chNameOf(c), cap, voicing: cap ? { ...v, cap } : v });
   }
   if (!out.length) { const vs = chVoicings(0, 'maj'); out.push({ root: 0, type: 'maj', name: 'C', voicing: vs[0] }); }
   return out;
@@ -8605,6 +8820,12 @@ function stClick(t, kind) {
   src.connect(g); g.connect(strumBus()); src.start(t); T.pending.push({ o: src, t });
 }
 
+// loudness of one step: accents strongest, the 1 a little, swung offbeats lighter (they are short and late)
+function stVel(p, i) {
+  if (stAcc(p, i)) return 1.15;
+  if (p.swing && i % 2) return 0.8;
+  return i === 0 ? 1.06 : i % p.grid === 0 ? 0.95 : 0.88;
+}
 /* ---------- scheduler (same look-ahead idea as the metronome) ---------- */
 function stSchedule() {
   if (!T.on) return;
@@ -8634,9 +8855,9 @@ function stSchedule() {
     let keys = null;
     if (T.piano) {   // piano: the hands lie by "kurze Wege" from one chord to the next
       if (ci !== T.pci || !T.pv) { T.pv = pnpVoice(chord, T.pv, p); T.pci = ci; }
-      if (ST.guitar) keys = pnpStep(t, i, T.pv, stepDur, p, stAcc(p, i) ? 1.15 : i === 0 ? 1.06 : 0.92);
+      if (ST.guitar) keys = pnpStep(t, i, T.pv, stepDur, p, stVel(p, i));
     } else if (c !== '.' && (ST.guitar || T.preview) && !SN.run) {   // playing along: the hand strums, not the app
-      const vel = stAcc(p, i) ? 1.2 : i === 0 ? 1.06 : 0.92;
+      const vel = stVel(p, i) * (stAcc(p, i) ? 1.04 : 1);
       stStrum(t, c, chord, vel, stepDur, p);
     }
     T.queue.push({ t, step: i, bar: T.bar, ci, c, keys, pv: T.piano ? T.pv : null, fing: T.piano ? pnpFingers(p, T.pv, i) : null });
@@ -9196,7 +9417,10 @@ function pnCompute() {
   } else { inv = Math.min(PN.inv, pnInvCount()); notes = pnShape(inv); }
   // left hand: the root in the octave below the chord
   let bass = null;
-  if (pnOpt('bass')) { bass = notes[0] - ((notes[0] - CH.root) % 12 + 12) % 12; if (notes[0] - bass < 3) bass -= 12; while (bass > 57) bass -= 12; if (bass < PN_LO) bass += 12; }
+  const slash = chBassOf(CH);
+  if (slash !== null) {   // D/F#: the left hand plays the written bass, below the chord
+    bass = notes[0] - ((notes[0] - slash) % 12 + 12) % 12; if (notes[0] - bass < 3) bass -= 12; while (bass > 57) bass -= 12; if (bass < PN_LO) bass += 12;
+  } else if (pnOpt('bass')) { bass = notes[0] - ((notes[0] - CH.root) % 12 + 12) % 12; if (notes[0] - bass < 3) bass -= 12; while (bass > 57) bass -= 12; if (bass < PN_LO) bass += 12; }
   pnCur = { key, notes, inv, bass };
   return pnCur;
 }
@@ -9434,13 +9658,23 @@ function pnStatusText() {
   const n = pnCur.notes;
   if (!n.length) return '';
   const low = pnTone(n[0]);
+  if (chBassOf(CH) !== null) return `links ${chBassName(CH.bass)} · rechts ${PN_INV_NAME[pnCur.inv]}`;
   if (PN.inv === 'auto') return pnPrev ? `${PN_INV_NAME[pnCur.inv]}: kurzer Weg vom Akkord davor` : `${PN_INV_NAME[pnCur.inv]} · ${low} unten`;
   return `${PN_INV_NAME[pnCur.inv]} · ${low} unten${pnCur.bass !== null ? ' · links ' + pnTone(pnCur.bass) : ''}`;
 }
 function pnCheck() {
   const held = [...new Set(pnDown.values())].filter((m) => m !== null).sort((a, b) => a - b);
   const st = $('pnStatus');
-  const want = new Set(pnIntervals().map((x) => (CH.root + x) % 12));
+  const want = new Set(pnIntervals().map((x) => (CH.root + x) % 12)), slash = chBassOf(CH);
+  if (slash !== null) {   // slash chord: the lowest key is the bass, above it the chord
+    if (held.length < want.size + 1 || held[0] % 12 !== slash) return;
+    const up = held.slice(1), upc = new Set(up.map((m) => m % 12));
+    if (![...want].every((p) => upc.has(p)) || ![...upc].every((p) => want.has(p) || p === slash)) return;
+    st.textContent = `✓ ${chName()} richtig`; st.classList.add('ok');
+    const kb = $('pnKb'); kb.classList.remove('hit'); void kb.offsetWidth; kb.classList.add('hit');
+    clearTimeout(pnOkTimer); pnOkTimer = setTimeout(() => { st.classList.remove('ok'); st.textContent = pnStatusText(); }, 2600);
+    return;
+  }
   const top = held.filter((m) => m !== pnCur.bass || pnCur.notes.includes(m));
   const pcs = new Set(top.map((m) => m % 12));
   if (top.length >= want.size && [...want].every((p) => pcs.has(p)) && [...pcs].every((p) => want.has(p))) {
@@ -9512,7 +9746,7 @@ function pnRenderSong() {
     const b = document.createElement('button'); b.type = 'button';
     b.className = chKey(c) === chKey(CH) ? 'cur' : '';
     b.textContent = chNameOf(c);
-    b.addEventListener('click', () => { Object.assign(CH, { root: c.root, type: c.type, v: c.v || 0 }); chRender(true); pnPlayChord(false); });
+    b.addEventListener('click', () => { Object.assign(CH, { root: c.root, type: c.type, v: c.v || 0, bass: chBassOf(c) }); chRender(true); pnPlayChord(false); });
     box.appendChild(b);
   }
   const cur = box.querySelector('.cur');
@@ -9529,7 +9763,8 @@ function pnRender(animate) {
   $('pnName').textContent = chName();
   $('pnKind').textContent = t[4];
   // the notes of the chord from the bottom up, the lowest one bold
-  $('pnNotes').innerHTML = pnCur.notes.map((m, i) => i === 0 ? `<b>${pnTone(m)}</b>` : pnTone(m)).join(' · ');
+  const slash = chBassOf(CH);
+  $('pnNotes').innerHTML = (slash !== null ? `<b>${chBassName(slash)}</b> | ` : '') + pnCur.notes.map((m, i) => i === 0 && slash === null ? `<b>${pnTone(m)}</b>` : pnTone(m)).join(' · ');
   $('pnPick').setAttribute('aria-label', `${chName()} ${t[4]}, ${PN_INV_NAME[pnCur.inv]}. Akkord wählen`);
   if (changed) { clearTimeout(pnOkTimer); $('pnStatus').classList.remove('ok'); }
   if (animate && changed) { const n = $('pnName'); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); }
@@ -9546,7 +9781,7 @@ CH_ROOTS.forEach((names, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = i;
   b.innerHTML = names[0] + (names[1] ? `<small>/${names[1]}</small>` : '');
   b.setAttribute('aria-label', names.join(' oder '));
-  b.addEventListener('click', () => { CH.root = i; CH.v = 0; chTrail = []; chRender(true); pnPlayChord(false); });
+  b.addEventListener('click', () => { CH.root = i; CH.v = 0; CH.bass = null; chTrail = []; chRender(true); pnPlayChord(false); });
   $('pnRoots').appendChild(b);
 });
 for (const [key, , label] of CH_TYPES) {
@@ -10536,10 +10771,16 @@ function pyCapo(chs) {
   return best;
 }
 function pyGrip(c, cap) {
-  const sr = (c.root - cap + 12) % 12, v = chVoicings(sr, c.type)[0] || null;
+  const sr = (c.root - cap + 12) % 12;
+  let v = chVoicings(sr, c.type)[0] || null, slash = false;
+  if (c.bass !== null && c.bass !== c.root) {   // D/F#: a real grip with that bass, if one lies low on the neck
+    const sb = (c.bass - cap + 12) % 12, sv = chVoicings(sr, c.type, sb)[0], fr = sv ? sv.frets.filter((x) => x) : [];
+    const s0 = sv ? sv.frets.findIndex((x) => x !== null) : -1;
+    if (s0 >= 0 && (CH_TUNING[s0] + sv.frets[s0]) % 12 === sb && (!fr.length || Math.max(...fr) <= 7)) { v = sv; slash = true; }
+  }
   const t = CH_TYPES.find((x) => x[0] === c.type);
   const f = chKeyFifths({ t: (pyKey() - cap + 12) % 12, minor: false });
-  return { v, shape: chPcName(sr, CH_QUAL[c.type] === 'min', f) + (t ? t[1] : '') };
+  return { v, slash, shape: chPcName(sr, CH_QUAL[c.type] === 'min', f) + (t ? t[1] : '') };
 }
 // little keyboard; pal = colours (CSS vars in the app, plain colours in the picture)
 function pyKeysSvg(v, lo, hi, o = {}) {
@@ -10580,7 +10821,7 @@ function pyHandText(c, v, cap, g) {
     return `rechts ${nm(v.rh)} · links ${nm(v.lh)}`;
   }
   if (c.bass === null) return cap ? `Griff ${g.shape}` : '';
-  if (!cap) return `Bass ${pyPc(c.bass)}`;
+  if (!cap) return g.slash ? '' : `Bass ${pyPc(c.bass)}`;
   const f = chKeyFifths({ t: (pyKey() - cap + 12) % 12, minor: false });
   return `Griff ${g.shape}/${chPcName((c.bass - cap + 12) % 12, false, f)}`;
 }
@@ -11486,7 +11727,7 @@ function sbRenderSong() {
     const c = sbChord(n, P.german); if (!c) continue;
     const txt = sbChordText(c, V.shape, names); if (seen.has(txt)) continue; seen.add(txt);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sb-chip'; b.textContent = txt;
-    b.dataset.r = (c.root + V.shape + 120) % 12; b.dataset.t = c.type; b.dataset.n = txt;
+    b.dataset.r = (c.root + V.shape + 120) % 12; b.dataset.t = c.type; b.dataset.n = txt; if (c.bass !== null) b.dataset.b = (c.bass + V.shape + 120) % 12;
     strip.appendChild(b);
   }
   $('sbChordRow').hidden = !seen.size;
@@ -11517,7 +11758,7 @@ function sbRenderSong() {
       if (p.c !== null) {
         const ann = p.c.startsWith('*'), c = ann ? null : sbChord(p.c, P.german);
         const ch = document.createElement(c ? 'button' : 'span');
-        if (c) { ch.type = 'button'; const txt = sbChordText(c, curShift, curNames); ch.textContent = txt; ch.dataset.r = (c.root + curShift + 120) % 12; ch.dataset.t = c.type; ch.dataset.n = txt; }
+        if (c) { ch.type = 'button'; const txt = sbChordText(c, curShift, curNames); ch.textContent = txt; ch.dataset.r = (c.root + curShift + 120) % 12; ch.dataset.t = c.type; ch.dataset.n = txt; if (c.bass !== null) ch.dataset.b = (c.bass + curShift + 120) % 12; }
         else { ch.textContent = ann ? p.c.slice(1) : p.c; ch.className = 'ann'; }
         ch.classList.add('sb-ch');
         seg.appendChild(ch);
@@ -11580,7 +11821,7 @@ function sbRenderSong() {
       const c = sbChord(n, P.german); if (!c) continue;
       const txt = sbChordText(c, endShift, en); if (seen2.has(txt)) continue; seen2.add(txt);
       const b = document.createElement('button'); b.type = 'button'; b.className = 'sb-chip'; b.textContent = txt;
-      b.dataset.r = (c.root + endShift + 120) % 12; b.dataset.t = c.type; b.dataset.n = txt;
+      b.dataset.r = (c.root + endShift + 120) % 12; b.dataset.t = c.type; b.dataset.n = txt; if (c.bass !== null) b.dataset.b = (c.bass + endShift + 120) % 12;
       strip.appendChild(b);
     }
   }
@@ -11675,7 +11916,7 @@ function sbCapoSheet() {
 function sbDiagram(v) { return gripSvg(v); }
 let sbPopV = 0;
 function sbPopOpen(btn) {
-  const root = +btn.dataset.r, type = btn.dataset.t, list = chVoicings(root, type);
+  const root = +btn.dataset.r, type = btn.dataset.t, bass = btn.dataset.b ? +btn.dataset.b : null, list = chVoicings(root, type, bass);
   const pop = $('sbPop');
   if (!pop.hidden && pop.dataset.k === btn.dataset.n) { sbPlay(list[sbPopV]); return; }
   sbPopV = 0; pop.dataset.k = btn.dataset.n;
@@ -11689,7 +11930,7 @@ function sbPopOpen(btn) {
   pop.querySelector('small').textContent = t ? t[4] + (sbChord(btn.dataset.n.replace(/♯/g, '#').replace(/♭/g, 'b'), true)?.exact === false ? ' (vereinfacht)' : '') : '';
   pop.querySelector('.sb-pop-n').onclick = () => { sbPopV = (sbPopV + 1) % list.length; draw(); sbPlay(list[sbPopV]); };
   pop.querySelector('.sb-pop-p').onclick = () => sbPlay(list[sbPopV]);
-  pop.querySelector('.sb-pop-g').onclick = () => { sbPopClose(); Object.assign(CH, { root, type, v: sbPopV }); chTrail = []; goView('chords'); chRender(true); };
+  pop.querySelector('.sb-pop-g').onclick = () => { sbPopClose(); Object.assign(CH, { root, type, v: sbPopV, bass: bass !== null && bass !== root ? bass : null }); chTrail = []; goView('chords'); chRender(true); };
   draw();
   pop.hidden = false;
   const r = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
@@ -11876,8 +12117,10 @@ function sbToGriffe() {
   const items = [], seen = new Set();
   for (const n of V.P.chordNames) {
     const c = sbChord(n, V.P.german); if (!c) continue;
-    const r = (c.root + V.sound + 120) % 12, k = r + '|' + c.type;   // sounding chords, the capo goes along
-    if (!seen.has(k)) { seen.add(k); items.push({ root: r, type: c.type, v: 0 }); }
+    const r = (c.root + V.sound + 120) % 12, b = c.bass === null ? null : (c.bass + V.sound + 120) % 12;   // sounding chords, the capo goes along
+    const it = { root: r, type: c.type, v: 0 }; if (b !== null && b !== r) it.bass = b;
+    const k = chKey(it);
+    if (!seen.has(k)) { seen.add(k); items.push(it); }
   }
   if (!items.length) { toast('Dieses Lied hat keine Akkorde'); return; }
   const capo = V.capo > 0 && V.capo <= 9 ? V.capo : 0;
