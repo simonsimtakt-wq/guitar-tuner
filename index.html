@@ -1751,9 +1751,10 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
 .st-seq { display: none; gap: 4px; flex-wrap: wrap; }
 .st-seq i { font-style: normal; font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); }
 .st-seq i.cur { background: var(--accent); color: #fff; }
-/* Üben › Gebet & Altar Call */
+/* Üben › Untermalung & Übergänge */
 .py-share { justify-self: end; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 999px; background: var(--soft); font-size: 14px; font-weight: 700; }
 .py-share svg { width: 18px; height: 18px; }
+@media (max-width: 479px) { .py-t2 { display: none; } }
 .py-main { width: 100%; display: flex; flex-direction: column; gap: 12px; }
 .py-picks { display: flex; gap: 10px; }
 .py-pick { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 9px 34px 10px 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); text-align: left; position: relative; }
@@ -2200,7 +2201,7 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
       <button class="pr-item" type="button" data-go="draw"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>Akkord zeichnen</b><small>Griff selbst setzen, die App prüft.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="play"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span><b>Mitspielen</b><small>Mit Schlagzeug, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="memo"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-eye"/></svg></span><span><b>Auswendig spielen</b><small>Nur Akkordnamen, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
-      <button class="pr-item" type="button" data-go="pray"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pray"/></svg></span><span><b>Gebet &amp; Altar Call</b><small>Leise Akkordfolgen in jeder Tonart, mit Tipps.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="pray"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pray"/></svg></span><span><b>Untermalung &amp; Übergänge</b><small>Leise spielen unter Gebet und Altar Call, in jeder Tonart.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
   </div>
 
@@ -2261,7 +2262,7 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
     </div>
   </div>
   <div class="pr-panel" id="prPray" hidden>
-    <div class="pr-bar py-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Gebet &amp; Altar Call</b><button class="py-share" id="pyShare" type="button" aria-label="Als Bild teilen"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Bild</span></button></div>
+    <div class="pr-bar py-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Untermalung<span class="py-t2"> &amp; Übergänge</span></b><button class="py-share" id="pyShare" type="button" aria-label="Als Bild teilen"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Bild</span></button></div>
     <div class="py-main">
       <div class="py-picks">
         <button class="py-pick" id="pyProgBtn" type="button" aria-haspopup="dialog"><small>Folge</small><b id="pyProgName">Lobpreis-Schleife</b></button>
@@ -2291,7 +2292,7 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
       </div>
     </div>
     <details class="py-tips" id="pyTips">
-      <summary>Tipps fürs Spielen unter dem Gebet</summary>
+      <summary>Tipps fürs leise Begleiten</summary>
       <div id="pyTipBody"></div>
     </details>
   </div>
@@ -6259,7 +6260,7 @@ const CH_OPEN = {
   'C sus4': ['x33011', '034011'], 'C 6': ['x32210', '042310'], 'C 9': ['x32330', '021340'],
   'D maj': ['xx0232', '000132'], 'D min': ['xx0231', '000231'], 'D 7': ['xx0212', '000213'], 'D maj7': ['xx0222', '000111'],
   'D m7': ['xx0211', '000211'], 'D sus2': ['xx0230', '000130'], 'D sus4': ['xx0233', '000134'], 'D 6': ['xx0202', '000102'],
-  'D 7sus4': ['xx0213', '000214'], 'D add9': ['xx0230', '000130'],
+  'D 7sus4': ['xx0213', '000214'], 'D add9': ['x54230', '043120'],
   'E maj': ['022100', '023100'], 'E min': ['022000', '023000'], 'E 7': ['020100', '020100'], 'E m7': ['020000', '020000'],
   'E maj7': ['021100', '031200'], 'E sus4': ['022200', '023400'], 'E 7sus4': ['020200', '020300'], 'E add9': ['024100', '024100'],
   'E 6': ['022120', '023140'], 'E aug': ['032110', '043120'],
@@ -10263,7 +10264,7 @@ function prDrawDone() {
   $('prDResult').hidden = false; prDrawDots();
 }
 $('prDAgain').addEventListener('click', prDrawRound);
-// ---- Gebet & Altar Call: quiet chord loops under prayer, in every key ----
+// ---- Untermalung & Übergänge: quiet chord loops under prayer, in every key ----
 // Own exercise built from common worship progressions (Nashville numbers); nothing here belongs to a song.
 // Steps: degree 1–7, quality (m, m7, sus4, add9 …), optional /bass degree. Tips belong to their step.
 var PY_PROG = [
@@ -10334,7 +10335,8 @@ function pyChords(p, key) {
   return p.s.split(' ').map((tok, i) => {
     const m = /^([1-7])(m7|maj7|sus4|sus2|add9|m|7)?(?:\/([1-7]))?$/.exec(tok);
     const root = (key + PY_DEG[+m[1] - 1]) % 12, type = PY_Q[m[2] || ''], bass = m[3] ? (key + PY_DEG[+m[3] - 1]) % 12 : null;
-    const t = CH_TYPES.find((x) => x[0] === type), minor = CH_QUAL[type] === 'min';
+    // a minor chord on 1, 4 or 5 is borrowed: it keeps the letter of the major one (Gb → Gbm, not F#m)
+    const t = CH_TYPES.find((x) => x[0] === type), minor = CH_QUAL[type] === 'min' && [2, 3, 6, 7].includes(+m[1]);
     const name = chPcName(root, minor, f) + (t ? t[1] : '') + (bass !== null ? '/' + chPcName(bass, false, f) : '');
     return { num: tok, root, type, bass, name, tip: p.tips[i] || '' };
   });
@@ -10345,7 +10347,7 @@ function pyVoices(chs) {
   return chs.map((c) => {
     const b = c.bass !== null ? c.bass : c.root;
     let lo = 36 + b; if (lo < 39) lo += 12;
-    const lh = c.bass !== null && c.bass !== c.root ? [lo, lo + 12] : [lo, lo + 7];
+    const lh = c.bass !== null && c.bass !== c.root ? [lo] : [lo, lo + 7];
     const iv = [...new Set((CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3].map((x) => x % 12))].sort((a, z) => a - z);
     let best = null, bs = 1e9;
     for (let r = 0; r < iv.length; r++) {
@@ -10364,13 +10366,19 @@ function pyVoices(chs) {
     return { lh, rh: best };
   });
 }
-var PY_FING_R = { 2: [1, 5], 3: [1, 3, 5], 4: [1, 2, 3, 5] }, PY_FING_L = { 2: [5, 1], 3: [5, 2, 1] };
+var PY_FING_R = { 2: [1, 5], 3: [1, 3, 5], 4: [1, 2, 3, 5] }, PY_FING_L = { 1: [5], 2: [5, 1], 3: [5, 2, 1] };
 // guitar: the capo that gives the most open grips
 function pyCapo(chs) {
   let best = 0, bs = 1e9;
   for (let cap = 0; cap <= 7; cap++) {
-    const hard = chs.filter((c) => !CH_OPEN[CH_NOTE[(c.root - cap + 12) % 12] + ' ' + c.type]).length;
-    const sc = hard * 6 + cap * 3;   // one barre chord is fine, a high capo is not
+    // one barre chord is fine, a high capo is not, a grip far up the neck or with a wide stretch even less
+    let sc = cap * 3;
+    for (const c of chs) {
+      const sr = (c.root - cap + 12) % 12;
+      if (CH_OPEN[CH_NOTE[sr] + ' ' + c.type]) continue;
+      const v = chVoicings(sr, c.type)[0], fr = v ? v.frets.filter((f) => f) : [];
+      sc += !v || Math.max(...fr) + cap > 9 || Math.max(...fr) - Math.min(...fr) > 3 ? 20 : 6;
+    }
     if (sc < bs) { bs = sc; best = cap; }
   }
   return best;
@@ -10556,7 +10564,10 @@ function pyPlaySlot(D, i, inBar, inChord, round, when) {
       if (inBar === 0) { roll(v.rh, st === 'rh' ? 0.3 : 0.32, (8 - 0) * e8 - 0.05); if (st === 'pad') v.lh.forEach((m) => N(m, 0, inChord === 0 ? 0.36 : 0.26, chordDur - inChord * e8 - 0.05)); }
       if (inBar === 4) roll(v.rh, 0.2, 4 * e8 - 0.05);
     } else {
-      const lh = [v.lh[0], v.lh[0] + 7 === v.lh[1] ? v.lh[1] : v.lh[0] + 7, v.lh[0] + 12], ring = (8 - inBar) * e8 - 0.04;
+      // left hand broken: bass, the next chord tone above it, the octave
+      const tones = new Set((CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3].map((x) => (c.root + x) % 12));
+      let mid = v.lh[0] + 7; if (!tones.has(mid % 12)) { mid = v.lh[0] + 5; while (!tones.has(mid % 12) && mid < v.lh[0] + 11) mid++; }
+      const lh = [v.lh[0], mid, v.lh[0] + 12], ring = (8 - inBar) * e8 - 0.04;
       if (inBar === 0 && st === 'arp8' && v.lh[0] - 12 >= 28) N(v.lh[0] - 12, 0, 0.34, chordDur - inChord * e8 - 0.05);
       if (inBar < 3) N(lh[inBar], 0, inBar === 0 ? 0.34 : 0.27, ring);
       else if (inBar < 6) N(v.rh[Math.min(v.rh.length - 1, inBar - 3 + (v.rh.length > 3 ? 1 : 0))], 0, 0.27, 3 * e8);
@@ -10632,7 +10643,7 @@ function pySheetSvg() {
   const ch = pn ? Math.round(104 + (cw - 28) * kAsp + 84) : 340;
   let y = 0, s = '';
   s += `<text x="${P}" y="84" font-size="40" font-weight="800" fill="${C.fg}">${esc(D.p.n)} · ${esc(pyKeyName(PY.key))}-Dur</text>`;
-  const sub = `Gebet & Altar Call · ${pn ? 'Klavier' : 'Gitarre'}${!pn && D.cap ? ` · Kapo ${D.cap}` : ''} · ${D.chs.map((c) => c.num).join(' – ')}`;
+  const sub = `Untermalung & Übergänge · ${pn ? 'Klavier' : 'Gitarre'}${!pn && D.cap ? ` · Kapo ${D.cap}` : ''} · ${D.chs.map((c) => c.num).join(' – ')}`;
   s += `<text x="${P}" y="124" font-size="22" font-weight="600" fill="${C.muted}">${esc(sub)}</text>`;
   y = 156;
   const rows = Math.ceil(n / cols);
@@ -10690,7 +10701,7 @@ function pyPng() {
 async function pyExport() {
   let r;
   try { r = await pyPng(); } catch (e) { toast('Das Bild ließ sich nicht erstellen'); return; }
-  const name = `gebet-${r.D.p.id}-${pyKeyName(PY.key).replace('#', 'is')}-dur.png`;
+  const name = `untermalung-${r.D.p.id}-${pyKeyName(PY.key).replace('#', 'is')}-dur.png`;
   const file = typeof File === 'function' ? new File([r.blob], name, { type: 'image/png' }) : null;
   if (file && navigator.canShare && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: `${r.D.p.n} in ${pyKeyName(PY.key)}-Dur` }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
