@@ -8367,8 +8367,8 @@ function stKeysRange(p, list) {
   const asp = box && box.clientHeight > 20 ? (box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / (box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) : 0;
   const wide = stWide.matches && box && box.clientWidth > 300;
   const innerW = box ? box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : 0;
-  // tablet: keys and hands stay phone-sized (about 19 px per white key), the extra width shows more octaves
-  const need = wide ? Math.min(45, Math.max(15, Math.floor(innerW / 19))) : Math.min(40, Math.max(15, Math.floor(asp * SK_T / 10)));
+  // tablet: a little larger than on the phone (about 24 px per white key), the extra width shows some more octaves, not all
+  const need = wide ? Math.min(36, Math.max(15, Math.floor(innerW / 24))) : Math.min(40, Math.max(15, Math.floor(asp * SK_T / 10)));
   for (let k = 0; whites < need; k++) { if (k % 2) { do lo--; while (!skWhite(lo)); } else { do hi++; while (!skWhite(hi)); } whites++; }
   stKeysBuild(lo, hi);
   if (box) box.style.height = wide ? Math.round(innerW / whites * SK_T / 10 + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) + 'px' : '';
