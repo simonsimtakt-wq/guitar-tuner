@@ -1544,6 +1544,33 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
 .st-keys .kc { font-size: 6.5px; font-weight: 700; fill: #8a8a8e; }
 @media (max-height: 700px) { .st-keys { height: 50px; padding: 4px 5px 5px; } .st-inst button { padding: 6px 2px; font-size: 13px; } }
 @media (max-height: 600px) { .st-keys { height: 42px; } }
+/* Lieder: Favoriten und eigene Listen als Pillen über der Liste */
+.sb-lists { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: -2px -16px; padding: 2px 16px; }
+.sb-lists::-webkit-scrollbar { display: none; }
+.sb-lists button, .sb-pick button { flex: none; display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; transition: background .2s, color .2s; }
+.sb-lists button svg, .sb-pick button svg { width: 15px; height: 15px; flex: none; }
+.sb-lists button small { font-size: 12px; font-weight: 600; opacity: .7; }
+.sb-lists button[aria-pressed="true"], .sb-pick button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.sb-lists button[aria-pressed="true"] .fav, .sb-pick button[aria-pressed="true"] .fav { --star-fill: currentColor; }
+.sb-lists .sb-ladd { background: transparent; box-shadow: inset 0 0 0 1.5px var(--soft); padding: 0 12px 0 9px; }
+.sb-lists button:active, .sb-pick button:active { transform: scale(.96); }
+.sb-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.sb-pick button { height: 38px; font-size: 15px; }
+.sb-pick button .ok { display: none; }
+.sb-pick button[aria-pressed="true"] .ok { display: block; }
+.sb-newlist { display: flex; gap: 8px; }
+.sb-newlist input { flex: 1; min-width: 0; height: 40px; border-radius: 12px; border: 0; background: var(--soft); color: var(--fg); padding: 0 12px; font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text; }
+.sb-newlist .sb-btn { height: 40px; padding: 0 16px; }
+.sb-item.fav b::before { content: "★ "; color: var(--accent); }
+#sbFav[aria-pressed="true"] { color: var(--accent); --star-fill: currentColor; }
+#sbFav svg { transition: transform .15s; }
+#sbFav:active svg { transform: scale(.85); }
+@media (orientation: landscape) and (max-height: 500px) {
+  #sbSongPane:not([hidden]) { grid-template-columns: 40px minmax(110px, 1fr) minmax(0, auto) 40px 40px; }
+  #sbFav { grid-area: 1 / 4; } #sbMore { grid-area: 1 / 5; }
+  #sbSongPane .sb-chordrow { grid-area: 2 / 1 / 3 / 6; }
+  #sbSongPane .sb-scroll { grid-area: 3 / 1 / 4 / 6; }
+}
 .st-learn { width: 100%; display: flex; gap: 4px; padding: 3px; border-radius: 14px; background: var(--soft); }
 .st-learn[hidden] { display: none; }
 .st-learn button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 11px; font-size: 12.5px; font-weight: 700; line-height: 1.15; color: var(--muted); }
@@ -1672,6 +1699,7 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
     <symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M6 12v7h12v-7"/></symbol>
     <symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path style="fill: var(--star-fill, none)" d="M12 3.6l2.55 5.2 5.7.83-4.13 4.02.98 5.68L12 16.65l-5.1 2.68.98-5.68-4.13-4.02 5.7-.83z"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
@@ -1908,9 +1936,10 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
       <button class="sb-btn dark" id="sbNew" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>Neu</button>
     </div>
     <input class="sb-search" id="sbSearch" type="search" placeholder="Titel, Text oder Name suchen" autocomplete="off" aria-label="Lieder suchen">
+    <div class="sb-lists" id="sbLists" role="group" aria-label="Liste wählen"></div>
     <div class="sb-items" id="sbItems"></div>
     <div class="sb-lfoot">
-      <p>ChordPro-Dateien (.cho, .chopro, .pro, .txt) importieren, gern viele auf einmal oder als ZIP, oder Text mit Akkorden einfügen. Eigene Lieder bleiben auf diesem Gerät.</p>
+      <p>ChordPro-Dateien (.cho, .chopro, .pro, .txt) importieren, gern viele auf einmal oder als ZIP, oder Text mit Akkorden einfügen. Eigene Lieder, Favoriten und Listen bleiben auf diesem Gerät.</p>
       <div class="sb-lbtns"><button type="button" id="sbBackup">Eigene Lieder sichern</button><button type="button" id="sbRestore" hidden>Startpaket vollständig zeigen</button></div>
     </div>
     <input type="file" id="sbFile" accept=".cho,.chopro,.chordpro,.crd,.pro,.txt,.zip,text/plain,application/zip" multiple hidden>
@@ -1919,6 +1948,7 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
     <div class="sb-top">
       <button class="icon-btn" id="sbBack" type="button" aria-label="Zur Liederliste"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
       <div class="sb-ttl"><b id="sbTitle"></b><span id="sbSub"></span></div>
+      <button class="icon-btn" id="sbFav" type="button" aria-pressed="false" aria-label="Favorit"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
       <button class="icon-btn" id="sbMore" type="button" aria-haspopup="dialog" aria-label="Mehr zum Lied"><svg aria-hidden="true"><use href="#i-dots"/></svg></button>
     </div>
     <div class="sb-tools" id="sbTools">
@@ -2063,6 +2093,7 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
   <div class="sheet" role="dialog" aria-label="Lied">
     <div class="sheet-title"><b>Lied</b><button class="icon-btn" id="sbMoreClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="rows">
+      <button class="row" id="sbMList" type="button"><svg aria-hidden="true"><use href="#i-list"/></svg><span>Zu Liste hinzufügen<small id="sbMListSub">Favoriten oder eigene Liste</small></span></button>
       <button class="row" id="sbMGriffe" type="button"><svg aria-hidden="true"><use href="#i-chord"/></svg><span>In Griffe üben<small>Die Akkorde kommen als Lied in Griffe, Klavier und Anschlag</small></span></button>
       <button class="row" id="sbMEdit" type="button"><svg aria-hidden="true"><use href="#i-pen"/></svg><span>Bearbeiten<small>Text und Akkorde im ChordPro-Format</small></span></button>
       <button class="row" id="sbMExport" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Teilen oder speichern<small>Als ChordPro-Datei (.cho)</small></span></button>
@@ -2070,6 +2101,20 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
       <button class="row" id="sbMDel" type="button"><svg aria-hidden="true"><use href="#i-trash"/></svg><span>Lied löschen<small>Rückgängig ist möglich</small></span></button>
     </div>
     <p class="sb-info" id="sbMInfo"></p>
+  </div>
+</div>
+<div class="sheet-bg" id="sbListSheet" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="sbListTitle">
+    <div class="sheet-title"><b id="sbListTitle">In Listen</b><button class="icon-btn" id="sbListClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="sb-pick" id="sbPick" role="group" aria-label="Listen für dieses Lied"></div>
+    <form class="sb-newlist" id="sbNewList"><input id="sbNewName" type="text" maxlength="40" placeholder="Neue Liste, z. B. Sonntag" autocomplete="off" aria-label="Name der neuen Liste"><button type="submit" class="sb-btn">Anlegen</button></form>
+  </div>
+</div>
+<div class="sheet-bg" id="sbLEditSheet" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="sbLEditTitle">
+    <div class="sheet-title"><b id="sbLEditTitle">Liste</b><button class="icon-btn" id="sbLEditClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <form class="sb-newlist" id="sbLEditForm"><input id="sbLEditName" type="text" maxlength="40" placeholder="Name der Liste" autocomplete="off" aria-label="Name der Liste"><button type="submit" class="sb-btn dark" id="sbLEditSave">Speichern</button></form>
+    <div class="rows" id="sbLEditRows"><button class="row" id="sbLEditDel" type="button"><svg aria-hidden="true"><use href="#i-trash"/></svg><span>Liste löschen<small>Die Lieder selbst bleiben erhalten</small></span></button></div>
   </div>
 </div>
 <div class="sheet-bg" id="sbEditSheet" hidden>
@@ -10085,6 +10130,16 @@ function sbLoad() {
     }
   } catch (e) {}
   try { const h = JSON.parse(localStorage.getItem('songbook.hidden') || '[]'); if (Array.isArray(h)) SB.hidden = h.filter((x) => typeof x === 'string'); } catch (e) {}
+  SB.lists = { fav: [], lists: [], cur: 'all' };
+  try {
+    const L = JSON.parse(localStorage.getItem('songbook.lists') || 'null');
+    const ids = (a) => Array.isArray(a) ? [...new Set(a.filter((x) => typeof x === 'string'))] : [];
+    if (L && typeof L === 'object') {
+      SB.lists.fav = ids(L.fav);
+      if (Array.isArray(L.lists)) SB.lists.lists = L.lists.filter((x) => x && typeof x.id === 'string' && typeof x.name === 'string').map((x) => ({ id: x.id, name: x.name.slice(0, 40), ids: ids(x.ids) }));
+      if (typeof L.cur === 'string' && (L.cur === 'fav' || SB.lists.lists.some((x) => x.id === L.cur))) SB.lists.cur = L.cur;
+    }
+  } catch (e) {}
   loadSaved('songbook.state', SB.st);
   if (!(Number.isInteger(SB.st.fs) && SB.st.fs >= 0 && SB.st.fs < SB_FS.length)) SB.st.fs = 4;
   if (!(Number.isInteger(SB.st.speed) && SB.st.speed >= 0 && SB.st.speed < SB_SPEED.length)) SB.st.speed = 3;
@@ -10098,6 +10153,7 @@ function sbSave(what) {
     if (!what || what === 'prefs') localStorage.setItem('songbook.prefs', JSON.stringify(SB.prefs));
     if (!what || what === 'hidden') localStorage.setItem('songbook.hidden', JSON.stringify(SB.hidden));
     if (!what || what === 'st') localStorage.setItem('songbook.state', JSON.stringify(SB.st));
+    if (!what || what === 'lists') localStorage.setItem('songbook.lists', JSON.stringify(SB.lists));
   } catch (e) { toast('Speicher voll: Lied konnte nicht gesichert werden'); }
 }
 const sbCache = new Map();
@@ -10193,13 +10249,18 @@ function sbRenderList() {
   const box = $('sbItems'); box.textContent = '';
   const all = sbList();
   const match = (s) => !q || (s.title + ' ' + s.artist).toLowerCase().includes(q) || sbGet(s.id).rec.src.toLowerCase().includes(q);
-  const groups = [['Meine Lieder', all.filter((s) => !s.pd && match(s))], ['Startpaket · gemeinfrei', all.filter((s) => s.pd && match(s))]];
-  for (const [label, list] of groups) {
+  sbRenderLists(all);
+  const cur = SB.lists.cur, fav = new Set(SB.lists.fav), own = cur !== 'all' && cur !== 'fav' && SB.lists.lists.find((x) => x.id === cur);
+  let groups;
+  if (cur === 'fav') groups = [['', all.filter((s) => fav.has(s.id) && match(s))]];
+  else if (own) { const byId = new Map(all.map((s) => [s.id, s])); groups = [['', own.ids.map((id) => byId.get(id)).filter((s) => s && match(s)), true]]; }   // own list: in the order the songs were added
+  else groups = [['Meine Lieder', all.filter((s) => !s.pd && match(s))], ['Startpaket · gemeinfrei', all.filter((s) => s.pd && match(s))]];
+  for (const [label, list, keep] of groups) {
     if (!list.length) continue;
-    const h = document.createElement('div'); h.className = 'sb-group'; h.textContent = label; box.appendChild(h);
-    list.sort((a, b) => a.title.localeCompare(b.title, 'de'));
+    if (label) { const h = document.createElement('div'); h.className = 'sb-group'; h.textContent = label; box.appendChild(h); }
+    if (!keep) list.sort((a, b) => a.title.localeCompare(b.title, 'de'));
     for (const s of list) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'sb-item';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sb-item' + (cur !== 'fav' && fav.has(s.id) ? ' fav' : '');
       const names = s.key ? sbNames(s.key.root, s.key.min) : CH_NOTE;
       const t = document.createElement('b'); t.textContent = s.title;
       const sub = document.createElement('span');
@@ -10212,7 +10273,10 @@ function sbRenderList() {
   }
   if (!box.children.length) {
     const e = document.createElement('p'); e.className = 'empty';
-    e.textContent = q ? `Kein Lied mit „${$('sbSearch').value.trim()}“.` : 'Noch keine Lieder. Importiere eine ChordPro-Datei oder lege ein neues Lied an.';
+    e.textContent = q ? `Kein Lied mit „${$('sbSearch').value.trim()}“${cur !== 'all' ? ' in dieser Liste' : ''}.`
+      : cur === 'fav' ? 'Noch keine Favoriten. Öffne ein Lied und tippe oben auf den Stern.'
+      : own ? `„${own.name}“ ist noch leer. Öffne ein Lied und tippe auf ⋯ › Zu Liste hinzufügen.`
+      : 'Noch keine Lieder. Importiere eine ChordPro-Datei oder lege ein neues Lied an.';
     box.appendChild(e);
   }
   box.appendChild(SB_LFOOT || (SB_LFOOT = document.querySelector('.sb-lfoot')));   // G16: the import hint and backup link close the list instead of standing fixed below it
@@ -10223,6 +10287,7 @@ function sbRenderSong() {
   const V = sbView(SB.st.cur); if (!V) return;
   const { P } = V, m = P.meta;
   $('sbTitle').textContent = m.title || 'Ohne Titel';
+  sbSyncFav();
   $('sbSub').textContent = [m.subtitle, m.artist || [m.lyricist, m.composer].filter((x, i, a) => x && a.indexOf(x) === i).join(' / ')].filter(Boolean).join(' · ');
   const keyNames = V.key ? sbNames((V.key.root + V.sound + 120) % 12, V.key.min) : CH_NOTE;
   const shapeKey = V.key ? (V.key.root + V.shape + 120) % 12 : null;
@@ -10453,6 +10518,7 @@ function sbSaveEdit() {
   if (g && g.rec.pd) {   // an edited starter song becomes an own song, the original is put aside
     id = sbStore(text, null);
     if (!SB.hidden.includes(g.rec.id)) SB.hidden.push(g.rec.id);
+    sbListsRename(g.rec.id, id);
   } else id = sbStore(text, g ? sbEditId : null);
   sbSave();
   $('sbEditSheet').hidden = true;
@@ -10505,8 +10571,11 @@ async function sbImportFiles(files) {
     if (f.size > 2e6) { bad++; continue; }
     try { items.push({ name: f.name, text: await sbReadFile(f) }); } catch (e) { bad++; }
   }
+  const heads = [];
   for (const it of items) {
     if (it.skip) { bad++; continue; }
+    it.text = String(it.text).replace(SB_LHEAD_RE, (m0, j) => { heads.push(j); return ''; });
+    if (!/\S/.test(it.text)) continue;
     const base = it.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
     const songs = sbHasChordPro(it.text) ? sbSplit(it.text) : [sbFromPlain(it.text, base)];
     for (let s of songs) {
@@ -10518,20 +10587,25 @@ async function sbImportFiles(files) {
       last = sbStore(s, null); n++;
     }
   }
-  const extra = (dup ? `, ${dup} schon vorhanden` : '') + (bad ? `, ${bad} nicht lesbar` : '');
-  if (!n) { toast(dup ? `Alle ${dup} Lieder sind schon vorhanden` : 'Keine Lieder gefunden'); return; }
+  let extra = (dup ? `, ${dup} schon vorhanden` : '') + (bad ? `, ${bad} nicht lesbar` : '');
+  if (!n) {
+    const lt = heads.length ? sbListsApply(heads) : '';
+    if (lt) { sbShow(); toast(lt + (dup ? `, ${dup} Lieder schon vorhanden` : '')); return; }
+    toast(dup ? `Alle ${dup} Lieder sind schon vorhanden` : 'Keine Lieder gefunden'); return;
+  }
   try { localStorage.setItem('songbook.songs', JSON.stringify({ songs: SB.songs })); }
   catch (e) {   // localStorage is full: keep what was there before and say so
     SB.songs = JSON.parse(snap); sbCache.clear();
     toast(`Speicher voll: ${n} Lieder passen nicht mehr auf dieses Gerät. Bitte in kleineren Teilen importieren.`);
     return;
   }
+  if (heads.length) { const lt = sbListsApply(heads); if (lt) extra += ', ' + lt; }
   if (n === 1) { SB.st.cur = last; sbScrollPos = 0; } else SB.st.cur = '';
   sbSave('st'); sbShow();
   toast((n === 1 ? 'Lied importiert' : `${n} Lieder importiert`) + extra, 'Rückgängig', () => { SB.songs = JSON.parse(snap); sbSave('songs'); SB.st.cur = ''; sbShow(); });
 }
-async function sbExport(ids, name) {
-  const text = ids.map((id) => sbGet(id).rec.src.trim()).join('\n\n{new_song}\n');
+async function sbExport(ids, name, head) {
+  const text = (head ? head + '\n' : '') + ids.map((id) => sbGet(id).rec.src.trim()).join('\n\n{new_song}\n');
   const fname = sbSlug(name) + '.cho';
   const file = typeof File === 'function' ? new File([text + '\n'], fname, { type: 'text/plain' }) : null;
   if (file && navigator.canShare && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [file] })) {
@@ -10561,13 +10635,157 @@ function sbToGriffe() {
   toast(`Akkorde von „${name}“ in Griffe, Klavier und Anschlag${capo ? `, mit Kapo ${capo}` : ''}`);
 }
 
+/* ---------- Favoriten und eigene Listen ----------
+   songbook.lists {fav:[songId], lists:[{id, name, ids:[songId]}], cur:'all'|'fav'|listId}. Only on this device;
+   "Eigene Lieder sichern" writes them as one comment line on top of the .cho file (by title, so pack songs work too). */
+const SB_LHEAD_RE = /^#\s*musikwerkzeug-listen:\s*(\{.*\})[ \t]*\n?/mg;
+let sbListFor = '', sbLEditId = '';
+function sbIsFav(id) { return SB.lists.fav.includes(id); }
+function sbListsRename(from, to) {
+  if (!from || !to || from === to) return;
+  const sw = (a) => a.map((x) => x === from ? to : x);
+  SB.lists.fav = sw(SB.lists.fav); for (const L of SB.lists.lists) L.ids = sw(L.ids);
+  sbSave('lists');
+}
+function sbSetList(cur) { SB.lists.cur = cur; sbSave('lists'); $('sbItems').scrollTop = 0; sbRenderList(); }
+function sbRenderLists(all) {
+  const box = $('sbLists'); box.textContent = '';
+  const have = new Set(all.map((s) => s.id)), count = (ids) => ids.filter((id) => have.has(id)).length;
+  const pill = (label, cur, n, icon) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', SB.lists.cur === cur ? 'true' : 'false');
+    if (icon) b.insertAdjacentHTML('beforeend', `<svg class="${icon === 'i-star' ? 'fav' : ''}" aria-hidden="true"><use href="#${icon}"/></svg>`);
+    b.append(label);
+    if (n !== null) { const c = document.createElement('small'); c.textContent = n; b.appendChild(c); }
+    b.addEventListener('click', () => {
+      if (SB.lists.cur === cur && cur !== 'all' && cur !== 'fav') { sbListEdit(cur); return; }   // tapping the open own list again: rename or delete it
+      sbSetList(cur);
+    });
+    box.appendChild(b); return b;
+  };
+  pill('Alle', 'all', null);
+  pill('Favoriten', 'fav', count(SB.lists.fav), 'i-star');
+  for (const L of SB.lists.lists) {
+    const b = pill(L.name, L.id, count(L.ids), SB.lists.cur === L.id ? 'i-pen' : null);
+    if (SB.lists.cur === L.id) { b.setAttribute('aria-label', `${L.name}, ${count(L.ids)} Lieder. Nochmal antippen zum Umbenennen oder Löschen`); }
+  }
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'sb-ladd'; add.setAttribute('aria-label', 'Neue Liste');
+  add.innerHTML = '<svg aria-hidden="true"><use href="#i-plus"/></svg>Liste';
+  add.addEventListener('click', () => sbListEdit(''));
+  box.appendChild(add);
+  const on = box.querySelector('[aria-pressed="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function sbSyncFav() {
+  const on = sbIsFav(SB.st.cur);
+  $('sbFav').setAttribute('aria-pressed', on ? 'true' : 'false');
+  $('sbFav').setAttribute('aria-label', on ? 'Favorit, antippen entfernt' : 'Als Favorit markieren');
+}
+function sbToggleFav() {
+  const id = SB.st.cur; if (!id) return;
+  if (sbIsFav(id)) { SB.lists.fav = SB.lists.fav.filter((x) => x !== id); sbSave('lists'); sbSyncFav(); toast('Aus Favoriten entfernt', 'Rückgängig', () => { if (!sbIsFav(id)) SB.lists.fav.push(id); sbSave('lists'); sbSyncFav(); }); return; }
+  SB.lists.fav.push(id); sbSave('lists'); sbSyncFav();
+  toast('Zu Favoriten hinzugefügt', 'Andere Liste', () => sbListPick(id));
+}
+function sbListsOf(id) { return SB.lists.lists.filter((L) => L.ids.includes(id)).map((L) => L.name); }
+// which lists hold this song: pills to tap on and off, plus a field for a new list
+function sbListPick(id) {
+  sbListFor = id || SB.st.cur; const g = sbGet(sbListFor); if (!g) return;
+  $('sbListTitle').textContent = 'In Listen speichern';
+  const box = $('sbPick'); box.textContent = '';
+  const add = (label, on, toggle, star) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.innerHTML = star ? '<svg class="fav" aria-hidden="true"><use href="#i-star"/></svg>' : '<svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    b.append(label);
+    b.addEventListener('click', () => { const v = toggle(); b.setAttribute('aria-pressed', v ? 'true' : 'false'); sbSave('lists'); sbSyncFav(); sbMListSub(); });
+    box.appendChild(b);
+  };
+  add('Favoriten', sbIsFav(sbListFor), () => { const f = sbIsFav(sbListFor); SB.lists.fav = f ? SB.lists.fav.filter((x) => x !== sbListFor) : SB.lists.fav.concat(sbListFor); return !f; }, true);
+  for (const L of SB.lists.lists) add(L.name, L.ids.includes(sbListFor), () => { const f = L.ids.includes(sbListFor); L.ids = f ? L.ids.filter((x) => x !== sbListFor) : L.ids.concat(sbListFor); return !f; });
+  $('sbNewName').value = '';
+  $('sbMoreSheet').hidden = true; $('sbListSheet').hidden = false;
+}
+function sbMListSub() {
+  const names = (sbIsFav(SB.st.cur) ? ['Favoriten'] : []).concat(sbListsOf(SB.st.cur));
+  $('sbMListSub').textContent = names.length ? 'In: ' + names.join(', ') : 'Favoriten oder eigene Liste';
+}
+function sbListName(name, except) {   // trimmed, and not twice the same name
+  name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  if (!name) return '';
+  if (SB.lists.lists.some((L) => L.id !== except && L.name.toLowerCase() === name.toLowerCase()) || name.toLowerCase() === 'favoriten' || name.toLowerCase() === 'alle') { toast(`„${name}“ gibt es schon`); return ''; }
+  return name;
+}
+function sbListNew(name, ids) { const L = { id: 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, ids: ids || [] }; SB.lists.lists.push(L); return L; }
+function sbListEdit(id) {
+  sbLEditId = id; const L = SB.lists.lists.find((x) => x.id === id);
+  $('sbLEditTitle').textContent = L ? 'Liste bearbeiten' : 'Neue Liste';
+  $('sbLEditName').value = L ? L.name : '';
+  $('sbLEditSave').textContent = L ? 'Speichern' : 'Anlegen';
+  $('sbLEditRows').hidden = !L;
+  $('sbLEditSheet').hidden = false;
+  if (!L) requestAnimationFrame(() => $('sbLEditName').focus());
+}
+// the backup line: {fav:[title], lists:[{name, songs:[title]}]}
+function sbListsHead() {
+  const all = sbList(), title = new Map(all.map((s) => [s.id, s.title])), t = (ids) => ids.map((id) => title.get(id)).filter(Boolean);
+  const o = { fav: t(SB.lists.fav), lists: SB.lists.lists.map((L) => ({ name: L.name, songs: t(L.ids) })) };
+  if (!o.fav.length && !o.lists.length) return '';
+  return '# musikwerkzeug-listen: ' + JSON.stringify(o);
+}
+function sbListsApply(heads) {
+  const all = sbList(), byTitle = new Map();
+  for (const s of all) { const k = s.title.toLowerCase(); if (!byTitle.has(k) || (byTitle.get(k).pd && !s.pd)) byTitle.set(k, s); }
+  const ids = (a) => (Array.isArray(a) ? a : []).map((x) => typeof x === 'string' && byTitle.get(x.toLowerCase())).filter(Boolean).map((s) => s.id);
+  let nf = 0, nl = 0;
+  for (const j of heads) {
+    let o; try { o = JSON.parse(j); } catch (e) { continue; }
+    if (!o || typeof o !== 'object') continue;
+    for (const id of ids(o.fav)) if (!sbIsFav(id)) { SB.lists.fav.push(id); nf++; }
+    for (const x of Array.isArray(o.lists) ? o.lists : []) {
+      if (!x || typeof x.name !== 'string' || !x.name.trim()) continue;
+      const name = x.name.replace(/\s+/g, ' ').trim().slice(0, 40);
+      let L = SB.lists.lists.find((y) => y.name.toLowerCase() === name.toLowerCase());
+      if (!L) { L = sbListNew(name); nl++; }
+      for (const id of ids(x.songs)) if (!L.ids.includes(id)) L.ids.push(id);
+    }
+  }
+  sbSave('lists');
+  return [nf && (nf === 1 ? '1 Favorit' : `${nf} Favoriten`), nl && (nl === 1 ? '1 Liste' : `${nl} Listen`)].filter(Boolean).join(' und ') + (nf || nl ? ' übernommen' : '');
+}
+
 /* ---------- wiring ---------- */
+$('sbFav').addEventListener('click', sbToggleFav);
+$('sbMList').addEventListener('click', () => sbListPick(SB.st.cur));
+$('sbListClose').addEventListener('click', () => { $('sbListSheet').hidden = true; });
+$('sbNewList').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = sbListName($('sbNewName').value); if (!name) { $('sbNewName').focus(); return; }
+  sbListNew(name, [sbListFor]); sbSave('lists'); sbMListSub();
+  sbListPick(sbListFor); toast(`In neuer Liste „${name}“`);
+});
+$('sbLEditClose').addEventListener('click', () => { $('sbLEditSheet').hidden = true; });
+$('sbLEditForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const L = SB.lists.lists.find((x) => x.id === sbLEditId);
+  const name = sbListName($('sbLEditName').value, sbLEditId); if (!name) { $('sbLEditName').focus(); return; }
+  if (L) L.name = name; else SB.lists.cur = sbListNew(name).id;
+  sbSave('lists'); $('sbLEditSheet').hidden = true; sbRenderList();
+});
+$('sbLEditDel').addEventListener('click', () => {
+  const L = SB.lists.lists.find((x) => x.id === sbLEditId); if (!L) return;
+  const snap = JSON.stringify(SB.lists);
+  SB.lists.lists = SB.lists.lists.filter((x) => x !== L); if (SB.lists.cur === L.id) SB.lists.cur = 'all';
+  sbSave('lists'); $('sbLEditSheet').hidden = true; sbRenderList();
+  toast(`Liste „${L.name}“ gelöscht`, 'Rückgängig', () => { SB.lists = JSON.parse(snap); sbSave('lists'); sbRenderList(); });
+});
 $('sbSearch').addEventListener('input', () => { sbRenderList(); });
 $('sbNew').addEventListener('click', () => sbEdit(null));
 $('sbImport').addEventListener('click', () => $('sbFile').click());
 $('sbFile').addEventListener('change', (e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) sbImportFiles(f); });
 $('sbRestore').addEventListener('click', () => { const h = SB.hidden; SB.hidden = []; sbSave('hidden'); sbRenderList(); toast('Startpaket wieder vollständig', 'Rückgängig', () => { SB.hidden = h; sbSave('hidden'); sbRenderList(); }); });
-$('sbBackup').addEventListener('click', () => { if (!SB.songs.length) { toast('Noch keine eigenen Lieder'); return; } sbExport(SB.songs.map((s) => s.id), 'liederbuch'); });
+$('sbBackup').addEventListener('click', () => {
+  const head = sbListsHead();
+  if (!SB.songs.length && !head) { toast('Noch keine eigenen Lieder'); return; }
+  sbExport(SB.songs.map((s) => s.id), 'liederbuch', head);
+});
 $('sbBack').addEventListener('click', () => { sbStop(); sbPopClose(); SB.st.cur = ''; sbSave('st'); sbShow(); });
 $('sbTrDown').addEventListener('click', () => sbTranspose(-1));
 $('sbTrUp').addEventListener('click', () => sbTranspose(1));
@@ -10583,6 +10801,7 @@ $('sbPractice').addEventListener('click', sbToGriffe);
 $('sbMore').addEventListener('click', () => {
   const V = sbView(SB.st.cur); if (!V) return;
   $('sbMPlain').setAttribute('aria-pressed', SB.st.plain ? 'true' : 'false');
+  sbMListSub();
   $('sbMDel').querySelector('span').firstChild.textContent = V.rec.pd ? 'Aus der Liste nehmen' : 'Lied löschen';
   $('sbMInfo').textContent = V.P.meta.copyright || (V.rec.pd ? '' : 'Eigenes Lied, nur auf diesem Gerät gespeichert.');
   $('sbMoreSheet').hidden = false;
@@ -10601,7 +10820,7 @@ $('sbMDel').addEventListener('click', () => {
 });
 $('sbEditClose').addEventListener('click', () => { $('sbEditSheet').hidden = true; });
 $('sbEditSave').addEventListener('click', sbSaveEdit);
-for (const id of ['sbCapoSheet', 'sbMoreSheet', 'sbEditSheet']) $(id).addEventListener('click', (e) => { if (e.target === $(id) && id !== 'sbEditSheet') $(id).hidden = true; });
+for (const id of ['sbCapoSheet', 'sbMoreSheet', 'sbEditSheet', 'sbListSheet', 'sbLEditSheet']) $(id).addEventListener('click', (e) => { if (e.target === $(id) && id !== 'sbEditSheet') $(id).hidden = true; });
 $('sbChords').addEventListener('click', (e) => { const b = e.target.closest('.sb-chip'); if (b) sbPopOpen(b); });
 $('sbBody').addEventListener('click', (e) => { const b = e.target.closest('button.sb-ch'); if (b) sbPopOpen(b); else sbPopClose(); });
 $('sbPop').querySelector('.sb-pop-x').addEventListener('click', sbPopClose);
@@ -10617,7 +10836,7 @@ $('sbPop').querySelector('.sb-pop-x').addEventListener('click', sbPopClose);
 addEventListener('keydown', (e) => {
   if (view !== 'songs' || e.ctrlKey || e.metaKey || e.altKey || $('sbSongPane').hidden) return;
   const t = e.target; if (t.closest && t.closest('input, textarea, select')) return;
-  if (!$('sbEditSheet').hidden || !$('sbMoreSheet').hidden || !$('sbCapoSheet').hidden) { if (e.key === 'Escape') { $('sbEditSheet').hidden = $('sbMoreSheet').hidden = $('sbCapoSheet').hidden = true; } return; }
+  if (!$('sbEditSheet').hidden || !$('sbMoreSheet').hidden || !$('sbCapoSheet').hidden || !$('sbListSheet').hidden) { if (e.key === 'Escape') { $('sbEditSheet').hidden = $('sbMoreSheet').hidden = $('sbCapoSheet').hidden = $('sbListSheet').hidden = true; } return; }
   const sc = $('sbScroll'), page = sc.clientHeight * 0.85;
   if (e.key === 'PageDown' || e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); sc.scrollBy({ top: e.key === 'ArrowDown' ? 60 : page, behavior: 'smooth' }); }
   else if (e.key === 'PageUp' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); sc.scrollBy({ top: e.key === 'ArrowUp' ? -60 : -page, behavior: 'smooth' }); }
