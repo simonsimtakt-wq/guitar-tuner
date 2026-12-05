@@ -1,6 +1,6 @@
 # Musikwerkzeug
 
-Werbefreies Musikwerkzeug für Gitarre, Bass, Geige und Saxophon: Stimmgerät, Metronom, Grifftabelle und Schlagmuster-Trainer in einer App.
+Werbefreies Musikwerkzeug für Gitarre, Bass, Streicher und Bläser: Stimmgerät, Metronom, Grifftabelle und Schlagmuster-Trainer in einer App.
 Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App installieren. Nach dem ersten Öffnen funktioniert sie komplett offline (alles ist in der App enthalten, auch die Klänge); in den Einstellungen steht, ob der Offline-Modus bereit ist.
 
 **Live:** https://simonsimtakt-wq.github.io/guitar-tuner/
@@ -8,11 +8,11 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 ## Funktionen
 
 ### Stimmgerät
-- Instrumente: Gitarre, Bass (4 und 5 Saiten, tiefes H), Geige, Saxophon (Sopran, Alt, Tenor, Bariton; B- und Es-Stimmung)
+- Instrumente: Gitarre, Bass (4 und 5 Saiten, tiefes H), **Streicher** (Geige, Bratsche, Cello, Kontrabass, Gambe; mit 5-Saiter, Solo-Stimmung, 7-saitiger Gambe) und **Bläser** (Holz: Querflöte, Sopran- und Altblockflöte, Oboe, Klarinette, Bassklarinette, Fagott, vier Saxophone; Blech: Trompete, Flügelhorn, Horn, Tenorhorn/Bariton, Posaune, Euphonium, Tuba). Transponierende Instrumente zeigen den gegriffenen Ton, Schalter „klingend“ zeigt den klingenden (z. B. Posaunenchor)
 - Automatische Tonerkennung über das Mikrofon: grobe Erkennung (YIN) plus Feinmessung über viele Schwingungen (NSDF), auf etwa 1 Cent genau, auch bei leisen und ausklingenden Saiten; unsichere Messungen werden verworfen statt falsch angezeigt
 - Zeiger mit Cent-Anzeige und Hinweis („Saite etwas spannen“)
 - Kopfplatte mit Wirbeln: jeder Wirbel zeigt seinen Zielton (Gitarre 3+3, Bass 2+2 bzw. 3+2, Geige wie am Schneckenkopf), die erkannte Saite leuchtet auf, gestimmte Saiten bekommen ein Häkchen
-- Wirbel oder Ton antippen spielt den Referenzton (Saxophon: gegriffene Töne); die Geige spielt echte Aufnahmen (CC0, VSCO 2 CE, siehe sounds/README.md), exakt auf den Zielton gestimmt und auch offline verfügbar
+- Wirbel oder Ton antippen spielt den Referenzton (Bläser: gegriffene Töne); Streicher und die meisten Bläser spielen echte Aufnahmen (CC0, VSCO 2 CE, siehe sounds/README.md), exakt auf den Zielton gestimmt und auch offline verfügbar
 - Stimmungen für Gitarre (Standard, Drop D, Halbton/Ganzton tiefer, Drop C, DADGAD, Open G, Open D, Open E) und Bass (Standard, Drop D/Drop A, Halbton/Ganzton tiefer); Wirbel und Notennamen folgen der Stimmung
 - Auto-Schalter: an erkennt die Saite selbst, aus misst immer gegen die am Wirbel gewählte Saite (nochmal tippen spielt den Ton)
 - Anzeige unter der Skala umschaltbar: Welle oder Verlauf (Tonhöhe der letzten Sekunden in Cent)

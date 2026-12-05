@@ -90,6 +90,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .tun-pill select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; appearance: none; -webkit-appearance: none; }
 .tun-pill:focus-within { outline: 2px solid var(--fg); outline-offset: 2px; }
 .tun-pill[hidden] { display: none; }
+.inst-pill { color: var(--fg); background: var(--card); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fg) 14%, transparent); }
 .strtools .auto-sw { display: inline-flex; align-items: center; gap: 7px; padding: 6px 7px 6px 12px; border: 0; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); background: var(--soft); }
 .strtools .auto-sw i { position: relative; flex: none; width: 26px; height: 16px; border-radius: 8px; background: var(--tick); transition: background .2s; }
 .strtools .auto-sw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .2s; }
@@ -1544,6 +1545,8 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
 .st-keys .kc { font-size: 6.5px; font-weight: 700; fill: #8a8a8e; }
 @media (max-height: 700px) { .st-keys { height: 50px; padding: 4px 5px 5px; } .st-inst button { padding: 6px 2px; font-size: 13px; } }
 @media (max-height: 600px) { .st-keys { height: 42px; } }
+/* Streicher und Bläser: six reference tones stay on one row on small phones (360 px) */
+@media (max-width: 380px) { .refs:not(.head) { gap: 7px; } .refs:not(.head) button { width: 46px; height: 46px; } }
 </style>
 </head>
 <body>
@@ -1559,6 +1562,7 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
       <path d="M9.4 11.4c-1.3-1.3-3.4-.9-4 .8-.3.8-.8 1.2-1.7 1.4-2.2.7-2.6 3.5-1 5.1l1.6 1.6c1.6 1.6 4.4 1.2 5.1-1 .3-.9.6-1.4 1.4-1.7 1.7-.6 2.1-2.7.8-4z"/>
       <path d="M9.6 14.4 20.5 3.5"/><path d="M18.6 2.4l3 3"/><path d="M19 4.6l.9.9"/><path d="M4.8 15.6l3.6 3.6"/><path d="M6.4 14.4l2.2 2.2"/>
     </symbol>
+    <symbol id="i-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.8v2.4M2.5 10H15l6-3.5v10L15 13H8.5a1.5 1.5 0 0 1 0-3"/><path d="M8.5 10V7M11 10V7M13.5 10V7M7.6 6.6h1.8M10.1 6.6h1.8M12.6 6.6h1.8"/></symbol>
     <symbol id="i-violin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 2.2v5.3"/><circle cx="12" cy="2.6" r=".1"/>
       <path d="M9.4 7.5h5.2c1.6 0 2.4 1.3 2.4 2.5 0 1-.9 1.6-.9 2.6s1.4 1.8 1.4 3.7c0 2.8-2.4 5.2-5.5 5.2s-5.5-2.4-5.5-5.2c0-1.9 1.4-2.7 1.4-3.7S7 11 7 10c0-1.2.8-2.5 2.4-2.5z"/>
@@ -1646,25 +1650,25 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
 <div class="views">
 <main class="app" id="viewTuner">
   <div class="seg" role="radiogroup" aria-label="Instrument" id="inst">
-    <button type="button" role="radio" data-inst="guitar"><svg aria-hidden="true"><use href="#i-guitar"/></svg>Gitarre</button>
-    <button type="button" role="radio" data-inst="bass"><svg aria-hidden="true"><use href="#i-bass"/></svg>Bass</button>
-    <button type="button" role="radio" data-inst="violin"><svg aria-hidden="true"><use href="#i-violin"/></svg>Geige</button>
-    <button type="button" role="radio" data-inst="sax"><svg aria-hidden="true"><use href="#i-sax"/></svg>Saxophon</button>
+    <button type="button" role="radio" data-grp="guitar"><svg aria-hidden="true"><use href="#i-guitar"/></svg>Gitarre</button>
+    <button type="button" role="radio" data-grp="bass"><svg aria-hidden="true"><use href="#i-bass"/></svg>Bass</button>
+    <button type="button" role="radio" data-grp="str"><svg aria-hidden="true"><use href="#i-violin"/></svg>Streicher</button>
+    <button type="button" role="radio" data-grp="wind"><svg aria-hidden="true"><use href="#i-brass"/></svg>Bläser</button>
   </div>
   <div class="subs">
   <div class="sub" role="radiogroup" aria-label="Bass-Art" id="bassType" hidden>
     <button type="button" role="radio" data-bass="4">4 Saiten</button>
     <button type="button" role="radio" data-bass="5" aria-label="5 Saiten (tiefes H)">5 Saiten</button>
   </div>
+  <div class="sub" id="instPick" hidden>
+    <label class="tun-pill inst-pill"><span id="instTxt"></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><select id="instSel" aria-label="Instrument wählen"></select></label>
+  </div>
   <div class="sub strtools" id="strTools" hidden>
     <label class="tun-pill" id="tunPill"><span id="tunTxt">Standard</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><select id="tuning" aria-label="Stimmung"></select></label>
     <button type="button" class="auto-sw" id="autoSw" role="switch" aria-checked="true" aria-label="Automatische Saitenerkennung"><span>Auto</span><i aria-hidden="true"></i></button>
   </div>
-  <div class="sub" role="radiogroup" aria-label="Saxophon-Art" id="saxType" hidden>
-    <button type="button" role="radio" data-sax="soprano">Sopran B</button>
-    <button type="button" role="radio" data-sax="alto">Alt Es</button>
-    <button type="button" role="radio" data-sax="tenor">Tenor B</button>
-    <button type="button" role="radio" data-sax="bari">Bariton Es</button>
+  <div class="sub strtools" id="windTools" hidden>
+    <button type="button" class="auto-sw" id="concertSw" role="switch" aria-checked="false" aria-label="Klingende Notennamen zeigen" title="Klingende Töne statt gegriffener zeigen (z. B. Posaunenchor)"><span>klingend</span><i aria-hidden="true"></i></button>
   </div>
   </div>
 
@@ -4318,16 +4322,27 @@ function detectBest(buf, fs, work, half, bass) {
    midi numbers are concert (sounding) pitch. "transpose" is how many
    semitones the written note sits above the sounding one.
    ================================================================ */
+const BOW_LOW = 'Zu tief – Wirbel etwas anziehen', BOW_HIGH = 'Zu hoch – Wirbel etwas lockern';
 const INSTRUMENTS = {
-  guitar: { kind: 'strings', strings: [40, 45, 50, 55, 59, 64],   // E2 A2 D3 G3 H3 E4
+  guitar: { kind: 'strings', grp: 'guitar', strings: [40, 45, 50, 55, 59, 64],   // E2 A2 D3 G3 H3 E4
             low: 'Zu tief – Saite etwas spannen', high: 'Zu hoch – Saite etwas lockern', idle: 'Spiel eine Saite an', voice: 'pluck' },
-  bass:   { kind: 'strings', strings: null,                       // depends on 4 or 5 strings
+  bass:   { kind: 'strings', grp: 'bass', strings: null, lowF: true,      // depends on 4 or 5 strings
             low: 'Zu tief – Saite etwas spannen', high: 'Zu hoch – Saite etwas lockern', idle: 'Zupf eine Saite an', voice: 'pluck' },
-  violin: { kind: 'strings', strings: [55, 62, 69, 76],           // G3 D4 A4 E5
-            low: 'Zu tief – Wirbel etwas anziehen', high: 'Zu hoch – Wirbel etwas lockern', idle: 'Streich eine Saite an', voice: 'bow' },
-  sax:    { kind: 'wind',
-            low: 'Zu tief – Mundstück weiter aufschieben', high: 'Zu hoch – Mundstück etwas herausziehen', idle: 'Spiel einen langen Ton', voice: 'reed' },
+  // bowed strings (Streicher); smp: recorded families the reference tones come from (nearest recording wins)
+  violin: { kind: 'strings', grp: 'str', n: 'Geige', strings: [55, 62, 69, 76], smp: ['violin', 'viola'],   // G3 D4 A4 E5
+            low: BOW_LOW, high: BOW_HIGH, idle: 'Streich eine Saite an', voice: 'bow' },
+  viola:  { kind: 'strings', grp: 'str', n: 'Bratsche', strings: [48, 55, 62, 69], smp: ['viola', 'violin'],  // C3 G3 D4 A4
+            low: BOW_LOW, high: BOW_HIGH, idle: 'Streich eine Saite an', voice: 'bow' },
+  cello:  { kind: 'strings', grp: 'str', n: 'Cello', strings: [36, 43, 50, 57], smp: ['cello'],               // C2 G2 D3 A3
+            low: BOW_LOW, high: BOW_HIGH, idle: 'Streich eine Saite an', voice: 'bow' },
+  contrabass: { kind: 'strings', grp: 'str', n: 'Kontrabass', strings: [28, 33, 38, 43], smp: ['contrabass'], lowF: true,   // E1 A1 D2 G2
+            low: 'Zu tief – Mechanik etwas anziehen', high: 'Zu hoch – Mechanik etwas lockern', idle: 'Streich oder zupf eine Saite an', voice: 'bow' },
+  gamba:  { kind: 'strings', grp: 'str', n: 'Gambe', strings: [38, 43, 48, 52, 57, 62], smp: ['cello', 'viola'],   // D2 G2 C3 E3 A3 D4
+            low: BOW_LOW, high: BOW_HIGH, idle: 'Streich eine Saite an', voice: 'bow' },
+  // winds (Bläser): the instrument itself is WINDS[windKey]
+  wind:   { kind: 'wind', grp: 'wind', idle: 'Spiel einen langen Ton', voice: 'reed' },
 };
+const STR_KEYS = ['violin', 'viola', 'cello', 'contrabass', 'gamba'];
 const BASS = { 4: [28, 33, 38, 43], 5: [23, 28, 33, 38, 43] };   // (H0) E1 A1 D2 G2
 // tunings per string set, low → high string; sp: how black keys are spelled ('b' Es/As/B…, '#' Fis/Gis…)
 const TUNINGS = {
@@ -4353,15 +4368,58 @@ const TUNINGS = {
     { k: 'half',  n: 'Halbton tiefer', s: [22, 27, 32, 37, 42], sp: 'b' },
     { k: 'dropa', n: 'Drop A',         s: [21, 28, 33, 38, 43] },
   ],
+  violin: [
+    { k: 'std',  n: 'Standard',          s: [55, 62, 69, 76] },
+    { k: 'five', n: '5 Saiten (tiefes C)', s: [48, 55, 62, 69, 76] },
+  ],
+  viola: [
+    { k: 'std',  n: 'Standard',          s: [48, 55, 62, 69] },
+    { k: 'five', n: '5 Saiten (hohes E)', s: [48, 55, 62, 69, 76] },
+  ],
+  contrabass: [
+    { k: 'std',   n: 'Orchester',          s: [28, 33, 38, 43] },
+    { k: 'solo',  n: 'Solo',               s: [30, 35, 40, 45], sp: '#' },
+    { k: 'lowh',  n: '5 Saiten (tiefes H)', s: [23, 28, 33, 38, 43] },
+    { k: 'lowc',  n: '5 Saiten (tiefes C)', s: [24, 28, 33, 38, 43] },
+  ],
+  gamba: [
+    { k: 'std',   n: 'Bassgambe',          s: [38, 43, 48, 52, 57, 62] },
+    { k: 'seven', n: '7 Saiten (tiefes A)', s: [33, 38, 43, 48, 52, 57, 62] },
+  ],
 };
-const SAX = {
-  soprano: { transpose: 2,  label: 'Sopran' },
-  alto:    { transpose: 9,  label: 'Alt' },
-  tenor:   { transpose: 14, label: 'Tenor' },
-  bari:    { transpose: 21, label: 'Bariton' },
+// winds: tr = how many semitones the written note sits above the sounding one; refs = written notes
+// offered as reference tones; smp = recorded family (none: synthesized reed); h = what to adjust
+const TREBLE = [67, 69, 71, 72, 74, 76];   // G4 A4 H4 C5 D5 E5
+const LOWBRASS = [41, 46, 48, 50, 53, 58]; // F2 B2 C3 D3 F3 B3
+const WIND_HINT = {
+  head:  ['Zu tief – Kopfstück etwas hineinschieben', 'Zu hoch – Kopfstück etwas herausziehen'],
+  reed:  ['Zu tief – Rohr etwas tiefer einstecken', 'Zu hoch – Rohr etwas herausziehen'],
+  barrel:['Zu tief – Birne etwas hineinschieben', 'Zu hoch – Birne etwas herausziehen'],
+  bocal: ['Zu tief – S-Bogen etwas hineinschieben', 'Zu hoch – S-Bogen etwas herausziehen'],
+  sax:   ['Zu tief – Mundstück weiter aufschieben', 'Zu hoch – Mundstück etwas herausziehen'],
+  slide: ['Zu tief – Stimmzug etwas hineinschieben', 'Zu hoch – Stimmzug etwas herausziehen'],
 };
-// written notes offered as reference tones for saxophone (G4 A4 H4 C5 D5 E5)
-const SAX_REFS = [67, 69, 71, 72, 74, 76];
+const WINDS = {
+  flute:     { g: 'holz',  n: 'Querflöte',        tr: 0,   smp: 'flute',    h: 'head' },
+  recS:      { g: 'holz',  n: 'Sopranblockflöte', tr: -12, smp: 'flute',    h: 'head' },   // sounds an octave above the written note
+  recA:      { g: 'holz',  n: 'Altblockflöte',    tr: 0,   smp: 'flute',    h: 'head' },
+  oboe:      { g: 'holz',  n: 'Oboe',             tr: 0,   smp: 'oboe',     h: 'reed' },
+  clar:      { g: 'holz',  n: 'Klarinette',       k: 'B',  tr: 2,  smp: 'clarinet', h: 'barrel' },
+  bclar:     { g: 'holz',  n: 'Bassklarinette',   k: 'B',  tr: 14, smp: 'clarinet', h: 'barrel' },
+  bassoon:   { g: 'holz',  n: 'Fagott',           tr: 0,   refs: [41, 43, 45, 46, 48, 50], smp: 'bassoon', h: 'bocal' },
+  soprano:   { g: 'holz',  n: 'Sopransaxophon',   k: 'B',  tr: 2,  h: 'sax' },
+  alto:      { g: 'holz',  n: 'Altsaxophon',      k: 'Es', tr: 9,  h: 'sax' },
+  tenor:     { g: 'holz',  n: 'Tenorsaxophon',    k: 'B',  tr: 14, h: 'sax' },
+  bari:      { g: 'holz',  n: 'Baritonsaxophon',  k: 'Es', tr: 21, h: 'sax' },
+  trumpet:   { g: 'blech', n: 'Trompete',         k: 'B',  tr: 2,  smp: 'trumpet',  h: 'slide' },
+  flugel:    { g: 'blech', n: 'Flügelhorn',       k: 'B',  tr: 2,  smp: 'trumpet',  h: 'slide' },
+  horn:      { g: 'blech', n: 'Horn',             k: 'F',  tr: 7,  refs: [60, 62, 64, 65, 67, 69], smp: 'horn', h: 'slide' },
+  tenorhorn: { g: 'blech', n: 'Tenorhorn / Bariton', k: 'B', tr: 14, smp: 'trombone', h: 'slide' },
+  trombone:  { g: 'blech', n: 'Posaune',          tr: 0,   refs: LOWBRASS, smp: 'trombone', h: 'slide' },
+  euph:      { g: 'blech', n: 'Euphonium',        tr: 0,   refs: LOWBRASS, smp: 'trombone', h: 'slide' },
+  tuba:      { g: 'blech', n: 'Tuba',             tr: 0,   refs: [29, 34, 36, 38, 41, 46], smp: 'tuba', h: 'slide', lowF: true },
+};
+const windName = (w) => w.n + (w.k ? ` in ${w.k}` : '');
 
 // German note names: B is B-flat, H is B-natural
 const NAMES = [['C',''], ['C','♯'], ['D',''], ['E','♭'], ['E',''], ['F',''], ['F','♯'], ['G',''], ['A','♭'], ['A',''], ['B',''], ['H','']];
@@ -4374,7 +4432,7 @@ const concertLabel = (midi) => FLAT[((midi % 12) + 12) % 12] || label(midi);
 // string names follow the tuning's spelling: Halbton tiefer reads Es As Des Ges B Es, Open E has Gis
 const SPELL = { b: { 1: ['D', '♭', 'Des'], 6: ['G', '♭', 'Ges'] }, '#': { 3: ['D', '♯', 'Dis'], 8: ['G', '♯', 'Gis'] } };
 function strName(midi, tun) {
-  const t = tun || (instKey !== 'sax' && tuning()), pc = ((midi % 12) + 12) % 12, o = t && t.sp && SPELL[t.sp][pc];
+  const t = tun || (inst().kind === 'strings' && tuning()), pc = ((midi % 12) + 12) % 12, o = t && t.sp && SPELL[t.sp][pc];
   return o ? { L: o[0], acc: o[1], spoken: o[2] } : { L: nameOf(midi)[0], acc: nameOf(midi)[1], spoken: SPOKEN[pc] };
 }
 
@@ -4401,13 +4459,19 @@ function loadSaved(key, into) {
   }
   return into;
 }
-let instKey = 'guitar', saxKey = 'alto', bassKey = '4';
+let instKey = 'guitar', windKey = 'alto', strKey = 'violin', bassKey = '4';
+let concertMode = false;       // winds: show sounding (concert) note names instead of fingered ones
 let tuningSel = {};            // string set → chosen tuning key, e.g. { guitar: 'dropd' }
 let autoMode = true;           // true: the nearest string is the target · false: the string picked on the headstock
 let selIdx = 0;                // manual mode: index of the picked string (low → high)
 try {
-  const i = localStorage.getItem('tuner.inst'); if (INSTRUMENTS[i]) instKey = i;
-  const s = localStorage.getItem('tuner.sax'); if (SAX[s]) saxKey = s;
+  let i = localStorage.getItem('tuner.inst');
+  if (i === 'sax') i = 'wind';             // before the wind section the only wind instrument was the saxophone
+  if (INSTRUMENTS[i]) instKey = i;
+  const w = localStorage.getItem('tuner.wind') || localStorage.getItem('tuner.sax'); if (WINDS[w]) windKey = w;
+  if (STR_KEYS.includes(instKey)) strKey = instKey;
+  else { const sk = localStorage.getItem('tuner.str'); if (STR_KEYS.includes(sk)) strKey = sk; }
+  concertMode = localStorage.getItem('tuner.concert') === '1';
   const bk = localStorage.getItem('tuner.bass'); if (BASS[bk]) bassKey = bk;
   const ts = JSON.parse(localStorage.getItem('tuner.tuning') || '{}'); if (ts && typeof ts === 'object' && !Array.isArray(ts)) tuningSel = ts;
   autoMode = localStorage.getItem('tuner.auto') !== '0';
@@ -4417,7 +4481,11 @@ const tuningSet = () => instKey === 'bass' ? 'bass' + bassKey : instKey;
 const tunings = () => TUNINGS[tuningSet()] || null;
 const tuning = () => { const l = tunings(); return l ? (l.find((x) => x.k === tuningSel[tuningSet()]) || l[0]) : null; };
 const stringsOf = () => { const t = tuning(); return t ? t.s : inst().strings; };
-const transpose = () => instKey === 'sax' ? SAX[saxKey].transpose : 0;
+const wind = () => WINDS[windKey];
+const realTranspose = () => inst().kind === 'wind' ? wind().tr : 0;   // fingered vs sounding
+const transpose = () => concertMode ? 0 : realTranspose();           // what the display shows
+const lowMode = () => !!(inst().lowF || (inst().kind === 'wind' ? wind().lowF : stringsOf().some((m) => m < 33)));
+const hints = () => inst().kind === 'wind' ? WIND_HINT[wind().h] : [inst().low, inst().high];
 
 /* ================================================================
    Static UI
@@ -4443,19 +4511,20 @@ function buildRefs() {
   refButtons = [];
   if (inst().kind === 'strings') { buildHead(box); prewarmBow(); return; }
   box.classList.remove('head');
-  const tr = transpose();
-  const list = inst().kind === 'strings' ? stringsOf() : SAX_REFS.map((w) => w - tr);
+  const tr = transpose(), rt = realTranspose();
+  const list = (wind().refs || TREBLE).map((w) => w - rt);
   for (const midi of list) {
     const b = document.createElement('button');
     b.type = 'button';
     const written = midi + tr;
-    b.textContent = label(written);
+    b.textContent = concertMode && rt ? concertLabel(written) : label(written);
     b.setAttribute('aria-label', `${SPOKEN[((written % 12) + 12) % 12]} ${octOf(written)} anhören`);
     b.addEventListener('click', () => toggleTone(midi, b));
     box.appendChild(b);
     refButtons.push({ el: b, midi });
   }
-  $('refsLabel').textContent = 'Ton antippen zum Anhören (gegriffen)';
+  $('refsLabel').textContent = rt && !concertMode ? 'Ton antippen zum Anhören (gegriffen)' : 'Ton antippen zum Anhören';
+  prewarmSamples(list);
 }
 // strings: a headstock with its tuning pegs, each peg labelled with the note it tunes to
 function buildHead(box) {
@@ -4470,7 +4539,7 @@ function buildHead(box) {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'hs'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
-  const violin = instKey === 'violin';
+  const violin = inst().voice === 'bow';   // bowed strings: narrow pegbox with a scroll
   const body = violin
     ? 'M40 6 Q50 -2 60 6 L61 90 Q50 94 39 90 Z'
     : 'M30 4 Q50 -3 70 4 L66 90 Q50 95 34 90 Z';
@@ -4536,9 +4605,30 @@ function syncHead() {
 }
 
 function syncSwitches() {
-  for (const b of $('inst').children) b.setAttribute('aria-checked', b.dataset.inst === instKey ? 'true' : 'false');
-  for (const b of $('saxType').children) b.setAttribute('aria-checked', b.dataset.sax === saxKey ? 'true' : 'false');
-  $('saxType').hidden = instKey !== 'sax';
+  const grp = inst().grp;
+  for (const b of $('inst').children) b.setAttribute('aria-checked', b.dataset.grp === grp ? 'true' : 'false');
+  // Streicher / Bläser: one picker (a native list, comfortable on small phones), grouped like an orchestra
+  const pick = grp === 'str' || grp === 'wind', isel = $('instSel');
+  $('instPick').hidden = !pick;
+  if (pick && isel.dataset.grp !== grp) {
+    isel.textContent = '';
+    if (grp === 'str') {
+      for (const k of STR_KEYS) { const o = document.createElement('option'); o.value = k; o.textContent = INSTRUMENTS[k].n; isel.appendChild(o); }
+    } else {
+      for (const [g, gl] of [['holz', 'Holzbläser'], ['blech', 'Blechbläser']]) {
+        const og = document.createElement('optgroup'); og.label = gl;
+        for (const k in WINDS) if (WINDS[k].g === g) { const o = document.createElement('option'); o.value = k; o.textContent = windName(WINDS[k]); og.appendChild(o); }
+        isel.appendChild(og);
+      }
+    }
+    isel.dataset.grp = grp;
+  }
+  if (pick) {
+    isel.value = grp === 'str' ? instKey : windKey;
+    $('instTxt').textContent = grp === 'str' ? inst().n : windName(wind());
+  }
+  $('windTools').hidden = grp !== 'wind' || !wind().tr;
+  $('concertSw').setAttribute('aria-checked', concertMode ? 'true' : 'false');
   for (const b of $('bassType').children) b.setAttribute('aria-checked', b.dataset.bass === bassKey ? 'true' : 'false');
   $('bassType').hidden = instKey !== 'bass';
   // tunings + Auto switch: string instruments only; the tuning picker only when there is a choice
@@ -4577,23 +4667,39 @@ $('autoSw').addEventListener('click', () => {
   if (!autoMode) selHintUntil = performance.now() + 2200;
 });
 function chooseInstrument(k) {
-  instKey = k; stopTone(); tuned.clear();
-  try { localStorage.setItem('tuner.inst', k); } catch (e) {}
+  if (!INSTRUMENTS[k]) return;
+  instKey = k; stopTone(); tuned.clear(); resetTrack();
+  if (STR_KEYS.includes(k)) strKey = k;
+  try { localStorage.setItem('tuner.inst', k); if (STR_KEYS.includes(k)) localStorage.setItem('tuner.str', k); } catch (e) {}
   syncSwitches(); buildRefs();
 }
-function chooseSax(k) {
-  saxKey = k; stopTone();
-  try { localStorage.setItem('tuner.sax', k); } catch (e) {}
+function chooseWind(k) {
+  if (!WINDS[k]) return;
+  windKey = k; instKey = 'wind'; stopTone(); tuned.clear(); resetTrack();
+  try { localStorage.setItem('tuner.wind', k); localStorage.setItem('tuner.inst', 'wind'); } catch (e) {}
   syncSwitches(); buildRefs();
 }
-$('inst').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) chooseInstrument(b.dataset.inst); });
+// group buttons: Streicher / Bläser come back to the instrument last used in that group
+$('inst').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const g = b.dataset.grp;
+  chooseInstrument(g === 'str' ? strKey : g);
+});
+$('instSel').addEventListener('change', (e) => {
+  const v = e.target.value;
+  if (inst().grp === 'wind') chooseWind(v); else chooseInstrument(v);
+});
+$('concertSw').addEventListener('click', () => {
+  concertMode = !concertMode; stopTone();
+  try { localStorage.setItem('tuner.concert', concertMode ? '1' : '0'); } catch (e) {}
+  syncSwitches(); buildRefs();
+});
 function chooseBass(k) {
   bassKey = k; stopTone(); tuned.clear();
   try { localStorage.setItem('tuner.bass', k); } catch (e) {}
   syncSwitches(); buildRefs();
 }
 $('bassType').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) chooseBass(b.dataset.bass); });
-$('saxType').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) chooseSax(b.dataset.sax); });
 
 /* ================================================================
    Pitch tracking: smoothing + hysteresis so the display is calm
@@ -4702,6 +4808,7 @@ async function start() {
     if (ctx.state === 'running') {
       running = true;
       prewarmBow();
+      prewarmSamples(refButtons.map((r) => r.midi));
       hideGate();
       lockScreen();
     } else {
@@ -5035,27 +5142,60 @@ function stringBuf(f, dur, bright = 0.5) {
   return (stringBufs[k] = SYN.buffer(SYN.fade(SYN.norm(x, 0.9), sr, 60)));
 }
 
-// real violin: CC0 recordings (VSCO 2 Community Edition, solo violin arco vibrato), one per open string,
-// cut, levelled and retuned so each sits on its note at A = 440 Hz; other reference pitches only change the speed
+// real instruments: CC0 recordings (VSCO 2 Community Edition), cut, levelled and retuned so each sits
+// exactly on its note at A = 440 Hz. A tone plays the nearest recording of the instrument's families,
+// sped up or slowed down by at most a few semitones; other reference pitches only change the speed too.
 const VIOLIN_SAMPLES = { 55: 'G3', 62: 'D4', 69: 'A4', 76: 'E5' };
-const violinBufs = {}, violinLoading = {};
-function loadViolin(midi) {
-  const name = VIOLIN_SAMPLES[midi];
-  if (!name || !ctx) return Promise.resolve(null);
-  if (violinBufs[midi]) return Promise.resolve(violinBufs[midi]);
-  if (!violinLoading[midi]) {
-    violinLoading[midi] = fetch(`sounds/violin-${name}.mp3`)
+const SAMPLES = {
+  violin: [55, 62, 69, 76],
+  viola: [48, 55, 62, 69],
+  cello: [36, 40, 43, 50, 53, 57],
+  contrabass: [28, 30, 34, 36, 38, 40, 44, 45],
+  flute: [69, 72, 76, 81, 84, 88],
+  oboe: [65, 70, 74, 77],
+  clarinet: [53, 58, 62, 65, 70, 74],
+  bassoon: [41, 45, 48],
+  trumpet: [63, 67, 70, 74],
+  horn: [53, 57, 60],
+  trombone: [41, 46, 50, 53, 60, 63],
+  tuba: [29, 34, 39, 41, 46, 50],
+};
+const smpFile = (fam, m) => fam === 'violin' ? `sounds/violin-${VIOLIN_SAMPLES[m]}.mp3` : `sounds/${fam}-${m}.mp3`;
+const smpFamilies = () => inst().kind === 'wind' ? (wind().smp ? [wind().smp] : []) : (inst().smp || []);
+function nearestSample(midi) {
+  let best = null;
+  for (const fam of smpFamilies()) for (const m of SAMPLES[fam] || [])
+    if (!best || Math.abs(m - midi) < Math.abs(best.m - midi)) best = { fam, m };
+  return best && Math.abs(best.m - midi) <= 5 ? best : null;
+}
+const smpBufs = {}, smpLoading = {};
+function loadSample(fam, m) {
+  const key = fam + m;
+  if (!ctx || !SAMPLES[fam]) return Promise.resolve(null);
+  if (smpBufs[key]) return Promise.resolve(smpBufs[key]);
+  if (!smpLoading[key]) {
+    smpLoading[key] = fetch(smpFile(fam, m))
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       .then((ab) => new Promise((ok, no) => ctx.decodeAudioData(ab, ok, no)))
-      .then((b) => (violinBufs[midi] = b))
-      .catch(() => { delete violinLoading[midi]; return null; });
+      .then((b) => (smpBufs[key] = b))
+      .catch(() => { delete smpLoading[key]; return null; });
   }
-  return violinLoading[midi];
+  return smpLoading[key];
+}
+// the recording for a reference tone, if it is loaded: { buf, rate }
+function sampleFor(midi) {
+  const s = nearestSample(midi), b = s && smpBufs[s.fam + s.m];
+  return b ? { buf: b, rate: Math.pow(2, (midi - s.m) / 12) * A4 / 440 } : null;
+}
+// fetch the recordings an instrument needs as soon as it is chosen (the service worker keeps them)
+function prewarmSamples(list) {
+  if (!ctx) return;
+  for (const m of list) { const s = nearestSample(m); if (s) loadSample(s.fam, s.m); }
 }
 // render the violin's strings ahead of time, one per idle moment, so a tap sounds at once
 function prewarmBow() {
   if (!ctx || inst().voice !== 'bow') return;
-  for (const m of stringsOf()) loadViolin(m);
+  prewarmSamples(stringsOf());
   const list = stringsOf().slice();
   const next = () => { const m = list.shift(); if (m === undefined || inst().voice !== 'bow') return; bowBuf(A4 * Math.pow(2, (m - 69) / 12), TONE_SECONDS.bow); setTimeout(next, 120); };
   setTimeout(next, 300);
@@ -5159,15 +5299,14 @@ function toggleTone(midi, btn) {
   if (ctx.state !== 'running') ctx.resume();
   const voice = inst().voice;
   const f = A4 * Math.pow(2, (midi - 69) / 12);
-  const now = ctx.currentTime, dur = TONE_SECONDS[voice];
-  const sampled = voice === 'pluck' || voice === 'bow';
+  const now = ctx.currentTime;
+  let dur = TONE_SECONDS[voice];
+  const rec = voice !== 'pluck' ? sampleFor(midi) : null;
+  const sampled = voice === 'pluck' || voice === 'bow' || !!rec;
   const osc = sampled ? ctx.createBufferSource() : ctx.createOscillator();
   if (voice === 'pluck') osc.buffer = stringBuf(f, dur, instKey === 'bass' ? 0.25 : 0.55);
-  else if (voice === 'bow') {
-    const rec = violinBufs[midi];
-    if (rec) { osc.buffer = rec; osc.playbackRate.value = A4 / 440; }
-    else osc.buffer = bowBuf(f, dur);          // recording not loaded yet: the synthesized violin stands in
-  }
+  else if (rec) { osc.buffer = rec.buf; osc.playbackRate.value = rec.rate; dur = rec.buf.duration / rec.rate; }
+  else if (voice === 'bow') osc.buffer = bowBuf(f, dur);          // recording not loaded yet: the synthesized string stands in
   else {
     osc.setPeriodicWave(wave(voice)); osc.frequency.value = f;
     // gentle delayed vibrato, like a player would add
@@ -5183,7 +5322,7 @@ function toggleTone(midi, btn) {
   g.gain.setValueAtTime(0, now);
   if (sampled) {
     lp.frequency.value = 12000;
-    g.gain.setValueAtTime(voice === 'bow' ? 0.6 : 0.7, now);
+    g.gain.setValueAtTime(rec ? 0.6 : 0.7, now);
   } else {
     g.gain.linearRampToValueAtTime(0.32, now + 0.12);
     g.gain.setValueAtTime(0.32, now + dur - 0.35);
@@ -5206,6 +5345,7 @@ function toggleTone(midi, btn) {
   tone = t;
   resetTrack();   // the microphone will hear the speaker; ignore what it hears meanwhile
   if (voice === 'bow') prewarmBow();
+  else if (!rec) prewarmSamples([midi]);   // first tap before the recording arrived: the next one is real
 }
 
 /* ================================================================
@@ -5268,17 +5408,18 @@ function render(t) {
     const written = target + tr;
     const nm = str !== null ? strName(written) : { L: nameOf(written)[0], acc: nameOf(written)[1], spoken: SPOKEN[((written % 12) + 12) % 12] };
     const hz = A4 * Math.pow(2, (track.cur - 69) / 12);
-    key = `${instKey}${saxKey}${bassKey}${tuning() ? tuning().k : ''}${written}${good ? 'g' : ''}`;
+    key = `${instKey}${windKey}${concertMode ? 'k' : ''}${bassKey}${tuning() ? tuning().k : ''}${written}${good ? 'g' : ''}`;
     if (key !== lastKey) {
       noteEl.className = 'note' + (good ? ' good' : ''); readoutEl.classList.remove('idle');
       $('noteL').textContent = nm.L; $('noteAcc').textContent = nm.acc; $('noteOct').textContent = octOf(written);
       noteEl.setAttribute('aria-label', `${nm.spoken} ${octOf(written)}`);
     }
-    const info = (tr ? `klingt ${concertLabel(target)}${octOf(target)} · ` : '') + hz.toFixed(1).replace('.', ',') + ' Hz';
+    const rt = realTranspose();
+    const info = (tr ? `klingt ${concertLabel(target)}${octOf(target)} · ` : rt ? `gegriffen ${label(target + rt)}${octOf(target + rt)} · ` : '') + hz.toFixed(1).replace('.', ',') + ' Hz';
     if ($('info').textContent !== info) $('info').textContent = info;
     if (good) { setHint('Gestimmt ✓', 'good'); tuned.set(target, t); }
     else if (Math.abs(cents) > CENTS_RANGE) setHint(cents < 0 ? 'Viel zu tief' : 'Viel zu hoch', 'warn');
-    else setHint(cents < 0 ? I.low : I.high, 'warn');
+    else setHint(hints()[cents < 0 ? 0 : 1], 'warn');
     for (const r of refButtons) {
       const isCur = I.kind === 'strings' ? r.midi === str : r.midi === target;
       r.el.classList.toggle('cur', isCur);
@@ -5313,7 +5454,7 @@ function frame(t) {
     analyser.getFloatTimeDomainData(buf);
     const fs = ctx.sampleRate;
     const c0 = performance.now();
-    const r = detectBest(buf, fs, work, half, instKey === 'bass');
+    const r = detectBest(buf, fs, work, half, lowMode());
     detectGap = Math.max(36, Math.min(90, (performance.now() - c0) * 2));   // slower phones: look a little less often
     if (t - toneEnded < 400) r.freq = null;   // speaker still ringing in the room
     scopeHz = r.freq || 0; scopeRms = r.rms;
