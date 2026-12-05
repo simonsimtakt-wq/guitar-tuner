@@ -1843,6 +1843,35 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
 @media (orientation: landscape) and (max-height: 500px) {
   .py-sheet { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Modulieren im Lied: +½ / +1 über dem Scroll-Knopf, der Übergang (Dominante der neuen Tonart) steht im Text */
+.sb-go-wrap { display: grid; grid-template-columns: auto auto; grid-template-areas: ". mod" "spd go"; align-items: center; justify-items: end; gap: 8px; }
+.sb-go-wrap > .sb-mod { grid-area: mod; } .sb-go-wrap > .sb-spd { grid-area: spd; } .sb-go-wrap > .sb-go { grid-area: go; }
+.sb-mod { display: flex; flex-direction: column; width: 56px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+.sb-mod[hidden] { display: none; }
+.sb-mod button { height: 46px; font-size: 18px; font-weight: 750; color: var(--accent); font-variant-numeric: tabular-nums; }
+.sb-mod button + button { border-top: 1px solid var(--soft); }
+.sb-mod button:active { background: var(--soft); }
+.sb-mod #sbModBack { font-size: 13px; font-weight: 700; color: var(--fg); background: var(--accent-soft); white-space: nowrap; }
+.sb-mod #sbModBack[hidden] { display: none; }
+.sb-trans { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: .2em 0 .9em; padding: .45em .7em .45em .8em; border-radius: 14px; background: var(--accent-soft); max-width: 26em; }
+.sb-trans-l { display: flex; flex-direction: column; gap: .1em; min-width: 0; }
+.sb-trans-l small { font-size: .62em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.sb-trans-l > div { display: flex; align-items: baseline; gap: .5em; flex-wrap: wrap; }
+.sb-trans-l span { font-size: .85em; font-weight: 600; color: var(--muted); }
+.sb-ch.sb-trans-c { font-size: 1.5em; line-height: 1.1; padding: 0; }
+.sb-trans-g { flex: none; width: 4.4em; max-width: 84px; }
+.sb-trans-g svg { display: block; width: 100%; height: auto; }
+.sb-trans.new { animation: sbTransIn .9s ease-out; }
+@keyframes sbTransIn { 0% { box-shadow: 0 0 0 0 var(--accent); } 40% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .sb-trans.new { animation: none; } }
+.sb-body.plain .sb-trans { display: none; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .sb-go-wrap { display: flex; }
+  .sb-mod { flex-direction: row-reverse; width: auto; height: 46px; border-radius: 999px; order: -1; }
+  .sb-mod button { height: 46px; min-width: 50px; padding: 0 8px; }
+  .sb-mod button + button { border-top: 0; border-right: 1px solid var(--soft); }
+}
 </style>
 </head>
 <body>
@@ -2191,6 +2220,7 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
       <div class="sb-body" id="sbBody"></div>
     </div>
     <div class="sb-go-wrap">
+      <div class="sb-mod" id="sbMod" role="group" aria-label="Modulieren: Tonart beim Spielen anheben"><button type="button" id="sbModBack" hidden aria-label="Zurück zur Ausgangstonart"></button><button type="button" id="sbMod2" aria-label="Einen Ganzton höher modulieren">+1</button><button type="button" id="sbMod1" aria-label="Einen Halbton höher modulieren">+½</button></div>
       <div class="sb-spd" id="sbSpd" hidden><button type="button" id="sbSpdDown" aria-label="Langsamer scrollen">−</button><b id="sbSpdVal"></b><button type="button" id="sbSpdUp" aria-label="Schneller scrollen">+</button></div>
       <button class="sb-go" id="sbGo" type="button" aria-pressed="false"></button>
     </div>
@@ -11344,6 +11374,14 @@ function sbRenderSong() {
   body.style.fontSize = Math.round(SB_FS[SB.st.fs] * (sbTablet.matches ? 1.25 : 1)) + 'px';   // H6: a tablet on the music stand reads from farther away
   body.classList.toggle('plain', SB.st.plain);
   let secEl = body;
+  // modulation (live, not saved): blocks after a mark sound higher; the dominant of the new key stands at the mark as the way over
+  const mods = sbModFor(SB.st.cur);
+  let blk = 0, newBlk = false, curShift = V.shape, curNames = names;
+  const shiftAt = (b) => V.shape + mods.reduce((a, x) => a + (b > x.at ? x.d : 0), 0);
+  const setBlk = (b) => { blk = b; curShift = shiftAt(b); curNames = V.key ? sbNames((V.key.root + curShift + 120) % 12, V.key.min) : CH_NOTE; };
+  const transAfter = (b) => { for (let i = 0; i < mods.length; i++) if (mods[i].mark === b) { const t = sbTransEl(V, mods.slice(0, i + 1).reduce((a, x) => a + x.d, 0), mods[i].d); t.dataset.i = i; body.appendChild(t); } };
+  const nextBlk = () => { transAfter(blk); setBlk(blk + 1); };
+  setBlk(0);
   const lineEl = (l) => {
     if (l.k === 'empty') { const e = document.createElement('div'); e.className = 'sb-gap'; return e; }
     if (l.k === 'comment') { const e = document.createElement('div'); e.className = 'sb-cmt ' + l.style; e.textContent = l.text; return e; }
@@ -11358,7 +11396,7 @@ function sbRenderSong() {
       if (p.c !== null) {
         const ann = p.c.startsWith('*'), c = ann ? null : sbChord(p.c, P.german);
         const ch = document.createElement(c ? 'button' : 'span');
-        if (c) { ch.type = 'button'; const txt = sbChordText(c, V.shape, names); ch.textContent = txt; ch.dataset.r = (c.root + V.shape + 120) % 12; ch.dataset.t = c.type; ch.dataset.n = txt; }
+        if (c) { ch.type = 'button'; const txt = sbChordText(c, curShift, curNames); ch.textContent = txt; ch.dataset.r = (c.root + curShift + 120) % 12; ch.dataset.t = c.type; ch.dataset.n = txt; }
         else { ch.textContent = ann ? p.c.slice(1) : p.c; ch.className = 'ann'; }
         ch.classList.add('sb-ch');
         seg.appendChild(ch);
@@ -11391,21 +11429,41 @@ function sbRenderSong() {
   }
   const secLabel = { chorus: 'Refrain', verse: '', bridge: 'Bridge', tab: 'Tabulatur', grid: 'Raster' };
   for (const l of P.lines) {
+    if (l.k === 'start' || l.k === 'chorus') { if (body.childElementCount) nextBlk(); newBlk = l.k === 'chorus'; }
+    else if (l.k === 'end') newBlk = true;
+    else if (secEl === body) { if (l.k === 'empty') { if (body.lastElementChild?.dataset.blk == blk) newBlk = true; } else if (newBlk) { nextBlk(); newBlk = false; } }
     if (l.k === 'start') {
-      secEl = document.createElement('div'); secEl.className = 'sb-sec ' + l.kind;
+      secEl = document.createElement('div'); secEl.className = 'sb-sec ' + l.kind; secEl.dataset.blk = blk;
       const lab = l.label || secLabel[l.kind] || '';
       if (lab) { const h = document.createElement('div'); h.className = 'sb-lab'; h.textContent = lab; secEl.appendChild(h); }
       body.appendChild(secEl); continue;
     }
     if (l.k === 'end') { secEl = body; continue; }
     if (l.k === 'chorus') {
-      const c = document.createElement('div'); c.className = 'sb-sec chorus again';
+      const c = document.createElement('div'); c.className = 'sb-sec chorus again'; c.dataset.blk = blk;
       const h = document.createElement('div'); h.className = 'sb-lab'; h.textContent = l.label || (l.ref && l.ref.label) || 'Refrain'; c.appendChild(h);
       if (l.ref) for (const x of l.ref.lines) if (x.k !== 'start' && x.k !== 'end') c.appendChild(lineEl(x));
       (secEl === body ? body : secEl).appendChild(c); continue;
     }
-    secEl.appendChild(lineEl(l));
+    const le = lineEl(l); if (secEl === body) le.dataset.blk = blk;
+    secEl.appendChild(le);
   }
+  transAfter(blk);
+  SB_BLKS = blk;
+  // the chord strip and the key show where the song stands now
+  const endShift = shiftAt(Infinity);
+  if (mods.length && endShift !== V.shape) {
+    const en = V.key ? sbNames((V.key.root + endShift + 120) % 12, V.key.min) : CH_NOTE, seen2 = new Set();
+    strip.textContent = '';
+    for (const n of P.chordNames) {
+      const c = sbChord(n, P.german); if (!c) continue;
+      const txt = sbChordText(c, endShift, en); if (seen2.has(txt)) continue; seen2.add(txt);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sb-chip'; b.textContent = txt;
+      b.dataset.r = (c.root + endShift + 120) % 12; b.dataset.t = c.type; b.dataset.n = txt;
+      strip.appendChild(b);
+    }
+  }
+  sbSyncMod(V, mods);
   if (m.copyright) { const f = document.createElement('p'); f.className = 'sb-foot'; f.textContent = m.copyright; body.appendChild(f); }
   const sc = $('sbScroll');
   requestAnimationFrame(() => { sc.scrollTop = sbScrollPos; });
@@ -11418,6 +11476,53 @@ function sbTranspose(d) {
   p.tr = ((p.tr + d + 6 + 120) % 12) - 6 || 0;   // −6 … +5
   if (p.tr === -6) p.tr = 6;
   sbSave('prefs'); sbRenderSong();
+}
+/* ---------- modulation while playing: +½ / +1, the dominant of the new key as the way over ---------- */
+// lives only while the song is open (not in songbook.prefs): {id, pts:[{at, mark, d}]}; blocks after `at` sound d higher, the transition stands after block `mark`
+var sbModState = { id: '', pts: [] }, SB_BLKS = 0;
+function sbModFor(id) { if (sbModState.id !== id) sbModState = { id, pts: [] }; return sbModState.pts; }
+function sbTransEl(V, total, d) {
+  const sh = V.shape + total, kr = (V.key.root + sh + 120) % 12, nm = sbNames(kr, V.key.min), dom = (kr + 7) % 12, txt = nm[dom] + '7';
+  const e = document.createElement('div'); e.className = 'sb-trans';
+  const lab = document.createElement('div'); lab.className = 'sb-trans-l';
+  const top = document.createElement('small'); top.textContent = `Übergang · +${sbStepTxt(d)} Ton`;
+  const ch = document.createElement('button'); ch.type = 'button'; ch.className = 'sb-ch sb-trans-c'; ch.textContent = txt; ch.dataset.r = dom; ch.dataset.t = '7'; ch.dataset.n = txt;
+  const to = document.createElement('span'); to.textContent = `dann ${nm[kr]}${V.key.min ? '-Moll' : '-Dur'}`;
+  const row = document.createElement('div'); row.append(ch, to);
+  lab.append(top, row);
+  const g = document.createElement('div'); g.className = 'sb-trans-g'; const v = chVoicings(dom, '7')[0]; if (v) g.innerHTML = gripSvg(v);
+  e.append(lab, g);
+  return e;
+}
+function sbStepTxt(d) { return (d >= 2 ? Math.floor(d / 2) : '') + (d % 2 ? '½' : ''); }
+function sbModReadBlk() {   // the block at the reading line (a bit above the middle of the text)
+  const sc = $('sbScroll'), r = sc.getBoundingClientRect(), y = r.top + r.height * 0.45;
+  let b = 0;
+  for (const el of $('sbBody').querySelectorAll('[data-blk]')) { if (el.getBoundingClientRect().top <= y) b = +el.dataset.blk; else break; }
+  return b;
+}
+function sbModulate(d) {
+  const V = sbView(SB.st.cur); if (!V || !V.key) return;
+  const pts = sbModFor(SB.st.cur);
+  let at = sbModReadBlk(), mark = at;
+  if (at >= SB_BLKS) at = -1;   // at the end of the song (the last chorus again): the whole song goes up, the way over stays where you are
+  const last = pts[pts.length - 1];
+  if (last && last.mark === mark) last.d += d; else pts.push({ at, mark, d });   // tapped again at the same place: one way over to the higher key
+  sbRenderSong();
+  const tr = $('sbBody').querySelectorAll('.sb-trans'), el = [...tr].find((x) => x.dataset.i == pts.length - 1) || tr[tr.length - 1];
+  if (el) { el.classList.add('new'); const sc = $('sbScroll'), r = el.getBoundingClientRect(), sr = sc.getBoundingClientRect(); if (r.bottom > sr.bottom - 80 || r.top < sr.top) { sbScrollPos = Math.max(0, sc.scrollTop + r.top - sr.top - sr.height * 0.35); sc.scrollTop = sbScrollPos; } }
+  const total = pts.reduce((a, x) => a + x.d, 0), kr = (V.key.root + V.sound + total + 120) % 12;
+  toast(`+${sbStepTxt(d)} Ton: weiter in ${sbNames(kr, V.key.min)[kr]}${V.key.min ? '-Moll' : '-Dur'}`, 'Rückgängig', () => { const p = sbModFor(SB.st.cur), l = p[p.length - 1]; if (!l) return; l.d -= d; if (l.d <= 0) p.pop(); sbRenderSong(); });
+}
+function sbModReset() {
+  const pts = sbModFor(SB.st.cur); if (!pts.length) return;
+  const keep = pts.slice(); pts.length = 0; sbRenderSong();
+  toast('Zurück in der Ausgangstonart', 'Rückgängig', () => { const p = sbModFor(SB.st.cur); p.push(...keep); sbRenderSong(); });
+}
+function sbSyncMod(V, mods) {
+  $('sbMod').hidden = !V.key || SB.st.plain;
+  const b = $('sbModBack'); b.hidden = !mods.length;
+  if (V.key) { const kr = (V.key.root + V.sound + 120) % 12; b.textContent = '↺ ' + sbNames(kr, V.key.min)[kr] + (V.key.min ? 'm' : ''); }
 }
 // difficulty of the shapes at a capo position: open chords count as easy
 const SB_EASY = CH_EASY;
@@ -11818,6 +11923,9 @@ $('sbBackup').addEventListener('click', () => {
 $('sbBack').addEventListener('click', () => { sbStop(); sbPopClose(); SB.st.cur = ''; sbSave('st'); sbShow(); });
 $('sbTrDown').addEventListener('click', () => sbTranspose(-1));
 $('sbTrUp').addEventListener('click', () => sbTranspose(1));
+$('sbMod1').addEventListener('click', () => sbModulate(1));
+$('sbMod2').addEventListener('click', () => sbModulate(2));
+$('sbModBack').addEventListener('click', sbModReset);
 $('sbKey').addEventListener('click', () => { const p = sbPrefs(SB.st.cur); if (!p.tr) return; p.tr = 0; sbSave('prefs'); sbRenderSong(); toast('Originaltonart'); });
 $('sbCapo').addEventListener('click', sbCapoSheet);
 $('sbCapoClose').addEventListener('click', () => { $('sbCapoSheet').hidden = true; });
