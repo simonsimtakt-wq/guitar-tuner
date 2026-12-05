@@ -1823,10 +1823,10 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
     <input class="sb-search" id="sbSearch" type="search" placeholder="Titel, Text oder Name suchen" autocomplete="off" aria-label="Lieder suchen">
     <div class="sb-items" id="sbItems"></div>
     <div class="sb-lfoot">
-      <p>ChordPro-Dateien (.cho, .chopro, .pro, .txt) importieren oder Text mit Akkorden einfügen. Eigene Lieder bleiben auf diesem Gerät.</p>
+      <p>ChordPro-Dateien (.cho, .chopro, .pro, .txt) importieren, gern viele auf einmal oder als ZIP, oder Text mit Akkorden einfügen. Eigene Lieder bleiben auf diesem Gerät.</p>
       <div class="sb-lbtns"><button type="button" id="sbBackup">Eigene Lieder sichern</button><button type="button" id="sbRestore" hidden>Startpaket vollständig zeigen</button></div>
     </div>
-    <input type="file" id="sbFile" accept=".cho,.chopro,.chordpro,.crd,.pro,.txt,text/plain" multiple hidden>
+    <input type="file" id="sbFile" accept=".cho,.chopro,.chordpro,.crd,.pro,.txt,.zip,text/plain,application/zip" multiple hidden>
   </div>
   <div class="sb-pane" id="sbSongPane" hidden>
     <div class="sb-top">
@@ -9987,29 +9987,76 @@ function sbSaveEdit() {
   SB.st.cur = id; sbSave('st'); sbShow();
   toast(g ? (g.rec.pd ? 'Als eigenes Lied gespeichert' : 'Gespeichert') : 'Lied angelegt', 'Rückgängig', () => { const s = JSON.parse(snap); SB.songs = s.songs; SB.hidden = s.hidden; sbSave(); SB.st.cur = g ? sbEditId : ''; sbShow(); });
 }
-async function sbReadFile(f) {
-  const buf = await f.arrayBuffer();
+function sbDecode(buf) {
   let t = new TextDecoder('utf-8').decode(buf);
   if (t.includes('�')) { try { t = new TextDecoder('windows-1252').decode(buf); } catch (e) {} }
   return t;
 }
+async function sbReadFile(f) { return sbDecode(await f.arrayBuffer()); }
+// a ZIP of ChordPro files: read the central directory, inflate with the browser's own DecompressionStream
+async function sbUnzip(buf) {
+  const u = new Uint8Array(buf), dv = new DataView(buf), out = [];
+  let e = -1;
+  for (let i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('zip');
+  let p = dv.getUint32(e + 16, true); const cnt = dv.getUint16(e + 10, true);
+  for (let k = 0; k < cnt && dv.getUint32(p, true) === 0x02014b50; k++) {
+    const flags = dv.getUint16(p + 8, true), method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const nb = u.subarray(p + 46, p + 46 + nl);
+    const name = flags & 0x800 ? new TextDecoder('utf-8').decode(nb) : sbDecode(nb);
+    p += 46 + nl + xl + cl;
+    const short = name.split('/').pop();
+    if (!short || short.startsWith('.') || name.startsWith('__MACOSX/') || !/\.(cho|chopro|chordpro|crd|pro|txt)$/i.test(short)) continue;
+    if (flags & 1 || usize > 2e6) { out.push({ name: short, skip: true }); continue; }
+    const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+    const raw = u.slice(start, start + csize);
+    let data;
+    if (method === 0) data = raw.buffer;
+    else if (method === 8 && typeof DecompressionStream === 'function') data = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+    else { out.push({ name: short, skip: true }); continue; }
+    out.push({ name: short, text: sbDecode(data) });
+  }
+  return out;
+}
+const sbNorm = (t) => String(t).replace(/\r\n?/g, '\n').replace(/^﻿/, '').replace(/[ \t]+$/mg, '').trim();
 async function sbImportFiles(files) {
-  const snap = JSON.stringify(SB.songs); let n = 0, last = null;
+  const snap = JSON.stringify(SB.songs); let n = 0, dup = 0, bad = 0, last = null;
+  const have = new Set(SB.songs.map((x) => sbNorm(x.src)));   // the same song twice is skipped, so a collection can be imported again
+  const items = [];
   for (const f of files) {
-    if (f.size > 2e6) { toast(`„${f.name}“ ist zu groß`); continue; }
-    let text; try { text = await sbReadFile(f); } catch (e) { continue; }
-    const base = f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
-    const songs = sbHasChordPro(text) ? sbSplit(text) : [sbFromPlain(text, base)];
+    if (/\.zip$/i.test(f.name) || f.type === 'application/zip' || f.type === 'application/x-zip-compressed') {
+      if (f.size > 50e6) { toast(`„${f.name}“ ist zu groß`); continue; }
+      try { items.push(...await sbUnzip(await f.arrayBuffer())); } catch (e) { toast(`„${f.name}“ ließ sich nicht öffnen`); }
+      continue;
+    }
+    if (f.size > 2e6) { bad++; continue; }
+    try { items.push({ name: f.name, text: await sbReadFile(f) }); } catch (e) { bad++; }
+  }
+  for (const it of items) {
+    if (it.skip) { bad++; continue; }
+    const base = it.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
+    const songs = sbHasChordPro(it.text) ? sbSplit(it.text) : [sbFromPlain(it.text, base)];
     for (let s of songs) {
       if (!/\{\s*(title|t)\s*:/i.test(s)) s = `{title: ${base}}\n` + s;
+      let text = s.replace(/\r\n?/g, '\n'); if (!sbHasChordPro(text)) text = sbFromPlain(text);
+      const key = sbNorm(text);
+      if (have.has(key)) { dup++; continue; }
+      have.add(key);
       last = sbStore(s, null); n++;
     }
   }
-  if (!n) { toast('Keine Lieder gefunden'); return; }
-  sbSave('songs');
+  const extra = (dup ? `, ${dup} schon vorhanden` : '') + (bad ? `, ${bad} nicht lesbar` : '');
+  if (!n) { toast(dup ? `Alle ${dup} Lieder sind schon vorhanden` : 'Keine Lieder gefunden'); return; }
+  try { localStorage.setItem('songbook.songs', JSON.stringify({ songs: SB.songs })); }
+  catch (e) {   // localStorage is full: keep what was there before and say so
+    SB.songs = JSON.parse(snap); sbCache.clear();
+    toast(`Speicher voll: ${n} Lieder passen nicht mehr auf dieses Gerät. Bitte in kleineren Teilen importieren.`);
+    return;
+  }
   if (n === 1) { SB.st.cur = last; sbScrollPos = 0; } else SB.st.cur = '';
   sbSave('st'); sbShow();
-  toast(n === 1 ? 'Lied importiert' : `${n} Lieder importiert`, 'Rückgängig', () => { SB.songs = JSON.parse(snap); sbSave('songs'); SB.st.cur = ''; sbShow(); });
+  toast((n === 1 ? 'Lied importiert' : `${n} Lieder importiert`) + extra, 'Rückgängig', () => { SB.songs = JSON.parse(snap); sbSave('songs'); SB.st.cur = ''; sbShow(); });
 }
 async function sbExport(ids, name) {
   const text = ids.map((id) => sbGet(id).rec.src.trim()).join('\n\n{new_song}\n');
