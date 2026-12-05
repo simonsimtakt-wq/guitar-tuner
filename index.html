@@ -1521,6 +1521,9 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
 .st-more { background: var(--soft); color: var(--fg); }   /* G7: Start is the one dark button on Anschlag */
 /* ================= Anschlag: Klavier-Begleitmuster (Dez. 2026) ================= */
 .st-inst { width: 100%; }
+.st-top { width: 100%; display: flex; align-items: center; gap: 4px; }
+.st-top .st-inst { flex: 1; min-width: 0; }
+.st-back { flex: none; }
 .st-inst button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 2px; font-size: 14px; }
 .st-inst svg { width: 18px; height: 18px; flex: none; }
 #stPatSheet:not(.piano) .st-p, #stPatSheet.piano .st-g { display: none; }
@@ -1653,7 +1656,7 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
   @media (min-width: 1000px) {
     #viewStrum.piano:not([hidden]) { grid-template-columns: 290px minmax(0, 1fr) minmax(0, 1fr); }
     #viewStrum.piano > :not(.st-side) { grid-column: auto; }
-    #viewStrum.piano > .st-inst, #viewStrum.piano > .st-card, #viewStrum.piano > .st-keys, #viewStrum.piano > .transport { grid-column: 2 / -1; }
+    #viewStrum.piano > .st-top, #viewStrum.piano > .st-card, #viewStrum.piano > .st-keys, #viewStrum.piano > .transport { grid-column: 2 / -1; }
     #viewStrum.piano .st-learn, #viewStrum.piano .st-tip { align-self: center; }
     #viewStrum.piano .st-tip { text-align: left; }
   }
@@ -1675,16 +1678,22 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
   .pn-allinv .mk { fill: var(--accent); } .pn-allinv .fd { font-size: 5px; font-weight: 800; fill: #fff; }
   .st-keys .nm { display: block; font-size: 4.6px; font-weight: 800; fill: var(--muted); }
 }
-/* Üben-Zeile unten in Griffe und Klavier (app-v94) */
-.go-more { flex: none; width: 100%; max-width: 480px; display: flex; align-items: center; gap: 6px; padding: 2px 16px; }
-#viewChords .go-more { padding: 2px 0; }
-.go-lbl { flex: none; margin-right: 2px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-@media (orientation: landscape) and (max-height: 500px) { #viewPiano .go-more { display: none; } }   /* the keyboard needs the height */
-@media (max-width: 419px) { .go-lbl { display: none; } .go-more { gap: 5px; padding: 2px 10px; } .go-more button { padding: 0 8px; gap: 4px; font-size: 13px; } }
-.go-more button { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 36px; padding: 0 6px; border-radius: 999px; background: var(--accent-soft); color: var(--fg); font-size: 13.5px; font-weight: 600; white-space: nowrap; transition: transform .12s; }
-.go-more button span { overflow: hidden; text-overflow: ellipsis; }
-.go-more button:active { transform: scale(.95); }
-.go-more svg { flex: none; width: 15px; height: 15px; color: var(--accent); }
+/* Üben-Zeile unten in Griffe und Klavier (app-v94): leise Links, keine weiteren Knöpfe */
+.go-more { flex: none; width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 4px 8px 0; border-top: 1px solid var(--soft); }
+.go-lbl { font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.go-lbl b { color: var(--fg); letter-spacing: 0; text-transform: none; font-size: 12.5px; }
+.go-links { display: flex; justify-content: center; gap: 2px; width: 100%; }
+.go-links button { display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 9px; border-radius: 10px; color: var(--accent); font-size: 14.5px; font-weight: 600; white-space: nowrap; }
+.go-links button:active { background: var(--accent-soft); }
+.go-links svg { flex: none; width: 16px; height: 16px; }
+@media (max-width: 380px) { .go-links button { padding: 0 6px; font-size: 13.5px; gap: 4px; } .go-links svg { width: 14px; height: 14px; } }
+@media (orientation: landscape) and (max-height: 500px) { #viewPiano .go-more { display: none; } .go-more { flex-direction: row; justify-content: center; gap: 6px; border-top: 0; } }
+.pr-sec { width: 100%; margin: 8px 2px -2px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.pr-sec:first-child { margin-top: 0; }
+#prList { gap: 8px; }
+#prList .pr-item { padding: 11px 14px; gap: 12px; }
+#prList .pr-item small { margin-top: 1px; font-size: 13.5px; }
+@media (max-width: 380px) { #prList .pr-item b { font-size: 16.5px; } #prList .pr-item { padding: 10px 12px; } }
 
 /* ================= Design-Prüfung 3 (05.12.2026): Querformat-Handy, Tablet, neue Teile ================= */
 /* H1: metronome on a landscape phone: dial on the left, set bar, beats, switches and start on the right */
@@ -1702,7 +1711,7 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
 @media (orientation: landscape) and (max-height: 500px) {
   #viewStrum:not([hidden]) { display: grid; width: 100%; max-width: 900px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: repeat(6, auto) minmax(0, 1fr); grid-auto-rows: auto; column-gap: 16px; row-gap: 6px; align-content: start; padding-top: 2px; padding-bottom: 6px; }
   #viewStrum > * { grid-column: 1; min-width: 0; }
-  #viewStrum > .st-inst { grid-row: 1; } #viewStrum > .st-head { grid-row: 2; } #viewStrum > .st-chord { grid-row: 3; }
+  #viewStrum > .st-top { grid-row: 1; } #viewStrum > .st-head { grid-row: 2; } #viewStrum > .st-chord { grid-row: 3; }
   #viewStrum > .st-learn, #viewStrum > .st-custom { grid-row: 4; } #viewStrum > .st-tip, #viewStrum > .st-score { grid-row: 5; }
   #viewStrum > .st-tempo { grid-row: 6; }
   #viewStrum > .st-card { grid-column: 2; grid-row: 1 / 6; align-self: stretch; min-height: 0; }
@@ -2088,9 +2097,11 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
 </section>
 <section class="app" id="viewStrum" hidden aria-label="Schlagmuster">
   <aside class="st-side" id="stSide" hidden aria-label="Alle Begleitmuster und Tipps"><h3 class="st-side-h">Begleitmuster</h3><div class="st-list" id="stSideList"></div><div class="st-side-tips" id="stSideTips"></div></aside>
+  <div class="st-top"><button class="pr-back st-back" id="stBack" type="button"><svg aria-hidden="true"><use href="#i-prev"/></svg><span id="stBackLbl">Üben</span></button>
   <div class="segs st-inst" id="stInst" role="radiogroup" aria-label="Instrument">
     <button type="button" role="radio" data-inst="guitar" aria-checked="true"><svg aria-hidden="true"><use href="#i-guitar"/></svg>Gitarre</button>
     <button type="button" role="radio" data-inst="piano" aria-checked="false"><svg aria-hidden="true"><use href="#i-piano"/></svg>Klavier</button>
+  </div>
   </div>
   <div class="st-head">
     <button class="icon-btn" id="stPrev" type="button" aria-label="Vorheriges Schlagmuster"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
@@ -2159,7 +2170,7 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
     <div class="ch-roots" id="chRoots" role="radiogroup" aria-label="Grundton"></div>
     <div class="chips ch-types" id="chTypes" role="radiogroup" aria-label="Akkordart"></div>
   </div>
-  <nav class="go-more" id="chMore" aria-label="Mehr mit diesem Akkord"><span class="go-lbl">Üben</span><button type="button" data-go="strum"><svg aria-hidden="true"><use href="#i-strum"/></svg><span>Anschlag</span></button><button type="button" data-go="play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Mitspielen</span></button><button type="button" data-go="pray"><svg aria-hidden="true"><use href="#i-pray"/></svg><span>Untermalung</span></button></nav>
+  <nav class="go-more" id="chMore" aria-labelledby="chMoreH"><span class="go-lbl" id="chMoreH">Mit <b>C</b> weiter üben</span><span class="go-links"><button type="button" data-go="strum"><svg aria-hidden="true"><use href="#i-strum"/></svg>Schlagmuster</button><button type="button" data-go="play"><svg aria-hidden="true"><use href="#i-play"/></svg>Mitspielen</button><button type="button" data-go="pray"><svg aria-hidden="true"><use href="#i-pray"/></svg>Untermalung</button></span></nav>
 </section>
 
 <section class="app" id="viewPiano" hidden aria-label="Klavier">
@@ -2194,7 +2205,7 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
   <div class="pn-kb" id="pnKb" aria-label="Klaviertastatur: antippen spielt, mehrere Finger gleichzeitig gehen, Wischen spielt über die Tasten"></div>
   <div class="pn-hands" id="pnHands" hidden aria-hidden="true"><svg id="pnHandsSvg"></svg></div>
   <div class="pn-allinv" id="pnAllInv" hidden role="radiogroup" aria-label="Alle Lagen des Akkords"></div>
-  <nav class="go-more" id="pnMore" aria-label="Mehr mit diesem Akkord"><span class="go-lbl">Üben</span><button type="button" data-go="strum"><svg aria-hidden="true"><use href="#i-strum"/></svg><span>Begleiten</span></button><button type="button" data-go="play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Mitspielen</span></button><button type="button" data-go="pray"><svg aria-hidden="true"><use href="#i-pray"/></svg><span>Untermalung</span></button></nav>
+  <nav class="go-more" id="pnMore" aria-labelledby="pnMoreH"><span class="go-lbl" id="pnMoreH">Mit <b>C</b> weiter üben</span><span class="go-links"><button type="button" data-go="strum"><svg aria-hidden="true"><use href="#i-strum"/></svg>Begleitmuster</button><button type="button" data-go="play"><svg aria-hidden="true"><use href="#i-play"/></svg>Mitspielen</button><button type="button" data-go="pray"><svg aria-hidden="true"><use href="#i-pray"/></svg>Untermalung</button></span></nav>
 </section>
 <section class="app" id="viewSongs" hidden aria-label="Liederbuch">
   <div class="sb-pane" id="sbListPane">
@@ -2248,13 +2259,15 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
       <button type="button" role="radio" data-inst="piano" aria-checked="false">Klavier</button>
     </div>
     <div class="pr-list" id="prList">
-      <button class="pr-item" type="button" data-go="strum"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-strum"/></svg></span><span><b id="prStrumT">Anschlag</b><small id="prStrumS">Schlag- und Zupfmuster zum Klick.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
-      <button class="pr-item" type="button" data-go="quiz"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><span><b>Akkord-Quiz</b><small>Griffbild sehen, Akkord benennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <h3 class="pr-sec">Spielen</h3>
+      <button class="pr-item" type="button" data-go="strum"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-strum"/></svg></span><span><b id="prStrumT">Anschlag</b><small id="prStrumS">Schlag- und Zupfmuster.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="play"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span><b>Mitspielen</b><small>Mit Schlagzeug, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="memo"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-eye"/></svg></span><span><b>Auswendig spielen</b><small>Nur Akkordnamen, ohne Griffbild.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="pray"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pray"/></svg></span><span><b>Untermalung &amp; Übergänge</b><small>Leise unter Gebet und Altar Call.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <h3 class="pr-sec">Lernen</h3>
+      <button class="pr-item" type="button" data-go="quiz"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><span><b>Akkord-Quiz</b><small>Griffbild sehen, benennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="ear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-sound"/></svg></span><span><b>Gehörtraining</b><small>Akkorde hören und erkennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="draw"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>Akkord zeichnen</b><small>Griff selbst setzen, die App prüft.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
-      <button class="pr-item" type="button" data-go="play"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span><b>Mitspielen</b><small>Mit Schlagzeug, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
-      <button class="pr-item" type="button" data-go="memo"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-eye"/></svg></span><span><b>Auswendig spielen</b><small>Nur Akkordnamen, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
-      <button class="pr-item" type="button" data-go="pray"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pray"/></svg></span><span><b>Untermalung &amp; Übergänge</b><small>Leise spielen unter Gebet und Altar Call, in jeder Tonart.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
   </div>
 
@@ -6511,6 +6524,7 @@ function chRender(animate) {
   try { renderPicks(); syncKeep(); } catch (e) {}
   try { localStorage.setItem('chords.state', JSON.stringify(CH)); } catch (e) {}
   if (PN_READY) pnRender(animate);
+  goMoreName();
 }
 CH_ROOTS.forEach((names, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = i;
@@ -9811,7 +9825,7 @@ function prSyncInst() {
   for (const b of $('prInst').children) b.setAttribute('aria-checked', b.dataset.inst === PR.inst ? 'true' : 'false');
   const pn = PR.inst === 'piano';
   $('prStrumT').textContent = pn ? 'Begleitmuster' : 'Anschlag';
-  $('prStrumS').textContent = pn ? 'Rhythmen und gebrochene Akkorde, Schritt für Schritt.' : 'Schlag- und Zupfmuster zum Klick.';
+  $('prStrumS').textContent = pn ? 'Rhythmen und gebrochene Akkorde, Schritt für Schritt.' : 'Schlag- und Zupfmuster.';
 }
 // Anschlag (Schlagmuster, Klavier-Begleitmuster) is an exercise in Üben; it keeps its own screen
 function goStrum(inst) {
@@ -9830,10 +9844,12 @@ function goMore(go, inst) {
   }
   // Mitspielen: the song from Griffe when it has two chords or more, else a song with this chord
   const mine = chPicks.filter((c) => c && Number.isInteger(c.root) && PRD_TYPES[c.type]).map((c) => ({ root: c.root, type: c.type }));
-  const song = mine.length >= 2 ? { id: 'm:mine', name: curSong().name, chords: mine } : prFindSongs(PRD_TYPES[ch.type] ? ch : { root: ch.root, type: prFam(ch.type) === 'min' ? 'min' : 'maj' })[0];
+  const song = mine.length >= 2 ? { id: 'm:mine', name: curSong().name, chords: mine } : (() => { const hits = prFindSongs(PRD_TYPES[ch.type] ? ch : { root: ch.root, type: prFam(ch.type) === 'min' ? 'min' : 'maj' }); return hits.find((x) => !x.sbId && x.chords[0] && x.chords[0].root === ch.root) || hits[0]; })();
   PR.memo = false; prSave();
   goView('practice'); prOpenSong(song, false);
 }
+$('stBack').addEventListener('click', () => { if (NAV_STACK.length) navReturn(NAV_STACK.length - 1); else navTab('practice'); });
+function goMoreName() { const n = chNameOf({ root: CH.root, type: CH.type }); for (const id of ['chMoreH', 'pnMoreH']) { const b = $(id).querySelector('b'); if (b.textContent !== n) b.textContent = n; } }
 $('chMore').addEventListener('click', (e) => { const b = e.target.closest('button[data-go]'); if (b) goMore(b.dataset.go, 'guitar'); });
 $('pnMore').addEventListener('click', (e) => { const b = e.target.closest('button[data-go]'); if (b) goMore(b.dataset.go, 'piano'); });
 $('prInst').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; PR.inst = b.dataset.inst; prSave(); prSyncInst(); });
@@ -12049,6 +12065,7 @@ const NAV_NAMES = { tuner: 'Stimmen', metro: 'Metronom', chords: 'Griffe', strum
 function navSub() {   // the level inside the current area, '' at its top
   if (view === 'songs' && SB_READY && SB.st.cur && !$('sbSongPane').hidden) return 'songs:' + SB.st.cur;
   if (view === 'practice' && PR_READY && prScreen !== 'home') return 'practice:' + prScreen;
+  if (view === 'strum') return 'strum';   // Anschlag lives in Üben
   return '';
 }
 function goView(v) {   // a jump from one area to another (the bar is navTab)
@@ -12095,6 +12112,7 @@ function navStep() {
   const close = navOverlay(); if (close) { close(); return; }
   const sub = navSub(), last = NAV_STACK.length - 1;
   if (last >= 0 && (!sub || NAV_STACK[last].arr === sub)) { navReturn(last); return; }
+  if (sub === 'strum') { navTab('practice'); return; }
   if (sub.startsWith('songs:')) { $('sbBack').click(); return; }
   if (sub) { prShow('home'); return; }
 }
@@ -12102,7 +12120,9 @@ let navGuard = false, navSkip = false, navT = 0;
 try { navGuard = !!(history.state && history.state.mwBack); } catch (e) {}
 function navSync() {
   const last = NAV_STACK[NAV_STACK.length - 1], btn = $('navBack');
-  if (last && last.v !== view) {
+  const sl = last && last.v !== 'practice' ? NAV_NAMES[last.v] : 'Üben';   // Anschlag: its own back button names where it leads
+  if ($('stBackLbl').textContent !== sl) { $('stBackLbl').textContent = sl; $('stBack').setAttribute('aria-label', 'Zurück zu ' + sl); }
+  if (last && last.v !== view && view !== 'strum') {
     let name = NAV_NAMES[last.v];
     if (last.v === 'songs' && last.sb && SB_READY) { const V = sbView(last.sb); if (V && V.P.meta.title) name = V.P.meta.title; }
     if ($('navBackLbl').textContent !== name) { $('navBackLbl').textContent = name; btn.setAttribute('aria-label', 'Zurück zu ' + name); }
