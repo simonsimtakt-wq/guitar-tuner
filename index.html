@@ -1627,7 +1627,7 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
   #viewStrum.piano .play { min-height: 52px; }
 }
 /* ================= Klavier auf dem Tablet (Dez. 2026) ================= */
-.pn-hands { position: relative; flex: none; width: calc(100% - 16px); max-width: 980px; overflow: hidden; margin-bottom: -6px; }
+.pn-hands { position: relative; flex: none; width: calc(100% - 16px); max-width: 980px; overflow: hidden; margin-top: -8px; }
 .pn-hands[hidden] { display: none; }
 .pn-hands svg { display: block; width: 100%; height: 100%; }
 #pnTHand { display: none; }
@@ -1714,6 +1714,15 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
   .st-keys .hl { font-size: 4.6px !important; font-weight: 700; opacity: .75; }
   #viewStrum.piano .st-card { min-height: 104px; max-height: 170px; }
 }
+/* hands from below, drawn as a rough silhouette */
+:is(.st-keys, .pn-hands) .ho > * { fill: color-mix(in srgb, var(--fg) 34%, var(--card)); stroke: color-mix(in srgb, var(--fg) 34%, var(--card)); stroke-linecap: round; }
+:is(.st-keys, .pn-hands) .ho > rect { stroke-width: 1.8px; }
+:is(.st-keys, .pn-hands) .hs > * { fill: color-mix(in srgb, var(--fg) 9%, var(--card)); stroke: color-mix(in srgb, var(--fg) 9%, var(--card)); stroke-linecap: round; }
+:is(.st-keys, .pn-hands) .hs > rect { stroke-width: 0; }
+:is(.st-keys, .pn-hands) .hand2.off { opacity: .3; }
+:is(.st-keys, .pn-hands) .hand2 .ft { fill: var(--card); stroke: color-mix(in srgb, var(--fg) 30%, var(--card)); stroke-width: .7px; }
+:is(.st-keys, .pn-hands) .hand2 .f.on .ft { fill: var(--accent); stroke: var(--accent); }
+:is(.st-keys, .pn-hands) .hand2 .hl { fill: var(--muted); font-weight: 800; letter-spacing: .04em; }
 </style>
 </head>
 <body>
@@ -2019,8 +2028,8 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
     </div>
   </div>
   <div class="pn-map" id="pnMap" role="slider" tabindex="0" aria-label="Ausschnitt der Tastatur verschieben" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg id="pnMapSvg" preserveAspectRatio="none" aria-hidden="true"></svg><i id="pnWin"></i></div>
-  <div class="pn-hands" id="pnHands" hidden aria-hidden="true"><svg id="pnHandsSvg"></svg></div>
   <div class="pn-kb" id="pnKb" aria-label="Klaviertastatur: antippen spielt, mehrere Finger gleichzeitig gehen, Wischen spielt über die Tasten"></div>
+  <div class="pn-hands" id="pnHands" hidden aria-hidden="true"><svg id="pnHandsSvg"></svg></div>
 </section>
 <section class="app" id="viewSongs" hidden aria-label="Liederbuch">
   <div class="sb-pane" id="sbListPane">
@@ -8048,7 +8057,7 @@ const pnpGlyph = (tok) => {
 };
 
 /* the little keyboard under the pattern: where the hands lie, and which keys sound now */
-const SK_WHITE = [0, 2, 4, 5, 7, 9, 11], SK_Y = 28, SK_H = 34;   // the hands above the keys
+const SK_WHITE = [0, 2, 4, 5, 7, 9, 11], SK_Y = 0, SK_H = 34, SK_T = SK_H + 44;   // keys on top, the hands come from below
 let skEls = new Map(), skLive = new Map(), stFing = null, skLo = 0, skHi = 0;
 const skWhite = (m) => SK_WHITE.includes(((m % 12) + 12) % 12);
 // only the keys the pattern needs, so the keys and the hands are big enough to read
@@ -8070,7 +8079,7 @@ function stKeysRange(p, list) {
   // a wide strip (tablet) shows more keys instead of empty space at the sides
   const box = $('stKeys'), cs = box && getComputedStyle(box);
   const asp = box && box.clientHeight > 20 ? (box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / (box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) : 0;
-  const need = Math.min(40, Math.max(15, Math.floor(asp * (SK_Y + SK_H) / 10)));
+  const need = Math.min(40, Math.max(15, Math.floor(asp * SK_T / 10)));
   for (let k = 0; whites < need; k++) { if (k % 2) { do lo--; while (!skWhite(lo)); } else { do hi++; while (!skWhite(hi)); } whites++; }
   stKeysBuild(lo, hi);
 }
@@ -8087,8 +8096,8 @@ function stKeysBuild(lo, hi) {
     x++;
   }
   for (let m = lo + 1; m <= hi; m++) if (!skWhite(m)) b += `<rect class="kb" data-m="${m}" x="${pos[m - 1] * 10 + 6.8}" y="${SK_Y + 0.5}" width="6.4" height="${SK_H * 0.6}" rx="1.2"/>`;
-  svg.setAttribute('viewBox', `0 0 ${x * 10} ${SK_Y + SK_H}`);
-  svg.innerHTML = '<g id="stHandsG"></g>' + w + b + '<g id="stKeysMk"></g>';
+  svg.setAttribute('viewBox', `0 0 ${x * 10} ${SK_T}`);
+  svg.innerHTML = w + b + '<g id="stKeysMk"></g><g id="stHandsG"></g>';   // the fingertips lie on the keys
   skEls = new Map([...svg.querySelectorAll('rect')].map((r) => [+r.dataset.m, r]));
 }
 const skX = (m) => { const r = skEls.get(Math.max(skLo, Math.min(skHi, m))); return r ? +r.getAttribute('x') + +r.getAttribute('width') / 2 : 0; };
@@ -8127,24 +8136,40 @@ function pnpFingers(p, v, i) {
 }
 // a hand seen from above: palm, five fingers, the fingertips on their keys; pressed fingers light up
 // X(m) = x of key m, on(m) = key is down, k = size (1 = key width 10)
-function handSvg(fm, right, off, X, on, k = 1) {
+// A hand seen from the player: wrist at the bottom, the fingers reach up to the keys.
+// X(m) = x of key m, on(m) = key is down, k = size (1 = key width 10), y0 = where the fingertips touch the keys
+function handSvg(fm, right, off, X, on, k = 1, y0 = 0) {
   const dir = right ? 1 : -1, xs = [], known = Object.keys(fm).map(Number).sort((a, b) => a - b);
   for (let f = 1; f <= 5; f++) {
     if (fm[f] !== undefined) { xs[f] = X(fm[f]); continue; }
     const lo = known.filter((q) => q < f).pop(), hi = known.find((q) => q > f);
     if (lo !== undefined && hi !== undefined) xs[f] = X(fm[lo]) + (X(fm[hi]) - X(fm[lo])) * (f - lo) / (hi - lo);
-    else if (lo !== undefined) xs[f] = X(fm[lo]) + dir * 8 * k * (f - lo);
-    else xs[f] = X(fm[hi]) - dir * 8 * k * (hi - f);
+    else if (lo !== undefined) xs[f] = X(fm[lo]) + dir * 9 * k * (f - lo);
+    else xs[f] = X(fm[hi]) - dir * 9 * k * (hi - f);
   }
-  const x0 = Math.min(...xs.slice(1)) - 5 * k, x1 = Math.max(...xs.slice(1)) + 5 * k, cx = (x0 + x1) / 2;
-  let h = `<g class="hand-g${off ? ' off' : ''}"><rect class="hand${off ? ' off' : ''}" x="${x0}" y="${0.5 * k}" width="${x1 - x0}" height="${9 * k}" rx="${4.5 * k}"/>`;
+  const Y = (v) => y0 + v * k;
+  const tip = { 1: 15, 2: 2, 3: 0, 4: 2, 5: 6.5 };                 // the middle finger is the longest, the thumb comes from the side
+  const fx = xs.slice(2), pl = Math.min(...fx), pr = Math.max(...fx), pc = (pl + pr) / 2;
+  const half = Math.max(13 * k, (pr - pl) / 2 + 3.5 * k);        // palm a little wider than the four fingers
+  const base = (f) => pc + (xs[f] - pc) * 0.8;                   // knuckles sit closer together than the tips
+  const thumbBase = pc - dir * (half - 1 * k);                   // thumb grows from the palm's side, low down
+  const fw = 7 * k, ow = fw + 1.8 * k;
+  // the silhouette: palm, wrist, fingers, thumb; drawn twice, outline first, then the skin on top
+  const parts = (w, extra) => {
+    let h = `<rect x="${pc - half}" y="${Y(21)}" width="${2 * half}" height="${17 * k}" rx="${7 * k}"${extra}/>`;
+    h += `<rect x="${pc - half * 0.62}" y="${Y(31)}" width="${half * 1.24}" height="${16 * k}" rx="${4 * k}"${extra}/>`;
+    for (let f = 2; f <= 5; f++) h += `<line x1="${base(f)}" y1="${Y(25)}" x2="${xs[f]}" y2="${Y(tip[f] + 3.4)}" style="stroke-width:${w}px"${extra}/>`;
+    h += `<line x1="${thumbBase}" y1="${Y(33)}" x2="${xs[1]}" y2="${Y(tip[1] + 3.4)}" style="stroke-width:${w * 1.08}px"${extra}/>`;
+    return h;
+  };
+  let h = `<g class="hand2${off ? ' off' : ''}"><g class="ho">${parts(ow, '')}</g><g class="hs">${parts(fw, '')}</g>`;
   for (let f = 1; f <= 5; f++) {
-    const ty = (f === 1 ? 19.5 : f === 3 ? 23.5 : f === 5 ? 21 : 22.6) * k, lit = fm[f] !== undefined && on(fm[f]) && !off;
-    h += `<g class="f${lit ? ' on' : ''}"><line class="fg" x1="${cx + (xs[f] - cx) * 0.7}" y1="${8 * k}" x2="${xs[f]}" y2="${ty}" style="stroke-width:${5.6 * k}px"/><circle class="ft" cx="${xs[f]}" cy="${ty}" r="${4.2 * k}" style="stroke-width:${0.9 * k}px"/><text class="fn" x="${xs[f]}" y="${ty + 2 * k}" text-anchor="middle" style="font-size:${5.6 * k}px">${f}</text></g>`;
+    const lit = fm[f] !== undefined && on(fm[f]) && !off, cy = Y(tip[f] + 3.6);
+    h += `<g class="f${lit ? ' on' : ''}"><circle class="ft" cx="${xs[f]}" cy="${cy}" r="${3.3 * k}"/><text class="fn" x="${xs[f]}" y="${cy + 1.75 * k}" text-anchor="middle" style="font-size:${4.8 * k}px">${f}</text></g>`;
   }
-  return h + `<text class="hl" x="${cx}" y="${7 * k}" text-anchor="middle" style="font-size:${6 * k}px">${right ? 'RECHTS' : 'LINKS'}</text></g>`;
+  return h + `<text class="hl" x="${pc}" y="${Y(34)}" text-anchor="middle" style="font-size:${4.6 * k}px">${right ? 'RECHTS' : 'LINKS'}</text></g>`;
 }
-const stHandSvg = (fm, right, off) => handSvg(fm, right, off, skX, (m) => skLive.has(m));
+const stHandSvg = (fm, right, off) => handSvg(fm, right, off, skX, (m) => skLive.has(m), 1, SK_H - 2.5);
 function stHands() {
   const g = $('stHandsG'); if (!g) return;
   if (!stFing || !stPiano()) { g.innerHTML = ''; return; }
@@ -9019,7 +9044,7 @@ function pnHandsDraw() {
   const show = PN.hand !== false && pnWide.matches && view === 'piano' && pnCur.notes.length > 0 && PNK.kw > 0;
   if (box.hidden !== !show) box.hidden = !show;
   if (!show) return;
-  const kw = PNK.kw, k = Math.max(1.8, Math.min(3.4, kw / 10)), H = Math.round(28 * k);
+  const kw = PNK.kw, k = Math.max(1.8, Math.min(3.4, kw / 10)), H = Math.round(46 * k);
   if (box.style.height !== H + 'px') box.style.height = H + 'px';
   const X = (m) => (pnIsBlack(m) ? pnWhiteIdx(m) + 1 : pnWhiteIdx(m) + 0.5) * kw - PNK.first * kw;
   const down = new Set(pnDown.values()), on = (m) => down.has(m);
