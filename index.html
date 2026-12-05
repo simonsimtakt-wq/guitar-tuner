@@ -1734,16 +1734,18 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
 @media (min-width: 760px) and (min-height: 600px) {
   .st-keys .kc { font-size: 4.2px; font-weight: 600; }
   .st-keys .nm.in { fill: #fff; font-size: 3.6px; font-weight: 800; }
-  .st-keys .hl { font-size: 4.6px !important; font-weight: 700; opacity: .75; }
+  .st-keys .hl { font-size: 4px !important; font-weight: 700; opacity: .75; }
   #viewStrum.piano .st-card { min-height: 104px; max-height: 170px; }
 }
 /* hands from below, drawn as a rough silhouette */
-:is(.st-keys, .pn-hands) .ho > * { fill: color-mix(in srgb, var(--fg) 34%, var(--card)); stroke: color-mix(in srgb, var(--fg) 34%, var(--card)); stroke-linecap: round; }
-:is(.st-keys, .pn-hands) .ho > rect { stroke-width: 1.8px; }
-:is(.st-keys, .pn-hands) .hs > * { fill: color-mix(in srgb, var(--fg) 9%, var(--card)); stroke: color-mix(in srgb, var(--fg) 9%, var(--card)); stroke-linecap: round; }
-:is(.st-keys, .pn-hands) .hs > rect { stroke-width: 0; }
 :is(.st-keys, .pn-hands) .hand2.off { opacity: .3; }
-:is(.st-keys, .pn-hands) .hand2 .ft { fill: var(--card); stroke: color-mix(in srgb, var(--fg) 30%, var(--card)); stroke-width: .7px; }
+:is(.st-keys, .pn-hands) .hand2 .f.idle { opacity: .6; }
+:is(.st-keys, .pn-hands) .hand2 .f:not(.on) .ft { fill: rgba(255,255,255,.92); stroke: rgba(0,0,0,.18); }
+:is(.st-keys, .pn-hands) .hand2 .f:not(.on) .fn { fill: #6b6258; }
+:is(.st-keys, .pn-hands) .hand2.off { opacity: 1; }
+:is(.st-keys, .pn-hands) .hand2.off > * { opacity: .32; }
+:is(.st-keys, .pn-hands) .hand2.off image { filter: grayscale(1); }
+:is(.st-keys, .pn-hands) .hand2 .ft { fill: var(--card); stroke: color-mix(in srgb, var(--fg) 30%, var(--card)); stroke-width: .8px; }
 :is(.st-keys, .pn-hands) .hand2 .f.on .ft { fill: var(--accent); stroke: var(--accent); }
 :is(.st-keys, .pn-hands) .hand2 .hl { fill: var(--muted); font-weight: 800; letter-spacing: .04em; }
 .st-seq { display: none; gap: 4px; flex-wrap: wrap; }
@@ -8171,38 +8173,38 @@ function pnpFingers(p, v, i) {
 // X(m) = x of key m, on(m) = key is down, k = size (1 = key width 10)
 // A hand seen from the player: wrist at the bottom, the fingers reach up to the keys.
 // X(m) = x of key m, on(m) = key is down, k = size (1 = key width 10), y0 = where the fingertips touch the keys
+// a drawn hand, fingers slimmed (Fluent Emoji "hand with fingers splayed", light skin tone, MIT licence, Microsoft), seen from above:
+// as drawn the thumb is on the right, so it is the left hand; the right hand is the mirror image
+const HAND_IMG = 'data:image/webp;base64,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';
+const HAND_TIP = { 5: [44, 78], 4: [84, 53], 3: [132, 36], 2: [178, 56], 1: [214, 123] };   // fingertip centres in the 256 px picture
+let handSvgN = 0;
 function handSvg(fm, right, off, X, on, k = 1, y0 = 0) {
-  const dir = right ? 1 : -1, xs = [], known = Object.keys(fm).map(Number).sort((a, b) => a - b);
-  for (let f = 1; f <= 5; f++) {
-    if (fm[f] !== undefined) { xs[f] = X(fm[f]); continue; }
-    const lo = known.filter((q) => q < f).pop(), hi = known.find((q) => q > f);
-    if (lo !== undefined && hi !== undefined) xs[f] = X(fm[lo]) + (X(fm[hi]) - X(fm[lo])) * (f - lo) / (hi - lo);
-    else if (lo !== undefined) xs[f] = X(fm[lo]) + dir * 9 * k * (f - lo);
-    else xs[f] = X(fm[hi]) - dir * 9 * k * (hi - f);
+  const r2 = (v) => Math.round(v * 10) / 10;
+  const ix = (f) => right ? 256 - HAND_TIP[f][0] : HAND_TIP[f][0];
+  const fs = Object.keys(fm).map(Number);
+  if (!fs.length) return '';
+  // scale and shift the picture so its fingertips land on the keys (least squares), within sensible sizes
+  let s = 0.215 * k;
+  if (fs.length > 1) {
+    const mx = fs.reduce((a, f) => a + ix(f), 0) / fs.length, my = fs.reduce((a, f) => a + X(fm[f]), 0) / fs.length;
+    let num = 0, den = 0; for (const f of fs) { num += (ix(f) - mx) * (X(fm[f]) - my); den += (ix(f) - mx) ** 2; }
+    if (den > 0 && num > 0) s = Math.max(0.17 * k, Math.min(0.27 * k, num / den));
   }
-  const Y = (v) => y0 + v * k;
-  const tip = { 1: 15, 2: 2, 3: 0, 4: 2, 5: 6.5 };                 // the middle finger is the longest, the thumb comes from the side
-  const fx = xs.slice(2), pl = Math.min(...fx), pr = Math.max(...fx), pc = (pl + pr) / 2;
-  const half = Math.max(13 * k, (pr - pl) / 2 + 3.5 * k);        // palm a little wider than the four fingers
-  const base = (f) => pc + (xs[f] - pc) * 0.8;                   // knuckles sit closer together than the tips
-  const thumbBase = pc - dir * (half - 1 * k);                   // thumb grows from the palm's side, low down
-  const fw = 5.2 * k, ow = fw + 1.6 * k;
-  // the silhouette: palm, wrist, fingers, thumb; drawn twice, outline first, then the skin on top
-  const parts = (w, extra) => {
-    let h = `<rect x="${pc - half}" y="${Y(21)}" width="${2 * half}" height="${17 * k}" rx="${7 * k}"${extra}/>`;
-    h += `<rect x="${pc - half * 0.62}" y="${Y(31)}" width="${half * 1.24}" height="${16 * k}" rx="${4 * k}"${extra}/>`;
-    for (let f = 2; f <= 5; f++) h += `<line x1="${base(f)}" y1="${Y(25)}" x2="${xs[f]}" y2="${Y(tip[f] + 3.4)}" style="stroke-width:${w}px"${extra}/>`;
-    h += `<line x1="${thumbBase}" y1="${Y(33)}" x2="${xs[1]}" y2="${Y(tip[1] + 3.4)}" style="stroke-width:${w * 1.08}px"${extra}/>`;
-    return h;
-  };
-  let h = `<g class="hand2${off ? ' off' : ''}"><g class="ho">${parts(ow, '')}</g><g class="hs">${parts(fw, '')}</g>`;
+  const tx = fs.reduce((a, f) => a + X(fm[f]) - ix(f) * s, 0) / fs.length, ty = y0 + 1.5 * k - 24 * s;
+  const img = right
+    ? `<image href="${HAND_IMG}" x="${r2(-tx - 256 * s)}" y="${r2(ty)}" width="${r2(256 * s)}" height="${r2(256 * s)}" transform="scale(-1 1)"/>`
+    : `<image href="${HAND_IMG}" x="${r2(tx)}" y="${r2(ty)}" width="${r2(256 * s)}" height="${r2(256 * s)}"/>`;
+  // only the fingers: the palm fades out below the knuckles
+  const id = 'hf' + (++handSvgN);                                  // unique per drawing: a mask inside a hidden view would not apply
+  const defs = `<defs><linearGradient id="${id}g" x1=".25" y1="0" x2="0" y2="1"><stop offset=".40" stop-color="#fff"/><stop offset=".54" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="${id}" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#${id}g)"/></mask></defs>`;
+  let h = `<g class="hand2${off ? ' off' : ''}">${defs}${img.replace('<image ', `<image mask="url(#${id})" `)}`;
   for (let f = 1; f <= 5; f++) {
-    const lit = fm[f] !== undefined && on(fm[f]) && !off, cy = Y(tip[f] + 3.6);
-    h += `<g class="f${lit ? ' on' : ''}"><circle class="ft" cx="${xs[f]}" cy="${cy}" r="${2.9 * k}"/><text class="fn" x="${xs[f]}" y="${cy + 1.5 * k}" text-anchor="middle" style="font-size:${4.1 * k}px">${f}</text></g>`;
+    const x = tx + ix(f) * s, y = ty + HAND_TIP[f][1] * s, use = fm[f] !== undefined, lit = use && on(fm[f]) && !off;
+    h += `<g class="f${lit ? ' on' : ''}${use ? '' : ' idle'}"><circle class="ft" cx="${r2(x)}" cy="${r2(y)}" r="${r2(2.6 * k)}"/><text class="fn" x="${r2(x)}" y="${r2(y + 1.4 * k)}" text-anchor="middle" style="font-size:${r2(3.8 * k)}px">${f}</text></g>`;
   }
-  return h + `<text class="hl" x="${pc}" y="${Y(34)}" text-anchor="middle" style="font-size:${4.6 * k}px">${right ? 'RECHTS' : 'LINKS'}</text></g>`;
+  return h + '</g>';
 }
-const stHandSvg = (fm, right, off) => handSvg(fm, right, off, skX, (m) => skLive.has(m), 1, SK_H - 2.5);
+const stHandSvg = (fm, right, off) => handSvg(fm, right, off, skX, (m) => skLive.has(m), 1, SK_H - 1);
 function stHands() {
   const g = $('stHandsG'); if (!g) return;
   if (!stFing || !stPiano()) { g.innerHTML = ''; return; }
