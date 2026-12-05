@@ -1678,7 +1678,7 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
   .pn-allinv .mk { fill: var(--accent); } .pn-allinv .fd { font-size: 5px; font-weight: 800; fill: #fff; }
   .st-keys .nm { display: block; font-size: 4.6px; font-weight: 800; fill: var(--muted); }
 }
-/* Üben-Zeile unten in Griffe und Klavier (app-v94): leise Links, keine weiteren Knöpfe */
+/* Üben-Zeile unten in Griffe und Klavier (app-v95): leise Links, keine weiteren Knöpfe */
 .go-more { flex: none; width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 4px 8px 0; border-top: 1px solid var(--soft); }
 .go-lbl { font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 .go-lbl b { color: var(--fg); letter-spacing: 0; text-transform: none; font-size: 12.5px; }
@@ -6219,7 +6219,7 @@ function showView(v) {
   // single tabs can be switched off (at least one stays)
   let off = [];
   try { const h = JSON.parse(localStorage.getItem('app.tabsHidden') || '[]'); if (Array.isArray(h)) off = h.filter((x) => typeof x === 'string'); } catch (e) {}
-  // Anschlag moved into Üben (app-v94): who used Anschlag but had hidden Üben gets Üben back once
+  // Anschlag moved into Üben (app-v95): who used Anschlag but had hidden Üben gets Üben back once
   try {
     if (!localStorage.getItem('app.strumMoved')) {
       localStorage.setItem('app.strumMoved', '1');
