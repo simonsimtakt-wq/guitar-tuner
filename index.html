@@ -1635,21 +1635,44 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
 @media (min-width: 760px) and (min-height: 600px) {
   #pnTHand { display: flex; }
   .pn-togs { grid-template-columns: repeat(5, 1fr); }
-  /* Anschlag, Klavier: two columns, big keyboard with hands and note names */
-  #viewStrum.piano:not([hidden]) { max-width: 940px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 12px; align-content: start; }
-  #viewStrum.piano > .st-inst, #viewStrum.piano > .st-card, #viewStrum.piano > .st-keys, #viewStrum.piano > .transport { grid-column: 1 / -1; }
-  #viewStrum.piano .st-card { max-height: 220px; min-height: 150px; }
-  #viewStrum.piano .st-keys { height: clamp(170px, 34vh, 400px); padding: 8px 10px 10px; }
-  @media (orientation: landscape) { #viewStrum.piano .st-keys { height: clamp(150px, 22vh, 300px); } #viewStrum.piano .st-card { min-height: 120px; } #viewStrum.piano { row-gap: 10px; } }
-  #viewStrum.piano .st-learn { align-self: center; }
-  #viewStrum.piano .st-tip { align-self: center; text-align: left; font-size: 15px; }
-  #viewStrum.piano .st-chord .st-cname b { font-size: 30px; }
-  #viewStrum.piano .st-title b { font-size: 24px; }
-  #viewStrum.piano .st-title small { display: block; }
-  #viewStrum.piano .st-learn button { font-size: 14px; padding: 9px 4px; }
+  /* Anschlag, Klavier: list and tips always beside, keys and hands phone-sized but more octaves */
+  #viewStrum.piano:not([hidden]) { max-width: 1240px; width: 100%; display: grid; grid-template-columns: 270px minmax(0, 1fr); column-gap: 18px; row-gap: 10px; align-content: start; }
+  #viewStrum.piano > :not(.st-side) { grid-column: 2; }
+  #viewStrum.piano > .st-side { grid-column: 1; grid-row: 1 / span 12; }
+  #viewStrum.piano .st-card { max-height: 200px; min-height: 120px; }
+  #viewStrum.piano .st-keys { padding: 6px 8px 8px; }
+  #viewStrum.piano .st-tip { font-size: 15px; }
+  #viewStrum.piano .st-chord .st-cname b { font-size: 28px; }
+  #viewStrum.piano .st-title b { font-size: 22px; }
+  #viewStrum.piano .st-learn button { font-size: 14px; padding: 8px 4px; }
   #viewStrum.piano .st-learn button small { display: block; font-size: 12px; }
   #viewStrum.piano .play { max-width: 420px; }
   #viewStrum.piano .st-stepbtn { width: 110px; flex-direction: row; gap: 6px; font-size: 15px; }
+  #viewStrum.piano .st-seq { display: flex; }
+  #viewStrum.piano .st-chord.multi #stCNext { display: none; }
+  @media (min-width: 1000px) {
+    #viewStrum.piano:not([hidden]) { grid-template-columns: 290px minmax(0, 1fr) minmax(0, 1fr); }
+    #viewStrum.piano > :not(.st-side) { grid-column: auto; }
+    #viewStrum.piano > .st-inst, #viewStrum.piano > .st-card, #viewStrum.piano > .st-keys, #viewStrum.piano > .transport { grid-column: 2 / -1; }
+    #viewStrum.piano .st-learn, #viewStrum.piano .st-tip { align-self: center; }
+    #viewStrum.piano .st-tip { text-align: left; }
+  }
+  .st-side:not([hidden]) { position: sticky; top: 0; align-self: start; max-height: calc(100dvh - 150px); overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px 4px 12px 2px; scrollbar-width: thin; }
+  .st-side-h { margin: 2px 2px 0; font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .st-side .st-item { padding: 8px 10px; }
+  .st-side .st-item span b { font-size: 14px; }
+  .st-side .st-glyphs { font-size: 11px; }
+  .st-side-tips label { display: block; margin: 12px 2px 6px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .st-side-tips .st-how { font-size: 13px; }
+  /* Klavier: all inversions side by side under the keys */
+  .pn-allinv:not([hidden]) { flex: none; width: calc(100% - 16px); max-width: 980px; display: flex; gap: 10px; margin-top: 4px; }
+  .pn-allinv button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 10px 9px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+  .pn-allinv button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--accent); }
+  .pn-allinv svg { width: 100%; max-width: 190px; height: auto; }
+  .pn-allinv b { font-size: 14px; } .pn-allinv small { font-size: 12.5px; color: var(--muted); }
+  @media (orientation: landscape) { .pn-allinv button { flex-direction: row; gap: 10px; padding: 8px 12px; text-align: left; } .pn-allinv svg { max-width: 120px; flex: none; } .pn-allinv b, .pn-allinv small { display: block; } }
+  .pn-allinv .kw { fill: #fbfaf7; stroke: rgba(0,0,0,.2); stroke-width: 1; } .pn-allinv .kb { fill: #1f1f22; }
+  .pn-allinv .mk { fill: var(--accent); } .pn-allinv .fd { font-size: 5px; font-weight: 800; fill: #fff; }
   .st-keys .nm { display: block; font-size: 4.6px; font-weight: 800; fill: var(--muted); }
 }
 /* ================= Design-Prüfung 3 (05.12.2026): Querformat-Handy, Tablet, neue Teile ================= */
@@ -1723,6 +1746,9 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
 :is(.st-keys, .pn-hands) .hand2 .ft { fill: var(--card); stroke: color-mix(in srgb, var(--fg) 30%, var(--card)); stroke-width: .7px; }
 :is(.st-keys, .pn-hands) .hand2 .f.on .ft { fill: var(--accent); stroke: var(--accent); }
 :is(.st-keys, .pn-hands) .hand2 .hl { fill: var(--muted); font-weight: 800; letter-spacing: .04em; }
+.st-seq { display: none; gap: 4px; flex-wrap: wrap; }
+.st-seq i { font-style: normal; font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+.st-seq i.cur { background: var(--accent); color: #fff; }
 </style>
 </head>
 <body>
@@ -1926,6 +1952,7 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
   <aside class="dock dock-list" id="dockList" hidden></aside>
 </section>
 <section class="app" id="viewStrum" hidden aria-label="Schlagmuster">
+  <aside class="st-side" id="stSide" hidden aria-label="Alle Begleitmuster und Tipps"><h3 class="st-side-h">Begleitmuster</h3><div class="st-list" id="stSideList"></div><div class="st-side-tips" id="stSideTips"></div></aside>
   <div class="segs st-inst" id="stInst" role="radiogroup" aria-label="Instrument">
     <button type="button" role="radio" data-inst="guitar" aria-checked="true"><svg aria-hidden="true"><use href="#i-guitar"/></svg>Gitarre</button>
     <button type="button" role="radio" data-inst="piano" aria-checked="false"><svg aria-hidden="true"><use href="#i-piano"/></svg>Klavier</button>
@@ -1937,7 +1964,7 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
   </div>
   <button class="st-chord" id="stChordBtn" type="button" aria-haspopup="dialog">
     <svg class="st-mini" id="stMini" viewBox="0 0 72 80" aria-hidden="true"></svg>
-    <span class="st-cname"><b id="stCName">C</b><small id="stCNext">Ein Griff</small></span>
+    <span class="st-cname"><b id="stCName">C</b><small id="stCNext">Ein Griff</small><span class="st-seq" id="stSeq" aria-hidden="true"></span></span>
     <span class="st-cbtn"><svg aria-hidden="true"><use href="#i-chord"/></svg>Akkorde</span>
   </button>
   <div class="st-card" id="stCard"><div class="st-count" id="stCount" aria-hidden="true"></div></div>
@@ -2030,6 +2057,7 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
   <div class="pn-map" id="pnMap" role="slider" tabindex="0" aria-label="Ausschnitt der Tastatur verschieben" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg id="pnMapSvg" preserveAspectRatio="none" aria-hidden="true"></svg><i id="pnWin"></i></div>
   <div class="pn-kb" id="pnKb" aria-label="Klaviertastatur: antippen spielt, mehrere Finger gleichzeitig gehen, Wischen spielt über die Tasten"></div>
   <div class="pn-hands" id="pnHands" hidden aria-hidden="true"><svg id="pnHandsSvg"></svg></div>
+  <div class="pn-allinv" id="pnAllInv" hidden role="radiogroup" aria-label="Alle Lagen des Akkords"></div>
 </section>
 <section class="app" id="viewSongs" hidden aria-label="Liederbuch">
   <div class="sb-pane" id="sbListPane">
@@ -8079,10 +8107,15 @@ function stKeysRange(p, list) {
   // a wide strip (tablet) shows more keys instead of empty space at the sides
   const box = $('stKeys'), cs = box && getComputedStyle(box);
   const asp = box && box.clientHeight > 20 ? (box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / (box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) : 0;
-  const need = Math.min(40, Math.max(15, Math.floor(asp * SK_T / 10)));
+  const wide = stWide.matches && box && box.clientWidth > 300;
+  const innerW = box ? box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : 0;
+  // tablet: keys and hands stay phone-sized (about 19 px per white key), the extra width shows more octaves
+  const need = wide ? Math.min(45, Math.max(15, Math.floor(innerW / 19))) : Math.min(40, Math.max(15, Math.floor(asp * SK_T / 10)));
   for (let k = 0; whites < need; k++) { if (k % 2) { do lo--; while (!skWhite(lo)); } else { do hi++; while (!skWhite(hi)); } whites++; }
   stKeysBuild(lo, hi);
+  if (box) box.style.height = wide ? Math.round(innerW / whites * SK_T / 10 + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) + 'px' : '';
 }
+const stWide = matchMedia('(min-width: 760px) and (min-height: 600px)');
 function stKeysBuild(lo, hi) {
   const svg = $('stKeysSvg'); if (!svg) return;
   if (lo === undefined) { if (skEls.size) return; lo = 48; hi = 76; }
@@ -8153,7 +8186,7 @@ function handSvg(fm, right, off, X, on, k = 1, y0 = 0) {
   const half = Math.max(13 * k, (pr - pl) / 2 + 3.5 * k);        // palm a little wider than the four fingers
   const base = (f) => pc + (xs[f] - pc) * 0.8;                   // knuckles sit closer together than the tips
   const thumbBase = pc - dir * (half - 1 * k);                   // thumb grows from the palm's side, low down
-  const fw = 7 * k, ow = fw + 1.8 * k;
+  const fw = 5.2 * k, ow = fw + 1.6 * k;
   // the silhouette: palm, wrist, fingers, thumb; drawn twice, outline first, then the skin on top
   const parts = (w, extra) => {
     let h = `<rect x="${pc - half}" y="${Y(21)}" width="${2 * half}" height="${17 * k}" rx="${7 * k}"${extra}/>`;
@@ -8165,7 +8198,7 @@ function handSvg(fm, right, off, X, on, k = 1, y0 = 0) {
   let h = `<g class="hand2${off ? ' off' : ''}"><g class="ho">${parts(ow, '')}</g><g class="hs">${parts(fw, '')}</g>`;
   for (let f = 1; f <= 5; f++) {
     const lit = fm[f] !== undefined && on(fm[f]) && !off, cy = Y(tip[f] + 3.6);
-    h += `<g class="f${lit ? ' on' : ''}"><circle class="ft" cx="${xs[f]}" cy="${cy}" r="${3.3 * k}"/><text class="fn" x="${xs[f]}" y="${cy + 1.75 * k}" text-anchor="middle" style="font-size:${4.8 * k}px">${f}</text></g>`;
+    h += `<g class="f${lit ? ' on' : ''}"><circle class="ft" cx="${xs[f]}" cy="${cy}" r="${2.9 * k}"/><text class="fn" x="${xs[f]}" y="${cy + 1.5 * k}" text-anchor="middle" style="font-size:${4.1 * k}px">${f}</text></g>`;
   }
   return h + `<text class="hl" x="${pc}" y="${Y(34)}" text-anchor="middle" style="font-size:${4.6 * k}px">${right ? 'RECHTS' : 'LINKS'}</text></g>`;
 }
@@ -8634,6 +8667,8 @@ function stShowChord(ci, force) {
     if (!T.on && !stStepActive) { const p = stPat(); stKeysRange(p, list); let v = null; for (let k = 0; k <= ci; k++) v = pnpVoice(list[k], v, p); stKeysPv = v; stKeysChord(v); stFing = pnpFingers(p, v, 0); stHands(); $('stTip').textContent = stLearnText(p, v); }
   } else miniChord($('stMini'), cur.voicing);
   $('stCNext').textContent = (cur.cap ? `Kapo ${cur.cap} · ` : '') + (list.length > 1 ? `danach ${list[(ci + 1) % list.length].name} · ${ST.every === 1 ? 'jeder Takt' : 'alle 2 Takte'}` : (ST.src === 'picks' && !chPicks.length ? (stPiano() ? 'Merkliste leer: aktueller Akkord' : 'Merkliste leer: aktueller Griff') : (stPiano() ? 'ein Akkord' : 'ein Griff')));
+  $('stSeq').innerHTML = list.length > 1 ? list.map((c, i) => `<i${i === ci ? ' class="cur"' : ''}>${c.name}</i>`).join('') : '';
+  $('stChordBtn').classList.toggle('multi', list.length > 1);
   stShownChord = ci;
 }
 function strumVisual() {
@@ -8661,6 +8696,12 @@ function stSync() {
   $('stCard').classList.toggle('only-l', piano && stHandSel() === 'l');
   $('stCard').classList.toggle('only-r', piano && stHandSel() === 'r');
   if (piano) stLearnRender();
+  const side = piano && stWide.matches;
+  $('stSide').hidden = !side;
+  if (side) {
+    const sl = $('stSideList'), top = sl.scrollTop; stRenderList(sl); sl.scrollTop = top;
+    if (!$('stSideTips').childElementCount) { const g = document.querySelector('#stPatSheet .group.st-p'); if (g) $('stSideTips').innerHTML = g.innerHTML; }
+  }
   $('stPatSheet').classList.toggle('piano', piano);
   $('stPatTitle').textContent = piano ? 'Begleitmuster' : 'Schlagmuster';
   $('stTGuitar').querySelector('span').textContent = piano ? 'Klavier' : 'Gitarre';
@@ -8750,8 +8791,8 @@ function stGlyphs(p) {
   if (p.id.startsWith('p-')) return p.s.map((c, i) => (i && i % p.grid === 0 ? '<i class="gap"></i>' : '') + (c ? `<i>${pnpGlyph(c)}</i>` : '<i class="a">·</i>')).join('');
   return [...p.s].map((c, i) => (i && i % p.grid === 0 ? '<i class="gap"></i>' : '') + (c === '.' ? '<i class="a">·</i>' : `<i>${p.pick ? (c === 'P' ? 'B' : ST_PICK[c]) : { D: '↓', U: '↑', B: 'B', X: '×', x: '×' }[c]}</i>`)).join('');
 }
-function stRenderList() {
-  const box = $('stList'); box.textContent = '';
+function stRenderList(into) {
+  const box = into || $('stList'); box.textContent = '';
   const piano = stPiano(), cur = stPat().id;
   const show = (p) => ST.filter === 'all' || p.sig === ST.filter;
   const add = (p) => {
@@ -8978,13 +9019,15 @@ function pnBuildKeys() {
 function pnLayout() {
   const kb = $('pnKb'); const W = kb.clientWidth; if (!W) return;
   const H = kb.clientHeight;
-  const target = W < 520 ? (pnOpt('bass') ? 30 : 36) : W < 900 ? (PN.bass ? 32 : 40) : 46;
+  // tablet: keys about as big as on a phone (more octaves instead of giant keys)
+  const target = pnWide.matches ? 27 : W < 520 ? (pnOpt('bass') ? 30 : 36) : W < 900 ? (PN.bass ? 32 : 40) : 46;
   const view = Math.max(7, Math.min(PNK.whites.length, Math.round(W / target)));
   const kw = W / view;
   // a white key looks right at about 1 : 4.5 to 1 : 6; much taller and the space goes to a second row
   const rows = 1;   // one row everywhere: two rows on the phone felt odd (DimSim); landscape gives the big keyboard
   if (rows !== PNK.rows || !kb.firstChild) { PNK.rows = rows; pnBuildKeys(); pnMarks(); }
   PNK.view = view; PNK.kw = kw;
+  kb.style.maxHeight = pnWide.matches ? Math.round(kw * 5.6) + 'px' : '';
   kb.classList.toggle('two', rows === 2);
   const bw = kw * 0.62;
   for (const [m, list] of PNK.els) for (const k of list) {
@@ -9044,7 +9087,7 @@ function pnHandsDraw() {
   const show = PN.hand !== false && pnWide.matches && view === 'piano' && pnCur.notes.length > 0 && PNK.kw > 0;
   if (box.hidden !== !show) box.hidden = !show;
   if (!show) return;
-  const kw = PNK.kw, k = Math.max(1.8, Math.min(3.4, kw / 10)), H = Math.round(46 * k);
+  const kw = PNK.kw, k = Math.max(1.6, Math.min(2.2, kw / 10)), H = Math.round(46 * k);   // the hand keeps a phone-like size
   if (box.style.height !== H + 'px') box.style.height = H + 'px';
   const X = (m) => (pnIsBlack(m) ? pnWhiteIdx(m) + 1 : pnWhiteIdx(m) + 0.5) * kw - PNK.first * kw;
   const down = new Set(pnDown.values()), on = (m) => down.has(m);
@@ -9055,7 +9098,30 @@ function pnHandsDraw() {
   h += handSvg(r, true, false, X, on, k);
   const svg = $('pnHandsSvg'); svg.setAttribute('viewBox', `0 0 ${box.clientWidth} ${H}`); svg.innerHTML = h;
 }
-pnWide.addEventListener ? pnWide.addEventListener('change', () => pnHandsDraw()) : 0;
+// tablet: every inversion side by side, with the right-hand fingering; a tap picks it
+function pnAllInvDraw() {
+  const box = $('pnAllInv'); if (!box) return;
+  const show = pnWide.matches && view === 'piano';
+  if (box.hidden !== !show) box.hidden = !show;
+  if (!show) return;
+  let h = '';
+  for (let inv = 0; inv <= pnInvCount(); inv++) {
+    const ns = pnShape(inv), fs = PN_FINGERS[Math.min(5, ns.length)];
+    let lo = ns[0] - 2, hi = ns[ns.length - 1] + 2;
+    while (pnIsBlack(lo)) lo--; while (pnIsBlack(hi)) hi++;
+    const pos = {}; let x = 0, w = '', b = '', d = '';
+    for (let m = lo; m <= hi; m++) if (!pnIsBlack(m)) { pos[m] = x; w += `<rect class="kw" x="${x * 10 + 0.5}" y="0.5" width="9" height="33" rx="1.5"/>`; x++; }
+    for (let m = lo + 1; m <= hi; m++) if (pnIsBlack(m)) b += `<rect class="kb" x="${pos[m - 1] * 10 + 6.8}" y="0.5" width="6.4" height="20" rx="1"/>`;
+    ns.forEach((m, i) => {
+      const cx = pnIsBlack(m) ? pos[m - 1] * 10 + 10 : pos[m] * 10 + 5, cy = pnIsBlack(m) ? 14 : 26;
+      d += `<circle class="mk" cx="${cx}" cy="${cy}" r="3.6"/><text class="fd" x="${cx}" y="${cy + 1.9}" text-anchor="middle">${fs[i]}</text>`;
+    });
+    const cur = PN.inv === 'auto' ? pnCur.inv === inv : PN.inv === inv;
+    h += `<button type="button" role="radio" aria-checked="${cur}" data-inv="${inv}"><svg viewBox="0 0 ${x * 10} 34" aria-hidden="true">${w}${b}${d}</svg><b>${PN_INV_NAME[inv]}</b><small>${ns.map((m) => pnTone(m)).join(' · ')}</small></button>`;
+  }
+  box.innerHTML = h;
+}
+pnWide.addEventListener ? pnWide.addEventListener('change', () => { if (view === 'piano') { pnLayout(); pnShowChord(false); } pnHandsDraw(); pnAllInvDraw(); }) : 0;
 // overview strip: the whole keyboard, the chord as dots, the frame = what is visible
 function pnDrawMap() {
   const svg = $('pnMapSvg'), n = PNK.whites.length, W = 1000, kw = W / n;
@@ -9255,6 +9321,7 @@ function pnRender(animate) {
   for (const [id, k] of [['pnTBass', 'bass'], ['pnTNames', 'names'], ['pnTPedal', 'pedal'], ['pnTHand', 'hand']]) $(id).setAttribute('aria-pressed', PN[k] ? 'true' : 'false');
   if (!$('pnStatus').classList.contains('ok')) $('pnStatus').textContent = pnStatusText();
   if (view === 'piano') pnShowChord(animate !== false);
+  pnAllInvDraw();
   // chord sheet
   for (const b of $('pnRoots').querySelectorAll('button')) b.setAttribute('aria-checked', +b.dataset.v === CH.root ? 'true' : 'false');
   for (const b of $('pnTypes').querySelectorAll('button')) b.setAttribute('aria-checked', b.dataset.v === CH.type ? 'true' : 'false');
@@ -9280,6 +9347,7 @@ $('pnHopL').addEventListener('click', () => { chHop(-1); pnPlayChord(false); });
 $('pnHopR').addEventListener('click', () => { chHop(1); pnPlayChord(false); });
 $('pnTBass').addEventListener('click', () => { PN.bass = !PN.bass; pnSave(); pnLayout(); pnRender(true); });
 $('pnTNames').addEventListener('click', () => { PN.names = !PN.names; pnSave(); pnRender(); });
+$('pnAllInv').addEventListener('click', (e) => { const b = e.target.closest('button[data-inv]'); if (!b) return; PN.inv = +b.dataset.inv; pnSave(); pnRender(true); pnPlayChord(false); });
 $('pnTHand').addEventListener('click', () => { PN.hand = !PN.hand; pnSave(); pnRender(); requestAnimationFrame(() => { pnLayout(); pnShowChord(false); }); });
 $('pnTPedal').addEventListener('click', () => {
   PN.pedal = !PN.pedal; pnSave(); pnRender();
