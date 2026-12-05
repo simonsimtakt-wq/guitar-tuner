@@ -1585,15 +1585,15 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
 .st-stepbtn svg { width: 20px; height: 20px; }
 #viewStrum.piano .play { width: auto; flex: 1; max-width: 320px; }
 .st-card.only-l .rh, .st-card.only-r .lh { opacity: .22; }
-.st-keys .hand { fill: color-mix(in srgb, var(--fg) 10%, var(--card)); }
-.st-keys .hand.off { opacity: .3; }
-.st-keys .fg { stroke: color-mix(in srgb, var(--fg) 22%, var(--card)); stroke-width: 5.6; stroke-linecap: round; }
-.st-keys .ft { fill: var(--card); stroke: color-mix(in srgb, var(--fg) 30%, var(--card)); stroke-width: .9; }
-.st-keys .fn { font-size: 5.6px; font-weight: 800; fill: var(--muted); }
-.st-keys .f.on .fg { stroke: color-mix(in srgb, var(--accent) 55%, var(--card)); }
-.st-keys .f.on .ft { fill: var(--accent); stroke: var(--accent); }
-.st-keys .f.on .fn { fill: #fff; }
-.st-keys .hl { font-size: 6px; font-weight: 800; fill: var(--muted); letter-spacing: .04em; }
+:is(.st-keys, .pn-hands) .hand { fill: color-mix(in srgb, var(--fg) 10%, var(--card)); }
+:is(.st-keys, .pn-hands) .hand.off { opacity: .3; }
+:is(.st-keys, .pn-hands) .fg { stroke: color-mix(in srgb, var(--fg) 22%, var(--card)); stroke-width: 5.6; stroke-linecap: round; }
+:is(.st-keys, .pn-hands) .ft { fill: var(--card); stroke: color-mix(in srgb, var(--fg) 30%, var(--card)); stroke-width: .9; }
+:is(.st-keys, .pn-hands) .fn { font-size: 5.6px; font-weight: 800; fill: var(--muted); }
+:is(.st-keys, .pn-hands) .f.on .fg { stroke: color-mix(in srgb, var(--accent) 55%, var(--card)); }
+:is(.st-keys, .pn-hands) .f.on .ft { fill: var(--accent); stroke: var(--accent); }
+:is(.st-keys, .pn-hands) .f.on .fn { fill: #fff; }
+:is(.st-keys, .pn-hands) .hl { font-size: 6px; font-weight: 800; fill: var(--muted); letter-spacing: .04em; }
 .st-keys { height: 104px; }
 @media (max-height: 700px) { .st-keys { height: 84px; } .st-learn button small { display: none; } }
 @media (max-height: 600px) { .st-keys { height: 70px; } }
@@ -1625,6 +1625,94 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
   #viewStrum.piano .st-cell { padding-top: 6px; }
   .st-learn button { padding: 7px 2px; }
   #viewStrum.piano .play { min-height: 52px; }
+}
+/* ================= Klavier auf dem Tablet (Dez. 2026) ================= */
+.pn-hands { position: relative; flex: none; width: calc(100% - 16px); max-width: 980px; overflow: hidden; margin-bottom: -6px; }
+.pn-hands[hidden] { display: none; }
+.pn-hands svg { display: block; width: 100%; height: 100%; }
+#pnTHand { display: none; }
+.st-keys .nm { display: none; }
+@media (min-width: 760px) and (min-height: 600px) {
+  #pnTHand { display: flex; }
+  .pn-togs { grid-template-columns: repeat(5, 1fr); }
+  /* Anschlag, Klavier: two columns, big keyboard with hands and note names */
+  #viewStrum.piano:not([hidden]) { max-width: 940px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 12px; align-content: start; }
+  #viewStrum.piano > .st-inst, #viewStrum.piano > .st-card, #viewStrum.piano > .st-keys, #viewStrum.piano > .transport { grid-column: 1 / -1; }
+  #viewStrum.piano .st-card { max-height: 220px; min-height: 150px; }
+  #viewStrum.piano .st-keys { height: clamp(170px, 34vh, 400px); padding: 8px 10px 10px; }
+  @media (orientation: landscape) { #viewStrum.piano .st-keys { height: clamp(150px, 22vh, 300px); } #viewStrum.piano .st-card { min-height: 120px; } #viewStrum.piano { row-gap: 10px; } }
+  #viewStrum.piano .st-learn { align-self: center; }
+  #viewStrum.piano .st-tip { align-self: center; text-align: left; font-size: 15px; }
+  #viewStrum.piano .st-chord .st-cname b { font-size: 30px; }
+  #viewStrum.piano .st-title b { font-size: 24px; }
+  #viewStrum.piano .st-title small { display: block; }
+  #viewStrum.piano .st-learn button { font-size: 14px; padding: 9px 4px; }
+  #viewStrum.piano .st-learn button small { display: block; font-size: 12px; }
+  #viewStrum.piano .play { max-width: 420px; }
+  #viewStrum.piano .st-stepbtn { width: 110px; flex-direction: row; gap: 6px; font-size: 15px; }
+  .st-keys .nm { display: block; font-size: 4.6px; font-weight: 800; fill: var(--muted); }
+}
+/* ================= Design-Prüfung 3 (05.12.2026): Querformat-Handy, Tablet, neue Teile ================= */
+/* H1: metronome on a landscape phone: dial on the left, set bar, beats, switches and start on the right */
+@media (orientation: landscape) and (max-height: 500px) {
+  #viewMetro:not([hidden]):not(.wide) { display: grid; width: 100%; max-width: 860px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 20px; align-items: center; padding-top: 2px; padding-bottom: 6px; }
+  #viewMetro:not(.wide) > * { grid-column: 2; }
+  #viewMetro:not(.wide) > .dialwrap { grid-column: 1; grid-row: 1 / -1; align-self: stretch; height: 100%; container-type: size; }
+  #viewMetro:not(.wide) .dial { height: min(100cqh, 100cqw, 300px); max-width: none; }
+  #viewMetro:not(.wide) .dial .nudge { width: 42px; height: 42px; }
+  #viewMetro:not(.wide) .setbar { grid-row: 1; } #viewMetro:not(.wide) .beats { grid-row: 2; margin-top: 4px; }
+  #viewMetro:not(.wide) .quick { grid-row: 4; margin-top: 0; } #viewMetro:not(.wide) .summary { grid-row: 3; margin-top: 0; align-self: end; }
+  #viewMetro:not(.wide) .transport { grid-row: 5; margin-top: 8px; }
+}
+/* H2: Anschlag on a landscape phone: pattern, chord and learning steps on the left; strokes, keys and start on the right */
+@media (orientation: landscape) and (max-height: 500px) {
+  #viewStrum:not([hidden]) { display: grid; width: 100%; max-width: 900px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: repeat(6, auto) minmax(0, 1fr); grid-auto-rows: auto; column-gap: 16px; row-gap: 6px; align-content: start; padding-top: 2px; padding-bottom: 6px; }
+  #viewStrum > * { grid-column: 1; min-width: 0; }
+  #viewStrum > .st-inst { grid-row: 1; } #viewStrum > .st-head { grid-row: 2; } #viewStrum > .st-chord { grid-row: 3; }
+  #viewStrum > .st-learn, #viewStrum > .st-custom { grid-row: 4; } #viewStrum > .st-tip, #viewStrum > .st-score { grid-row: 5; }
+  #viewStrum > .st-tempo { grid-row: 6; }
+  #viewStrum > .st-card { grid-column: 2; grid-row: 1 / 6; align-self: stretch; min-height: 0; }
+  #viewStrum > .st-togs { grid-column: 2; grid-row: 6; }
+  #viewStrum > .transport { grid-column: 2; grid-row: 7; margin-top: 0; align-self: start; }
+  /* piano: left = pattern, chord, steps, tempo, start; right = strokes, keys with hands, switches (the step text is in the step buttons) */
+  #viewStrum.piano > .st-learn { grid-row: 4; } #viewStrum.piano > .st-tempo { grid-row: 5; }
+  #viewStrum.piano > .transport { grid-column: 1; grid-row: 6; }
+  #viewStrum.piano > .st-tip { display: none; }
+  #viewStrum.piano > .st-card { grid-row: 1 / 3; min-height: 0; padding: 2px 8px; }
+  #viewStrum.piano > .st-keys { grid-column: 2; grid-row: 3 / 6; height: auto; min-height: 110px; align-self: stretch; }
+  #viewStrum.piano > .st-togs { grid-column: 2; grid-row: 6; }
+  #viewStrum.piano .st-learn button { padding: 6px 2px; }
+  #viewStrum .st-title small { display: none; }
+  #viewStrum .st-title { padding: 4px 6px; } #viewStrum .st-title b { font-size: 17px; }
+  #viewStrum .st-chord { padding-top: 3px; padding-bottom: 3px; }
+  #viewStrum .st-tip { font-size: 12.5px; line-height: 1.3; margin: 0; }
+  #viewStrum .st-tempo .nudge { width: 40px; height: 40px; } #viewStrum .st-bpm b { font-size: 26px; }
+  #viewStrum .st-tog { padding: 6px 2px; } #viewStrum .st-tog svg { display: none; }
+  #viewStrum .play { min-height: 48px; height: 48px; }
+  #viewStrum .st-stepbtn { flex-direction: row; gap: 4px; width: 96px; }
+  #viewStrum .st-cell svg { height: 40px; }
+}
+/* H3: song list on a landscape phone: no app header, title, buttons and search in one row */
+@media (orientation: landscape) and (max-height: 500px) {
+  body:has(#viewSongs:not([hidden]) #sbListPane:not([hidden])) .apphead { display: none; }
+  #sbListPane:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-rows: auto auto minmax(0, 1fr); column-gap: 8px; row-gap: 6px; padding-top: calc(env(safe-area-inset-top) + 4px); }
+  #sbListPane .sb-lhead { display: contents; }
+  #sbListPane .sb-lhead h2 { grid-area: 1 / 1; font-size: 19px; }
+  #sbListPane .sb-search { grid-area: 1 / 2; height: 38px; }
+  #sbImport { grid-area: 1 / 3; } #sbNew { grid-area: 1 / 4; }
+  #sbListPane .sb-lists { grid-area: 2 / 1 / 3 / 5; }
+  #sbListPane .sb-items { grid-area: 3 / 1 / 4 / 5; }
+  #sbListPane .sb-lfoot { grid-column: 1 / 5; }
+}
+/* H4: in a song the toast sits above the round play button, not on it */
+body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: calc(env(safe-area-inset-bottom) + 156px); }
+@media (orientation: landscape) and (max-height: 500px) { body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: calc(env(safe-area-inset-bottom) + 64px); } }
+/* H5 + H7: tablet keys in Anschlag: note name inside its dot, quieter octave labels, hands and the stroke card lighter */
+@media (min-width: 760px) and (min-height: 600px) {
+  .st-keys .kc { font-size: 4.2px; font-weight: 600; }
+  .st-keys .nm.in { fill: #fff; font-size: 3.6px; font-weight: 800; }
+  .st-keys .hl { font-size: 4.6px !important; font-weight: 700; opacity: .75; }
+  #viewStrum.piano .st-card { min-height: 104px; max-height: 170px; }
 }
 </style>
 </head>
@@ -1926,10 +2014,12 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
       <button class="st-tog" id="pnTBass" type="button" aria-pressed="false" aria-label="Bass: Grundton mit der linken Hand"><svg aria-hidden="true"><use href="#i-lowkey"/></svg>Bass</button>
       <button class="st-tog" id="pnTNames" type="button" aria-pressed="false" aria-label="Notennamen auf allen Tasten"><svg aria-hidden="true"><use href="#i-letter"/></svg>Namen</button>
       <button class="st-tog" id="pnTPedal" type="button" aria-pressed="false" aria-label="Halten: Pedal, Töne klingen nach dem Loslassen weiter"><svg aria-hidden="true"><use href="#i-pedal"/></svg>Halten</button>
+      <button class="st-tog" id="pnTHand" type="button" aria-pressed="true" aria-label="Hand: Fingersatz für den Akkord über den Tasten zeigen"><svg aria-hidden="true"><use href="#i-piano"/></svg>Hand</button>
       <button class="st-tog" id="pnTRotate" type="button" aria-label="Querformat: große Tastatur"><svg aria-hidden="true"><use href="#i-rotate"/></svg><span>Quer</span></button>
     </div>
   </div>
   <div class="pn-map" id="pnMap" role="slider" tabindex="0" aria-label="Ausschnitt der Tastatur verschieben" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg id="pnMapSvg" preserveAspectRatio="none" aria-hidden="true"></svg><i id="pnWin"></i></div>
+  <div class="pn-hands" id="pnHands" hidden aria-hidden="true"><svg id="pnHandsSvg"></svg></div>
   <div class="pn-kb" id="pnKb" aria-label="Klaviertastatur: antippen spielt, mehrere Finger gleichzeitig gehen, Wischen spielt über die Tasten"></div>
 </section>
 <section class="app" id="viewSongs" hidden aria-label="Liederbuch">
@@ -7977,7 +8067,11 @@ function stKeysRange(p, list) {
   lo -= 2; hi += 2;
   while (!skWhite(lo)) lo--; while (!skWhite(hi)) hi++;
   let whites = 0; for (let m = lo; m <= hi; m++) if (skWhite(m)) whites++;
-  for (let k = 0; whites < 17; k++) { if (k % 2) { do lo--; while (!skWhite(lo)); } else { do hi++; while (!skWhite(hi)); } whites++; }
+  // a wide strip (tablet) shows more keys instead of empty space at the sides
+  const box = $('stKeys'), cs = box && getComputedStyle(box);
+  const asp = box && box.clientHeight > 20 ? (box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / (box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) : 0;
+  const need = Math.min(40, Math.max(15, Math.floor(asp * (SK_Y + SK_H) / 10)));
+  for (let k = 0; whites < need; k++) { if (k % 2) { do lo--; while (!skWhite(lo)); } else { do hi++; while (!skWhite(hi)); } whites++; }
   stKeysBuild(lo, hi);
 }
 function stKeysBuild(lo, hi) {
@@ -7998,6 +8092,7 @@ function stKeysBuild(lo, hi) {
   skEls = new Map([...svg.querySelectorAll('rect')].map((r) => [+r.dataset.m, r]));
 }
 const skX = (m) => { const r = skEls.get(Math.max(skLo, Math.min(skHi, m))); return r ? +r.getAttribute('x') + +r.getAttribute('width') / 2 : 0; };
+const skBig = matchMedia('(min-width: 760px) and (min-height: 600px)');
 function stKeysChord(v) {
   stKeysBuild();
   const g = $('stKeysMk'); if (!g) return;
@@ -8005,7 +8100,14 @@ function stKeysChord(v) {
   const dot = (m, cls) => {
     const r = skEls.get(m); if (!r) return;
     const black = r.classList.contains('kb');
-    h += `<circle class="mk${cls}" cx="${skX(m)}" cy="${SK_Y + (black ? SK_H * 0.6 - 4.5 : SK_H - 10)}" r="${black ? 2.3 : 2.7}"/>`;
+    const cy = SK_Y + (black ? SK_H * 0.6 - 4.5 : SK_H - 10);
+    // H5: on a tablet the note name sits inside a larger dot, so it never collides with the key edge or the octave label
+    if (v && skBig.matches) {
+      h += `<circle class="mk${cls}" cx="${skX(m)}" cy="${cy}" r="${black ? 2.9 : 3.3}"/><text class="nm in" x="${skX(m)}" y="${cy + 1.25}" text-anchor="middle">${pnpName(m, v)}</text>`;
+      return;
+    }
+    h += `<circle class="mk${cls}" cx="${skX(m)}" cy="${cy}" r="${black ? 2.3 : 2.7}"/>`;
+    if (v) h += `<text class="nm" x="${skX(m)}" y="${SK_Y + (black ? SK_H * 0.6 - 8.6 : SK_H - 15)}" text-anchor="middle">${pnpName(m, v)}</text>`;
   };
   if (v) { v.rh.forEach((m) => dot(m, '')); dot(v.bass, ' lh'); }
   g.innerHTML = h;
@@ -8024,23 +8126,25 @@ function pnpFingers(p, v, i) {
   return { l: pnpUses(p, 'l') ? l : null, r: pnpUses(p, 'r') ? r : null };
 }
 // a hand seen from above: palm, five fingers, the fingertips on their keys; pressed fingers light up
-function stHandSvg(fm, right, off) {
+// X(m) = x of key m, on(m) = key is down, k = size (1 = key width 10)
+function handSvg(fm, right, off, X, on, k = 1) {
   const dir = right ? 1 : -1, xs = [], known = Object.keys(fm).map(Number).sort((a, b) => a - b);
   for (let f = 1; f <= 5; f++) {
-    if (fm[f] !== undefined) { xs[f] = skX(fm[f]); continue; }
-    const lo = known.filter((k) => k < f).pop(), hi = known.find((k) => k > f);
-    if (lo !== undefined && hi !== undefined) xs[f] = skX(fm[lo]) + (skX(fm[hi]) - skX(fm[lo])) * (f - lo) / (hi - lo);
-    else if (lo !== undefined) xs[f] = skX(fm[lo]) + dir * 8 * (f - lo);
-    else xs[f] = skX(fm[hi]) - dir * 8 * (hi - f);
+    if (fm[f] !== undefined) { xs[f] = X(fm[f]); continue; }
+    const lo = known.filter((q) => q < f).pop(), hi = known.find((q) => q > f);
+    if (lo !== undefined && hi !== undefined) xs[f] = X(fm[lo]) + (X(fm[hi]) - X(fm[lo])) * (f - lo) / (hi - lo);
+    else if (lo !== undefined) xs[f] = X(fm[lo]) + dir * 8 * k * (f - lo);
+    else xs[f] = X(fm[hi]) - dir * 8 * k * (hi - f);
   }
-  const x0 = Math.min(...xs.slice(1)) - 5, x1 = Math.max(...xs.slice(1)) + 5, cx = (x0 + x1) / 2;
-  let h = `<g class="hand-g${off ? ' off' : ''}"><rect class="hand${off ? ' off' : ''}" x="${x0}" y="0.5" width="${x1 - x0}" height="9" rx="4.5"/>`;
+  const x0 = Math.min(...xs.slice(1)) - 5 * k, x1 = Math.max(...xs.slice(1)) + 5 * k, cx = (x0 + x1) / 2;
+  let h = `<g class="hand-g${off ? ' off' : ''}"><rect class="hand${off ? ' off' : ''}" x="${x0}" y="${0.5 * k}" width="${x1 - x0}" height="${9 * k}" rx="${4.5 * k}"/>`;
   for (let f = 1; f <= 5; f++) {
-    const ty = f === 1 ? 19.5 : f === 3 ? 23.5 : f === 5 ? 21 : 22.6, on = fm[f] !== undefined && skLive.has(fm[f]) && !off;
-    h += `<g class="f${on ? ' on' : ''}"><line class="fg" x1="${cx + (xs[f] - cx) * 0.7}" y1="8" x2="${xs[f]}" y2="${ty}"/><circle class="ft" cx="${xs[f]}" cy="${ty}" r="4.2"/><text class="fn" x="${xs[f]}" y="${ty + 2}" text-anchor="middle">${f}</text></g>`;
+    const ty = (f === 1 ? 19.5 : f === 3 ? 23.5 : f === 5 ? 21 : 22.6) * k, lit = fm[f] !== undefined && on(fm[f]) && !off;
+    h += `<g class="f${lit ? ' on' : ''}"><line class="fg" x1="${cx + (xs[f] - cx) * 0.7}" y1="${8 * k}" x2="${xs[f]}" y2="${ty}" style="stroke-width:${5.6 * k}px"/><circle class="ft" cx="${xs[f]}" cy="${ty}" r="${4.2 * k}" style="stroke-width:${0.9 * k}px"/><text class="fn" x="${xs[f]}" y="${ty + 2 * k}" text-anchor="middle" style="font-size:${5.6 * k}px">${f}</text></g>`;
   }
-  return h + `<text class="hl" x="${cx}" y="7" text-anchor="middle">${right ? 'RECHTS' : 'LINKS'}</text></g>`;
+  return h + `<text class="hl" x="${cx}" y="${7 * k}" text-anchor="middle" style="font-size:${6 * k}px">${right ? 'RECHTS' : 'LINKS'}</text></g>`;
 }
+const stHandSvg = (fm, right, off) => handSvg(fm, right, off, skX, (m) => skLive.has(m));
 function stHands() {
   const g = $('stHandsG'); if (!g) return;
   if (!stFing || !stPiano()) { g.innerHTML = ''; return; }
@@ -8504,7 +8608,7 @@ function stShowChord(ci, force) {
   if (stPiano()) {   // at rest: show where the hands lie for this chord (playing: the scheduler's choice)
     if (!T.on && !stStepActive) { const p = stPat(); stKeysRange(p, list); let v = null; for (let k = 0; k <= ci; k++) v = pnpVoice(list[k], v, p); stKeysPv = v; stKeysChord(v); stFing = pnpFingers(p, v, 0); stHands(); $('stTip').textContent = stLearnText(p, v); }
   } else miniChord($('stMini'), cur.voicing);
-  $('stCNext').textContent = (cur.cap ? `Kapo ${cur.cap} · ` : '') + (list.length > 1 ? `danach ${list[(ci + 1) % list.length].name} · ${ST.every === 1 ? 'jeder Takt' : 'alle 2 Takte'}` : (ST.src === 'picks' && !chPicks.length ? 'Merkliste leer: aktueller Griff' : 'ein Griff'));
+  $('stCNext').textContent = (cur.cap ? `Kapo ${cur.cap} · ` : '') + (list.length > 1 ? `danach ${list[(ci + 1) % list.length].name} · ${ST.every === 1 ? 'jeder Takt' : 'alle 2 Takte'}` : (ST.src === 'picks' && !chPicks.length ? (stPiano() ? 'Merkliste leer: aktueller Akkord' : 'Merkliste leer: aktueller Griff') : (stPiano() ? 'ein Akkord' : 'ein Griff')));
   stShownChord = ci;
 }
 function strumVisual() {
@@ -8697,7 +8801,7 @@ const PN_WHITE = [0, 2, 4, 5, 7, 9, 11];
 const pnIsBlack = (m) => !PN_WHITE.includes(((m % 12) + 12) % 12);
 const pnNoteName = (m) => CH_NOTE[((m % 12) + 12) % 12];
 const pnOct = (m) => Math.floor(m / 12) - 1;
-const PN = { inv: 0, bass: false, names: false, pedal: false };
+const PN = { inv: 0, bass: false, names: false, pedal: false, hand: true };
 try { Object.assign(PN, JSON.parse(localStorage.getItem('piano.state') || '{}')); } catch (e) {}
 if (!(PN.inv === 'auto' || (Number.isInteger(PN.inv) && PN.inv >= 0 && PN.inv <= 3))) PN.inv = 0;
 // on an upright phone the piano is kept simple: Bass, Namen and Halten only count in landscape (where their switches are)
@@ -8874,7 +8978,7 @@ function pnScrollTo(first, animate = true) {
     s.classList.toggle('now', !animate || reduceMotion);
     s.style.transform = `translateX(${(-pnRowStart(i) * PNK.kw).toFixed(1)}px)`;
   });
-  pnPlaceWin(animate);
+  pnPlaceWin(animate); pnHandsDraw();
   try { localStorage.setItem('piano.first', String(Math.round(PNK.first))); } catch (e) {}
 }
 // keep the chord in view, centred if it has to move; with two rows the chord sits in the upper one
@@ -8905,8 +9009,28 @@ function pnMarks() {
     }
   }
   $('pnKb').classList.toggle('names', pnOpt('names'));
-  pnDrawMap();
+  pnDrawMap(); pnHandsDraw();
 }
+// tablet: the hands above the keys, fingertips on the chord (right hand) and the bass (left hand)
+const pnWide = matchMedia('(min-width: 760px) and (min-height: 600px)');
+const PN_FINGERS = { 1: [1], 2: [1, 3], 3: [1, 3, 5], 4: [1, 2, 3, 5], 5: [1, 2, 3, 4, 5] };
+function pnHandsDraw() {
+  const box = $('pnHands'); if (!box) return;
+  const show = PN.hand !== false && pnWide.matches && view === 'piano' && pnCur.notes.length > 0 && PNK.kw > 0;
+  if (box.hidden !== !show) box.hidden = !show;
+  if (!show) return;
+  const kw = PNK.kw, k = Math.max(1.8, Math.min(3.4, kw / 10)), H = Math.round(28 * k);
+  if (box.style.height !== H + 'px') box.style.height = H + 'px';
+  const X = (m) => (pnIsBlack(m) ? pnWhiteIdx(m) + 1 : pnWhiteIdx(m) + 0.5) * kw - PNK.first * kw;
+  const down = new Set(pnDown.values()), on = (m) => down.has(m);
+  const fs = PN_FINGERS[Math.min(5, pnCur.notes.length)], r = {};
+  fs.forEach((f, i) => { r[f] = pnCur.notes[i]; });
+  let h = '';
+  if (pnCur.bass !== null) h += handSvg({ 5: pnCur.bass }, false, false, X, on, k);
+  h += handSvg(r, true, false, X, on, k);
+  const svg = $('pnHandsSvg'); svg.setAttribute('viewBox', `0 0 ${box.clientWidth} ${H}`); svg.innerHTML = h;
+}
+pnWide.addEventListener ? pnWide.addEventListener('change', () => pnHandsDraw()) : 0;
 // overview strip: the whole keyboard, the chord as dots, the frame = what is visible
 function pnDrawMap() {
   const svg = $('pnMapSvg'), n = PNK.whites.length, W = 1000, kw = W / n;
@@ -8952,12 +9076,12 @@ const pnDown = new Map();   // pointer → key
 function pnPress(m) {
   pnNote(m, 0, 0.82);
   pnEach(m, (k) => k.classList.add('down'));
-  pnCheck();
+  pnCheck(); pnHandsDraw();
 }
 function pnLift(m) {
   if ([...pnDown.values()].includes(m)) return;   // another finger still holds it
   pnRelease(m);
-  pnEach(m, (k) => k.classList.remove('down'));
+  pnEach(m, (k) => k.classList.remove('down')); pnHandsDraw();
 }
 (() => {
   const kb = $('pnKb');
@@ -9103,7 +9227,7 @@ function pnRender(animate) {
   if (changed) { clearTimeout(pnOkTimer); $('pnStatus').classList.remove('ok'); }
   if (animate && changed) { const n = $('pnName'); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); }
   pnRenderInv(); pnRenderSong(); pnMarks();
-  for (const [id, k] of [['pnTBass', 'bass'], ['pnTNames', 'names'], ['pnTPedal', 'pedal']]) $(id).setAttribute('aria-pressed', PN[k] ? 'true' : 'false');
+  for (const [id, k] of [['pnTBass', 'bass'], ['pnTNames', 'names'], ['pnTPedal', 'pedal'], ['pnTHand', 'hand']]) $(id).setAttribute('aria-pressed', PN[k] ? 'true' : 'false');
   if (!$('pnStatus').classList.contains('ok')) $('pnStatus').textContent = pnStatusText();
   if (view === 'piano') pnShowChord(animate !== false);
   // chord sheet
@@ -9131,6 +9255,7 @@ $('pnHopL').addEventListener('click', () => { chHop(-1); pnPlayChord(false); });
 $('pnHopR').addEventListener('click', () => { chHop(1); pnPlayChord(false); });
 $('pnTBass').addEventListener('click', () => { PN.bass = !PN.bass; pnSave(); pnLayout(); pnRender(true); });
 $('pnTNames').addEventListener('click', () => { PN.names = !PN.names; pnSave(); pnRender(); });
+$('pnTHand').addEventListener('click', () => { PN.hand = !PN.hand; pnSave(); pnRender(); requestAnimationFrame(() => { pnLayout(); pnShowChord(false); }); });
 $('pnTPedal').addEventListener('click', () => {
   PN.pedal = !PN.pedal; pnSave(); pnRender();
   if (!PN.pedal && ctx) { const held = new Set(pnDown.values()); for (const v of pnAll) if (!held.has(v.midi)) pnDamp(v, ctx.currentTime, 0.1); }
@@ -9180,6 +9305,7 @@ function pnLeave() { pnUnturn(); pnSilence(); pnDown.clear(); for (const l of PN
 pnBuildKeys();
 try { const f = +localStorage.getItem('piano.first'); if (Number.isFinite(f) && f > 0) PNK.first = f; else PNK.first = pnWhiteIdx(55); } catch (e) { PNK.first = pnWhiteIdx(55); }
 addEventListener('resize', () => { if (view === 'piano') { pnLayout(); pnShowChord(false); } });
+addEventListener('resize', () => { if (view === 'strum' && stPiano() && !T.on && !stStepActive) stShowChord(stShownChord < 0 ? 0 : stShownChord, true); });
 PN_READY = true;
 pnRender(false);
 
@@ -10099,6 +10225,7 @@ const SB_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'H
 const SB_FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'H'];
 const SB_LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, H: 11 };
 const SB_FS = [14, 15, 16, 17, 18, 20, 22, 24, 27, 30, 34];
+const sbTablet = matchMedia('(min-width: 760px) and (min-height: 600px)');
 const SB_SPEED = [6, 9, 12, 15, 19, 24, 30, 37, 45, 55];   // px per second at the base font size
 // chord suffix → chord type of the app ([type, exact])
 const SB_SUFFIX = {
@@ -10453,7 +10580,7 @@ function sbRenderSong() {
   $('sbChordRow').hidden = !seen.size;
   // the song itself
   const body = $('sbBody'); body.textContent = '';
-  body.style.fontSize = SB_FS[SB.st.fs] + 'px';
+  body.style.fontSize = Math.round(SB_FS[SB.st.fs] * (sbTablet.matches ? 1.25 : 1)) + 'px';   // H6: a tablet on the music stand reads from farther away
   body.classList.toggle('plain', SB.st.plain);
   let secEl = body;
   const lineEl = (l) => {
