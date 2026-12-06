@@ -11518,7 +11518,7 @@ if (PY.bars !== 1 && PY.bars !== 2) PY.bars = 1;
 if (PY.mode !== 'mod') PY.mode = 'loop';
 for (const k of ['from', 'to']) if (!(Number.isInteger(PY[k]) && PY[k] >= 0 && PY[k] < 12)) PY[k] = k === 'from' ? 7 : 9;
 if (PY.from === PY.to) PY.to = (PY.from + 2) % 12;
-var PYS = { on: false, timer: 0, nextT: 0, k: 0, sel: 0, cur: -1, gen: 0, gtr: [], built: false };
+var PYS = { on: false, timer: 0, nextT: 0, k: 0, sel: 0, cur: -1, gen: 0, gtr: [], built: false, padNode: null, padOld: [] };
 function pySave() { try { localStorage.setItem('pray.prefs', JSON.stringify(PY)); } catch (e) {} }
 function pyProg() { return PY_PROG.find((p) => p.id === PY.prog) || PY_PROG[0]; }
 function pyKey() { return PY.mode === 'mod' ? PY.to : PY.key; }
@@ -11712,7 +11712,12 @@ function pyBuild() {
     $('pyPadBtn').setAttribute('aria-pressed', PY.pad ? 'true' : 'false');
     if (PY.pad) {
       if (ctx && ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }
-      pyPadStart(pyKey());
+      if (PYS.on && PYS.D) {
+        const idx = PYS.cur >= 0 ? PYS.cur : 0;
+        pyPadChord(PYS.D.chs[idx], PYS.D.vs[idx], 0);
+      } else {
+        pyPadKey(PY.mode === 'mod' ? PY.from : PY.key);
+      }
     } else pyPadStop();
   });
   const tempo = (d) => { PY.bpm = Math.max(36, Math.min(100, PY.bpm + d)); $('pyBpm').textContent = PY.bpm; pySave(); };
@@ -11767,7 +11772,7 @@ function pyRender() {
   $('pyBpm').textContent = PY.bpm;
   $('pyBars').setAttribute('aria-pressed', PY.bars === 2); $('pyBarsLbl').textContent = PY.bars === 2 ? '2 Takte' : '1 Takt';
   if ($('pyPadBtn')) $('pyPadBtn').setAttribute('aria-pressed', PY.pad ? 'true' : 'false');
-  if (PY.pad) pyPadStart(pyKey());
+  if (PY.pad && PYS.padNode && !PYS.on) pyPadKey(PY.mode === 'mod' ? PY.from : PY.key);
   const sk = $('pySongKey');
   sk.hidden = !chSure;
   if (chSure) { const k = chCapoKey(); sk.textContent = 'Tonart vom Lied: ' + (k.minor ? chPcName(k.t, true, chKeyFifths(k)) + 'm' : chPcName(k.t, false, chKeyFifths(k))); }
@@ -11954,6 +11959,7 @@ function pyHear(i) {
   const D = pyData(), c = D.chs[i];
   if (pyPiano()) { const v = D.vs[i]; v.lh.forEach((m) => pnNote(m, 0, 0.36, 2.4)); v.rh.forEach((m, k) => pnNote(m, 0.03 + k * 0.03, 0.32, 2.4)); }
   else pyGtrNotes(c, D, i).forEach((m, k) => pyGtrNote(m, 0.02 + k * 0.05, 0.3));
+  if (PY.pad) pyPadChord(c, D.vs[i], 0);
 }
 function pySchedule() {
   if (!PYS.on) return;
@@ -11966,73 +11972,142 @@ function pySchedule() {
     }
     pyPlaySlot(D, ci, inChord % steps, inChord, round, PYS.nextT - ctx.currentTime, steps);
     if (inChord === 0) {
+      if (PY.pad) pyPadChord(D.chs[ci], D.vs[ci], Math.max(0, PYS.nextT - ctx.currentTime));
       const dt = Math.max(0, (PYS.nextT - ctx.currentTime) * 1000);
       setTimeout(() => { if (PYS.on && PYS.gen === gen) { PYS.cur = ci; pyMark(ci, round); } }, dt);
     }
     PYS.nextT += e8; PYS.k++;
   }
 }
-function pyPadStop() {
-  if (!PYS.padNode) return;
-  const { g, oscs, lfo, ac } = PYS.padNode;
-  PYS.padNode = null;
+function pyPadKillNode(node, fadeSec, atTime) {
+  if (!node) return;
+  const { g, oscs, lfo, ac } = node;
   try {
-    const t = ac.currentTime;
-    g.gain.cancelScheduledValues(t);
-    g.gain.setValueAtTime(g.gain.value, t);
-    g.gain.linearRampToValueAtTime(0, t + 0.45);
+    const now = ac.currentTime;
+    const t0 = atTime !== undefined ? Math.max(now, atTime) : now;
+    const dur = Math.max(0.05, fadeSec || 0.45);
+    if (typeof g.gain.cancelAndHoldAtTime === 'function') {
+      g.gain.cancelAndHoldAtTime(t0);
+    } else {
+      g.gain.cancelScheduledValues(t0);
+      g.gain.setValueAtTime(t0 <= now + 0.01 ? g.gain.value : (node.level || 0.095), t0);
+    }
+    g.gain.linearRampToValueAtTime(0, t0 + dur);
+    const ms = Math.max(80, Math.round((t0 - now + dur + 0.08) * 1000));
     setTimeout(() => {
       for (const o of oscs) { try { o.stop(); o.disconnect(); } catch (e) {} }
       try { lfo.stop(); lfo.disconnect(); g.disconnect(); } catch (e) {}
-    }, 520);
+      const idx = PYS.padOld.indexOf(node);
+      if (idx >= 0) PYS.padOld.splice(idx, 1);
+    }, ms);
   } catch (e) {}
 }
-function pyPadStart(keyPc) {
+function pyPadStop() {
+  if (PYS.padNode) {
+    const cur = PYS.padNode;
+    PYS.padNode = null;
+    PYS.padOld.push(cur);
+    pyPadKillNode(cur, 0.45);
+  }
+  if (PYS.padOld && PYS.padOld.length) {
+    for (const old of PYS.padOld.slice()) pyPadKillNode(old, 0.2);
+  }
+}
+function pyPadBassMidi(pc) {
+  const p = ((pc % 12) + 12) % 12;
+  return 43 + ((p - 7 + 12) % 12);   // G2 (43) .. F#3 (54): warm on both phones and headphones
+}
+function pyPadNotesForChord(c, v) {
+  const bass = pyPadBassMidi(c.bass !== null && c.bass !== undefined ? c.bass : c.root);
+  let upper = (v && Array.isArray(v.rh) && v.rh.length)
+    ? v.rh.slice()
+    : (CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3].slice(0, 3).map((iv) => 55 + ((c.root + iv - 7 + 12) % 12));
+  const mean = upper.reduce((a, x) => a + x, 0) / upper.length;
+  if (mean > 68) upper = upper.map((m) => m - 12);
+  upper = upper.map((m) => (m <= bass + 2 ? m + 12 : m));
+  upper = [...new Set(upper)].sort((a, b) => a - b);
+  return { bass, upper };
+}
+function pyPadNotesForKey(keyPc) {
+  const bass = pyPadBassMidi(keyPc);
+  return { bass, upper: [bass + 7, bass + 12, bass + 19] };
+}
+function pyPadPlay(voicing, sig, when = 0) {
   if (!audioContext()) return;
   if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }
-  const pc = ((keyPc % 12) + 12) % 12;
-  if (PYS.padNode && PYS.padNode.pc === pc) return;
-  if (PYS.padNode) pyPadStop();
-  const rootMidi = 48 + pc;
-  const notes = [rootMidi, rootMidi + 7, rootMidi + 12, rootMidi + 19];
+  if (PYS.padNode && PYS.padNode.sig === sig) return;
+  const now = ctx.currentTime;
+  const at = now + Math.max(0, when);
+  const xfade = 0.65;
+  if (PYS.padNode) {
+    const prev = PYS.padNode;
+    PYS.padNode = null;
+    PYS.padOld.push(prev);
+    pyPadKillNode(prev, xfade, at);
+  }
   const flt = ctx.createBiquadFilter();
   flt.type = 'lowpass';
-  flt.frequency.value = 680;
-  flt.Q.value = 0.7;
+  flt.frequency.value = 480;
+  flt.Q.value = 0.6;
+  const level = 0.095;
   const g = ctx.createGain();
-  const t = ctx.currentTime;
-  g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(0.11, t + 0.9);
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime(level, at + xfade);
   flt.connect(g);
   g.connect(master());
   const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
-  lfo.frequency.value = 0.14;
-  lfoGain.gain.value = 180;
+  lfo.frequency.value = 0.12;
+  lfoGain.gain.value = 75;
   lfo.connect(lfoGain);
   lfoGain.connect(flt.frequency);
-  lfo.start(t);
+  lfo.start(at);
   const oscs = [];
-  notes.forEach((m, idx) => {
-    const f0 = A4 * Math.pow(2, (m - 69) / 12);
-    for (const det of [-6, 6]) {
-      const o = ctx.createOscillator(), og = ctx.createGain();
-      o.type = idx < 2 ? 'triangle' : 'sawtooth';
-      o.frequency.value = f0;
-      o.detune.value = det;
-      og.gain.value = idx === 0 ? 0.32 : idx === 1 ? 0.22 : idx === 2 ? 0.2 : 0.11;
-      o.connect(og);
+  const addVoice = (midi, type, detune, gainVal, panVal) => {
+    const o = ctx.createOscillator(), og = ctx.createGain();
+    o.type = type;
+    o.frequency.value = A4 * Math.pow(2, (midi - 69) / 12);
+    o.detune.value = detune;
+    og.gain.value = gainVal;
+    o.connect(og);
+    if (panVal && ctx.createStereoPanner) {
+      const p = ctx.createStereoPanner();
+      p.pan.value = panVal;
+      og.connect(p);
+      p.connect(flt);
+    } else {
       og.connect(flt);
-      o.start(t);
-      oscs.push(o);
     }
+    o.start(at);
+    oscs.push(o);
+  };
+  // Warm, steady bass foundation (pure sine + subtle triangle)
+  addVoice(voicing.bass, 'sine', 0, 0.36, 0);
+  addVoice(voicing.bass, 'triangle', 1.4, 0.14, 0);
+  // Soft, in-tune chord/harmonic carpet (no harsh sawtooths, tiny ±2.2 ct chorus)
+  const uScale = 0.24 / Math.sqrt(Math.max(1, voicing.upper.length));
+  voicing.upper.forEach((m, idx) => {
+    const spread = voicing.upper.length > 1 ? ((idx / (voicing.upper.length - 1)) * 2 - 1) * 0.24 : 0;
+    const highAtten = m >= 69 ? 0.72 : 1;
+    addVoice(m, 'sine', -2.2, uScale * 0.68 * highAtten, -spread);
+    addVoice(m, 'triangle', 2.2, uScale * 0.42 * highAtten, spread);
   });
-  PYS.padNode = { pc, g, oscs, lfo, ac: ctx };
+  PYS.padNode = { sig, g, oscs, lfo, ac: ctx, level };
+}
+function pyPadChord(c, v, when = 0) {
+  if (!c) return;
+  const voicing = pyPadNotesForChord(c, v);
+  const sig = 'ch:' + voicing.bass + ':' + voicing.upper.join(',');
+  pyPadPlay(voicing, sig, when);
+}
+function pyPadKey(keyPc) {
+  const pc = ((keyPc % 12) + 12) % 12;
+  const voicing = pyPadNotesForKey(pc);
+  pyPadPlay(voicing, 'key:' + pc, 0);
 }
 async function pyStart() {
   if (PYS.on || !audioContext()) return;
   if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
   stopTone(); metroStop(); chStopSound(); prStop();
-  if (PY.pad) pyPadStart(pyKey());
   if (pyPiano()) { $('pyNow').textContent = 'Klavier wird geladen …'; await loadPiano(); }
   PYS.D = pyData(); PYS.on = true; PYS.ending = false; PYS.gen++; PYS.k = 0; PYS.cur = 0; PYS.touched = true;
   PYS.nextT = ctx.currentTime + 0.12;
