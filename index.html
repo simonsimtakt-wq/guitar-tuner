@@ -2247,6 +2247,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--
 .sb-jump::after { content: ""; position: absolute; inset: -6px -4px; }
 .sb-jump:hover { background: var(--accent); color: var(--accent-ink); border-style: solid; }
 .bk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bk-row:has(> :only-child) { grid-template-columns: 1fr; }
 .bk-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 42px; padding: 8px 10px; border-radius: 12px;
@@ -11768,7 +11769,7 @@ function pyRender() {
   $('pyBpm').textContent = PY.bpm;
   $('pyBars').setAttribute('aria-pressed', PY.bars === 2); $('pyBarsLbl').textContent = PY.bars === 2 ? '2 Takte' : '1 Takt';
   if ($('pyPadBtn')) $('pyPadBtn').setAttribute('aria-pressed', PY.pad ? 'true' : 'false');
-  if (PY.pad) pyPadUpdate(!(PYS.padE && PYS.padE.voices.length));
+  if (PY.pad && PYS.padE && PYS.padE.voices.length && !PYS.on) pyPadUpdate();
   const sk = $('pySongKey');
   sk.hidden = !chSure;
   if (chSure) { const k = chCapoKey(); sk.textContent = 'Tonart vom Lied: ' + (k.minor ? chPcName(k.t, true, chKeyFifths(k)) + 'm' : chPcName(k.t, false, chKeyFifths(k))); }
@@ -11995,7 +11996,7 @@ function padHall(ac) {
 function padEngine(ac, out) {
   const N = 40, re = new Float32Array(N), im = new Float32Array(N);
   for (let n = 1; n < N; n++) im[n] = Math.pow(n, -1.6) * (n % 2 ? 1 : 0.6);   // softer than a saw, a little hollow
-  const E = { ac, voices: [], prev: null, key: '', wave: ac.createPeriodicWave(re, im, { disableNormalization: false }) };
+  const E = { ac, voices: [], fading: [], prev: null, key: '', wave: ac.createPeriodicWave(re, im, { disableNormalization: false }) };
   E.bus = ac.createGain();
   const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 50;
   const shelf = ac.createBiquadFilter(); shelf.type = 'lowpass'; shelf.frequency.value = 3200; shelf.Q.value = 0.5;
@@ -12015,7 +12016,7 @@ function padEngine(ac, out) {
 function padVoicing(c, prev) {
   const iv = [...new Set((CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3].map((x) => x % 12))];
   const b = c.bass != null ? c.bass : c.root;
-  let lo = 36 + b; if (lo < 38) lo += 12;
+  let lo = 36 + b; if (lo < 39) lo += 12;
   const pcs = iv.map((x) => (c.root + x) % 12), opts = pcs.map((pc) => { const o = []; for (let m = 53; m <= 72; m++) if (m % 12 === pc) o.push(m); return o; });
   let best = null, bs = 1e9;
   const walk = (i, cur) => {
@@ -12034,20 +12035,37 @@ function padVoicing(c, prev) {
   let air = 72 + c.root; if (air < 76) air += 12;
   return { lo, up: best, air };
 }
-function padRelease(v, t, len) {
+function padRelease(v, t, len, E) {
   try {
-    v.g.gain.cancelScheduledValues(t);
-    v.g.gain.setTargetAtTime(0, t, len / 4);
-    for (const o of v.oscs) o.stop(t + len * 1.6);
+    const ac = E ? E.ac : null;
+    const now = ac ? ac.currentTime : t;
+    const t0 = Math.max(now, t);
+    const dur = Math.max(0.15, len || 1.6);
+    if (typeof v.g.gain.cancelAndHoldAtTime === 'function') {
+      v.g.gain.cancelAndHoldAtTime(t0);
+    } else {
+      v.g.gain.cancelScheduledValues(t0);
+      v.g.gain.setValueAtTime(t0 <= now + 0.01 ? v.g.gain.value : 1, t0);
+    }
+    v.g.gain.setTargetAtTime(0, t0, dur / 4);
+    const stopAt = t0 + dur * 1.6;
+    for (const o of v.oscs) { try { o.stop(stopAt); } catch (e) {} }
+    if (v.tid) clearTimeout(v.tid);
+    const ms = Math.max(80, Math.round((stopAt - now + 0.08) * 1000));
+    v.tid = setTimeout(() => {
+      for (const o of v.oscs) { try { o.disconnect(); } catch (e) {} }
+      try { v.f && v.f.disconnect(); v.g && v.g.disconnect(); } catch (e) {}
+      if (E && E.fading) { const i = E.fading.indexOf(v); if (i >= 0) E.fading.splice(i, 1); }
+    }, ms);
   } catch (e) {}
 }
 // sound chord c from time `when`; fade = time constant of the swell (s)
 function padPlay(E, c, when, fade) {
-  const ac = E.ac, t = Math.max(ac.currentTime, when || 0), key = c.root + c.type + (c.bass != null ? '/' + c.bass : '');
+  const ac = E.ac, t = Math.max(ac.currentTime, when || 0), key = c.root + '|' + c.type + (c.bass != null ? '/' + c.bass : '') + '@' + A4;
   if (key === E.key && E.voices.length) return;
   E.key = key;
   const v = padVoicing(c, E.prev); E.prev = v.up;
-  for (const o of E.voices) padRelease(o, t, 3.2);
+  for (const o of E.voices) { E.fading.push(o); padRelease(o, t, 2.2, E); }
   const g = ac.createGain(), f = ac.createBiquadFilter();
   g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(1, t, fade || 0.55);
   f.type = 'lowpass'; f.Q.value = 0.5; f.frequency.setValueAtTime(320, t); f.frequency.setTargetAtTime(1700, t, (fade || 0.55) * 2.2);
@@ -12056,7 +12074,7 @@ function padPlay(E, c, when, fade) {
   lfo.frequency.value = 0.06 + Math.random() * 0.04; lg.gain.value = 260; lfo.connect(lg); lg.connect(f.frequency); lfo.start(t);
   const oscs = [lfo];
   const add = (m, gain, wave, dets, pans) => {
-    const f0 = 440 * Math.pow(2, (m - 69) / 12);
+    const f0 = A4 * Math.pow(2, (m - 69) / 12);
     dets.forEach((det, k) => {
       const o = ac.createOscillator(), og = ac.createGain();
       if (typeof wave === 'string') o.type = wave; else o.setPeriodicWave(wave);
@@ -12072,12 +12090,13 @@ function padPlay(E, c, when, fade) {
   const per = 0.36 / Math.sqrt(v.up.length);
   v.up.forEach((m, i) => add(m, per, E.wave, [-9, 0, 8], [-0.7, i % 2 ? 0.25 : -0.25, 0.7]));
   add(v.air, 0.045, 'triangle', [-5, 5], [-0.8, 0.8]);
-  E.voices = [{ g, oscs }];
+  E.voices = [{ g, f, oscs, tid: 0 }];
 }
 function padStopAll(E, len) {
   if (!E) return;
-  const t = E.ac.currentTime;
-  for (const o of E.voices) padRelease(o, t, len || 1.6);
+  const t = E.ac.currentTime, dur = len || 1.6;
+  for (const o of E.fading.slice()) padRelease(o, t, Math.min(dur, 0.8), E);
+  for (const o of E.voices) { E.fading.push(o); padRelease(o, t, dur, E); }
   E.voices = []; E.key = ''; E.prev = null;
 }
 // the pad in Untermalung: holds the chord that sounds now (while playing) or the chosen card
