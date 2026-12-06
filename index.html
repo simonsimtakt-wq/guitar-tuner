@@ -11523,6 +11523,12 @@ var PYS = { on: false, timer: 0, nextT: 0, k: 0, sel: 0, cur: -1, gen: 0, gtr: [
 function pySave() { try { localStorage.setItem('pray.prefs', JSON.stringify(PY)); } catch (e) {} }
 function pyProg() { return PY_PROG.find((p) => p.id === PY.prog) || PY_PROG[0]; }
 function pyKey() { return PY.mode === 'mod' ? PY.to : PY.key; }
+// the pad holds the key that is sounding now: in a key change the old one, from the first chord of the new key on the new one
+function pyPadKey() {
+  if (PY.mode !== 'mod') return PY.key;
+  const c = PYS.on && PYS.D && PYS.D.chs[PYS.cur];
+  return c && String(c.num).startsWith('neu') ? PY.to : PY.from;
+}
 function pyF() { return chKeyFifths({ t: pyKey(), minor: false }); }
 function pyPc(pc) { return chPcName(((pc % 12) + 12) % 12, false, pyF()); }
 function pyKeyName(k) { return chPcName(k, false, chKeyFifths({ t: k, minor: false })); }
@@ -11713,7 +11719,7 @@ function pyBuild() {
     $('pyPadBtn').setAttribute('aria-pressed', PY.pad ? 'true' : 'false');
     if (PY.pad) {
       if (ctx && ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }
-      pyPadStart(pyKey());
+      pyPadStart(pyPadKey());
     } else pyPadStop();
   });
   const tempo = (d) => { PY.bpm = Math.max(36, Math.min(100, PY.bpm + d)); $('pyBpm').textContent = PY.bpm; pySave(); };
@@ -11768,7 +11774,7 @@ function pyRender() {
   $('pyBpm').textContent = PY.bpm;
   $('pyBars').setAttribute('aria-pressed', PY.bars === 2); $('pyBarsLbl').textContent = PY.bars === 2 ? '2 Takte' : '1 Takt';
   if ($('pyPadBtn')) $('pyPadBtn').setAttribute('aria-pressed', PY.pad ? 'true' : 'false');
-  if (PY.pad) pyPadStart(pyKey());
+  if (PY.pad) pyPadStart(pyPadKey());
   const sk = $('pySongKey');
   sk.hidden = !chSure;
   if (chSure) { const k = chCapoKey(); sk.textContent = 'Tonart vom Lied: ' + (k.minor ? chPcName(k.t, true, chKeyFifths(k)) + 'm' : chPcName(k.t, false, chKeyFifths(k))); }
@@ -11968,7 +11974,7 @@ function pySchedule() {
     pyPlaySlot(D, ci, inChord % steps, inChord, round, PYS.nextT - ctx.currentTime, steps);
     if (inChord === 0) {
       const dt = Math.max(0, (PYS.nextT - ctx.currentTime) * 1000);
-      setTimeout(() => { if (PYS.on && PYS.gen === gen) { PYS.cur = ci; pyMark(ci, round); } }, dt);
+      setTimeout(() => { if (PYS.on && PYS.gen === gen) { PYS.cur = ci; pyMark(ci, round); if (PY.pad && PYS.padNode) pyPadStart(pyPadKey()); } }, dt);
     }
     PYS.nextT += e8; PYS.k++;
   }
@@ -12033,7 +12039,7 @@ async function pyStart() {
   if (PYS.on || !audioContext()) return;
   if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
   stopTone(); metroStop(); chStopSound(); prStop();
-  if (PY.pad) pyPadStart(pyKey());
+  PYS.cur = 0; if (PY.pad) pyPadStart(PY.mode === 'mod' ? PY.from : PY.key);
   if (pyPiano()) { $('pyNow').textContent = 'Klavier wird geladen …'; await loadPiano(); }
   PYS.D = pyData(); PYS.on = true; PYS.ending = false; PYS.gen++; PYS.k = 0; PYS.cur = 0; PYS.touched = true;
   PYS.nextT = ctx.currentTime + 0.12;
