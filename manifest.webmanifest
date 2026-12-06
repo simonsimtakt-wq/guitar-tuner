@@ -2,11 +2,11 @@
   "id": "./",
   "name": "Musikwerkzeug",
   "short_name": "Musikwerkzeug",
-  "description": "Werbefreies Musikwerkzeug: Stimmgerät und Metronom für Gitarre, Bass, Geige und Saxophon.",
+  "description": "Werbefreies Musikwerkzeug: Stimmgerät, Metronom, Grifftabelle, Klavier, Liederbuch und Üben für Gitarre, Bass, Streicher und Bläser.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#f6f6f4",
   "theme_color": "#f6f6f4",
   "categories": [
