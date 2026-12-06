@@ -2768,6 +2768,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--
     <div class="group"><label>Bildschirm</label><div class="segs" id="awakeSeg" role="radiogroup" aria-label="Bildschirm anlassen"><button type="button" role="radio" data-awake="1">Immer an</button><button type="button" role="radio" data-awake="0">Normal abdunkeln</button></div><p class="tip" style="margin-top:6px">Solange die App offen ist, bleibt das Display an, damit du in Ruhe alle Saiten stimmen kannst.</p></div>
     <div class="group"><label>Offline</label><p class="offline" id="offState"><i></i><span>Wird geprüft…</span></p></div>
     <div class="group"><label>Untere Leiste</label><div class="rows" id="tabOrder" aria-label="Reihenfolge der unteren Leiste"></div></div>
+    <div class="group" id="midiGroup" hidden><label>MIDI-Keyboard</label><div class="bk-row"><button type="button" class="bk-btn" id="midiBtn">Verbinden</button></div><p class="tip" id="midiTxt" style="margin-top:6px">Ein angeschlossenes Keyboard spielt im Klavier und beim Mitspielen mit. Der Browser fragt dabei einmal um Erlaubnis.</p></div>
     <div class="group"><label>Daten &amp; Backup</label><div class="bk-row"><button type="button" class="bk-btn" id="appBackup"><svg aria-hidden="true" width="16" height="16"><use href="#i-share"/></svg>Sichern</button><button type="button" class="bk-btn" id="appRestore"><svg aria-hidden="true" width="16" height="16"><use href="#i-import"/></svg>Wiederherstellen</button></div><input type="file" id="appRestoreFile" accept=".json,application/json" hidden></div>
     <div class="brand"><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug · <b>DSolutions</b></span></div>
   </div>
@@ -13527,14 +13528,36 @@ for (const id of ['chTypes', 'sbChords']) { const el = document.getElementById(i
       }
     });
   };
+  // Chrome asks for permission on every requestMIDIAccess, so ask only when the person taps
+  // "Verbinden" in the settings; once allowed, connect quietly at each start.
+  const grp = document.getElementById('midiGroup'), btn = document.getElementById('midiBtn'), txt = document.getElementById('midiTxt');
+  const names = (acc) => [...acc.inputs.values()].map((i) => i.name).filter(Boolean);
+  const show = (acc) => {
+    const n = names(acc);
+    btn.textContent = 'Verbunden';
+    txt.textContent = n.length ? 'Verbunden: ' + n.join(', ') : 'Erlaubt, aber kein Keyboard gefunden. Anstecken genügt, es wird dann erkannt.';
+  };
+  let access = null;
+  const connect = (quiet) => {
+    try {
+      navigator.requestMIDIAccess({ sysex: false }).then((acc) => {
+        if (!acc) return;
+        access = acc;
+        for (const inp of acc.inputs.values()) bindInput(inp);
+        acc.addEventListener('statechange', (e) => {
+          if (e.port && e.port.type === 'input' && e.port.state === 'connected') bindInput(e.port);
+          show(acc);
+        });
+        show(acc);
+      }, () => { if (!quiet) txt.textContent = 'Nicht erlaubt. In den Website-Einstellungen des Browsers lässt sich MIDI wieder erlauben.'; }).catch(() => {});
+    } catch (e) {}
+  };
+  if (grp) grp.hidden = false;
+  if (btn) btn.addEventListener('click', () => { if (access) show(access); else connect(false); });
   try {
-    navigator.requestMIDIAccess({ sysex: false }).then((acc) => {
-      if (!acc) return;
-      for (const inp of acc.inputs.values()) bindInput(inp);
-      acc.addEventListener('statechange', (e) => {
-        if (e.port && e.port.type === 'input' && e.port.state === 'connected') bindInput(e.port);
-      });
-    }, () => {}).catch(() => {});
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'midi', sysex: false }).then((st) => { if (st.state === 'granted') connect(true); }, () => {});
+    }
   } catch (e) {}
 })();
 </script>
