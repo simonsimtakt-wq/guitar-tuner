@@ -11523,12 +11523,6 @@ var PYS = { on: false, timer: 0, nextT: 0, k: 0, sel: 0, cur: -1, gen: 0, gtr: [
 function pySave() { try { localStorage.setItem('pray.prefs', JSON.stringify(PY)); } catch (e) {} }
 function pyProg() { return PY_PROG.find((p) => p.id === PY.prog) || PY_PROG[0]; }
 function pyKey() { return PY.mode === 'mod' ? PY.to : PY.key; }
-// the pad holds the key that is sounding now: in a key change the old one, from the first chord of the new key on the new one
-function pyPadKey() {
-  if (PY.mode !== 'mod') return PY.key;
-  const c = PYS.on && PYS.D && PYS.D.chs[PYS.cur];
-  return c && String(c.num).startsWith('neu') ? PY.to : PY.from;
-}
 function pyF() { return chKeyFifths({ t: pyKey(), minor: false }); }
 function pyPc(pc) { return chPcName(((pc % 12) + 12) % 12, false, pyF()); }
 function pyKeyName(k) { return chPcName(k, false, chKeyFifths({ t: k, minor: false })); }
@@ -11711,7 +11705,7 @@ function pyBuild() {
   $('pyStyle').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; PY.style = b.dataset.st; pySave(); pyRender(); pyRestart(); });
   $('pySheet').addEventListener('click', (e) => {
     const b = e.target.closest('[data-i]'); if (!b) return;
-    PYS.sel = +b.dataset.i; if (!PYS.on) { pyHear(PYS.sel); pyMark(PYS.sel); }
+    PYS.sel = +b.dataset.i; if (!PYS.on) { pyHear(PYS.sel); pyMark(PYS.sel); if (PY.pad) pyPadUpdate(); }
   });
   $('pyStart').addEventListener('click', () => (PYS.on ? pyStop() : pyStart()));
   $('pyPadBtn').addEventListener('click', () => {
@@ -11719,7 +11713,7 @@ function pyBuild() {
     $('pyPadBtn').setAttribute('aria-pressed', PY.pad ? 'true' : 'false');
     if (PY.pad) {
       if (ctx && ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }
-      pyPadStart(pyPadKey());
+      pyPadUpdate(true);
     } else pyPadStop();
   });
   const tempo = (d) => { PY.bpm = Math.max(36, Math.min(100, PY.bpm + d)); $('pyBpm').textContent = PY.bpm; pySave(); };
@@ -11774,7 +11768,7 @@ function pyRender() {
   $('pyBpm').textContent = PY.bpm;
   $('pyBars').setAttribute('aria-pressed', PY.bars === 2); $('pyBarsLbl').textContent = PY.bars === 2 ? '2 Takte' : '1 Takt';
   if ($('pyPadBtn')) $('pyPadBtn').setAttribute('aria-pressed', PY.pad ? 'true' : 'false');
-  if (PY.pad) pyPadStart(pyPadKey());
+  if (PY.pad) pyPadUpdate(!(PYS.padE && PYS.padE.voices.length));
   const sk = $('pySongKey');
   sk.hidden = !chSure;
   if (chSure) { const k = chCapoKey(); sk.textContent = 'Tonart vom Lied: ' + (k.minor ? chPcName(k.t, true, chKeyFifths(k)) + 'm' : chPcName(k.t, false, chKeyFifths(k))); }
@@ -11972,74 +11966,137 @@ function pySchedule() {
       return;
     }
     pyPlaySlot(D, ci, inChord % steps, inChord, round, PYS.nextT - ctx.currentTime, steps);
+    if (inChord === 0 && PY.pad) { const E = pyPadEng(); if (E) padPlay(E, D.chs[ci], PYS.nextT, E.voices.length ? 0.5 : 1.1); }
     if (inChord === 0) {
       const dt = Math.max(0, (PYS.nextT - ctx.currentTime) * 1000);
-      setTimeout(() => { if (PYS.on && PYS.gen === gen) { PYS.cur = ci; pyMark(ci, round); if (PY.pad && PYS.padNode) pyPadStart(pyPadKey()); } }, dt);
+      setTimeout(() => { if (PYS.on && PYS.gen === gen) { PYS.cur = ci; pyMark(ci, round); } }, dt);
     }
     PYS.nextT += e8; PYS.k++;
   }
 }
-function pyPadStop() {
-  if (!PYS.padNode) return;
-  const { g, oscs, lfo, ac } = PYS.padNode;
-  PYS.padNode = null;
+// ---- Worship pad: a warm, slowly swelling chord pad under the chords ----
+// A pad is a synth sound by nature (there is no acoustic instrument to record): per note three slightly detuned voices
+// of a soft wave, wide in stereo, a filter that opens slowly, a long hall. It follows the chords: each chord fades in
+// while the previous one fades out, with short ways from chord to chord. padEngine/padPlay/padStopAll know nothing of the app.
+var PAD_HALL = null;
+function padHall(ac) {
+  if (PAD_HALL && PAD_HALL.sampleRate === ac.sampleRate) return PAD_HALL;
+  const sr = ac.sampleRate, len = Math.floor(sr * 5), b = ac.createBuffer(2, len, sr);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = b.getChannelData(ch); let lp = 0, lp2 = 0;
+    for (let i = 0; i < len; i++) {
+      const t = i / sr, k = 0.35 - 0.3 * Math.min(1, t / 3.5);   // the tail gets darker as it decays
+      lp += k * ((Math.random() * 2 - 1) - lp); lp2 += 0.6 * (lp - lp2);
+      d[i] = lp2 * Math.exp(-t / 1.35) * Math.min(1, t / 0.04);
+    }
+  }
+  return (PAD_HALL = b);
+}
+function padEngine(ac, out) {
+  const N = 40, re = new Float32Array(N), im = new Float32Array(N);
+  for (let n = 1; n < N; n++) im[n] = Math.pow(n, -1.6) * (n % 2 ? 1 : 0.6);   // softer than a saw, a little hollow
+  const E = { ac, voices: [], prev: null, key: '', wave: ac.createPeriodicWave(re, im, { disableNormalization: false }) };
+  E.bus = ac.createGain();
+  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 50;
+  const shelf = ac.createBiquadFilter(); shelf.type = 'lowpass'; shelf.frequency.value = 3200; shelf.Q.value = 0.5;
+  const mud = ac.createBiquadFilter(); mud.type = 'peaking'; mud.frequency.value = 320; mud.Q.value = 0.9; mud.gain.value = -3;
+  const dry = ac.createGain(); dry.gain.value = 0.5;
+  const wet = ac.createGain(); wet.gain.value = 0.8;
+  const rev = ac.createConvolver(); rev.buffer = padHall(ac);
+  const revHp = ac.createBiquadFilter(); revHp.type = 'highpass'; revHp.frequency.value = 160;   // the hall only on the mids and highs, no rumble
+  E.out = ac.createGain(); E.out.gain.value = 0.22;
+  E.bus.connect(hp); hp.connect(mud); mud.connect(shelf);
+  shelf.connect(dry); shelf.connect(rev); rev.connect(revHp); revHp.connect(wet);
+  dry.connect(E.out); wet.connect(E.out); E.out.connect(out);
+  return E;
+}
+// notes for a chord {root, type, bass}: bass note + octave low, the chord tones once each in the middle (short ways
+// from the previous chord, no clusters down low), the root very high and quiet as "air"
+function padVoicing(c, prev) {
+  const iv = [...new Set((CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3].map((x) => x % 12))];
+  const b = c.bass != null ? c.bass : c.root;
+  let lo = 36 + b; if (lo < 38) lo += 12;
+  const pcs = iv.map((x) => (c.root + x) % 12), opts = pcs.map((pc) => { const o = []; for (let m = 53; m <= 72; m++) if (m % 12 === pc) o.push(m); return o; });
+  let best = null, bs = 1e9;
+  const walk = (i, cur) => {
+    if (i === opts.length) {
+      const n = cur.slice().sort((a, z) => a - z); let sc = 0;
+      for (let k = 1; k < n.length; k++) { const d = n[k] - n[k - 1]; if (d === 0) return; if (d < 3 && n[k - 1] < 60) sc += 6; if (d === 1) sc += 4; }
+      const span = n[n.length - 1] - n[0]; if (span > 16) sc += (span - 16) * 2;
+      if (prev) sc += n.reduce((a, m) => a + Math.min(...prev.map((p) => Math.abs(p - m))), 0) * 1.5 + prev.reduce((a, p) => a + Math.min(...n.map((m) => Math.abs(p - m))), 0);
+      else sc += Math.abs(n.reduce((a, z) => a + z, 0) / n.length - 62) * 2;
+      if (sc < bs) { bs = sc; best = n; }
+      return;
+    }
+    for (const m of opts[i]) walk(i + 1, cur.concat(m));
+  };
+  walk(0, []);
+  let air = 72 + c.root; if (air < 76) air += 12;
+  return { lo, up: best, air };
+}
+function padRelease(v, t, len) {
   try {
-    const t = ac.currentTime;
-    g.gain.cancelScheduledValues(t);
-    g.gain.setValueAtTime(g.gain.value, t);
-    g.gain.linearRampToValueAtTime(0, t + 0.45);
-    setTimeout(() => {
-      for (const o of oscs) { try { o.stop(); o.disconnect(); } catch (e) {} }
-      try { lfo.stop(); lfo.disconnect(); g.disconnect(); } catch (e) {}
-    }, 520);
+    v.g.gain.cancelScheduledValues(t);
+    v.g.gain.setTargetAtTime(0, t, len / 4);
+    for (const o of v.oscs) o.stop(t + len * 1.6);
   } catch (e) {}
 }
-function pyPadStart(keyPc) {
-  if (!audioContext()) return;
-  if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }
-  const pc = ((keyPc % 12) + 12) % 12;
-  if (PYS.padNode && PYS.padNode.pc === pc) return;
-  if (PYS.padNode) pyPadStop();
-  const rootMidi = 48 + pc;
-  const notes = [rootMidi, rootMidi + 7, rootMidi + 12, rootMidi + 19];
-  const flt = ctx.createBiquadFilter();
-  flt.type = 'lowpass';
-  flt.frequency.value = 680;
-  flt.Q.value = 0.7;
-  const g = ctx.createGain();
-  const t = ctx.currentTime;
-  g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(0.11, t + 0.9);
-  flt.connect(g);
-  g.connect(master());
-  const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
-  lfo.frequency.value = 0.14;
-  lfoGain.gain.value = 180;
-  lfo.connect(lfoGain);
-  lfoGain.connect(flt.frequency);
-  lfo.start(t);
-  const oscs = [];
-  notes.forEach((m, idx) => {
-    const f0 = A4 * Math.pow(2, (m - 69) / 12);
-    for (const det of [-6, 6]) {
-      const o = ctx.createOscillator(), og = ctx.createGain();
-      o.type = idx < 2 ? 'triangle' : 'sawtooth';
-      o.frequency.value = f0;
-      o.detune.value = det;
-      og.gain.value = idx === 0 ? 0.32 : idx === 1 ? 0.22 : idx === 2 ? 0.2 : 0.11;
+// sound chord c from time `when`; fade = time constant of the swell (s)
+function padPlay(E, c, when, fade) {
+  const ac = E.ac, t = Math.max(ac.currentTime, when || 0), key = c.root + c.type + (c.bass != null ? '/' + c.bass : '');
+  if (key === E.key && E.voices.length) return;
+  E.key = key;
+  const v = padVoicing(c, E.prev); E.prev = v.up;
+  for (const o of E.voices) padRelease(o, t, 3.2);
+  const g = ac.createGain(), f = ac.createBiquadFilter();
+  g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(1, t, fade || 0.55);
+  f.type = 'lowpass'; f.Q.value = 0.5; f.frequency.setValueAtTime(320, t); f.frequency.setTargetAtTime(1700, t, (fade || 0.55) * 2.2);
+  f.connect(g); g.connect(E.bus);
+  const lfo = ac.createOscillator(), lg = ac.createGain();
+  lfo.frequency.value = 0.06 + Math.random() * 0.04; lg.gain.value = 260; lfo.connect(lg); lg.connect(f.frequency); lfo.start(t);
+  const oscs = [lfo];
+  const add = (m, gain, wave, dets, pans) => {
+    const f0 = 440 * Math.pow(2, (m - 69) / 12);
+    dets.forEach((det, k) => {
+      const o = ac.createOscillator(), og = ac.createGain();
+      if (typeof wave === 'string') o.type = wave; else o.setPeriodicWave(wave);
+      o.frequency.value = f0; o.detune.value = det + (Math.random() - 0.5) * 3;
+      og.gain.value = gain / dets.length;
       o.connect(og);
-      og.connect(flt);
-      o.start(t);
-      oscs.push(o);
-    }
-  });
-  PYS.padNode = { pc, g, oscs, lfo, ac: ctx };
+      if (ac.createStereoPanner && pans[k]) { const p = ac.createStereoPanner(); p.pan.value = pans[k]; og.connect(p); p.connect(f); } else og.connect(f);
+      o.start(t); oscs.push(o);
+    });
+  };
+  add(v.lo, 0.09, 'sine', [0], [0]);
+  add(v.lo + 12, 0.08, E.wave, [-5, 5], [-0.3, 0.3]);
+  const per = 0.36 / Math.sqrt(v.up.length);
+  v.up.forEach((m, i) => add(m, per, E.wave, [-9, 0, 8], [-0.7, i % 2 ? 0.25 : -0.25, 0.7]));
+  add(v.air, 0.045, 'triangle', [-5, 5], [-0.8, 0.8]);
+  E.voices = [{ g, oscs }];
 }
+function padStopAll(E, len) {
+  if (!E) return;
+  const t = E.ac.currentTime;
+  for (const o of E.voices) padRelease(o, t, len || 1.6);
+  E.voices = []; E.key = ''; E.prev = null;
+}
+// the pad in Untermalung: holds the chord that sounds now (while playing) or the chosen card
+function pyPadEng() {
+  if (!audioContext()) return null;
+  if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }
+  if (!PYS.padE || PYS.padE.ac !== ctx) PYS.padE = padEngine(ctx, master());
+  return PYS.padE;
+}
+function pyPadUpdate(slow) {
+  const E = pyPadEng(); if (!E) return;
+  const chs = PYS.on && PYS.D ? PYS.D.chs : pyData().chs, c = chs[PYS.on ? PYS.cur : PYS.sel] || chs[0];
+  padPlay(E, c, 0, slow || !E.voices.length ? 1.1 : 0.55);
+}
+function pyPadStop() { if (PYS.padE) padStopAll(PYS.padE, 2); }
 async function pyStart() {
   if (PYS.on || !audioContext()) return;
   if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
   stopTone(); metroStop(); chStopSound(); prStop();
-  PYS.cur = 0; if (PY.pad) pyPadStart(PY.mode === 'mod' ? PY.from : PY.key);
   if (pyPiano()) { $('pyNow').textContent = 'Klavier wird geladen …'; await loadPiano(); }
   PYS.D = pyData(); PYS.on = true; PYS.ending = false; PYS.gen++; PYS.k = 0; PYS.cur = 0; PYS.touched = true;
   PYS.nextT = ctx.currentTime + 0.12;
