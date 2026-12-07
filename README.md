@@ -71,7 +71,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Eigene Lieder: anlegen, bearbeiten, löschen (mit Rückgängig), als .cho teilen/sichern. Gespeichert nur lokal (localStorage `songbook.songs`, `songbook.prefs`, `songbook.hidden`, `songbook.state`).
 - Für andere Bereiche: `sbList()`, `sbFindByChord(root, type)`, `sbOpen(id)` im Script.
 
-**Startpaket (gemeinfrei):** 19 Volks-, Kinder- und Weihnachtslieder im Block `#sbPack` in `index.html`. Aufgenommen wurden nur Lieder, deren Text und Melodie gemeinfrei sind (überliefert oder Urheber vor über 70 Jahren gestorben); jedes Lied nennt Texter, Komponist und Status in `{lyricist}`, `{composer}`, `{copyright}`. Die Akkordsätze sind eigene, einfache Begleitungen und nicht aus fremden Sammlungen übernommen. Keine urheberrechtlich geschützten Lieder ausliefern und keine fremden Akkord-Seiten auslesen.
+**Startpaket (gemeinfrei):** seit app-v106 (07.12.2026) vorerst leer. Die 50 gemeinfreien Lieder werden nicht mehr mitgeliefert, sondern liegen als ZIP mit ChordPro-Dateien außerhalb der App und lassen sich in „Lieder“ › Importieren wieder einspielen; Favoriten, Listen, Transposition/Kapo und Griffe-Listen von früheren Startpaket-Liedern gehen dabei wieder auf das importierte Lied über. Der Block `#sbPack` in `index.html` bleibt bestehen: Lieder, die dort wieder eingetragen werden, erscheinen als „Startpaket · gemeinfrei“. Nur Lieder aufnehmen, deren Text und Melodie gemeinfrei sind, mit Texter, Komponist und Status in `{lyricist}`, `{composer}`, `{copyright}` und eigenen Akkordsätzen. Keine urheberrechtlich geschützten Lieder ausliefern und keine fremden Akkord-Seiten auslesen.
 
 ### Allgemein
 - 8 Farbschemata, heller und dunkler Modus
