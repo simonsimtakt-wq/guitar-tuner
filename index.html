@@ -3624,7 +3624,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
             <p><b>Immer spielen:</b> die schönste Stelle ist oft die, an der die Gitarre aussetzt.</p>
           </div>
         </details>
-        <p class="eg-note">Die Klänge in der App sind nachgebildet: Saite und Tonabnehmer berechnet, die Effekte sind echte digitale Effektschaltungen. Die Einstellungen sind ein guter Startpunkt für echte Pedale, das Ohr entscheidet am Ende.</p>
+        <p class="eg-note">Die Gitarre ist echt aufgenommen (Telecaster, Hals-Tonabnehmer, direkt ins Pult), die Effekte sind digitale Effektschaltungen wie in Pedalen. Die Einstellungen sind ein guter Startpunkt für echte Pedale, das Ohr entscheidet am Ende.</p>
       </div>
     </div>
     <div class="eg-foot" id="egFoot">
@@ -15074,7 +15074,7 @@ CJ_OK = true;
 
 /* ================================================================
    Üben › E-Gitarre: modern (worship and pop) electric guitar accompaniment.
-   A modelled electric string (Karplus–Strong, pickup comb and resonance) runs through a real
+   Recorded electric guitar notes (modelled string only as a fallback while they load) run through a real
    Web Audio effect chain: compressor, overdrive, volume swell, chorus/tremolo, delay, reverb
    (with shimmer) and a clean amp with cabinet. Playing techniques loop over a short progression
    with the fitting sound; every knob is shown as a clock position, so a setting carries over
@@ -15251,6 +15251,38 @@ function egBuf(midi, kind) {
   return (egBufs[key] = SYN.buffer(SYN.fade(SYN.norm(y, kind === 'h' ? 0.36 : 0.5), sr, 80)));
 }
 
+// ---- real recordings: a Telecaster, neck pickup, straight into the desk (FlameStudios, GPL) ----
+// Every whole tone E2–C6 let ring, and E2–F#4 muted with the palm. A note plays the nearest
+// recording, at most a semitone up or down; the measured tuning of each is evened out here.
+const EG_CENTS = { 40: 8.5, 42: 12.7, 44: 8.6, 46: 3.4, 48: -1.3, 50: -2.4, 52: -2.8, 54: -4, 56: 1.6, 58: -3.9, 60: 1.5, 62: -2.1, 64: -3.6, 66: -2.4, 68: -3.7, 70: -6.2, 72: -1.9, 74: 0.2, 76: 3.1, 78: 2.7, 80: 4, 82: 8.3, 84: 5.4 };
+const egSmp = {}, egSmpM = {};
+let egSmpP = null;
+function egLoadSmp() {
+  if (egSmpP) return egSmpP;
+  let dc = null;
+  try { const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (OC) dc = new OC(1, 1, 44100); } catch (e) {}
+  const decode = (ab) => new Promise((res, rej) => {
+    const c = dc || audioContext(); if (!c) { rej(new Error('no audio')); return; }
+    const pr = c.decodeAudioData(ab, res, rej); if (pr && pr.then) pr.then(res, rej);
+  });
+  const one = async (file, into, m) => {
+    try { const r = await fetch('sounds/' + file + '.mp3'); if (!r.ok) return; into[m] = await decode(await r.arrayBuffer()); } catch (e) {}
+  };
+  const jobs = [];
+  for (let m = 40; m <= 84; m += 2) jobs.push(one('egit-' + m, egSmp, m));
+  for (let m = 40; m <= 66; m += 2) jobs.push(one('egit-m' + m, egSmpM, m));
+  return (egSmpP = Promise.all(jobs));
+}
+const egReady = () => egLoadSmp().then(() => {}, () => {});
+// the recording (or, while they load, the modelled string) for a note, with its playback speed
+function egSrc(midi, kind) {
+  const set = kind === 'm' ? egSmpM : egSmp, lo = 40, hi = kind === 'm' ? 66 : 84;
+  const key = Math.max(lo, Math.min(hi, midi % 2 ? midi - 1 : midi));
+  const b = set[key] || (kind === 'm' && egSmp[key]);
+  if (!b || Math.abs(midi - key) > 2) return { buffer: egBuf(midi, kind), rate: 1, smp: false };
+  return { buffer: b, rate: Math.pow(2, (midi - key) / 12 - (EG_CENTS[key] || 0) / 1200), smp: true };
+}
+
 // ---- the effect chain ----
 let EGG = null;
 function egCurve(fn, n = 4096) { const c = new Float32Array(n); for (let i = 0; i < n; i++) c[i] = fn(i / (n - 1) * 2 - 1); return c; }
@@ -15276,7 +15308,10 @@ function egGraph() {
   const F = (type, f, q = 0.707, gain = 0) => { const n = C.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.gain.value = gain; return n; };
   const g = { ctx: C, voices: [] };
   const chain = (...ns) => { for (let i = 0; i < ns.length - 1; i++) ns[i].connect(ns[i + 1]); return ns[ns.length - 1]; };
-  g.in = G(1.8);
+  // pickup: the recordings are the neck pickup; middle and bridge are brighter and thinner
+  g.src = G(1.2); g.pu1 = F('lowshelf', 250, 0.7, 0); g.pu2 = F('peaking', 3000, 0.9, 0); g.pu3 = F('highshelf', 5000, 0.7, 0);
+  g.in = G(1);
+  chain(g.src, g.pu1, g.pu2, g.pu3, g.in);
   // compressor
   g.cD = G(1); g.cW = G(0); g.cOut = G(1); g.comp = C.createDynamicsCompressor(); g.comp.attack.value = 0.006; g.comp.release.value = 0.22; g.comp.knee.value = 8; g.cMk = G(1);
   chain(g.in, g.cD, g.cOut); chain(g.in, g.comp, g.cMk, g.cW, g.cOut);
@@ -15324,6 +15359,8 @@ const egDb = (v) => (v - 0.5) * 24;   // a tone-stack knob: ±12 dB
 function egApply(now) {
   const g = EGG; if (!g || !ctx) return;
   const fx = EG.fx, dry = EG.dry, on = (p) => !dry && fx[p].on;
+  const pu = { neck: [0, 0, 0], mid: [-2, 3, 3], bridge: [-5, 5, 5] }[EG.pickup] || [0, 0, 0];
+  egSet(g.pu1.gain, pu[0], now); egSet(g.pu2.gain, pu[1], now); egSet(g.pu3.gain, pu[2], now);
   // compressor: more sustain = lower threshold, higher ratio; level makes up the loss
   const c = fx.comp;
   egSet(g.comp.threshold, -8 - c.sus * 34, now); egSet(g.comp.ratio, 2 + c.sus * 10, now);
@@ -15368,7 +15405,7 @@ function egHold(p, t) {   // stop a running swell curve: later events must not o
 function egSwell(t) {
   const g = EGG, len = 0.12 + Math.pow(EG.fx.swell.att, 1.4) * 2.6, p = g.sw.gain;
   egHold(p, t); p.setValueAtTime(0.0001, t);
-  const top = Math.pow(10, (3 + 9 * EG.fx.swell.att) / 20);   // a swelled chord has lost its attack: the pedal ends higher to make up
+  const top = Math.pow(10, (1 + 3 * EG.fx.swell.att) / 20);   // a swelled chord has lost its attack: the pedal ends higher to make up
   const n = 24, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1); c[i] = Math.max(0.0001, top * x * x * (3 - 2 * x)); }
   try { p.setValueCurveAtTime(c, t + 0.005, len); } catch (er) { try { p.linearRampToValueAtTime(top, t + len); } catch (e2) {} }
 }
@@ -15378,22 +15415,26 @@ const EGV = [];   // one voice per string: a new note stops the old one, as on a
 function egRelease(v, t) { try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, 0.025); v.src.stop(t + 0.25); } catch (e) {} }
 function egNote(s, midi, t, o = {}) {
   const g = egGraph(), kind = o.mute ? 'm' : o.leg ? 'h' : 'n';
-  const src = ctx.createBufferSource(), gn = ctx.createGain();
-  src.buffer = egBuf(midi, kind);
-  gn.gain.setValueAtTime((o.v == null ? 0.8 : o.v) * (o.mute ? 1.5 : 0.55), t);
-  src.connect(gn); gn.connect(g.in);
+  const src = ctx.createBufferSource(), gn = ctx.createGain(), S = egSrc(midi, kind);
+  src.buffer = S.buffer; src.playbackRate.value = S.rate;
+  // a hammer-on has no pick attack: start the recording just after it
+  const off = S.smp && kind === 'h' ? 0.02 : 0, dur = (S.buffer.duration - off) / S.rate;
+  const lvl = S.smp ? (o.mute ? 1 : kind === 'h' ? 0.55 : 0.75) : (o.mute ? 1.5 : 0.55);
+  gn.gain.setValueAtTime((o.v == null ? 0.8 : o.v) * lvl, t);
+  src.connect(gn); gn.connect(g.src);
   if (EGV[s] && EGV[s].end > t) egRelease(EGV[s], t + 0.004);
-  src.start(t); src.stop(t + src.buffer.duration);
-  const v = { src, g: gn, end: t + src.buffer.duration };
+  src.start(t, off); src.stop(t + dur);
+  const v = { src, g: gn, end: t + dur };
   if (o.len) { egRelease(v, t + o.len); v.end = t + o.len; }
   EGV[s] = v;
   // shimmer: the octave above, only into the reverb, growing in slowly
   if (EG.fx.rev.on && EG.fx.rev.shim > 0.02 && !EG.dry && !o.mute) {
-    const s2 = ctx.createBufferSource(), g2 = ctx.createGain();
-    s2.buffer = egBuf(midi + 12, 'h');
-    g2.gain.setValueAtTime(0.0001, t); g2.gain.setTargetAtTime((o.v || 0.7) * 0.5, t + 0.05, 0.5);
-    s2.connect(g2); g2.connect(g.shim); s2.start(t); s2.stop(t + s2.buffer.duration);
-    g.voices.push({ src: s2, g: g2, end: t + s2.buffer.duration });
+    const s2 = ctx.createBufferSource(), g2 = ctx.createGain(), S2 = egSrc(midi + 12, 'h');
+    s2.buffer = S2.buffer; s2.playbackRate.value = S2.rate;
+    g2.gain.setValueAtTime(0.0001, t); g2.gain.setTargetAtTime((o.v || 0.7) * (S2.smp ? 0.65 : 0.5), t + 0.05, 0.5);
+    const d2 = S2.buffer.duration / S2.rate;
+    s2.connect(g2); g2.connect(g.shim); s2.start(t); s2.stop(t + d2);
+    g.voices.push({ src: s2, g: g2, end: t + d2 });
   }
 }
 function egStrum(v, t, dir, o = {}) {
@@ -15433,10 +15474,15 @@ async function egStart() {
   if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
   stopTone(); metroStop(); if (RH_OK) rhStop(); if (CJ_OK) cjStop();
   egGraph(); egApply(true);
+  if (EGS.starting) return;
+  EGS.starting = true;
+  await Promise.race([egReady(), new Promise((r) => setTimeout(r, 3000))]);
+  EGS.starting = false;
+  if (EGS.on) return;
   if (EG.drums) { try { loadKit(); } catch (e) {} }
   Object.assign(EGS, { on: true, sd: 60 / EG.bpm / 4, j: 0, next: ctx.currentTime + 0.15 });
   EGS.t0 = EGS.next; EGR.barAt = [];
-  egPrep(egTech());
+  if (!Object.keys(egSmp).length) egPrep(egTech());
   egTick(); EGS.timer = setInterval(egTick, 25);
   egCtlSync(); egRaf();
 }
@@ -15467,6 +15513,7 @@ async function egStrike() {
   if (!audioContext()) return;
   if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
   egGraph(); egApply(true);
+  await Promise.race([egReady(), new Promise((r) => setTimeout(r, 2000))]);
   const T = egTech(), bi = EGS.on ? 0 : (EGR.strikeBar = ((EGR.strikeBar ?? -1) + 1) % T.ch.length), t = ctx.currentTime + 0.03;
   const v = T.mel ? [null, null, T.mel[bi][0][1] - 50, null, T.mel[bi][0][1] - 47, null] : T.ch[bi][1];
   if (EG.fx.swell.on && !EG.dry) egSwell(t);
@@ -15627,7 +15674,7 @@ function egModeSet(m) {
   $('egPlay').hidden = m !== 'play'; $('egSound').hidden = m !== 'sound'; $('egGear').hidden = m !== 'gear';
   $('egFoot').hidden = m === 'gear';
 }
-function egOpen() { egTechRender(); egPedalsRender(); egPreRender(); egModeSet(EG.mode); egCtlSync(); }
+function egOpen() { egLoadSmp(); egTechRender(); egPedalsRender(); egPreRender(); egModeSet(EG.mode); egCtlSync(); }
 
 // ---- wiring ----
 $('egMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) egModeSet(b.dataset.m); });
@@ -15642,7 +15689,7 @@ $('egSlower').addEventListener('click', () => egTempo(EG.bpm - 2));
 $('egFaster').addEventListener('click', () => egTempo(EG.bpm + 2));
 $('egTDry').addEventListener('click', () => { EG.dry = !EG.dry; egSave(); egApply(false); egCtlSync(); });
 $('egTDrums').addEventListener('click', () => { EG.drums = !EG.drums; egSave(); egCtlSync(); if (EG.drums && ctx) { try { loadKit(); } catch (e) {} } });
-$('egPick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; EG.pickup = b.dataset.p; egSave(); egCtlSync(); if (EGS.on) egPrep(egTech()); else egStrike(); });
+$('egPick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; EG.pickup = b.dataset.p; egSave(); egCtlSync(); egApply(false); if (!EGS.on) egStrike(); });
 $('egBoard').addEventListener('click', (e) => {
   const fs = e.target.closest('button.eg-fs');
   if (fs) { const p = fs.dataset.p; EG.fx[p].on = !EG.fx[p].on; EG.pre = ''; if (EG.dry) EG.dry = false; egSave(); egApply(false); egPedalsRender(); egPreRender(); egCtlSync(); return; }
