@@ -480,6 +480,20 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .vol.in-rows svg { visibility: hidden; }
 .rows > .row:not(:first-child) { border-top: 1px solid var(--soft); }
 .vol.in-rows span { width: auto; font-size: 13px; color: var(--muted); }
+/* fine control of the subdivision (settings and fan card): loudness in 1 % steps, swing of the eighths */
+.sub-fine[hidden], .sf-row[hidden] { display: none; }
+.sub-fine.in-rows { border-top: 1px solid var(--soft); padding: 4px 10px 8px 14px; }
+.sf-row { display: flex; align-items: center; gap: 6px; min-height: 46px; }
+.sf-row > span { width: 72px; flex: none; font-size: 13px; color: var(--muted); }
+.sf-row > span small { display: block; font-size: 11px; white-space: nowrap; }
+.sf-row input { flex: 1; min-width: 0; background: linear-gradient(90deg, var(--sf, var(--fg)) var(--p, 50%), var(--soft) var(--p, 50%)); }
+.sub-fine.in-rows { --sf: var(--tempo); }
+.sub-fine.in-rows input::-webkit-slider-thumb { background: var(--tempo); }
+.sub-fine.in-rows input::-moz-range-thumb { background: var(--tempo); }
+.sf-row b { width: 52px; flex: none; text-align: right; font-size: 13px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
+.sf-step { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--soft); color: var(--fg); font-size: 20px; font-weight: 700; line-height: 1; display: grid; place-items: center; touch-action: manipulation; transition: transform .12s; }
+.sf-step:active { transform: scale(.92); }
+.fan-pick .sub-fine { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--soft); }
 .summary { background: var(--card); box-shadow: 0 0 0 1.5px var(--tempo-soft), var(--shadow); padding: 10px 14px 10px 10px; }
 .summary .sum-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--tempo-soft); color: var(--tempo); font-style: normal; }
 .summary .sum-ic svg { width: 22px; height: 22px; color: inherit; }
@@ -4052,7 +4066,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
     </div>
     <div class="group" data-g="opts"><div class="ghead"><label>Rhythmus</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div><div class="rows">
       <div class="vrow subrow" id="optSub"><span>Unterteilung</span><div class="segs" id="subSeg" role="radiogroup" aria-label="Unterteilung"></div></div>
-      <div class="vol in-rows" id="subVolRow"><svg aria-hidden="true"><use href="#i-eighths"/></svg><span>Lautstärke</span><input type="range" id="subVolRange" min="0" max="150" step="5" aria-label="Lautstärke der Unterteilung"><b id="subVolVal"></b></div>
+      <div class="sub-fine in-rows" id="subFine"></div>
       <button class="row" id="optRL" type="button"><svg aria-hidden="true"><use href="#i-rl"/></svg><span>Links-Rechts-Wechsel<small>Klicks abwechselnd links und rechts, mit Kopfhörern hörbar</small></span><i class="sw"></i></button>
       <button class="row" id="optAccent" type="button"><svg aria-hidden="true"><use href="#i-accent"/></svg><span>Taktanfang betonen<small>Die 1 klingt heller und lauter</small></span><i class="sw"></i></button>
       <div class="vrow subrow" id="optGap"><span>Aussetzer<small style="display:block;font-weight:400;color:var(--muted);font-size:12px">Takteweise stumm für inneres Timing</small></span><div class="segs" id="gapSeg" role="radiogroup" aria-label="Aussetzer"></div></div>
@@ -7282,14 +7296,15 @@ function drumHit(k, time, vel = 1, pan = 0) {
 }
 // metronome clicks, rendered per sound and loudness step
 const CLICK_SRC = {
-  wood(sr, f) {   // wood block: a few damped modes plus a tiny knock of noise
-    const n = Math.floor(sr * 0.09), x = new Float32Array(n), nz = SYN.biquad(SYN.noise(n), sr, 'bp', f * 1.1, 2);
+  wood(sr, f) {   // wood block, played with a soft mallet: a few damped modes, only a hint of knock, upper modes kept low
+    const n = Math.floor(sr * 0.09), x = new Float32Array(n), nz = SYN.biquad(SYN.noise(n), sr, 'bp', f * 0.9, 1.5);
     for (let i = 0; i < n; i++) {
       const t = i / sr;
-      x[i] = Math.sin(2 * Math.PI * f * t) * Math.exp(-t / 0.022) + 0.45 * Math.sin(2 * Math.PI * f * 2.59 * t) * Math.exp(-t / 0.009)
-           + 0.2 * Math.sin(2 * Math.PI * f * 4.1 * t) * Math.exp(-t / 0.005) + nz[i] * 0.6 * Math.exp(-t / 0.003);
-      x[i] *= Math.min(1, t / 0.0004);
+      x[i] = Math.sin(2 * Math.PI * f * t) * Math.exp(-t / 0.022) + 0.28 * Math.sin(2 * Math.PI * f * 2.59 * t) * Math.exp(-t / 0.007)
+           + 0.06 * Math.sin(2 * Math.PI * f * 4.1 * t) * Math.exp(-t / 0.004) + nz[i] * 0.25 * Math.exp(-t / 0.0025);
+      x[i] *= Math.min(1, t / 0.0015);
     }
+    SYN.biquad(x, sr, 'lp', 4200, 0.6);   // takes the sharp edge off
     return SYN.fade(SYN.norm(x), sr);
   },
   soft(sr, f) {   // round "tock": a sine that drops a little in pitch
@@ -9046,11 +9061,12 @@ let listDocked = false;   // setlist shown beside the metronome (tablet landscap
 const COMMON_SIGS = ['4/4', '3/4', '6/8'];   // shown big, first
 const SIGS = [['2/4', 2, 4], ['3/4', 3, 4], ['4/4', 4, 4], ['5/4', 5, 4], ['6/8', 6, 8], ['7/8', 7, 8], ['9/8', 9, 8], ['12/8', 12, 8]];
 const GAPS = { off: 'Aus', '3_1': '3+1', '2_2': '2+2', '1_1': '1+1', rnd: 'Zufall' };
-const M = { bpm: 100, sig: '4/4', sub: false, gap: 'off', rl: false, accent: true, sound: 'wood', visual: 'off', groove: 'click', mute: false, vol: 1, subVol: 0.6, visColor: 'tempo', visStr: 'mid', frameW: 'mid', visOne: false };
+const M = { bpm: 100, sig: '4/4', sub: false, gap: 'off', rl: false, accent: true, sound: 'wood', visual: 'off', groove: 'click', mute: false, vol: 1, subVol: 0.6, visColor: 'tempo', visStr: 'mid', frameW: 'mid', visOne: false, swing: 0.5 };
 loadSaved('metro.state', M);
 if (!GAPS[M.gap]) M.gap = 'off';
 M.bpm = Math.round(Math.min(300, Math.max(20, M.bpm)));
-M.vol = Math.min(1, Math.max(0.1, M.vol)); M.subVol = Math.min(1.5, Math.max(0, M.subVol));
+M.vol = Math.min(1, Math.max(0.1, M.vol)); M.subVol = Math.min(1.5, Math.max(0, +M.subVol || 0));
+M.swing = Math.min(0.75, Math.max(0.5, +M.swing || 0.5));   // where the off-beat eighth falls: 0.5 straight, 0.67 triplet feel
 if (!SIGS.some((x) => x[0] === M.sig)) M.sig = '4/4';
 if (M.sound === true) M.sound = 'wood'; else if (M.sound === false) M.sound = 'off';
 const SOUNDS = { wood: 'Holz', soft: 'Weich', bell: 'Glocke', beep: 'Digital', off: 'Klang aus' };
@@ -9151,7 +9167,7 @@ function bus() {
   }
   const key = outLevel.toFixed(2);
   if (!mChains[key]) {
-    const boost = ctx.createGain(); boost.gain.value = 10;
+    const boost = ctx.createGain(); boost.gain.value = 4;   // less squeeze: the click keeps its natural decay and sounds softer
     const lim = ctx.createDynamicsCompressor();
     lim.threshold.value = -14; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.0005; lim.release.value = 0.05;
     const makeup = ctx.createGain(); makeup.gain.value = 3.2;
@@ -9228,9 +9244,11 @@ function schedule() {
       const rl = clickN % 2 ? 'L' : 'R';
       // dotted quarters: only every third eighth sounds between the beats
       const silent = off && M.sub === 'dot' && clickN % 3 !== 0;
+      // swung eighths: the "and" moves later in the beat
+      const tt = off === 1 && M.sub === 'e8' ? nextT + (M.swing - 0.5) * 60 / M.bpm : nextT;
       if (!silent) {
-        if (!mGapSilent && M.sound !== 'off') clickSound(nextT, kind, M.rl ? (rl === 'R' ? 0.85 : -0.85) : 0);
-        mQueue.push({ t: nextT, step: mStep, kind, rl, dt, gap: mGapSilent });
+        if (!mGapSilent && M.sound !== 'off') clickSound(tt, kind, M.rl ? (rl === 'R' ? 0.85 : -0.85) : 0);
+        mQueue.push({ t: tt, step: mStep, kind, rl, dt, gap: mGapSilent });
       }
     }
     nextT += dt; mStep++; clickN++;
@@ -9413,11 +9431,49 @@ $('optRL').addEventListener('click', () => { M.rl = !M.rl; changed(true); });
 $('optAccent').addEventListener('click', () => { M.accent = !M.accent; changed(true); });
 function renderVol() {
   $('volRange').value = Math.round(M.vol * 100); $('volVal').textContent = Math.round(M.vol * 100) + ' %';
-  $('subVolRange').value = Math.round(M.subVol * 100); $('subVolVal').textContent = Math.round(M.subVol * 100) + ' %';
-  $('subVolRow').classList.toggle('off', M.sub === 'off' || !!groove().tracks);
+  syncSubFine();
 }
 $('volRange').addEventListener('input', (e) => { M.vol = e.target.value / 100; renderVol(); renderMute(); saveM(); });
-$('subVolRange').addEventListener('input', (e) => { M.subVol = e.target.value / 100; renderVol(); saveM(); });
+// fine control of the subdivision, built into the settings and into the fan card: slider plus − / + in 1 % steps
+var subFineBoxes;   // var: renderVol may run before this line during start-up
+const SF = {
+  vol:   { min: 0, max: 150, get: () => Math.round(M.subVol * 100), put: (v) => { M.subVol = v / 100; }, show: (v) => v + ' %' },
+  swing: { min: 50, max: 75, get: () => Math.round(M.swing * 100), put: (v) => { M.swing = v / 100; },
+           show: (v) => v <= 50 ? 'gerade' : v === 67 ? 'triolisch' : v + ':' + (100 - v) },
+};
+function subFine(box) {
+  box.innerHTML = `<div class="sf-row" data-k="vol"><span>Lautstärke</span><button class="sf-step" type="button" data-d="-1" aria-label="Unterteilung leiser">−</button><input type="range" min="0" max="150" step="1" aria-label="Lautstärke der Unterteilung"><button class="sf-step" type="button" data-d="1" aria-label="Unterteilung lauter">+</button><b></b></div>`
+    + `<div class="sf-row" data-k="swing"><span>Swing<small>lang-kurz</small></span><button class="sf-step" type="button" data-d="-1" aria-label="Weniger Swing">−</button><input type="range" min="50" max="75" step="1" aria-label="Swing der Achtel"><button class="sf-step" type="button" data-d="1" aria-label="Mehr Swing">+</button><b></b></div>`;
+  const put = (k, v) => { const c = SF[k]; c.put(Math.min(c.max, Math.max(c.min, Math.round(v)))); saveM(); syncSubFine(); };
+  box.addEventListener('input', (e) => { const r = e.target.closest('.sf-row'); if (r && e.target.type === 'range') put(r.dataset.k, +e.target.value); });
+  // − / +: one step per tap, keeps stepping while held
+  let hold = null;
+  const stop = () => { clearTimeout(hold); hold = null; };
+  box.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('.sf-step'); if (!b) return;
+    const k = b.closest('.sf-row').dataset.k, d = +b.dataset.d;
+    const go = (wait) => { put(k, SF[k].get() + d); hold = setTimeout(() => go(70), wait); };
+    stop(); go(420);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) box.addEventListener(ev, stop);
+  box.addEventListener('click', (e) => { const b = e.target.closest('.sf-step'); if (b && e.detail === 0) put(b.closest('.sf-row').dataset.k, SF[b.closest('.sf-row').dataset.k].get() + +b.dataset.d); });   // keyboard
+  (subFineBoxes = subFineBoxes || []).push(box); syncSubFine();
+}
+function syncSubFine() {
+  const hide = M.sub === 'off' || !!groove().tracks;
+  for (const box of subFineBoxes || []) {
+    if (!box.isConnected) continue;
+    box.hidden = hide || box.dataset.off === '1';
+    for (const r of box.querySelectorAll('.sf-row')) {
+      const c = SF[r.dataset.k], v = c.get(), i = r.querySelector('input');
+      r.hidden = r.dataset.k === 'swing' && M.sub !== 'e8';
+      if (+i.value !== v) i.value = v;
+      i.style.setProperty('--p', ((v - c.min) / (c.max - c.min) * 100) + '%');
+      r.querySelector('b').textContent = c.show(v);
+    }
+  }
+}
+subFine($('subFine'));
 function renderMute() {
   const b = $('muteBtn');
   b.classList.toggle('muted', M.mute);
@@ -9752,7 +9808,7 @@ function applyItem(i) {
   const it = curList().items[i];
   if (!it) return;
   SL.idx = i; saveSL();
-  M.sig = it.sig; M.sub = normSub(it.sub); M.groove = GROOVES[it.groove] ? it.groove : 'click'; setBpm(it.bpm);
+  M.sig = it.sig; M.sub = normSub(it.sub); if (typeof it.swing === 'number') M.swing = Math.min(0.75, Math.max(0.5, it.swing)); M.groove = GROOVES[it.groove] ? it.groove : 'click'; setBpm(it.bpm);
   changed(true); renderSet();
 }
 function renderSet() {
@@ -10059,14 +10115,14 @@ $('addForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const L = curList();
   const name = $('addName').value.trim() || `Tempo ${L.items.length + 1}`;
-  L.items.push({ name, bpm: M.bpm, sig: M.sig, sub: M.sub, groove: M.groove });
+  L.items.push({ name, bpm: M.bpm, sig: M.sig, sub: M.sub, groove: M.groove, swing: M.swing });
   SL.idx = L.items.length - 1; $('addName').value = '';
   saveSL(); renderSet(); renderSheet();
 });
 $('itemUpdate').addEventListener('click', () => {
   const it = curList().items[SL.idx]; if (!it) return;
   const snap = snapSL();
-  Object.assign(it, { bpm: M.bpm, sig: M.sig, sub: M.sub, groove: M.groove }); saveSL(); renderSet(); renderSheet();
+  Object.assign(it, { bpm: M.bpm, sig: M.sig, sub: M.sub, groove: M.groove, swing: M.swing }); saveSL(); renderSet(); renderSheet();
   toast(`„${it.name}“ aktualisiert`, 'Rückgängig', undoSL(snap));
 });
 
@@ -16266,8 +16322,9 @@ function goCfgGroup(key) {
   });
   // the unfolded choice: a small card above the arc with every option of the tapped petal
   const pick = document.createElement('div'); pick.className = 'fan-pick'; pick.setAttribute('role', 'dialog');
-  pick.innerHTML = '<div class="fp-head"><svg aria-hidden="true"><use href=""/></svg><b></b></div><div class="fp-opts" role="radiogroup"></div>';
+  pick.innerHTML = '<div class="fp-head"><svg aria-hidden="true"><use href=""/></svg><b></b></div><div class="fp-opts" role="radiogroup"></div><div class="sub-fine"></div>';
   document.body.appendChild(pick);
+  const pickFine = pick.querySelector('.sub-fine'); subFine(pickFine);   // subdivision card: loudness and swing right under the choices
   let pickIt = null;
   const sync = () => items.forEach((it, i) => {
     const v = it.v(), el = petals[i].querySelector('b');
@@ -16295,6 +16352,7 @@ function goCfgGroup(key) {
   const renderPick = () => {
     if (!pickIt) return;
     const box = pick.querySelector('.fp-opts'), cur = pickIt.cur();
+    pickFine.dataset.off = pickIt.k === 'opts' ? '' : '1'; syncSubFine();
     box.classList.toggle('range', !!pickIt.range);
     if (pickIt.range) {   // volume: a slider with the value beside it
       if (!box.querySelector('input')) {
@@ -16325,7 +16383,7 @@ function goCfgGroup(key) {
   };
   pick.addEventListener('click', (e) => {
     const o = e.target.closest('.fp-opts button'); if (!o || !pickIt) return;
-    pickIt.set(o.dataset.v); sync(); renderPick();
+    pickIt.set(o.dataset.v); sync(); renderPick(); placePick();
     const p = petals[items.indexOf(pickIt)]; p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump');
     try { navigator.vibrate && navigator.vibrate(8); } catch (err) {}
   });
