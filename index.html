@@ -2675,7 +2675,143 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   .eg-play > .eg-arcbox { grid-column: 1 / -1; }
 }
 @media (min-width: 900px) { .eg-board { grid-template-columns: repeat(3, 1fr); } }
-@media (orientation: landscape) and (max-height: 500px) { .eg-foot { flex-direction: row; } .eg-foot .pr-ctl { flex: 1.2; } .eg-togs { flex: 1; } }
+@media (orientation: landscape) and (max-height: 500px) { .eg-foot { position: static; flex-direction: row; background: none; } .eg-foot .pr-ctl { flex: 1.2; } .eg-togs { flex: 1; } }
+/* ---------- Wegweiser: Einstieg beim ersten Öffnen und „Wo finde ich was?“ ---------- */
+.apphead .hd-guide { position: absolute; left: 6px; top: env(safe-area-inset-top); width: 44px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: var(--muted); }
+.apphead .hd-guide svg { width: 21px; height: 21px; color: inherit; }
+.apphead .hd-guide:active { background: var(--soft); color: var(--fg); }
+.apphead .hd-guide::after { content: ""; position: absolute; inset: -4px -2px; }
+.navback { max-width: calc(100vw - 120px); }
+.gd-sheet { gap: 14px; }
+.gd-sheet .sheet-title small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.gd-lead { margin: -4px 2px 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+.gd-dots { display: flex; gap: 6px; }
+.gd-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--soft); }
+.gd-dots i.on { background: var(--accent); width: 18px; border-radius: 4px; }
+.gd-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gd-tile { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); text-align: left; font-size: 15px; font-weight: 600; color: var(--fg); transition: transform .12s; }
+.gd-tile:active { transform: scale(.97); }
+.gd-tile svg { flex: none; width: 24px; height: 24px; color: var(--accent); }
+.gd-tile small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+.gd-tile.wide { grid-column: 1 / -1; }
+.gd-tile[aria-pressed="true"] { background: var(--accent-soft); }
+.gd-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin-top: 2px; }
+.gd-link { min-height: 40px; padding: 0 4px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.gd-link.muted { color: var(--muted); }
+.gd-path { display: flex; flex-direction: column; gap: 8px; counter-reset: gd; }
+.gd-step { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); text-align: left; color: var(--fg); }
+.gd-step .n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); font-size: 14px; font-weight: 800; }
+.gd-step.done .n { background: var(--accent); color: var(--accent-ink); }
+.gd-step span:not(.n) { flex: 1; min-width: 0; }
+.gd-step b { display: block; font-size: 16px; }
+.gd-step small { display: block; font-size: 13px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+.gd-step em { display: block; font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+.gd-step > svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
+.gd-done { align-self: stretch; min-height: 48px; border-radius: 14px; background: var(--fg); color: var(--bg); font-size: 16px; font-weight: 700; }
+.ov-sheet { height: min(88%, 760px); }
+.ov-search { width: 100%; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--card); box-shadow: var(--shadow); color: var(--fg); font: inherit; font-size: 16px; }
+.ov-list { display: flex; flex-direction: column; gap: 14px; }
+.ov-sec h3 { display: flex; align-items: center; gap: 8px; margin: 0 2px 6px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.ov-sec h3 svg { width: 17px; height: 17px; }
+.ov-sec h3 i { font-style: normal; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.ov-sec .row { width: 100%; color: var(--fg); }
+.ov-sec .row > span { flex: 1; min-width: 0; }
+.ov-sec .row small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.35; margin-top: 1px; }
+.ov-sec .row em { display: block; font-style: normal; font-size: 12px; font-weight: 600; color: var(--accent); margin-top: 3px; }
+.ov-sec .row > svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
+.ov-empty { padding: 20px 4px; text-align: center; color: var(--muted); font-size: 14px; }
+.ov-foot { margin: 0 2px; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.gd-spot { animation: gdSpot 1.1s ease-out 3; outline: 3px solid var(--accent); outline-offset: 3px; }
+@keyframes gdSpot { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 100% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 0%, transparent); } }
+@media (min-width: 700px) { .gd-tiles { grid-template-columns: 1fr 1fr 1fr; } }
+@media (orientation: landscape) and (max-height: 500px) { .apphead .hd-guide { height: 30px; } .gd-tiles { grid-template-columns: repeat(4, 1fr); } .gd-tile { min-height: 46px; } }
+/* ---- Üben › Improvisieren: großes Griffbrett ---- */
+.im-mode { width: 100%; }
+.im-mode button { font-size: 15px; padding: 10px 2px; }
+.im-wrap, .im-main, .im-side { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.im-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.im-song { position: relative; min-width: 0; flex: 1 1 auto; max-width: 70%; cursor: pointer; }
+.im-song select { min-width: 0; flex: 1; appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; padding-right: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.im-song select:focus-visible { outline: none; }
+.im-song:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.im-key { flex: none; font-size: 14px; font-weight: 700; color: var(--muted); text-align: right; }
+.im-now { display: flex; align-items: baseline; gap: 8px; min-height: 34px; padding: 0 4px; }
+.im-now b { font-size: 28px; font-weight: 800; letter-spacing: -.01em; line-height: 1; }
+.im-now small { font-size: 14px; color: var(--muted); }
+.im-next { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--muted); }
+.im-next.soon { color: var(--fg); }
+.im-board { width: 100%; overflow-x: auto; overflow-y: hidden; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); scrollbar-width: thin; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
+.im-board svg { display: block; }
+.im-board .fb-wood { fill: color-mix(in srgb, var(--fg) 5%, var(--card)); }
+.im-board .fb-fret { stroke: color-mix(in srgb, var(--fg) 26%, transparent); stroke-width: 2; }
+.im-board .fb-nut { stroke: var(--fg); stroke-width: 5; stroke-linecap: round; }
+.im-board .fb-str { stroke: color-mix(in srgb, var(--fg) 45%, transparent); }
+.im-board .fb-inlay { fill: color-mix(in srgb, var(--fg) 12%, transparent); }
+.im-board .fb-num { fill: var(--muted); font-size: 12px; font-weight: 700; text-anchor: middle; }
+.im-board .fb-num.in { fill: var(--fg); }
+.im-board .fb-win { fill: var(--accent-soft); }
+.im-board .fb-dot { cursor: pointer; }
+.im-board .fb-dot circle { stroke-width: 2; }
+.im-board .fb-dot text { font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.im-board .d-root circle { fill: var(--accent); stroke: var(--accent); }
+.im-board .d-root text { fill: var(--accent-ink); }
+.im-board .d-ct circle { fill: color-mix(in srgb, var(--accent) 22%, var(--card)); stroke: var(--accent); }
+.im-board .d-ct text { fill: var(--fg); }
+.im-board .d-sc circle { fill: var(--card); stroke: color-mix(in srgb, var(--fg) 35%, transparent); }
+.im-board .d-sc text { fill: var(--muted); font-weight: 700; }
+.im-board .d-out { opacity: .28; }
+.im-board .d-next circle.ring { fill: none; stroke: var(--fg); stroke-width: 2; stroke-dasharray: 4 3; }
+.im-board .d-path circle { stroke-width: 3; }
+.im-board .d-ord { fill: var(--fg); }
+.im-board .d-ord-t { fill: var(--bg); font-size: 10px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.im-board .d-on circle { fill: var(--fg); stroke: var(--fg); }
+.im-board .d-on text { fill: var(--bg); font-size: 16px; }
+.im-board .d-on { animation: imPop .18s ease-out; }
+@keyframes imPop { from { transform: scale(.7); } to { transform: none; } }
+.im-board .d-tap circle { fill: var(--fg); stroke: var(--fg); }
+.im-board .d-tap text { fill: var(--bg); }
+.im-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+.im-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.im-legend i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); }
+.im-legend i.root { background: var(--accent); }
+.im-legend i.ct { background: color-mix(in srgb, var(--accent) 22%, var(--card)); }
+.im-legend i.sc { border-color: color-mix(in srgb, var(--fg) 35%, transparent); background: var(--card); }
+.im-legend i.next { border: 2px dashed var(--fg); }
+.im-legend i.fing { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 0; background: var(--fg); color: var(--bg); font-style: normal; font-size: 11px; font-weight: 800; }
+.im-chips button { font-size: 14px; height: 38px; white-space: nowrap; }
+.im-chips button[aria-checked="true"] { background: var(--card); color: var(--fg); box-shadow: var(--shadow), inset 0 0 0 2px var(--fg); }
+.im-chips button small { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+.im-licks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.im-licks[hidden], .im-demo[hidden] { display: none; }
+.im-lick { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 11px 12px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); text-align: left; transition: transform .12s, box-shadow .2s; }
+.im-lick:active { transform: scale(.97); }
+.im-lick.cur { box-shadow: var(--shadow), inset 0 0 0 2px var(--fg); }
+.im-lick b { font-size: 15px; }
+.im-lick small { font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+.im-lick em { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--fg); letter-spacing: .01em; }
+.im-demo { display: flex; gap: 8px; }
+.im-demo .pillbtn { height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 15px; }
+.im-demo .pillbtn svg { width: 18px; height: 18px; }
+.im-demo #imPlayLick { background: var(--fg); color: var(--bg); }
+.im-demo #imNewLicks { flex: none; width: 48px; }
+.im-demo .pillbtn.on { background: var(--accent); color: var(--accent-ink); }
+.im-side .pr-ctl .pr-start { flex: 1; }
+.im-togs { grid-template-columns: repeat(4, 1fr); }
+.im-tip { min-height: 2.8em; }
+@media (min-width: 760px) and (min-height: 600px) {
+  .im-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: 16px; }
+  .im-side > .im-chips, .im-side > .im-licks, .im-side > .im-demo, .im-side > .im-tip { grid-column: 1; }
+  .im-side > .pr-ctl, .im-side > .im-togs, .im-side > .im-how { grid-column: 2; }
+  .im-side > .pr-ctl { grid-row: 1; } .im-side > .im-togs { grid-row: 2; } .im-side > .im-how { grid-row: 3 / span 4; }
+  .im-licks { grid-template-columns: repeat(3, 1fr); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .im-now b { font-size: 22px; } .im-now { min-height: 26px; }
+  .im-main .im-now { order: -2; } .im-main .im-board { order: -1; } .im-main .im-legend { order: -1; }
+  #prImpro .im-mode button { padding: 6px 2px; }
+  .im-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: 12px; }
+  .im-licks { grid-template-columns: repeat(2, 1fr); }
+}
 </style>
 </head>
 <body>
@@ -2718,6 +2854,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
     <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
     <symbol id="i-ds" viewBox="4 9 54 55"><path fill="currentColor" fill-rule="evenodd" d="M31 12v27c0 7.5-5 13-12 13S7 46.5 7 39s5-13 12-13c2.3 0 4.4.6 6 1.8V14zm-6 27a6 6 0 1 0-12 0 6 6 0 0 0 12 0"/><path fill="currentColor" d="m55 30-4.4 4.5c-1.6-1.5-3.5-2.3-5.5-2.3-2.3 0-3.8.8-3.8 2.2 0 1.5 1.8 2 5.4 2.9 5.2 1.3 9.3 3 9.3 7.6 0 5.1-4.5 8.1-10.7 8.1-4.6 0-8.7-1.7-11.3-4.8l4.6-4.5c1.9 2.1 4.1 3.1 6.8 3.1 2.5 0 4-.8 4-2.2 0-1.5-1.8-2-5.6-3-5.1-1.2-9-2.9-9-7.5 0-4.8 4.3-8.1 10.4-8.1 4 0 7.6 1.4 9.8 4"/><rect x="9" y="56" width="46" height="5" rx="2.5" fill="#df692c"/></symbol>
     <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
     <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.2 0-1 .8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7.3" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7.3" r="1.2" fill="currentColor"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -2747,6 +2884,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
     </symbol>
     <symbol id="i-egit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 10.5 20 4"/><path d="m18.6 2.6 2.8 2.8"/><path d="M12.2 9.3c-.6-1.2-2.4-1.7-3.3-.6l-.6.8c-.4.5-1 .6-1.6.4-1.6-.5-3.4.6-3.6 2.4-.2 1.4.6 2.4 1.6 2.9.6.3.9 1 .7 1.6-.4 1.3.3 2.9 1.8 3.4 1.5.5 2.9-.2 3.6-1.4.3-.6 1-.9 1.6-.8 1.6.3 3-1 2.8-2.6-.1-1-.7-1.6-1.5-1.9-.6-.2-1-.8-.9-1.4z"/><path d="M8 13.5l2.5 2.5"/></symbol>
     <symbol id="i-cajon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h11a1.5 1.5 0 0 1 1.5 1.5v15a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3Z"/><path d="M5 8h14"/><circle cx="12" cy="13.5" r="2.6"/></symbol>
+    <symbol id="i-impro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 6h18M3 10h18M3 14h18M3 18h18M7.5 5v14M13 5v14M18.5 5v14"/><circle cx="10.2" cy="10" r="2" fill="currentColor" stroke="none"/><circle cx="15.8" cy="14" r="2" fill="currentColor" stroke="none"/><circle cx="4.9" cy="18" r="2" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-grip" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></symbol>
     <symbol id="i-chord" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 4h14M7 4v16M10.3 4v16M13.7 4v16M17 4v16M5 9h14M5 14h14"/><circle cx="10.3" cy="11.5" r="1.9" fill="currentColor" stroke="none"/><circle cx="13.7" cy="6.5" r="1.9" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
@@ -2780,7 +2918,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   </defs>
 </svg>
 
-<header class="apphead"><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug</span><button class="navback" id="navBack" type="button" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg><span id="navBackLbl"></span></button><button class="hd-gear" id="themeOpen" type="button" aria-haspopup="dialog" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></header>
+<header class="apphead"><button class="hd-guide" id="gdOpen" type="button" aria-haspopup="dialog" aria-label="Wegweiser: wo finde ich was?" title="Wegweiser"><svg aria-hidden="true"><use href="#i-compass"/></svg></button><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug</span><button class="navback" id="navBack" type="button" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg><span id="navBackLbl"></span></button><button class="hd-gear" id="themeOpen" type="button" aria-haspopup="dialog" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></header>
 <div class="views">
 <main class="app" id="viewTuner">
   <div class="seg" role="radiogroup" aria-label="Instrument" id="inst">
@@ -3058,6 +3196,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
       <button class="pr-item" type="button" data-go="cajon"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-cajon"/></svg></span><span><b>Cajon</b><small>3D-Cajon mit Händen: Schläge und Grooves Schritt für Schritt.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="egit"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-egit"/></svg></span><span><b>E-Gitarre</b><small>Moderne Begleitung: Spielweisen, Effekte und wie man sie einstellt.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="sing"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-hand"/></svg></span><span><b>Vom Blatt singen</b><small>Solmisation mit Handzeichen, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="impro"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-impro"/></svg></span><span><b>Improvisieren</b><small>Großes Griffbrett: passende Töne, Skalen und Läufe zur Begleitung.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="quiz"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><span><b>Akkord-Quiz</b><small>Griffbild sehen, benennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="ear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-sound"/></svg></span><span><b>Gehörtraining</b><small>Akkorde hören und erkennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="draw"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>Akkord zeichnen</b><small>Griff selbst setzen, die App prüft.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -3428,6 +3567,59 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
       </div>
     </div>
   </div>
+  <div class="pr-panel" id="prImpro" hidden>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Improvisieren</b><span></span></div>
+    <div class="segs im-mode" id="imMode" role="radiogroup" aria-label="Was üben">
+      <button type="button" role="radio" data-m="chord">Akkordtöne</button>
+      <button type="button" role="radio" data-m="scale">Skalen</button>
+      <button type="button" role="radio" data-m="licks">Läufe</button>
+    </div>
+    <div class="im-wrap">
+      <div class="im-main">
+        <div class="im-head">
+          <label class="pr-songbtn im-song"><svg aria-hidden="true"><use href="#i-list"/></svg><select id="imSong" aria-label="Akkordfolge"></select></label>
+          <span class="im-key" id="imKey"></span>
+        </div>
+        <div class="pr-seq" id="imSeq" aria-label="Akkordfolge: Antippen wählt den Akkord"></div>
+        <div class="im-now" aria-live="polite"><b id="imNow"></b><small id="imNowKind"></small><span class="im-next" id="imNext"></span></div>
+        <div class="im-board" id="imBoard" role="group" aria-label="Griffbrett: Punkt antippen spielt den Ton"></div>
+        <div class="im-legend" id="imLegend" aria-hidden="true"></div>
+      </div>
+      <div class="im-side">
+        <div class="pr-seq im-chips" id="imOpts" role="radiogroup"></div>
+        <div class="pr-seq im-chips" id="imPos" role="radiogroup" aria-label="Lage auf dem Griffbrett"></div>
+        <div class="im-licks" id="imLicks" hidden></div>
+        <div class="im-demo" id="imDemo" hidden>
+          <button class="pillbtn" id="imPlayLick" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Vorspielen</span></button>
+          <button class="pillbtn" id="imSlowLick" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Langsam</span></button>
+          <button class="pillbtn" id="imNewLicks" type="button" aria-label="Andere Angebote"><svg aria-hidden="true"><use href="#i-reset"/></svg></button>
+        </div>
+        <p class="cj-tip im-tip" id="imTip"></p>
+        <div class="pr-ctl">
+          <button class="icon-btn" id="imSlower" type="button" aria-label="Langsamer">−</button>
+          <span class="pr-bpm"><b id="imBpm">80</b><small>BPM</small></span>
+          <button class="icon-btn" id="imFaster" type="button" aria-label="Schneller">+</button>
+          <button class="pillbtn pr-start" id="imStart" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Begleitung</span></button>
+        </div>
+        <div class="st-togs im-togs">
+          <button class="st-tog" id="imTPiano" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-piano"/></svg>Klavier</button>
+          <button class="st-tog" id="imTDrums" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-drum"/></svg>Schlagzeug</button>
+          <button class="st-tog" id="imTDeg" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-count"/></svg>Stufen</button>
+          <button class="st-tog" id="imTBars" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-eighths"/></svg>2 Takte</button>
+        </div>
+        <details class="rh-tips im-how">
+          <summary>So lernst du improvisieren</summary>
+          <div>
+            <p><b>Wenig Töne.</b> Fang mit nur einem oder zwei Tönen an. Rhythmus ist wichtiger als viele Töne.</p>
+            <p><b>Akkordtöne als Ziel.</b> Die gefüllten Punkte gehören zum Akkord, der gerade klingt. Auf ihnen darfst du landen und ausruhen. Die hellen Punkte sind Wege dazwischen.</p>
+            <p><b>Eine Lage.</b> Bleib erst in einer Lage (ein Finger pro Bund). Wenn sie sitzt, nimm die nächste dazu.</p>
+            <p><b>Frage und Antwort.</b> Spiel eine kurze Idee, mach eine Pause, und antworte mit einer Abwandlung, die auf dem Grundton endet.</p>
+            <p><b>Finger.</b> 1 Zeigefinger, 2 Mittelfinger, 3 Ringfinger, 4 kleiner Finger, 0 leere Saite.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
 </section>
 
 </div>
@@ -3445,6 +3637,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 <div class="sheet-bg" id="themeSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Einstellungen">
     <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="themeClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="group"><label>Hilfe</label><div class="bk-row"><button type="button" class="bk-btn" id="gdSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-compass"/></svg>Wegweiser</button><button type="button" class="bk-btn" id="ovSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg>Wo finde ich was?</button></div></div>
     <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="group"><label>Kammerton</label><div class="refctl" data-refctl></div></div>
     <div class="group"><label>Bildschirm</label><div class="segs" id="awakeSeg" role="radiogroup" aria-label="Bildschirm anlassen"><button type="button" role="radio" data-awake="1">Immer an</button><button type="button" role="radio" data-awake="0">Normal abdunkeln</button></div><p class="tip" style="margin-top:6px">Solange die App offen ist, bleibt das Display an, damit du in Ruhe alle Saiten stimmen kannst.</p></div>
@@ -3653,6 +3846,21 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   </div>
 </div>
 
+<div class="sheet-bg" id="gdSheet" hidden>
+  <div class="sheet gd-sheet" role="dialog" aria-modal="true" aria-labelledby="gdTitle">
+    <div class="sheet-title"><b id="gdTitle">Willkommen</b><button class="icon-btn" id="gdClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div id="gdBody"></div>
+  </div>
+</div>
+<div class="sheet-bg" id="ovSheet" hidden>
+  <div class="sheet ov-sheet" role="dialog" aria-modal="true" aria-label="Alle Funktionen">
+    <div class="sheet-title"><b>Wo finde ich was?</b><button class="icon-btn" id="ovClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <input class="ov-search" id="ovSearch" type="search" placeholder="Suchen, z. B. Kapo, Cajon, Tempo" autocomplete="off" aria-label="Funktion suchen">
+    <div class="ov-list" id="ovList"></div>
+    <p class="ov-foot">Antippen öffnet die Stelle. Den Wegweiser gibt es jederzeit oben links über den Kompass.</p>
+  </div>
+</div>
+
 <nav class="tabs" role="tablist">
   <button type="button" role="tab" data-view="tuner"><svg aria-hidden="true"><use href="#i-fork"/></svg>Stimmen</button>
   <button type="button" role="tab" data-view="metro"><svg aria-hidden="true"><use href="#i-metro"/></svg>Metronom</button>
@@ -3717,7 +3925,1722 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 </div>
 
 <script type="text/x-chordpro" id="sbPack">
-# Startpaket vorerst leer: die gemeinfreien Lieder liegen als ZIP außerhalb der App (07.12.2026) und lassen sich über Importieren wieder einspielen.
+# Startpaket: nur gemeinfreie Weihnachts- und Adventslieder (10.12.2026). Die übrigen gemeinfreien Lieder liegen weiter als ZIP außerhalb der App.
+{title: Alle Jahre wieder}
+{tag: Weihnachtslieder}
+{lyricist: Wilhelm Hey (1789–1854)}
+{composer: Friedrich Silcher (1789–1860)}
+{key: D}
+{tempo: 90}
+{copyright: Gemeinfrei: Text 1837, Melodie 1842. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+[D]Alle Jahre [A7]wieder
+[D]kommt das [G]Christus[D]kind
+[G]auf die [D]Erde [A7]nieder,
+[D]wo wir [A7]Menschen [D]sind.
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+[D]Kehrt mit seinem [A7]Segen
+[D]ein in [G]jedes [D]Haus,
+[G]geht auf [D]allen [A7]Wegen
+[D]mit uns [A7]ein und [D]aus.
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+[D]Ist auch mir zur [A7]Seite
+[D]still und [G]uner[D]kannt,
+[G]dass es [D]treu mich [A7]leite
+[D]an der [A7]lieben [D]Hand.
+{end_of_verse}
+
+{new_song}
+
+{title: Am Weihnachtsbaume die Lichter brennen}
+{tag: Weihnachtslieder}
+{subtitle: Weihnachten}
+{lyricist: Hermann Kletke (1813–1886)}
+{composer: Volksweise}
+{key: G}
+{tempo: 92}
+{copyright: Gemeinfrei: Text 1841, Melodie überliefert. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+Am [G]Weihnachtsbaume die [D]Lichter [G]brennen,
+wie [G]glänzt er [C]festlich, [G]lieb und [D]mild,
+als [G]spräch er: [C]Wollt in [G]mir er[D]kennen
+ge[G]treuer [C]Hoffnung [D]stilles [G]Bild.
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+Die [G]Kinder stehn mit [D]hellen [G]Blicken,
+das [G]Auge [C]lacht, es [G]lacht das [D]Herz;
+o [G]fröhlich, [C]seliges [G]Ent[D]zücken!
+Die [G]Alten [C]schauen [D]himmel[G]wärts.
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+Zwei [G]Engel sind he[D]reinge[G]treten,
+kein [G]Auge [C]hat sie [G]kommen [D]sehn;
+sie [G]gehn zum [C]Weihnachts[G]tisch und [D]beten
+und [G]wenden [C]wieder [D]sich und [G]gehn.
+{end_of_verse}
+
+{start_of_verse: Strophe 4}
+„Ge[G]segnet seid ihr [D]alten [G]Leute,
+ge[G]segnet [C]sei du [G]kleine [D]Schar!
+Wir [G]bringen [C]Gottes [G]Segen [D]heute
+dem [G]braunen [C]wie dem [D]weißen [G]Haar.
+{end_of_verse}
+
+{start_of_verse: Strophe 5}
+Zu [G]guten Menschen, [D]die sich [G]lieben,
+schickt [G]uns der [C]Herr als [G]Boten [D]aus,
+und [G]seid ihr [C]treu und [G]fromm ge[D]blieben,
+wir [G]treten [C]wieder [D]in dies [G]Haus.“
+{end_of_verse}
+
+{start_of_verse: Strophe 6}
+Kein [G]Ohr hat ihren [D]Spruch ver[G]nommen,
+un[G]sichtbar [C]jedes [G]Menschen [D]Blick
+sind [G]sie ge[C]gangen [G]wie ge[D]kommen,
+doch [G]Gottes [C]Segen [D]blieb zu[G]rück.
+{end_of_verse}
+
+{new_song}
+
+{title: Angels We Have Heard on High}
+{tag: Weihnachtslieder}
+{subtitle: Christmas}
+{lyricist: James Chadwick (1813–1882)}
+{composer: Überliefert, Frankreich}
+{key: G}
+{time: 4/4}
+{tempo: 100}
+{copyright: Public domain: Text 1862, Melodie überliefert. Akkorde: eigener Satz.}
+
+{start_of_verse: Verse 1}
+[G]Angels we have [D]heard on [G]high
+[G]sweetly singing [D]o'er the [G]plains,
+[G]and the mountains [D]in re[G]ply
+[G]echoing their [D]joyous [G]strains.
+{end_of_verse}
+
+{start_of_chorus: Chorus}
+[G]Glo - [Em]o - [Am]o - [D]o - [G]o - [C]o - [D]o - ria
+[G]in ex[C]cel[D]sis [G]De[D]o!
+[G]Glo - [Em]o - [Am]o - [D]o - [G]o - [C]o - [D]o - ria
+[G]in ex[C]cel[D]sis [G]Deo!
+{end_of_chorus}
+
+{start_of_verse: Verse 2}
+[G]Shepherds, why this [D]jubi[G]lee?
+[G]Why your joyous [D]strains pro[G]long?
+[G]What the gladsome [D]tidings [G]be
+[G]which inspire your [D]heavenly [G]song?
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 3}
+[G]Come to Bethle[D]hem and [G]see
+[G]him whose birth the [D]angels [G]sing;
+[G]come, adore on [D]bended [G]knee
+[G]Christ the Lord, the [D]newborn [G]King.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 4}
+[G]See him in a [D]manger [G]laid,
+[G]whom the choirs of [D]angels [G]praise;
+[G]Mary, Joseph, [D]lend your [G]aid,
+[G]while our hearts in [D]love we [G]raise.
+{end_of_verse}
+
+{chorus}
+
+{new_song}
+
+{title: Away in a Manger}
+{tag: Weihnachtslieder}
+{subtitle: Christmas}
+{lyricist: Anonym (1885 und 1892)}
+{composer: William J. Kirkpatrick (1838–1921)}
+{key: F}
+{time: 3/4}
+{tempo: 96}
+{copyright: Public domain: Text 1885/1892, Melodie 1895. Akkorde: eigener Satz.}
+
+{start_of_verse: Verse 1}
+A[F]way in a manger, no [Bb]crib for a [F]bed,
+the [F]little Lord Jesus laid [G7]down his sweet [C]head.
+The [F]stars in the sky looked [Bb]down where he [F]lay,
+the [Gm]little Lord [C7]Jesus, a[F]sleep on the hay.
+{end_of_verse}
+
+{start_of_verse: Verse 2}
+The [F]cattle are lowing, the [Bb]baby a[F]wakes,
+but [F]little Lord Jesus, no [G7]crying he [C]makes;
+I [F]love thee, Lord Jesus, look [Bb]down from the [F]sky
+and [Gm]stay by my [C7]cradle till [F]morning is nigh.
+{end_of_verse}
+
+{start_of_verse: Verse 3}
+Be [F]near me, Lord Jesus, I [Bb]ask thee to [F]stay
+close [F]by me forever, and [G7]love me, I [C]pray;
+bless [F]all the dear children in [Bb]thy tender [F]care,
+and [Gm]fit us for [C7]heaven to [F]live with thee there.
+{end_of_verse}
+
+{new_song}
+
+{title: Deck the Halls}
+{tag: Weihnachtslieder}
+{subtitle: Christmas}
+{lyricist: Überliefert, nach Thomas Oliphant (1799–1873)}
+{composer: Überliefert, Wales}
+{key: D}
+{time: 4/4}
+{tempo: 112}
+{copyright: Public domain: Melodie überliefert, englischer Text 1862/1877. Akkorde: eigener Satz.}
+
+{start_of_verse: Verse 1}
+[D]Deck the halls with [A]boughs of [D]holly,
+[G]fa la la la [D]la, la la [A]la [D]la.
+[D]'Tis the season [A]to be [D]jolly,
+[G]fa la la la [D]la, la la [A]la [D]la.
+[A]Don we now our [D]gay ap[A]parel,
+[D]fa la la, [Bm]la la la, [E]la la [A]la.
+[D]Troll the ancient [A]Yuletide [D]carol,
+[G]fa la la la [D]la, la la [A]la [D]la.
+{end_of_verse}
+
+{start_of_verse: Verse 2}
+[D]See the blazing [A]Yule be[D]fore us,
+[G]fa la la la [D]la, la la [A]la [D]la.
+[D]Strike the harp and [A]join the [D]chorus,
+[G]fa la la la [D]la, la la [A]la [D]la.
+[A]Follow me in [D]merry [A]measure,
+[D]fa la la, [Bm]la la la, [E]la la [A]la,
+[D]while I tell of [A]Yuletide [D]treasure,
+[G]fa la la la [D]la, la la [A]la [D]la.
+{end_of_verse}
+
+{start_of_verse: Verse 3}
+[D]Fast away the [A]old year [D]passes,
+[G]fa la la la [D]la, la la [A]la [D]la.
+[D]Hail the new, ye [A]lads and [D]lasses,
+[G]fa la la la [D]la, la la [A]la [D]la.
+[A]Sing we joyous, [D]all to[A]gether,
+[D]fa la la, [Bm]la la la, [E]la la [A]la,
+[D]heedless of the [A]wind and [D]weather,
+[G]fa la la la [D]la, la la [A]la [D]la.
+{end_of_verse}
+
+{new_song}
+
+{title: Es ist ein Ros entsprungen}
+{tag: Weihnachtslieder}
+{subtitle: Weihnachten}
+{lyricist: Trier um 1587, Strophe 3: Friedrich Layriz (1808–1859)}
+{composer: Speyer 1599, Satz Michael Praetorius (1571–1621)}
+{key: F}
+{time: 4/4}
+{tempo: 66}
+{copyright: Gemeinfrei: Text um 1587 und 1844, Melodie 1599. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+Es [F]ist ein Ros ent[C]sprun[F]gen
+aus [Bb]einer Wurzel [C]zart,
+wie [F]uns die Alten [C]sun[Dm]gen,
+von [Bb]Jesse [C]kam die [F]Art
+und [F]hat ein Blümlein [C]bracht
+[F]mitten im [Bb]kalten [C]Win[Dm]ter,
+[Bb]wohl zu der [C]halben [F]Nacht.
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+Das [F]Röslein, das ich [C]mei[F]ne,
+da[Bb]von Jesaja [C]sagt,
+hat [F]uns gebracht al[C]lei[Dm]ne
+Ma[Bb]rie, die [C]reine [F]Magd.
+Aus [F]Gottes ewgem [C]Rat
+hat [F]sie ein [Bb]Kind ge[C]bo[Dm]ren
+[Bb]wohl zu der [C]halben [F]Nacht.
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+Das [F]Blümelein so [C]klei[F]ne,
+das [Bb]duftet uns so [C]süß;
+mit [F]seinem hellen [C]Schei[Dm]ne
+ver[Bb]treibt's die [C]Finster[F]nis.
+Wahr [F]Mensch und wahrer [C]Gott!
+Hilft [F]uns aus [Bb]allem [C]Lei[Dm]de,
+[Bb]rettet von [C]Sünd und [F]Tod.
+{end_of_verse}
+
+{new_song}
+
+{title: Freue dich, Welt, dein König naht}
+{tag: Weihnachtslieder}
+{subtitle: Weihnachten}
+{lyricist: Isaac Watts (1674–1748), deutsch: Walter Rauschenbusch (1861–1918)}
+{composer: nach Georg Friedrich Händel, bearbeitet von Lowell Mason (1792–1872)}
+{key: D}
+{time: 2/4}
+{tempo: 72}
+{copyright: Gemeinfrei: Text 1719, Melodie 1839, Übersetzung gedruckt 1897 (Evangeliums-Lieder). Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+[D]Freue dich, [G]Welt, dein [A]König [D]naht!
+Mach deine [G]Tore [A]weit!
+[D]An Gnaden reich und hehr an Tat
+der Herr der [A]Herrlichkeit,
+der Herr der [D]Herrlichkeit,
+der [G]Herr, der [D]Herr der [A]Herrlich[D]keit!
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+[D]Freue dich, [G]Welt, es [A]siegt der [D]Herr!
+Nun rausche [G]froh dein [A]Sang!
+[D]Von Feld und Flur, von Berg und Meer
+erschall der [A]Jubelklang,
+erschall der [D]Jubelklang,
+er[G]schall, er[D]schall der [A]Jubel[D]klang!
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+[D]Tag, brich her[G]ein! Der [A]Herr ge[D]beut!
+Vorbei der [G]Menschheit [A]Nacht!
+[D]Sein Zepter ist Gerechtigkeit,
+und Lieb ist [A]seine Macht,
+und Lieb ist [D]seine Macht,
+und [G]Lieb, und [D]Lieb ist [A]seine [D]Macht!
+{end_of_verse}
+
+{new_song}
+
+{title: Go Tell It on the Mountain}
+{tag: Weihnachtslieder}
+{subtitle: Christmas}
+{lyricist: Spiritual, Strophen: John W. Work Jr. (1872–1925)}
+{composer: Spiritual}
+{key: G}
+{time: 4/4}
+{tempo: 104}
+{copyright: Public domain: Spiritual, Strophen gedruckt 1907. Akkorde: eigener Satz.}
+
+{start_of_chorus: Chorus}
+[G]Go, tell it on the mountain,
+[C]over the [G]hills and every[Em]where; [D]
+[G]go, tell it on the [Em]mountain
+that [Am]Jesus [D7]Christ is [G]born.
+{end_of_chorus}
+
+{start_of_verse: Verse 1}
+While [G]shepherds [C]kept their [G]watching
+o'er [Em]silent flocks by [D]night,
+be[G]hold, through[C]out the [G]heavens
+there [Am]shone a [D7]holy [G]light.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 2}
+The [G]shepherds [C]feared and [G]trembled
+when, [Em]lo, above the [D]earth
+rang [G]out the [C]angel [G]chorus
+that [Am]hailed our [D7]Savior's [G]birth.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 3}
+Down [G]in a [C]lowly [G]manger
+the [Em]humble Christ was [D]born,
+and [G]God sent [C]us sal[G]vation
+that [Am]blessed [D7]Christmas [G]morn.
+{end_of_verse}
+
+{chorus}
+
+{new_song}
+
+{title: God Rest You Merry, Gentlemen}
+{tag: Weihnachtslieder}
+{subtitle: Christmas}
+{lyricist: Überliefert, England}
+{composer: Überliefert, England}
+{key: Em}
+{time: 4/4}
+{tempo: 104}
+{copyright: Public domain: Text und Melodie überliefert (18. Jh.). Akkorde: eigener Satz.}
+
+{start_of_verse: Verse 1}
+God [Em]rest you merry, [C]gentle[B7]men,
+let [Em]nothing you dis[C]may, [B7]
+re[Em]member Christ our [C]Savi[B7]our
+was [Em]born on Christmas [C]Day, [B7]
+to [Am]save us all from [G]Satan's power
+when [Em]we were gone a[D]stray.
+{end_of_verse}
+
+{start_of_chorus: Chorus}
+O [G]tidings of [D]comfort and [Em]joy, [D]comfort and [G]joy,
+O [G]tidings of [B7]comfort and [Em]joy.
+{end_of_chorus}
+
+{start_of_verse: Verse 2}
+From [Em]God our heavenly [C]Fa[B7]ther
+a [Em]blessed angel [C]came [B7]
+and [Em]unto certain [C]shep[B7]herds
+brought [Em]tidings of the [C]same, [B7]
+how [Am]that in Bethle[G]hem was born
+the [Em]Son of God by [D]name.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 3}
+The [Em]shepherds at those [C]ti[B7]dings
+re[Em]joiced much in [C]mind, [B7]
+and [Em]left their flocks a-[C]feed[B7]ing
+in [Em]tempest, storm and [C]wind, [B7]
+and [Am]went to Bethle[G]hem straightway
+this [Em]blessed babe to [D]find.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 4}
+Now [Em]to the Lord sing [C]prais[B7]es,
+all [Em]you within this [C]place, [B7]
+and [Em]with true love and [C]brother[B7]hood
+each [Em]other now em[C]brace; [B7]
+this [Am]holy tide of [G]Christmas
+all [Em]other doth de[D]face.
+{end_of_verse}
+
+{chorus}
+
+{new_song}
+
+{title: Hark! The Herald Angels Sing}
+{tag: Weihnachtslieder}
+{subtitle: Christmas}
+{lyricist: Charles Wesley (1707–1788)}
+{composer: Felix Mendelssohn Bartholdy (1809–1847)}
+{key: G}
+{time: 4/4}
+{tempo: 100}
+{copyright: Public domain: Text 1739, Melodie 1840. Akkorde: eigener Satz.}
+
+{start_of_verse: Verse 1}
+[G]Hark! the [D]herald [G]angels [C]sing,
+“[G]Glory [D]to the [G]newborn [D]King;
+[G]peace on [C]earth and [Am]mercy [D]mild,
+[G]God and [D]sinners [G]recon[D]ciled!”
+[G]Joyful, [D]all ye [G]nations [D]rise,
+[G]join the [D]triumph [A]of the [D]skies;
+[C]with th'an[Am]gelic [D]host pro[G]claim,
+“[C]Christ is [Am]born in [D]Bethle[G]hem!”
+[C]Hark! the [Am]herald [D]angels [G]sing,
+“[C]Glory [G]to the [D]newborn [G]King!”
+{end_of_verse}
+
+{start_of_verse: Verse 2}
+[G]Christ, by [D]highest [G]heaven a[C]dored,
+[G]Christ, the [D]ever[G]lasting [D]Lord;
+[G]late in [C]time be[Am]hold him [D]come,
+[G]offspring [D]of the [G]Virgin's [D]womb.
+[G]Veiled in [D]flesh the [G]Godhead [D]see;
+[G]hail th'in[D]carnate [A]Dei[D]ty,
+[C]pleased with [Am]us in [D]flesh to [G]dwell,
+[C]Jesus, [Am]our Em[D]manu[G]el.
+[C]Hark! the [Am]herald [D]angels [G]sing,
+“[C]Glory [G]to the [D]newborn [G]King!”
+{end_of_verse}
+
+{start_of_verse: Verse 3}
+[G]Hail the [D]heaven-born [G]Prince of [C]Peace!
+[G]Hail the [D]Sun of [G]Righteous[D]ness!
+[G]Light and [C]life to [Am]all he [D]brings,
+[G]risen [D]with healing [G]in his [D]wings.
+[G]Mild he [D]lays his [G]glory [D]by,
+[G]born that [D]man no [A]more may [D]die,
+[C]born to [Am]raise the [D]sons of [G]earth,
+[C]born to [Am]give them [D]second [G]birth.
+[C]Hark! the [Am]herald [D]angels [G]sing,
+“[C]Glory [G]to the [D]newborn [G]King!”
+{end_of_verse}
+
+{new_song}
+
+{title: Herbei, o ihr Gläubigen}
+{tag: Weihnachtslieder}
+{subtitle: Weihnachten}
+{lyricist: John Francis Wade (um 1743), deutsch: Friedrich Heinrich Ranke (1798–1876)}
+{composer: John Francis Wade (um 1743)}
+{key: G}
+{time: 4/4}
+{tempo: 92}
+{copyright: Gemeinfrei: Text und Melodie um 1743, Übersetzung 1823. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+Her[G]bei, o ihr [D]Gläu[G]bigen, [C]fröhlich [G]tri[D]um[G]phie[D]rend,
+o [Em]kommet, o [D]kommet nach [A7]Bethle[D]hem!
+[G]Sehet das [D]Kindlein, [G]uns zum [C]Heil ge[G]bo[D]ren!
+{end_of_verse}
+
+{start_of_chorus: Refrain}
+O [G]lasset uns anbeten, o [G]lasset uns an[D]beten,
+o [G]lasset uns an[C]be[G]ten [D]den [G]Kö[D7]ni[G]g!
+{end_of_chorus}
+
+{start_of_verse: Strophe 2}
+Du [G]König der [D]Eh[G]ren, [C]Herrscher [G]der [D]Heer[G]scha[D]ren,
+ver[Em]schmähst nicht zu [D]ruhn in Ma[A7]rien [D]Schoß,
+[G]Gott, wahrer [D]Gott, von [G]Ewig[C]keit ge[G]bo[D]ren.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Strophe 3}
+Kommt, [G]singet dem [D]Her[G]ren, [C]singt ihm, [G]En[D]gel[G]chö[D]re!
+Froh[Em]locket, froh[D]locket, ihr [A7]Seli[D]gen:
+[G]Ehre sei [D]Gott im [G]Himmel [C]und auf [G]Er[D]den!
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Strophe 4}
+Ja, [G]dir, der du [D]heu[G]te [C]Mensch für [G]uns [D]ge[G]bo[D]ren,
+o [Em]Jesu, sei [D]Ehre und [A7]Preis und [D]Ruhm,
+[G]dir, fleischge[D]wordnes [G]Wort des [C]ewgen [G]Va[D]ters!
+{end_of_verse}
+
+{chorus}
+
+{new_song}
+
+{title: Hört ihr nicht der Weihnachtsglocken}
+{tag: Weihnachtslieder}
+{subtitle: Weihnachten}
+{lyricist: Eliza E. Hewitt (1892), deutsch: E. C. Magaret}
+{composer: John R. Sweney (1892)}
+{key: G}
+{time: 4/4}
+{copyright: Gemeinfrei: Text (engl.) und Melodie 1892, deutsche Fassung gedruckt 1895 (Die kleine Palme, Nr. 150). Akkorde nach dem Satz der Originalausgabe.}
+
+{start_of_verse: Strophe 1}
+[G]Hört ihr nicht der Weihnachts[D7]glocken [G]hellen [D]Klang
+Durch die Lüfte [G]schallen, [D7]Feld und [G]Flur entlang?
+Sie er[G]zählen uns die [D7]Kunde, [G]wunder[C]sam,
+Wie Imma[E7]nuel zur [D7]Erde [G]niederkam.
+{end_of_verse}
+
+{start_of_chorus}
+Klingt, [G]klingt, klingt, klingt, [C]frohe [G]Weihnachtschöre!
+Singt, [D]singt, singt, singt: „[D7]In der [D]Höh sei [G]Ehre!“[D7]
+Flüsternd [G]tönt's durch Flur und [C]Feld: „Friede, [E7]Friede [D7]sei der Welt!“
+[G]Hört ihr nicht der [D7]Weihnachts[C]glocken [D7]hellen [G]Klang?
+{end_of_chorus}
+
+{start_of_verse: Strophe 2}
+[G]Und wir lauschen ihren [D7]Tönen, [G]sanft und [D]mild;
+Leise tritt vor [G]unsre [D7]Seelen [G]Jesu Bild;
+Und wir [G]schau'n im Geist die [D7]Krippe, [G]wo er [C]liegt,
+Von der [E7]Engel Freuden[D7]liedern [G]eingewiegt.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Strophe 3}
+[G]Ja, wir denken an die [D7]Lieder [G]jener [D]Nacht,
+Da die Himmels[G]räume [D7]strahlten [G]voller Pracht;
+Unsre [G]frohbewegten [D7]Herzen [G]danken [C]ihm,
+Singen: „[E7]Ehre, [D7]Ehre!“ mit den [G]Seraphim.
+{end_of_verse}
+
+{chorus}
+
+{new_song}
+
+{title: Ihr Kinderlein, kommet}
+{tag: Weihnachtslieder}
+{lyricist: Christoph von Schmid (1768–1854)}
+{composer: Johann Abraham Peter Schulz (1747–1800)}
+{key: G}
+{time: 2/4}
+{tempo: 92}
+{copyright: Gemeinfrei: Text 1798, Melodie 1794. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+Ihr [G]Kinderlein, kommet, o [D7]kommet doch [G]all!
+Zur Krippe her kommet in [D7]Bethlehems [G]Stall
+und [D7]seht, was in dieser hoch[G]heiligen Nacht
+der [C]Vater im [G]Himmel für [D7]Freude uns [G]macht.
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+O [G]seht in der Krippe im [D7]nächtlichen [G]Stall,
+seht hier bei des Lichtleins hell[D7]glänzendem [G]Strahl
+in [D7]reinlichen Windeln das [G]himmlische Kind,
+viel [C]schöner und [G]holder, als [D7]Engel es [G]sind.
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+Da [G]liegt es, das Kindlein, auf [D7]Heu und auf [G]Stroh,
+Maria und Josef be[D7]trachten es [G]froh;
+die [D7]redlichen Hirten knien [G]betend davor,
+hoch [C]oben schwebt [G]jubelnd der [D7]Engelein [G]Chor.
+{end_of_verse}
+
+{new_song}
+
+{title: Jingle Bells}
+{tag: Weihnachtslieder}
+{lyricist: James Lord Pierpont (1822–1893)}
+{composer: James Lord Pierpont (1822–1893)}
+{key: G}
+{time: 4/4}
+{tempo: 120}
+{copyright: Public domain: Text und Melodie 1857. Akkorde: eigener Satz.}
+
+{start_of_verse: Verse}
+[G]Dashing through the snow
+in a [C]one-horse open sleigh,
+o'er the [D7]fields we go,
+[G]laughing all the way.
+Bells on bobtail ring,
+[C]making spirits bright;
+what [Am]fun it is to [D7]ride and sing
+a sleighing song to[G]night! [D7]Oh,
+{end_of_verse}
+
+{start_of_chorus: Chorus}
+[G]Jingle bells, jingle bells,
+jingle all the way!
+[C]Oh, what fun it [G]is to ride
+in a [A7]one-horse open [D7]sleigh, hey!
+[G]Jingle bells, jingle bells,
+jingle all the way!
+[C]Oh, what fun it [G]is to ride
+in a [D7]one-horse open [G]sleigh!
+{end_of_chorus}
+
+{new_song}
+
+{title: Joy to the World}
+{tag: Weihnachtslieder}
+{subtitle: Christmas}
+{lyricist: Isaac Watts (1674–1748)}
+{composer: nach Georg Friedrich Händel, bearbeitet von Lowell Mason (1792–1872)}
+{key: D}
+{time: 2/4}
+{tempo: 72}
+{copyright: Public domain: Text 1719, Melodie 1839. Akkorde: eigener Satz.}
+
+{start_of_verse: Verse 1}
+[D]Joy to the [G]world! The [A]Lord is [D]come;
+let earth re[G]ceive her [A]King;
+[D]let every heart prepare him room,
+and heaven and [A]nature sing,
+and heaven and [D]nature sing,
+and [G]heaven, and [D]heaven and [A]nature [D]sing.
+{end_of_verse}
+
+{start_of_verse: Verse 2}
+[D]Joy to the [G]earth! The [A]Savior [D]reigns;
+let men their [G]songs em[A]ploy;
+[D]while fields and floods, rocks, hills and plains
+repeat the [A]sounding joy,
+repeat the [D]sounding joy,
+re[G]peat, re[D]peat the [A]sounding [D]joy.
+{end_of_verse}
+
+{start_of_verse: Verse 3}
+[D]No more let [G]sins and [A]sorrows [D]grow,
+nor thorns in[G]fest the [A]ground;
+[D]he comes to make his blessings flow
+far as the [A]curse is found,
+far as the [D]curse is found,
+far [G]as, far [D]as the [A]curse is [D]found.
+{end_of_verse}
+
+{start_of_verse: Verse 4}
+[D]He rules the [G]world with [A]truth and [D]grace,
+and makes the [G]nations [A]prove
+[D]the glories of his righteousness,
+and wonders [A]of his love,
+and wonders [D]of his love,
+and [G]wonders, [D]wonders [A]of his [D]love.
+{end_of_verse}
+
+{new_song}
+
+{title: Kling, Glöckchen}
+{tag: Weihnachtslieder}
+{lyricist: Karl Enslin (1819–1875)}
+{composer: Volksweise}
+{key: G}
+{time: 2/4}
+{tempo: 100}
+{copyright: Gemeinfrei: Text 1854, Melodie überliefert. Akkorde: eigener Satz.}
+
+{start_of_chorus: Refrain}
+[G]Kling, Glöckchen, klingelingeling,
+[D7]kling, Glöckchen, [G]kling!
+{end_of_chorus}
+
+{start_of_verse: Strophe 1}
+[D7]Lasst mich ein, ihr [G]Kinder,
+[D7]ist so kalt der [G]Winter!
+[C]Öffnet mir die [G]Türen,
+[D7]lasst mich nicht er[G]frieren!
+{end_of_verse}
+{chorus}
+
+{start_of_verse: Strophe 2}
+[D7]Mädchen, hört, und [G]Bübchen,
+[D7]macht mir auf das [G]Stübchen!
+[C]Bring euch milde [G]Gaben,
+[D7]sollt euch dran er[G]laben!
+{end_of_verse}
+{chorus}
+
+{start_of_verse: Strophe 3}
+[D7]Hell erglühn die [G]Kerzen,
+[D7]öffnet mir die [G]Herzen!
+[C]Will drin wohnen [G]fröhlich,
+[D7]frommes Kind, wie [G]selig!
+{end_of_verse}
+{chorus}
+
+{new_song}
+
+{title: Kommet, ihr Hirten}
+{tag: Weihnachtslieder}
+{subtitle: Weihnachten}
+{lyricist: Carl Riedel (1827–1888)}
+{composer: Volksweise aus Böhmen}
+{key: G}
+{tempo: 100}
+{copyright: Gemeinfrei: Text 1870, Melodie überliefert. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+[G]Kommet, ihr Hirten, ihr [D]Männer und [G]Fraun,
+[G]kommet, das liebliche [D]Kindlein zu [G]schaun,
+[C]Christus, der Herr, ist [G]heute geboren,
+[D]den Gott zum Heiland euch [G]hat erkoren.
+[D]Fürchtet euch [G]nicht!
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+[G]Lasset uns sehen in [D]Bethlehems [G]Stall,
+[G]was uns verheißen der [D]himmlische [G]Schall!
+[C]Was wir dort finden, [G]lasset uns künden,
+[D]lasset uns preisen in [G]frommen Weisen:
+[D]Halle[G]luja!
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+[G]Wahrlich, die Engel ver[D]kündigen [G]heut
+[G]Bethlehems Hirtenvolk [D]gar große [G]Freud:
+[C]Nun soll es werden [G]Friede auf Erden,
+[D]den Menschen allen ein [G]Wohlgefallen:
+[D]Ehre sei [G]Gott!
+{end_of_verse}
+
+{new_song}
+
+{title: Leise rieselt der Schnee}
+{tag: Weihnachtslieder}
+{lyricist: Eduard Ebel (1839–1905)}
+{composer: Eduard Ebel (1839–1905)}
+{key: G}
+{time: 3/4}
+{tempo: 96}
+{copyright: Gemeinfrei: Text und Melodie 1895, Urheber über 70 Jahre tot. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+[G]Leise rieselt der [D7]Schnee,
+still und starr ruht der [G]See,
+[G]weihnachtlich glänzet der [C]Wald:
+[G]Freue dich, [D7]Christkind kommt [G]bald!
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+[G]In den Herzen ist's [D7]warm,
+still schweigt Kummer und [G]Harm,
+[G]Sorge des Lebens ver[C]hallt:
+[G]Freue dich, [D7]Christkind kommt [G]bald!
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+[G]Bald ist heilige [D7]Nacht,
+Chor der Engel er[G]wacht,
+[G]hört nur, wie lieblich es [C]schallt:
+[G]Freue dich, [D7]Christkind kommt [G]bald!
+{end_of_verse}
+
+{new_song}
+
+{title: Lobt Gott, ihr Christen alle gleich}
+{tag: Weihnachtslieder}
+{subtitle: Weihnachten}
+{lyricist: Nikolaus Herman (um 1500–1561)}
+{composer: Nikolaus Herman (um 1500–1561)}
+{key: G}
+{time: 4/4}
+{tempo: 96}
+{copyright: Gemeinfrei: Text und Melodie 1554/1560. Auswahl der Strophen 1, 2, 4, 5 und 6. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+[G]Lobt Gott, ihr [D]Christen [G]alle gleich
+in [Em]seinem [Am]höchs[D]ten [G]Thron,
+der [G]heut schließt [C]auf sein [D]Him[G]melreich
+und [C]schenkt uns [D]sei[G]nen Sohn,
+und [C]schenkt uns [D]sei[G]nen Sohn.
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+[G]Er kommt aus [D]seines [G]Vaters Schoß
+und [Em]wird ein [Am]Kind[D]lein [G]klein,
+er [G]liegt dort [C]elend, [D]nackt und [G]bloß
+in [C]einem [D]Krippe[G]lein,
+in [C]einem [D]Krippe[G]lein.
+{end_of_verse}
+
+{start_of_verse: Strophe 4}
+[G]Er wechselt [D]mit uns [G]wunderlich:
+Fleisch [Em]und Blut [Am]nimmt [D]er [G]an
+und [G]gibt uns [C]in seins [D]Vaters [G]Reich
+die [C]klare [D]Gott[G]heit dran,
+die [C]klare [D]Gott[G]heit dran.
+{end_of_verse}
+
+{start_of_verse: Strophe 5}
+[G]Er wird ein [D]Knecht und [G]ich ein Herr;
+das [Em]mag ein [Am]Wech[D]sel [G]sein!
+Wie [G]könnt es [C]doch sein [D]freundli[G]cher,
+das [C]herze [D]Jesu[G]lein,
+das [C]herze [D]Jesu[G]lein!
+{end_of_verse}
+
+{start_of_verse: Strophe 6}
+[G]Heut schließt er [D]wieder [G]auf die Tür
+zum [Em]schönen [Am]Para[D]deis; [G]
+der [G]Cherub [C]steht nicht [D]mehr da[G]für.
+Gott [C]sei Lob, [D]Ehr und [G]Preis,
+Gott [C]sei Lob, [D]Ehr und [G]Preis!
+{end_of_verse}
+
+{new_song}
+
+{title: Macht hoch die Tür}
+{tag: Weihnachtslieder}
+{subtitle: Advent}
+{lyricist: Georg Weissel (1590–1635)}
+{composer: Halle 1704 (Freylinghausen)}
+{key: D}
+{time: 3/4}
+{tempo: 100}
+{copyright: Gemeinfrei: Text 1623, Melodie 1704. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+Macht [D]hoch die Tür, die [A]Tor macht [D]weit;
+es [D]kommt der Herr der [A]Herr[E7]lich[A]keit,
+ein [D]König aller [G]Kö[A]nig[D]reich,
+ein [Bm]Heiland aller [E7]Welt zu[A]gleich,
+der [D]Heil und Leben [A]mit sich [D]bringt;
+der[G]halben jauchzt, mit [D]Freuden singt:
+Ge[G]lobet [A]sei mein [D]Gott,
+mein [G]Schöp[A]fer reich von [D]Rat.
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+Er [D]ist gerecht, ein [A]Helfer [D]wert.
+Sanft[D]mütigkeit ist [A]sein Ge[E7]fährt,
+sein [D]Königskron ist [G]Hei[A]lig[D]keit,
+sein [Bm]Zepter ist Barm[E7]herzig[A]keit;
+all [D]unsre Not zum [A]End er [D]bringt,
+der[G]halben jauchzt, mit [D]Freuden singt:
+Ge[G]lobet [A]sei mein [D]Gott,
+mein [G]Hei[A]land groß von [D]Tat.
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+O [D]wohl dem Land, o [A]wohl der [D]Stadt,
+so [D]diesen König [A]bei sich [E7]hat.
+Wohl [D]allen Herzen [G]insge[A]mein,
+da [Bm]dieser König [E7]ziehet [A]ein.
+Er [D]ist die rechte [A]Freuden[D]sonn,
+bringt [G]mit sich lauter [D]Freud und Wonn.
+Ge[G]lobet [A]sei mein [D]Gott,
+mein [G]Trös[A]ter früh und [D]spat.
+{end_of_verse}
+
+{start_of_verse: Strophe 4}
+Macht [D]hoch die Tür, die [A]Tor macht [D]weit,
+eu'r [D]Herz zum Tempel [A]zube[E7]reit'.
+Die [D]Zweiglein der Gott[G]selig[A]keit
+steckt [Bm]auf mit Andacht, [E7]Lust und [A]Freud;
+so [D]kommt der König [A]auch zu [D]euch,
+ja, [G]Heil und Leben [D]mit zugleich.
+Ge[G]lobet [A]sei mein [D]Gott,
+voll [G]Rat, [A]voll Tat, voll [D]Gnad.
+{end_of_verse}
+
+{start_of_verse: Strophe 5}
+Komm, [D]o mein Heiland [A]Jesu [D]Christ,
+meins [D]Herzens Tür dir [A]offen [E7]ist.
+Ach [D]zieh mit deiner [G]Gnade [A]ein,
+dein [Bm]Freundlichkeit auch [E7]uns er[A]schein.
+Dein [D]Heilger Geist uns [A]führ und [D]leit
+den [G]Weg zur ewgen [D]Seligkeit.
+Dem [G]Namen [A]dein, o [D]Herr,
+sei [G]ewig [A]Preis und [D]Ehr.
+{end_of_verse}
+
+{new_song}
+
+{title: Morgen, Kinder, wird's was geben}
+{tag: Weihnachtslieder}
+{subtitle: Weihnachten}
+{lyricist: Karl Friedrich Splittegarb (1753–1802)}
+{composer: Carl Gottlieb Hering (1766–1853)}
+{key: G}
+{time: 4/4}
+{tempo: 104}
+{copyright: Gemeinfrei: Text 1795, Melodie 1809. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+[G]Morgen, Kinder, [D]wird's was [G]geben,
+[G]morgen [C]werden [D]wir uns [G]freun!
+[G]Welch ein Jubel, [D]welch ein [G]Leben
+[G]wird in [C]unserm [D]Hause [G]sein!
+[D]Einmal werden [G]wir noch wach,
+[C]heißa, [G]dann ist [D]Weihnachts[G]tag!
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+[G]Wie wird dann die [D]Stube [G]glänzen
+[G]von der [C]großen [D]Lichter[G]zahl!
+[G]Schöner als bei [D]frohen [G]Tänzen
+[G]ein ge[C]putzter [D]Kronen[G]saal.
+[D]Wisst ihr noch vom [G]vorgen Jahr,
+[C]wie's am [G]Weihnachts[D]abend [G]war?
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+[G]Welch ein schöner [D]Tag ist [G]morgen,
+[G]viele [C]Freuden [D]hoffen [G]wir!
+[G]Unsre lieben [D]Eltern [G]sorgen
+[G]lange, [C]lange [D]schon da[G]für.
+[D]O gewiss, wer [G]sie nicht ehrt,
+[C]ist der [G]ganzen [D]Lust nicht [G]wert!
+{end_of_verse}
+
+{new_song}
+
+{title: O Come, All Ye Faithful}
+{tag: Weihnachtslieder}
+{subtitle: Christmas}
+{lyricist: John Francis Wade (um 1743), englisch: Frederick Oakeley (1802–1880)}
+{composer: John Francis Wade (um 1743)}
+{key: G}
+{time: 4/4}
+{tempo: 92}
+{copyright: Public domain: Text und Melodie um 1743, Übersetzung 1841. Akkorde: eigener Satz.}
+
+{start_of_verse: Verse 1}
+O [G]come, all ye [D]faith[G]ful, [C]joyful [G]and [D]tri[G]um[D]phant,
+O [Em]come ye, O [D]come ye to [A7]Bethle[D]hem;
+[G]come and be[D]hold him, [G]born the [C]King of [G]an[D]gels:
+{end_of_verse}
+
+{start_of_chorus: Chorus}
+O [G]come, let us adore him, O [G]come, let us a[D]dore him,
+O [G]come, let us a[C]dore [G]him, [D]Christ the [G]Lord!
+{end_of_chorus}
+
+{start_of_verse: Verse 2}
+[G]God of [D]God, [G]Light of [C]Light e[G]ter[D]nal,
+[Em]lo, he ab[D]hors not the [A7]Virgin's [D]womb;
+[G]very [D]God, be[G]gotten, [C]not cre[G]a[D]ted:
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 3}
+[G]Sing, choirs of [D]an[G]gels, [C]sing in [G]ex[D]ul[G]ta[D]tion,
+[Em]sing, all ye [D]citizens of [A7]heaven a[D]bove!
+[G]Glory to [D]God, all [G]glory [C]in the [G]high[D]est:
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 4}
+Yea, [G]Lord, we [D]greet [G]thee, [C]born this [G]hap[D]py [G]mor[D]ning;
+[Em]Jesus, to [D]thee be [A7]glory [D]given;
+[G]Word of the [D]Father, [G]now in [C]flesh ap[G]pear[D]ing:
+{end_of_verse}
+
+{chorus}
+
+{new_song}
+
+{title: O Come, O Come, Emmanuel}
+{tag: Weihnachtslieder}
+{subtitle: Advent}
+{lyricist: Lateinisch (12. Jh.), englisch: John Mason Neale (1818–1866)}
+{composer: Überliefert, Frankreich (15. Jh.)}
+{key: Em}
+{time: 4/4}
+{tempo: 80}
+{copyright: Public domain: Übersetzung 1851, Melodie überliefert. Akkorde: eigener Satz.}
+
+{start_of_verse: Verse 1}
+O [Em]come, O [Am]come, Em[Em]manu[D]el,
+and [G]ransom [D]captive [Em]Is[Am]ra[Em]el,
+that [D]mourns in [G]lonely [Am]exile [D]here
+un[Em]til the [Am]Son of [D]God ap[Em]pear.
+{end_of_verse}
+
+{start_of_chorus: Chorus}
+Re[D]joice! Re[Em]joice! Em[Bm]manu[Em]el [D]
+shall [G]come to [D]thee, O [Em]Is[Am]ra[Em]el.
+{end_of_chorus}
+
+{start_of_verse: Verse 2}
+O [Em]come, thou [Am]Dayspring, [Em]come and [D]cheer
+our [G]spirits [D]by thine [Em]ad[Am]vent [Em]here;
+dis[D]perse the [G]gloomy [Am]clouds of [D]night,
+and [Em]death's dark [Am]shadows [D]put to [Em]flight.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 3}
+O [Em]come, thou [Am]Key of [Em]David, [D]come,
+and [G]open [D]wide our [Em]heaven[Am]ly [Em]home;
+make [D]safe the [G]way that [Am]leads on [D]high,
+and [Em]close the [Am]path to [D]mise[Em]ry.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 4}
+O [Em]come, O [Am]come, thou [Em]Lord of [D]might,
+who [G]to thy [D]tribes on [Em]Si[Am]nai's [Em]height
+in [D]ancient [G]times didst [Am]give the [D]law
+in [Em]cloud and [Am]majes[D]ty and [Em]awe.
+{end_of_verse}
+
+{chorus}
+
+{new_song}
+
+{title: O du fröhliche}
+{tag: Weihnachtslieder}
+{lyricist: Johannes Daniel Falk (1768–1826), Heinrich Holzschuher (1798–1847)}
+{composer: Sizilianische Volksweise}
+{key: G}
+{tempo: 80}
+{copyright: Gemeinfrei: Text 1816/1829, Melodie überliefert. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+[G]O du fröhliche, [D]o du selige,
+[G]gnadenbringende [D]Weihnachts[G]zeit!
+[D]Welt ging ver[G]loren, [D]Christ ward ge[G]boren:
+[C]Freue, [G]freue dich, [D]o Christen[G]heit!
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+[G]O du fröhliche, [D]o du selige,
+[G]gnadenbringende [D]Weihnachts[G]zeit!
+[D]Christ ist er[G]schienen, [D]uns zu ver[G]söhnen:
+[C]Freue, [G]freue dich, [D]o Christen[G]heit!
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+[G]O du fröhliche, [D]o du selige,
+[G]gnadenbringende [D]Weihnachts[G]zeit!
+[D]Himmlische [G]Heere [D]jauchzen dir [G]Ehre:
+[C]Freue, [G]freue dich, [D]o Christen[G]heit!
+{end_of_verse}
+
+{new_song}
+
+{title: O Heiland, reiß die Himmel auf}
+{tag: Weihnachtslieder}
+{subtitle: Advent}
+{lyricist: Friedrich Spee (1591–1635)}
+{composer: Augsburg 1666}
+{key: Dm}
+{time: 4/4}
+{tempo: 84}
+{copyright: Gemeinfrei: Text 1622, Melodie 1666. Auswahl der Strophen 1 bis 4 und 7. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+O [Dm]Heiland, [C]reiß die [Dm]Himmel auf,
+he[F]rab, he[C]rab, vom [Dm]Himmel [A]lauf!
+Reiß [Dm]ab vom [C]Himmel [F]Tor und Tür,
+reiß [Dm]ab, wo [Gm]Schloss und [A]Riegel [Dm]für!
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+O [Dm]Gott, ein' [C]Tau vom [Dm]Himmel gieß;
+im [F]Tau he[C]rab, o [Dm]Heiland, [A]fließ.
+Ihr [Dm]Wolken, [C]brecht und [F]regnet aus
+den [Dm]König [Gm]über [A]Jakobs [Dm]Haus.
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+O [Dm]Erd, schlag [C]aus, schlag [Dm]aus, o Erd,
+dass [F]Berg und [C]Tal grün [Dm]alles [A]werd.
+O [Dm]Erd, her[C]für dies [F]Blümlein bring,
+o [Dm]Heiland, [Gm]aus der [A]Erden [Dm]spring.
+{end_of_verse}
+
+{start_of_verse: Strophe 4}
+Wo [Dm]bleibst du, [C]Trost der [Dm]ganzen Welt,
+da[F]rauf sie [C]all ihr [Dm]Hoffnung [A]stellt?
+O [Dm]komm, ach [C]komm vom [F]höchsten Saal,
+komm, [Dm]tröst uns [Gm]hier im [A]Jammer[Dm]tal.
+{end_of_verse}
+
+{start_of_verse: Strophe 7}
+Da [Dm]wollen [C]wir all [Dm]danken dir,
+un[F]serm Er[C]löser, [Dm]für und [A]für;
+da [Dm]wollen [C]wir all [F]loben dich
+zu [Dm]aller [Gm]Zeit und [A]ewig[Dm]lich.
+{end_of_verse}
+
+{new_song}
+
+{title: O Holy Night}
+{tag: Weihnachtslieder}
+{subtitle: Christmas}
+{lyricist: Placide Cappeau (1808–1877), englisch: John Sullivan Dwight (1813–1893)}
+{composer: Adolphe Adam (1803–1856)}
+{key: C}
+{time: 12/8}
+{tempo: 50}
+{copyright: Public domain: Text 1843, Melodie 1847, Übersetzung 1855. Akkorde: eigener Satz.}
+
+{start_of_verse: Verse 1}
+O [C]holy night! The [F]stars are brightly [C]shining;
+it is the night of the dear [G]Savior's [C]birth.
+Long lay the world in [F]sin and error [C]pining,
+till he ap[Em]peared and the [B7]soul felt its [Em]worth.
+A [G7]thrill of hope, the weary [C]world rejoices,
+for [G7]yonder breaks a new and glorious [C]morn.
+[Am]Fall on your [Em]knees! O [Dm]hear the [Am]angel voices!
+O [C]night di[G]vine, O [F]night when [C]Christ was [G]born!
+O [G7]night, O [C]holy [F]night, O [C]night [G7]di[C]vine!
+{end_of_verse}
+
+{start_of_verse: Verse 2}
+Led [C]by the light of [F]faith serenely [C]beaming,
+with glowing hearts by his [G]cradle we [C]stand.
+So led by light of a [F]star sweetly [C]gleaming,
+here came the [Em]wise men from [B7]Orient [Em]land.
+The [G7]King of kings lay thus in [C]lowly manger,
+in [G7]all our trials born to be our [C]friend.
+[Am]He knows our [Em]need, to our [Dm]weakness is no [Am]stranger.
+Be[C]hold your [G]King! Be[F]fore him [C]lowly [G]bend!
+Be[G7]hold your [C]King! Be[F]fore him [C]lowly [G7]bend! [C]
+{end_of_verse}
+
+{start_of_verse: Verse 3}
+Truly [C]he taught us to [F]love one a[C]nother;
+his law is love and his [G]gospel is [C]peace.
+Chains shall he break, for the [F]slave is our [C]brother,
+and in his [Em]name all op[B7]pression shall [Em]cease.
+Sweet [G7]hymns of joy in grateful [C]chorus raise we,
+let [G7]all within us praise his holy [C]name.
+[Am]Christ is the [Em]Lord! O [Dm]praise his name for[Am]ever!
+His [C]power and [G]glory [F]evermore pro[C]claim! [G]
+His [G7]power and [C]glory [F]evermore pro[G7]claim! [C]
+{end_of_verse}
+
+{new_song}
+
+{title: O Little Town of Bethlehem}
+{tag: Weihnachtslieder}
+{subtitle: Christmas}
+{lyricist: Phillips Brooks (1835–1893)}
+{composer: Lewis H. Redner (1831–1908)}
+{key: F}
+{time: 4/4}
+{tempo: 84}
+{copyright: Public domain: Text 1868, Melodie 1868. Akkorde: eigener Satz.}
+
+{start_of_verse: Verse 1}
+O [F]little town of [Gm]Beth[C]le[F]hem,
+how [F]still we [Dm]see thee [C]lie!
+A[F]bove thy deep and [Gm]dream[C]less [F]sleep
+the [Gm]silent [C7]stars go [F]by.
+Yet [Dm]in thy dark streets [A]shin[Dm]eth
+the [C]ever[G7]lasting [C]Light; [C7]
+the [F]hopes and fears of [Gm]all [C]the [F]years
+are [Gm]met in [C7]thee to[F]night.
+{end_of_verse}
+
+{start_of_verse: Verse 2}
+For [F]Christ is born of [Gm]Ma[C]ry, [F]
+and [F]gathered [Dm]all a[C]bove,
+while [F]mortals sleep, the [Gm]an[C]gels [F]keep
+their [Gm]watch of [C7]wondering [F]love.
+O [Dm]morning stars, to[A]geth[Dm]er
+pro[C]claim the [G7]holy [C]birth! [C7]
+And [F]praises sing to [Gm]God [C]the [F]King,
+and [Gm]peace to [C7]men on [F]earth!
+{end_of_verse}
+
+{start_of_verse: Verse 3}
+How [F]silently, how [Gm]si[C]lent[F]ly
+the [F]wondrous [Dm]gift is [C]given!
+So [F]God imparts to [Gm]hu[C]man [F]hearts
+the [Gm]blessings [C7]of his [F]heaven.
+No [Dm]ear may hear his [A]com[Dm]ing,
+but [C]in this [G7]world of [C]sin, [C7]
+where [F]meek souls will re[Gm]ceive [C]him [F]still,
+the [Gm]dear Christ [C7]enters [F]in.
+{end_of_verse}
+
+{start_of_verse: Verse 4}
+O [F]holy Child of [Gm]Beth[C]le[F]hem,
+de[F]scend to [Dm]us, we [C]pray;
+cast [F]out our sin, and [Gm]en[C]ter [F]in,
+be [Gm]born in [C7]us to[F]day.
+We [Dm]hear the Christmas [A]an[Dm]gels
+the [C]great glad [G7]tidings [C]tell; [C7]
+O [F]come to us, a[Gm]bide [C]with [F]us,
+our [Gm]Lord Em[C7]manu[F]el!
+{end_of_verse}
+
+{new_song}
+
+{title: O Tannenbaum}
+{tag: Weihnachtslieder}
+{lyricist: Ernst Anschütz (1780–1861)}
+{composer: Volksweise}
+{key: G}
+{time: 3/4}
+{tempo: 100}
+{copyright: Gemeinfrei: Text 1824, Melodie überliefert. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+O [G]Tannenbaum, o [D7]Tannen[G]baum,
+wie treu sind [D7]deine [G]Blätter!
+Du [G]grünst nicht [C]nur zur [D7]Sommerzeit,
+nein, auch im Winter, wenn es [G]schneit.
+O [G]Tannenbaum, o [D7]Tannen[G]baum,
+wie treu sind [D7]deine [G]Blätter!
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+O [G]Tannenbaum, o [D7]Tannen[G]baum,
+du kannst mir [D7]sehr ge[G]fallen!
+Wie [G]oft hat [C]nicht zur [D7]Weihnachtszeit
+ein Baum von dir mich hoch er[G]freut!
+O [G]Tannenbaum, o [D7]Tannen[G]baum,
+du kannst mir [D7]sehr ge[G]fallen!
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+O [G]Tannenbaum, o [D7]Tannen[G]baum,
+dein Kleid will [D7]mich was [G]lehren:
+Die [G]Hoffnung [C]und Be[D7]ständigkeit
+gibt Mut und Kraft zu jeder [G]Zeit!
+O [G]Tannenbaum, o [D7]Tannen[G]baum,
+dein Kleid will [D7]mich was [G]lehren!
+{end_of_verse}
+
+{new_song}
+
+{title: Silent Night}
+{tag: Weihnachtslieder}
+{subtitle: Christmas}
+{lyricist: Joseph Mohr (1792–1848), englisch: John Freeman Young (1820–1885)}
+{composer: Franz Xaver Gruber (1787–1863)}
+{key: C}
+{time: 6/8}
+{tempo: 60}
+{copyright: Public domain: Text 1816, Melodie 1818, Übersetzung 1859. Akkorde: eigener Satz.}
+
+{start_of_verse: Verse 1}
+[C]Silent night, holy night!
+[G7]All is calm, [C]all is bright
+[F]round yon virgin [C]mother and child.
+[F]Holy infant so [C]tender and mild,
+[G7]sleep in heavenly [C]peace,
+sleep in [G7]heavenly [C]peace.
+{end_of_verse}
+
+{start_of_verse: Verse 2}
+[C]Silent night, holy night!
+[G7]Shepherds quake [C]at the sight;
+[F]glories stream from [C]heaven afar,
+[F]heavenly hosts sing [C]Alleluia!
+[G7]Christ the Savior is [C]born,
+Christ the [G7]Savior is [C]born!
+{end_of_verse}
+
+{start_of_verse: Verse 3}
+[C]Silent night, holy night!
+[G7]Son of God, [C]love's pure light;
+[F]radiant beams from thy [C]holy face
+[F]with the dawn of re[C]deeming grace,
+[G7]Jesus, Lord, at thy [C]birth,
+Jesus, [G7]Lord, at thy [C]birth.
+{end_of_verse}
+
+{new_song}
+
+{title: Stille Nacht, heilige Nacht}
+{tag: Weihnachtslieder}
+{lyricist: Joseph Mohr (1792–1848)}
+{composer: Franz Xaver Gruber (1787–1863)}
+{key: C}
+{time: 6/8}
+{tempo: 60}
+{copyright: Gemeinfrei: Text 1816, Melodie 1818, beide Urheber über 70 Jahre tot. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+[C]Stille Nacht, heilige Nacht!
+[G7]Alles schläft, [C]einsam wacht
+[F]nur das traute hoch[C]heilige Paar.
+[F]Holder Knabe im [C]lockigen Haar,
+[G7]schlaf in himmlischer [C]Ruh,
+schlaf in [G7]himmlischer [C]Ruh.
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+[C]Stille Nacht, heilige Nacht!
+[G7]Hirten erst [C]kundgemacht
+[F]durch der Engel Halle[C]luja,
+[F]tönt es laut von [C]fern und nah:
+[G7]Christ, der Retter, ist [C]da!
+Christ, der [G7]Retter, ist [C]da!
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+[C]Stille Nacht, heilige Nacht!
+[G7]Gottes Sohn, [C]o wie lacht
+[F]Lieb aus deinem [C]göttlichen Mund,
+[F]da uns schlägt die [C]rettende Stund,
+[G7]Christ, in deiner Ge[C]burt!
+Christ, in [G7]deiner Ge[C]burt!
+{end_of_verse}
+
+{new_song}
+
+{title: Süßer die Glocken nie klingen}
+{tag: Weihnachtslieder}
+{subtitle: Weihnachten}
+{lyricist: Friedrich Wilhelm Kritzinger (1816–1890)}
+{composer: Volksweise aus Thüringen}
+{key: G}
+{tempo: 96}
+{copyright: Gemeinfrei: Text um 1860, Melodie überliefert. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+[G]Süßer die Glocken nie [D]klingen
+[D7]als zu der Weihnachts[G]zeit,
+[G]'s ist, als ob Engelein [D]singen
+[D7]wieder von Frieden und [G]Freud.
+[C]Wie sie gesungen in [G]seliger Nacht,
+[D7]wie sie gesungen in [G]seliger Nacht,
+[C]Glocken mit [G]heiligem Klang,
+[D7]klinget die Erde ent[G]lang!
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+[G]O, wenn die Glocken er[D]klingen,
+[D7]schnell sie das Christkindlein [G]hört,
+[G]tut sich vom Himmel dann [D]schwingen,
+[D7]eilet hernieder zur [G]Erd.
+[C]Segnet den Vater, die [G]Mutter, das Kind,
+[D7]segnet den Vater, die [G]Mutter, das Kind;
+[C]Glocken mit [G]heiligem Klang,
+[D7]klinget die Erde ent[G]lang!
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+[G]Klinget mit lieblichem [D]Schalle
+[D7]über die Meere noch [G]weit,
+[G]dass sich erfreuen doch [D]alle
+[D7]seliger Weihnachts[G]zeit.
+[C]Alle aufjauchzen mit [G]einem Gesang,
+[D7]alle aufjauchzen mit [G]einem Gesang;
+[C]Glocken mit [G]heiligem Klang,
+[D7]klinget die Erde ent[G]lang!
+{end_of_verse}
+
+{new_song}
+
+{title: The First Noel}
+{tag: Weihnachtslieder}
+{subtitle: Christmas}
+{lyricist: Überliefert, England}
+{composer: Überliefert, England}
+{key: D}
+{time: 3/4}
+{tempo: 100}
+{copyright: Public domain: Text und Melodie überliefert, gedruckt 1823/1833. Akkorde: eigener Satz.}
+
+{start_of_verse: Verse 1}
+The [D]first No[A]el the [D]angel did [G]say
+was to [D]certain poor [G]shepherds in [D]fields as they [A]lay;
+in [D]fields where [A]they [D]lay [G]keeping their [D]sheep,
+on a [G]cold winter's [D]night that [A]was so [D]deep.
+{end_of_verse}
+
+{start_of_chorus: Chorus}
+No[D]el, No[A]el, No[D]el, No[G]el,
+[D]born is the [G]King of [D]Is[A]ra[D]el.
+{end_of_chorus}
+
+{start_of_verse: Verse 2}
+They [D]looked [A]up and [D]saw a [G]star
+shining [D]in the [G]east, be[D]yond them [A]far;
+and [D]to the [A]earth [D]it [G]gave great [D]light,
+and [G]so it con[D]tinued both [A]day and [D]night.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 3}
+And [D]by the [A]light of [D]that same [G]star
+three [D]wise men [G]came from [D]country [A]far;
+to [D]seek for a [A]king [D]was [G]their in[D]tent,
+and to [G]follow the [D]star wher[A]ever it [D]went.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 4}
+Then [D]let us [A]all with [D]one ac[G]cord
+sing [D]praises [G]to our [D]heavenly [A]Lord,
+that [D]hath made [A]heaven [D]and [G]earth of [D]naught,
+and [G]with his [D]blood mankind [A]hath [D]bought.
+{end_of_verse}
+
+{chorus}
+
+{new_song}
+
+{title: Tochter Zion, freue dich}
+{tag: Weihnachtslieder}
+{subtitle: Advent}
+{lyricist: Friedrich Heinrich Ranke (1798–1876)}
+{composer: Georg Friedrich Händel (1685–1759)}
+{key: D}
+{time: 4/4}
+{tempo: 92}
+{copyright: Gemeinfrei: Text 1826, Melodie 1747. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+[D]Tochter [A]Zion, [D]freue [A]dich,
+[D]jauchze [G]laut, Je[A]ru[E7]sa[A]lem!
+[G]Sieh, dein [D]König [A]kommt zu [D]dir,
+[G]ja, er [D]kommt, der [E7]Friede[A]fürst.
+[D]Tochter [A]Zion, [D]freue [A]dich,
+[D]jauchze [G]laut, Je[A]ru[A7]sa[D]lem!
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+[D]Hosi[A]anna, [D]Davids [A]Sohn,
+[D]sei ge[G]segnet [A]dei[E7]nem [A]Volk!
+[G]Gründe [D]nun dein [A]ewges [D]Reich,
+[G]Hosi[D]anna [E7]in der [A]Höh!
+[D]Hosi[A]anna, [D]Davids [A]Sohn,
+[D]sei ge[G]segnet [A]dei[A7]nem [D]Volk!
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+[D]Hosi[A]anna, [D]Davids [A]Sohn,
+[D]sei ge[G]grüßet, [A]Kö[E7]nig [A]mild!
+[G]Ewig [D]steht dein [A]Friedens[D]thron,
+[G]du, des [D]ewgen [E7]Vaters [A]Kind.
+[D]Hosi[A]anna, [D]Davids [A]Sohn,
+[D]sei ge[G]grüßet, [A]Kö[A7]nig [D]mild!
+{end_of_verse}
+
+{new_song}
+
+{title: Vom Himmel hoch, da komm ich her}
+{tag: Weihnachtslieder}
+{subtitle: Weihnachten}
+{lyricist: Martin Luther (1483–1546)}
+{composer: Martin Luther (1483–1546)}
+{key: D}
+{time: 4/4}
+{tempo: 88}
+{copyright: Gemeinfrei: Text 1535, Melodie 1539. Auswahl der Strophen 1, 2, 3, 13 und 15. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+[D]Vom Himmel [G]hoch, da [A]komm ich [D]her,
+ich [D]bring euch [G]gute [A]neue [D]Mär;
+der [D]guten [G]Mär bring [D]ich so [A]viel,
+da[Bm]von ich [G]singn und [A]sagen [D]will.
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+[D]Euch ist ein [G]Kindlein [A]heut ge[D]born
+von [D]einer [G]Jungfrau [A]auser[D]korn,
+ein [D]Kinde[G]lein so [D]zart und [A]fein,
+das [Bm]soll eu'r [G]Freud und [A]Wonne [D]sein.
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+[D]Es ist der [G]Herr Christ, [A]unser [D]Gott,
+der [D]will euch [G]führn aus [A]aller [D]Not,
+er [D]will eu'r [G]Heiland [D]selber [A]sein,
+von [Bm]allen [G]Sünden [A]machen [D]rein.
+{end_of_verse}
+
+{start_of_verse: Strophe 13}
+[D]Ach mein herz[G]liebes [A]Jesu[D]lein,
+mach [D]dir ein [G]rein, sanft [A]Bette[D]lein,
+zu [D]ruhn in [G]meines [D]Herzens [A]Schrein,
+dass [Bm]ich nim[G]mer ver[A]gesse [D]dein.
+{end_of_verse}
+
+{start_of_verse: Strophe 15}
+[D]Lob, Ehr sei [G]Gott im [A]höchsten [D]Thron,
+der [D]uns schenkt [G]seinen [A]eingen [D]Sohn.
+Des [D]freuet [G]sich der [D]Engel [A]Schar
+und [Bm]singet [G]uns solch [A]neues [D]Jahr.
+{end_of_verse}
+
+{new_song}
+
+{title: We Three Kings}
+{tag: Weihnachtslieder}
+{subtitle: Christmas}
+{lyricist: John Henry Hopkins Jr. (1820–1891)}
+{composer: John Henry Hopkins Jr. (1820–1891)}
+{key: Em}
+{time: 3/4}
+{tempo: 104}
+{copyright: Public domain: Text und Melodie 1857. Akkorde: eigener Satz.}
+
+{start_of_verse: Verse 1}
+[Em]We three kings of [B7]Orient [Em]are;
+[Em]bearing gifts we [B7]traverse a[Em]far,
+[D]field and [G]fountain, [D]moor and [G]mountain,
+[Am]following [B7]yonder [Em]star.
+{end_of_verse}
+
+{start_of_chorus: Chorus}
+[D]O [G]star of [C]wonder, [G]star of light,
+star with [C]royal [G]beauty bright,
+[G]westward [D]leading, [C]still pro[G]ceeding,
+[G]guide us [D]to thy [C]perfect [G]light.
+{end_of_chorus}
+
+{start_of_verse: Verse 2}
+[Em]Born a King on [B7]Bethlehem's [Em]plain,
+[Em]gold I bring to [B7]crown him a[Em]gain,
+[D]King for[G]ever, [D]ceasing [G]never,
+[Am]over us [B7]all to [Em]reign.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 3}
+[Em]Frankincense to [B7]offer have [Em]I;
+[Em]incense owns a [B7]Deity [Em]nigh;
+[D]prayer and [G]praising, [D]voices [G]raising,
+[Am]worshiping [B7]God on [Em]high.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 4}
+[Em]Myrrh is mine; its [B7]bitter per[Em]fume
+[Em]breathes a life of [B7]gathering [Em]gloom;
+[D]sorrowing, [G]sighing, [D]bleeding, [G]dying,
+[Am]sealed in the [B7]stone-cold [Em]tomb.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 5}
+[Em]Glorious now be[B7]hold him a[Em]rise;
+[Em]King and God and [B7]sacri[Em]fice:
+[D]Alle[G]luia, [D]Alle[G]luia,
+[Am]sounds through the [B7]earth and [Em]skies.
+{end_of_verse}
+
+{chorus}
+
+{new_song}
+
+{title: We Wish You a Merry Christmas}
+{tag: Weihnachtslieder}
+{lyricist: Traditional}
+{composer: Traditional}
+{key: G}
+{time: 3/4}
+{tempo: 120}
+{copyright: Public domain: Weihnachtslied aus England, überliefert. Akkorde: eigener Satz.}
+
+{start_of_chorus}
+We [G]wish you a [C]merry Christmas,
+we [A7]wish you a [D]merry Christmas,
+we [B7]wish you a [Em]merry Christmas
+and a [C]happy [D7]new [G]year!
+{end_of_chorus}
+
+{start_of_verse}
+Good [G]tidings we [D]bring
+to [A7]you and your [D]kin;
+we [G]wish you a [C]merry Christmas
+and a [C]happy [D7]new [G]year!
+{end_of_verse}
+
+{new_song}
+
+{title: Welchen Jubel, welche Freude}
+{tag: Weihnachtslieder}
+{subtitle: Weihnachten}
+{lyricist: Ernst Gebhardt (1832–1899)}
+{composer: Robert Lowry (1826–1899), Weise „Hanson Place“}
+{key: G}
+{time: 4/4}
+{tempo: 96}
+{copyright: Gemeinfrei: Text gedruckt 1880 (Frohe Botschaft in Liedern, Nr. 17), Melodie 1864. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+[G]Welchen Jubel, welche [C]Freude
+[G]bringt die liebe Weihnachts[D]zeit!
+[G]Fröhlich sieht man alle [C]Leute
+[G]in der [D]ganzen [D7]Christen[G]heit.
+{end_of_verse}
+
+{start_of_chorus: Refrain}
+[G]„Ehr sei Gott“, so lasst er[D]schallen,
+„und [G]Fried auf Erden, [C]Menschen Wohlge[G]fal[D]len!
+[G]Euch ist ja der Heiland ge[C]boren,
+[G]der Herr in der [D7]Davids[G]stadt!“
+{end_of_chorus}
+
+{start_of_verse: Strophe 2}
+[G]Wieder strahlt im Glanz der [C]Kerzen
+[G]funkelnd uns der Weihnachts[D]baum,
+[G]und es fassen unsre [C]Herzen
+[G]all die [D]Herrlich[D7]keiten [G]kaum.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Strophe 3}
+[G]Doch nur kurz sind solche [C]Freuden,
+[G]bald verlöscht der Kerzen [D]Licht;
+[G]Jesus kann allein be[C]reiten
+[G]Freuden, [D]die ver[D7]gehen [G]nicht!
+{end_of_verse}
+
+{chorus}
+
+{new_song}
+
+{title: What Child Is This}
+{tag: Weihnachtslieder}
+{subtitle: Christmas}
+{lyricist: William Chatterton Dix (1837–1898)}
+{composer: Überliefert, England („Greensleeves“)}
+{key: Em}
+{time: 6/8}
+{tempo: 60}
+{copyright: Public domain: Text 1865, Melodie überliefert (16. Jh.). Akkorde: eigener Satz.}
+
+{start_of_verse: Verse 1}
+What [Em]child is [G]this, who, [D]laid to [Bm]rest,
+on [Em]Mary's [C]lap is [B7]sleeping?
+Whom [Em]angels [G]greet with [D]anthems [Bm]sweet,
+while [Em]shepherds [B7]watch are [Em]keeping?
+{end_of_verse}
+
+{start_of_chorus: Chorus}
+[G]This, this is [D]Christ the [Bm]King,
+whom [Em]shepherds [C]guard and [B7]angels sing;
+[G]haste, haste to [D]bring him [Bm]laud,
+the [Em]babe, the [B7]son of [Em]Mary.
+{end_of_chorus}
+
+{start_of_verse: Verse 2}
+Why [Em]lies he [G]in such [D]mean es[Bm]tate
+where [Em]ox and [C]ass are [B7]feeding?
+Good [Em]Christian, [G]fear: for [D]sinners [Bm]here
+the [Em]silent [B7]Word is [Em]pleading.
+{end_of_verse}
+
+{chorus}
+
+{start_of_verse: Verse 3}
+So [Em]bring him [G]incense, [D]gold, and [Bm]myrrh;
+come, [Em]peasant, [C]king, to [B7]own him.
+The [Em]King of [G]kings sal[D]vation [Bm]brings;
+let [Em]loving [B7]hearts en[Em]throne him.
+{end_of_verse}
+
+{chorus}
+
+{new_song}
+
+{title: Zu Bethlehem geboren}
+{tag: Weihnachtslieder}
+{subtitle: Weihnachten}
+{lyricist: Friedrich Spee (1591–1635)}
+{composer: Paris 1599, Köln 1638}
+{key: G}
+{tempo: 92}
+{copyright: Gemeinfrei: Text 1637, Melodie 1599. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+Zu [G]Bethlehem ge[D]boren
+ist [G]uns ein [D]Kinde[G]lein.
+Das [G]hab ich [C]auser[D]koren,
+sein [G]eigen [D]will ich [G]sein.
+[C]Eia, [G]eia,
+sein [G]eigen [D]will ich [G]sein.
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+In [G]seine Lieb ver[D]senken
+will [G]ich mich [D]ganz hi[G]nab;
+mein [G]Herz will [C]ich ihm [D]schenken
+und [G]alles, [D]was ich [G]hab.
+[C]Eia, [G]eia,
+und [G]alles, [D]was ich [G]hab.
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+O [G]Kindelein, von [D]Herzen
+dich [G]will ich [D]lieben [G]sehr
+in [G]Freuden [C]und in [D]Schmerzen,
+je [G]länger [D]mehr und [G]mehr.
+[C]Eia, [G]eia,
+je [G]länger [D]mehr und [G]mehr.
+{end_of_verse}
+
+{start_of_verse: Strophe 4}
+Da[G]zu dein Gnad mir [D]gebe,
+bitt [G]ich aus [D]Herzens[G]grund,
+dass [G]dir al[C]lein ich [D]lebe
+jetzt [G]und zu [D]aller [G]Stund.
+[C]Eia, [G]eia,
+jetzt [G]und zu [D]aller [G]Stund.
+{end_of_verse}
 </script>
 <div id="sing" hidden aria-live="polite"></div>
 <script>
@@ -9853,6 +11776,7 @@ let prScreen = 'home';
 var RH_OK = false;   // var: the Rhythmus part runs further down
 var CJ_OK = false;   // same for Cajon
 var EG_OK = false;   // and E-Gitarre
+var IM_OK = false;   // same for Improvisieren
 function prShow(s) {
   prScreen = s;
   $('prHome').hidden = s !== 'home'; $('prPlay').hidden = s !== 'play'; $('prDrill').hidden = s !== 'drill'; $('prDraw').hidden = s !== 'draw';
@@ -9866,12 +11790,14 @@ function prShow(s) {
   if (s !== 'cajon') { if (CJ_OK) { cjStop(); if (CJM.on) cjMicOff(); } } else if (CJ_OK) cjOpen();
   $('prEgit').hidden = s !== 'egit';
   if (s !== 'egit') { if (EG_OK) egStop(); } else if (EG_OK) egOpen();
+  $('prImpro').hidden = s !== 'impro';
+  if (s !== 'impro') { if (IM_OK) imClose(); } else if (IM_OK) imOpen();
   if (s !== 'drill') Q.cur = null;
   if (s !== 'play') prStop();
   if (s === 'play') prPlayRender();
 }
 function prEnter() { prShow(prScreen); prSyncInst(); }
-function prLeave() { prStop(); pyStop(); sgStop(); if (RH_OK) rhStop(); if (CJ_OK) { cjStop(); if (CJM.on) cjMicOff(); } if (EG_OK) egStop(); if (PN_READY) pnSilence(); }
+function prLeave() { prStop(); pyStop(); sgStop(); if (RH_OK) rhStop(); if (CJ_OK) { cjStop(); if (CJM.on) cjMicOff(); } if (IM_OK) imClose(); if (EG_OK) egStop(); if (PN_READY) pnSilence(); }
 function prSyncInst() {
   for (const b of $('prInst').children) b.setAttribute('aria-checked', b.dataset.inst === PR.inst ? 'true' : 'false');
   const pn = PR.inst === 'piano';
@@ -13273,7 +15199,7 @@ function egApply(now) {
   egSet(g.dTone.frequency, 900 + Math.pow(d.tone, 1.5) * 6500, now);
   egSet(g.dLvl.gain, (0.5 + d.lvl) * 0.43 * Math.pow(10, (2.7 - 16.5 * (1 - Math.exp(-4.5 * d.gain))) / 20), now);   // same loudness at Level 12 o'clock, whatever the drive egSet(g.dLowG.gain, 0.3 * (0.4 + d.lvl), now);
   egSet(g.dW.gain, on('drive') ? 1 : 0, now); egSet(g.dD.gain, on('drive') ? 0 : 1, now);
-  if (!on('swell')) egSet(g.sw.gain, 1, now);
+  if (!on('swell')) { egHold(g.sw.gain, ctx.currentTime); egSet(g.sw.gain, 1, true); }
   // modulation
   const m = fx.mod, trem = on('mod') && m.type === 'trem', cho = on('mod') && m.type === 'cho';
   egSet(g.trLfo.frequency, 1 + m.rate * 9, now); egSet(g.trD.gain, trem ? m.depth * 0.5 : 0, now); egSet(g.tr.gain, trem ? 1 - m.depth * 0.5 : 1, now);
@@ -13300,12 +15226,15 @@ function egApply(now) {
   }
 }
 // a swell: the volume pedal goes from back to front
+function egHold(p, t) {   // stop a running swell curve: later events must not overlap it
+  try { if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else p.cancelScheduledValues(Math.min(t, ctx.currentTime)); } catch (e) { p.cancelScheduledValues(0); }
+}
 function egSwell(t) {
   const g = EGG, len = 0.12 + Math.pow(EG.fx.swell.att, 1.4) * 2.6, p = g.sw.gain;
-  p.cancelScheduledValues(t); p.setValueAtTime(0.0001, t);
+  egHold(p, t); p.setValueAtTime(0.0001, t);
   const top = Math.pow(10, (3 + 9 * EG.fx.swell.att) / 20);   // a swelled chord has lost its attack: the pedal ends higher to make up
   const n = 24, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1); c[i] = Math.max(0.0001, top * x * x * (3 - 2 * x)); }
-  try { p.setValueCurveAtTime(c, t + 0.005, len); } catch (er) { p.linearRampToValueAtTime(top, t + len); }
+  try { p.setValueCurveAtTime(c, t + 0.005, len); } catch (er) { try { p.linearRampToValueAtTime(top, t + len); } catch (e2) {} }
 }
 
 // ---- playing ----
@@ -13615,6 +15544,408 @@ EG_OK = true;
 PR_READY = true;
 
 /* ================================================================ */
+/* Üben › Improvisieren: großes Griffbrett, Akkordtöne, Skalen, Läufe */
+const IM = loadSaved('impro.prefs', { mode: 'chord', song: 'b:camp', scale: 'penta', only: 'all', pos: -2, bpm: 80, bars: 1, piano: true, drums: true, deg: false, lick: 0 });
+if (!['chord', 'scale', 'licks'].includes(IM.mode)) IM.mode = 'chord';
+if (!['root', 'all'].includes(IM.only)) IM.only = 'all';
+if (IM.bars !== 1 && IM.bars !== 2) IM.bars = 1;
+IM.bpm = Math.max(40, Math.min(160, Math.round(IM.bpm) || 80));
+for (const k of ['piano', 'drums', 'deg']) IM[k] = IM[k] === true || IM[k] === 'true';
+const imSave = () => { try { const { mode, song, scale, only, pos, bpm, bars, piano, drums, deg, lick } = IM; localStorage.setItem('impro.prefs', JSON.stringify({ mode, song, scale, only, pos, bpm, bars, piano, drums, deg, lick })); } catch (e) {} };
+// scales: steps above the tonic, for a major and a minor key ('chord' = pentatonic of each chord as it comes)
+const IM_SCALES = [
+  { id: 'penta', name: 'Pentatonik', maj: [0, 2, 4, 7, 9], min: [0, 3, 5, 7, 10] },
+  { id: 'diat', name: 'Tonleiter', maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10] },
+  { id: 'blues', name: 'Blues', maj: [0, 2, 3, 4, 7, 9], min: [0, 3, 5, 6, 7, 10] },
+  { id: 'chord', name: 'Je Akkord', maj: [0, 2, 4, 7, 9], min: [0, 3, 5, 7, 10] },
+];
+if (!IM_SCALES.some((x) => x.id === IM.scale)) IM.scale = 'penta';
+const IM_FRETS = 15, IM_IV = ['1', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7'];
+let imSongs = [], imCur = 0, imKeyV = { t: 7, minor: false }, imBeat = -1, imLickList = [], imSeed = 1, imTap = null, imActive = -1;
+const imSong = () => imSongs.find((s) => s.id === IM.song) || imSongs[0];
+const imChordPcs = (c) => new Set((CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3].map((x) => (c.root + x) % 12));
+const imMinorish = (c) => { const q = CH_QUAL[c.type]; return q === 'min' || q === 'dim'; };
+function imName(pc, minor) { return chPcName(pc, !!minor, chKeyFifths(imKeyV)); }
+function imChordName(c) { const t = CH_TYPES.find((x) => x[0] === c.type); return imName(c.root, imMinorish(c)) + (t ? t[1] : ''); }
+function imScaleOf(c) {
+  const sc = IM_SCALES.find((x) => x.id === IM.scale) || IM_SCALES[0];
+  if (sc.id === 'chord') { const m = imMinorish(c); return { tonic: c.root, minor: m, pcs: new Set((m ? sc.min : sc.maj).map((x) => (c.root + x) % 12)) }; }
+  return { tonic: imKeyV.t, minor: imKeyV.minor, pcs: new Set((imKeyV.minor ? sc.min : sc.maj).map((x) => (imKeyV.t + x) % 12)) };
+}
+function imScaleName() {
+  const sc = IM_SCALES.find((x) => x.id === IM.scale) || IM_SCALES[0], k = imKeyV;
+  const kn = k.minor ? imName(k.t, true).toLowerCase() + '-Moll' : imName(k.t, false) + '-Dur';
+  if (sc.id === 'chord') return 'Pentatonik vom jeweiligen Akkord';
+  if (sc.id === 'blues') return (k.minor ? imName(k.t, true).toLowerCase() + '-Moll' : imName(k.t, false) + '-Dur') + '-Blues-Tonleiter';
+  return kn + (sc.id === 'penta' ? '-Pentatonik' : '-Tonleiter');
+}
+// the five positions ("Lagen"): a 5-fret window that starts one fret below each note of the key's pentatonic on the low E string
+function imPositions() {
+  const k = imKeyV, pen = (k.minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9]).map((x) => (k.t + x) % 12), box1 = k.minor ? k.t : (k.t + 9) % 12;
+  const out = [];
+  for (let f = 0; f <= 12 && out.length < 5; f++) if (pen.includes((CH_TUNING[0] + f) % 12)) out.push({ f, a: Math.max(0, f - 1), b: Math.max(0, f - 1) + 4, home: (CH_TUNING[0] + f) % 12 === box1 });
+  return out;
+}
+function imWindow() {
+  const ps = imPositions();
+  if (IM.pos === -1) return null;   // whole neck
+  if (IM.pos < 0 || IM.pos >= ps.length) { const h = ps.findIndex((p) => p.home); return ps[h >= 0 ? h : 0]; }
+  return ps[IM.pos];
+}
+function imLickWindow() { const w = imWindow(); if (w) return w; const ps = imPositions(); return ps.find((p) => p.home) || ps[0]; }
+
+// ---- the board ----
+const FB = { FW: 50, SY: 30, X0: 44, Y0: 22 };
+// dots: [{s (0 = low E), f, cls, label, ord, ring}], win: {a, b} or null
+function fbSvg(dots, win, opts = {}) {
+  const ns = 'http://www.w3.org/2000/svg', n = opts.frets || IM_FRETS, { FW, SY, X0, Y0 } = FB;
+  const W = X0 + n * FW + 14, H = Y0 + 5 * SY + 40;
+  const fx = (f) => (f === 0 ? X0 - 22 : X0 + (f - 0.5) * FW), sy = (s) => Y0 + (5 - s) * SY;
+  let g = `<svg xmlns="${ns}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${opts.label || 'Griffbrett'}">`;
+  if (win) { const x1 = win.a === 0 ? 2 : X0 + (win.a - 1) * FW + 2, x2 = X0 + win.b * FW - 2; g += `<rect class="fb-win" x="${x1}" y="${Y0 - 16}" width="${x2 - x1}" height="${5 * SY + 32}" rx="12"/>`; }
+  g += `<rect class="fb-wood" x="${X0}" y="${Y0 - 6}" width="${n * FW}" height="${5 * SY + 12}" rx="3"/>`;
+  for (const f of [3, 5, 7, 9, 15]) if (f <= n) g += `<circle class="fb-inlay" cx="${X0 + (f - 0.5) * FW}" cy="${Y0 + 2.5 * SY}" r="5"/>`;
+  if (n >= 12) g += `<circle class="fb-inlay" cx="${X0 + 11.5 * FW}" cy="${Y0 + 1.5 * SY}" r="5"/><circle class="fb-inlay" cx="${X0 + 11.5 * FW}" cy="${Y0 + 3.5 * SY}" r="5"/>`;
+  for (let f = 1; f <= n; f++) g += `<line class="fb-fret" x1="${X0 + f * FW}" y1="${Y0 - 6}" x2="${X0 + f * FW}" y2="${Y0 + 5 * SY + 6}"/>`;
+  g += `<line class="fb-nut" x1="${X0}" y1="${Y0 - 6}" x2="${X0}" y2="${Y0 + 5 * SY + 6}"/>`;
+  for (let s = 0; s < 6; s++) g += `<line class="fb-str" x1="${X0 - 34}" y1="${sy(s)}" x2="${X0 + n * FW}" y2="${sy(s)}" stroke-width="${(2.6 - s * 0.32).toFixed(2)}"/>`;
+  for (let f = 0; f <= n; f++) g += `<text class="fb-num${win && f >= win.a && f <= win.b ? ' in' : ''}" x="${fx(f)}" y="${Y0 + 5 * SY + 28}">${f === 0 ? '0' : f}</text>`;
+  for (const d of dots) {
+    const x = fx(d.f), y = sy(d.s), r = d.cls.includes('d-on') ? 15 : d.cls.includes('d-sc') && !d.cls.includes('d-path') ? 11 : 13;
+    g += `<g class="fb-dot ${d.cls}" data-s="${d.s}" data-f="${d.f}" style="transform-origin:${x}px ${y}px">`;
+    if (d.ring) g += `<circle class="ring" cx="${x}" cy="${y}" r="${r + 5}"/>`;
+    g += `<circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y + 0.5}">${d.label}</text>`;
+    if (d.ord) g += `<circle class="d-ord" cx="${x + r - 1}" cy="${y - r + 1}" r="7.5"/><text class="d-ord-t" x="${x + r - 1}" y="${y - r + 1.5}">${d.ord}</text>`;
+    g += '</g>';
+  }
+  return g + '</svg>';
+}
+function imLabel(pc, c) { return IM.deg ? IM_IV[(pc - c.root + 12) % 12] : imName(pc, imMinorish(c) && pc === c.root); }
+function imDots(c) {
+  const ct = imChordPcs(c), sc = imScaleOf(c), win = imWindow(), out = [];
+  const nIdx = imNextIdx(), n = imSong().chords[nIdx], nct = imChordPcs(n), soon = imBeat >= 0 && imBeat === imSlotBeats() - 1 && nIdx !== imCur;
+  const lick = IM.mode === 'licks' ? imLickList[IM.lick] : null;
+  for (let s = 0; s < 6; s++) for (let f = 0; f <= IM_FRETS; f++) {
+    const pc = (CH_TUNING[s] + f) % 12, isCt = ct.has(pc), isRoot = pc === c.root;
+    let cls;
+    if (IM.mode === 'chord') { if (IM.only === 'root' ? !isRoot : !isCt) continue; cls = isRoot ? 'd-root' : 'd-ct'; }
+    else { if (!sc.pcs.has(pc) && !isCt) continue; if (!sc.pcs.has(pc)) continue; cls = isRoot ? 'd-root' : isCt ? 'd-ct' : 'd-sc'; }
+    const inWin = !win || (f >= win.a && f <= win.b);
+    if (lick) {   // runs: the path stands out, the rest of the scale stays faint
+      const k = lick.notes.findIndex((x) => x.s === s && x.f === f);
+      if (k < 0) { out.push({ s, f, cls: cls + ' d-out', label: imLabel(pc, c) }); continue; }
+      const on = imActive >= 0 && lick.notes[imActive].s === s && lick.notes[imActive].f === f;
+      const ords = lick.notes.map((x, i) => (x.s === s && x.f === f ? i + 1 : 0)).filter(Boolean);
+      out.push({ s, f, cls: cls + ' d-path' + (on ? ' d-on' : ''), label: on ? String(lick.notes[imActive].fi) : imLabel(pc, c), ord: on ? 0 : ords[0] });
+      continue;
+    }
+    const tap = imTap && imTap.s === s && imTap.f === f;
+    out.push({ s, f, cls: cls + (inWin ? '' : ' d-out') + (tap ? ' d-tap' : ''), label: imLabel(pc, c), ring: soon && nct.has(pc) && inWin });
+  }
+  if (soon && IM.mode !== 'licks') {   // the next chord is coming: its tones get a dashed ring, also where nothing is drawn yet
+    for (let s = 0; s < 6; s++) for (let f = 0; f <= IM_FRETS; f++) {
+      const pc = (CH_TUNING[s] + f) % 12; if (!nct.has(pc) || (win && (f < win.a || f > win.b))) continue;
+      if (IM.mode === 'chord' && IM.only === 'root' && pc !== n.root) continue;
+      if (!out.some((d) => d.s === s && d.f === f)) out.push({ s, f, cls: 'd-sc d-next', label: '', ring: true });
+    }
+    for (const d of out) if (d.ring) d.cls += ' d-next';
+  }
+  return out;
+}
+let imScrolledFor = '';
+function imBoardDraw() {
+  const s = imSong(); if (!s) return;
+  const c = s.chords[imCur % s.chords.length], box = $('imBoard');
+  const win = IM.mode === 'licks' ? imLickWindow() : imWindow();
+  box.innerHTML = fbSvg(imDots(c), win, { label: 'Griffbrett, 15 Bünde, ' + imChordName(c) });
+  // fit: the whole neck when the screen is wide enough, else readable size and scroll to the position
+  const svg = box.firstChild, W = +svg.getAttribute('width'), H = +svg.getAttribute('height');
+  const avail = box.clientWidth || 360, maxH = Math.max(170, Math.min(300, innerHeight * (innerHeight < 520 ? 0.5 : 0.34)));
+  let k = Math.min(avail / W, maxH / H);
+  if (W * k < avail && k < maxH / H) k = Math.min(maxH / H, avail / W);
+  k = Math.max(k, (innerHeight < 520 ? 140 : 170) / H);
+  svg.setAttribute('width', Math.round(W * k)); svg.setAttribute('height', Math.round(H * k));
+  const key = (win ? win.a : 'all') + '|' + IM.mode + '|' + Math.round(W * k);
+  if (win && key !== imScrolledFor) {
+    imScrolledFor = key;
+    const x = (FB.X0 + (Math.max(0, win.a - 1)) * FB.FW) * k, w = 6 * FB.FW * k;
+    box.scrollTo({ left: Math.max(0, x - (avail - w) / 2), behavior: 'smooth' });
+  }
+}
+
+// ---- screen ----
+function imRender() {
+  imSongs = prSongs();
+  const s = imSong(); if (!s) return;
+  IM.song = s.id;
+  imKeyV = chGuessKey(s.chords, s.chords[0]);
+  if (imCur >= s.chords.length) imCur = 0;
+  for (const b of $('imMode').children) b.setAttribute('aria-checked', b.dataset.m === IM.mode ? 'true' : 'false');
+  const sel = $('imSong');
+  const sig = imSongs.map((x) => x.id).join('|');
+  if (sel.dataset.sig !== sig) {
+    sel.dataset.sig = sig; sel.textContent = '';
+    const groups = [['Eigene Folgen', imSongs.filter((x) => x.id.startsWith('b:'))], ['Aus dem Liederbuch', imSongs.filter((x) => !x.id.startsWith('b:'))]];
+    for (const [label, list] of groups) {
+      if (!list.length) continue;
+      const og = document.createElement('optgroup'); og.label = label;
+      for (const x of list) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name; og.appendChild(o); }
+      sel.appendChild(og);
+    }
+  }
+  sel.value = s.id;
+  $('imKey').textContent = chKeyName(imKeyV);
+  const seq = $('imSeq');
+  const sigSeq = s.id + ':' + s.chords.map(imChordName).join(' ');
+  if (seq.dataset.sig !== sigSeq) {
+    seq.dataset.sig = sigSeq; seq.textContent = '';
+    s.chords.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.textContent = imChordName(c); seq.appendChild(b); });
+  }
+  // options: chord tones (root only / all) or the scale
+  const opts = $('imOpts'); opts.textContent = '';
+  if (IM.mode === 'chord') {
+    opts.setAttribute('aria-label', 'Welche Töne');
+    for (const [v, t] of [['root', 'Nur Grundton'], ['all', 'Alle Akkordtöne']]) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.o = v; b.textContent = t; b.setAttribute('aria-checked', IM.only === v ? 'true' : 'false'); opts.appendChild(b); }
+  } else {
+    opts.setAttribute('aria-label', 'Skala');
+    for (const x of IM_SCALES) {
+      if (IM.mode === 'licks' && x.id === 'chord') continue;
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.o = x.id;
+      b.textContent = x.id === 'penta' || x.id === 'diat' ? x.name + ' ' + (imKeyV.minor ? 'Moll' : 'Dur') : x.name;
+      b.setAttribute('aria-checked', IM.scale === x.id ? 'true' : 'false'); opts.appendChild(b);
+    }
+    if (IM.mode === 'licks' && IM.scale === 'chord') IM.scale = 'penta';
+  }
+  const pos = $('imPos'); pos.textContent = '';
+  const ps = imPositions(), w = IM.mode === 'licks' ? imLickWindow() : imWindow();
+  if (IM.mode !== 'licks') { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.p = -1; b.textContent = 'Ganzes Griffbrett'; b.setAttribute('aria-checked', w ? 'false' : 'true'); pos.appendChild(b); }
+  ps.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.p = i; b.innerHTML = `Lage ${i + 1}<small>${p.a === 0 ? 'offen' : p.f + '. Bund'}</small>`; b.setAttribute('aria-checked', w && w.a === p.a ? 'true' : 'false'); pos.appendChild(b); });
+  $('imLicks').hidden = $('imDemo').hidden = IM.mode !== 'licks';
+  $('imBpm').textContent = IM.bpm;
+  $('imTPiano').setAttribute('aria-pressed', IM.piano); $('imTDrums').setAttribute('aria-pressed', IM.drums);
+  $('imTDeg').setAttribute('aria-pressed', IM.deg); $('imTBars').setAttribute('aria-pressed', IM.bars === 2);
+  const leg = IM.mode === 'chord' ? (IM.only === 'root' ? [['root', 'Grundton']] : [['root', 'Grundton'], ['ct', 'Akkordton']])
+    : IM.mode === 'scale' ? [['root', 'Grundton'], ['ct', 'Akkordton'], ['sc', 'Skalenton']] : [['ct', 'Lauf'], ['fing', '1', 'Finger beim Vorspielen']];
+  if (IM.mode !== 'licks' && imRun.on) leg.push(['next', 'Nächster Akkord']);
+  $('imLegend').innerHTML = leg.map(([c, a, b]) => `<span><i class="${c}">${c === 'fing' ? a : ''}</i>${c === 'fing' ? b : a}</span>`).join('');
+  imChordRender();
+}
+function imTipText(c) {
+  const n = imChordName(c);
+  if (IM.mode === 'chord') return IM.only === 'root'
+    ? `Spiel zu jedem Akkord nur seinen Grundton, erst auf die Eins, dann im Rhythmus. Jetzt: ${imName(c.root, imMinorish(c))}.`
+    : `Alle Punkte gehören zu ${n} und klingen immer richtig. Bleib in einer Lage und spiel zu jedem Akkord zwei, drei seiner Töne.`;
+  if (IM.mode === 'scale') return `${imScaleName()}: alle Punkte passen. Auf den gefüllten (Töne von ${n}) ausruhen, die hellen sind Wege dazwischen.`;
+  const L = imLickList[IM.lick];
+  return L ? `${L.name}: ${L.how} Hör es dir an, spiel es nach und verändere dann den Rhythmus oder den letzten Ton.` : '';
+}
+function imChordRender() {
+  const s = imSong(); if (!s) return;
+  const c = s.chords[imCur % s.chords.length], nIdx = imNextIdx(), n = s.chords[nIdx];
+  [...$('imSeq').children].forEach((b, i) => b.classList.toggle('cur', i === imCur));
+  const cb = $('imSeq').children[imCur]; if (cb && cb.scrollIntoView && imRun.on) cb.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  $('imNow').textContent = imChordName(c);
+  const t = CH_TYPES.find((x) => x[0] === c.type);
+  $('imNowKind').textContent = (IM.mode === 'chord' ? [...imChordPcs(c)].length + ' Töne: ' + (CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3].map((x) => imName((c.root + x) % 12, imMinorish(c))).join(' ') : t ? t[4] : '');
+  const soon = imRun.on && imBeat === imSlotBeats() - 1;
+  $('imNext').textContent = s.chords.length > 1 ? (soon ? 'gleich ' : 'dann ') + imChordName(n) : '';
+  $('imNext').classList.toggle('soon', soon);
+  if (IM.mode === 'licks') imLicksBuild(c, n);
+  $('imTip').textContent = imTipText(c);
+  imBoardDraw();
+}
+function imNextIdx() { const s = imSong(); return s ? (imCur + 1) % s.chords.length : 0; }
+const imSlotBeats = () => 4 * IM.bars;
+
+// ---- runs ("Läufe"): built from rules on the notes of the chosen position, never copied ----
+function imPool(win, pcs) {
+  const out = [];
+  for (let s = 0; s < 6; s++) for (let f = win.a; f <= win.b; f++) {
+    const m = CH_TUNING[s] + f; if (!pcs.has(m % 12)) continue;
+    const dup = out.findIndex((x) => x.m === m);
+    if (dup >= 0) { if (s > out[dup].s) out.splice(dup, 1); else continue; }   // same pitch twice: take the higher string
+    out.push({ s, f, m, fi: f === 0 ? 0 : Math.max(1, Math.min(4, f - win.a)) });
+  }
+  return out.sort((a, b) => a.m - b.m);
+}
+function imRand() { imSeed = (imSeed * 16807) % 2147483647; return (imSeed - 1) / 2147483646; }
+function imLicksBuild(c, n) {
+  const win = imLickWindow(), sc = imScaleOf(c), P = imPool(win, sc.pcs);
+  const key = [win.a, IM.scale, imSong().id, imCur, imSeed].join('|');
+  if (imLicksBuild.key === key && imLickList.length) { imLicksCards(); return; }
+  imLicksBuild.key = key;
+  const ct = imChordPcs(c), nct = imChordPcs(n), L = P.length, mid = Math.floor(L / 2);
+  const isCt = (i) => i >= 0 && i < L && ct.has(P[i].m % 12), isRoot = (i) => i >= 0 && i < L && P[i].m % 12 === c.root;
+  const near = (from, test, dir) => { for (let d = 0; d < L; d++) for (const s of dir ? [dir] : [1, -1]) { const i = from + s * d; if (i >= 0 && i < L && test(i)) return i; } return -1; };
+  const pick = (list) => list[Math.floor(imRand() * list.length)];
+  const roots = P.map((_, i) => i).filter(isRoot), cts = P.map((_, i) => i).filter(isCt);
+  const lo = roots.filter((i) => i <= mid + 1), hi = roots.filter((i) => i >= 3);
+  const mk = (id, name, how, seq) => {   // seq: [[index, beats], …], index null = rest
+    let t = 0; const notes = [];
+    for (const [i, d] of seq) { if (i !== null && i >= 0 && i < L) notes.push({ ...P[i], at: t, d }); t += d; }
+    return notes.length >= 3 ? { id, name, how, notes, len: t } : null;
+  };
+  const out = [];
+  // 1 chord tones up: root, then the next three chord tones
+  { const r = lo.length ? pick(lo) : cts[0]; const up = cts.filter((i) => i > r).slice(0, 3);
+    out.push(mk('arp', 'Akkordtöne hoch', `Die Töne von ${imChordName(c)} nacheinander, vom Grundton aufwärts.`, [[r, 1], ...up.map((i, k) => [i, k === 2 ? 2 : 1])].slice(0, 4).map((x, k, a) => (k === a.length - 1 ? [x[0], 1] : x)))); }
+  // 2 run down to the root
+  { const r = hi.length ? pick(hi) : roots[roots.length - 1]; const top = Math.min(L - 1, r + 4);
+    const seq = []; for (let i = top; i > r; i--) seq.push([i, 0.5]); seq.push([r, 4 - 0.5 * seq.length]);
+    out.push(mk('down', 'Lauf zum Grundton', 'Stufe für Stufe abwärts, Ziel ist der Grundton auf der Eins des nächsten Takts.', seq)); }
+  // 3 lead-in to the next chord: three steps up into one of its tones
+  if (imSong().chords.length > 1) {
+    const tg = near(Math.min(L - 1, Math.max(3, mid + Math.round((imRand() - 0.5) * 4))), (i) => i >= 3 && nct.has(P[i].m % 12));
+    if (tg >= 3) { const r = out.push(mk('lead', `Anlauf zu ${imChordName(n)}`, `Auf der Zwei geht es los, auf der Eins von ${imChordName(n)} landest du auf seinem Ton.`, [[null, 1], [tg - 3, 1], [tg - 2, 1], [tg - 1, 1], [tg, 2]])); void r; }
+  }
+  // 4 neighbour tones around a chord tone
+  { const x = pick(cts.filter((i) => i > 0 && i < L - 1).length ? cts.filter((i) => i > 0 && i < L - 1) : cts);
+    out.push(mk('nb', 'Umspielen', 'Ein Akkordton, ein Schritt hoch, zurück, ein Schritt runter, zurück.', [[x, 0.5], [x + 1, 0.5], [x, 0.5], [x - 1, 0.5], [x, 2]])); }
+  // 5 groups of three going up
+  { const st = Math.max(0, Math.min(L - 6, Math.floor(imRand() * Math.max(1, L - 6))));
+    const seq = []; for (let g = 0; g < 3; g++) for (let k = 0; k < 3; k++) seq.push([st + g + k, 1 / 3]);
+    const end = near(st + 5, isCt, 0); seq.push([end, 2]);
+    out.push(mk('three', 'Dreiergruppen', 'Drei Töne aufwärts, einen Ton weiter, wieder drei: eine Sequenz. Endet auf einem Akkordton.', seq)); }
+  // 6 question and answer: up from a root, rest, then down back to it
+  { const rs = roots.filter((i) => i + 3 < L), r = rs.length ? pick(rs) : 0;
+    out.push(mk('qa', 'Frage und Antwort', 'Drei Töne als Frage nach oben, Pause, dann die Antwort zurück zum Grundton.', [[r, 0.5], [r + 1, 0.5], [r + 2, 1], [null, 1], [r + 3, 0.5], [r + 2, 0.5], [r + 1, 1], [r, 2]])); }
+  imLickList = out.filter(Boolean);
+  if (IM.lick >= imLickList.length) IM.lick = 0;
+  imLicksCards();
+}
+function imLicksCards() {
+  const box = $('imLicks'); box.textContent = '';
+  const c = imSong().chords[imCur];
+  imLickList.forEach((L, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'im-lick' + (i === IM.lick ? ' cur' : ''); b.dataset.i = i;
+    b.innerHTML = `<b>${L.name}</b><em>${L.notes.map((x) => imLabel(x.m % 12, c)).join(' ')}</em>`;
+    b.setAttribute('aria-label', `${L.name}: ${L.notes.map((x) => imName(x.m % 12)).join(', ')}`);
+    box.appendChild(b);
+  });
+}
+
+// ---- sound ----
+let imVoices = [], imDemoT = [];
+function imPluck(m, t, dur = 1.6, vel = 0.5) {
+  const o = ctx.createBufferSource(); o.buffer = stringBuf(A4 * Math.pow(2, (m - 69) / 12), Math.max(1.2, dur), 0.55);
+  const g = ctx.createGain(); g.gain.value = vel; o.connect(g); g.connect(master()); o.start(t);
+  imVoices.push(o); if (imVoices.length > 40) imVoices.shift();
+}
+function imPianoChord(c, t, beats) {
+  const iv = (CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3];
+  const r = 48 + ((c.root + 12 - 4) % 12) + 4 - 12, when = Math.max(0, t - ctx.currentTime), dur = beats * 60 / IM.bpm * 0.92;
+  pnNote(r, when, 0.42, dur);
+  for (const x of iv.slice(0, 4)) { let m = c.root + x; while (m < 55) m += 12; while (m > 69) m -= 12; pnNote(m, when + 0.01, 0.32, dur); }
+}
+function imDrums(t, b) {
+  const e = 30 / IM.bpm;
+  if (b % 2 === 0) drumHit('kick', t, b === 0 ? 0.7 : 0.55); else drumHit('snare', t, 0.45);
+  drumHit('hat', t, 0.35); drumHit('hat', t + e, 0.2);
+}
+const imRun = { on: false, timer: 0, nextT: 0, beat: 0, marks: [], raf: 0 };
+async function imStart() {
+  if (imRun.on) return;
+  if (!audioContext()) return;
+  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  imDemoStop(); stopTone(); metroStop(); chStopSound();
+  if (IM.drums) loadKit(); if (IM.piano) loadPiano();
+  Object.assign(imRun, { on: true, nextT: ctx.currentTime + 0.15, beat: 0, marks: [] });
+  imSchedule(); imRun.timer = setInterval(imSchedule, 25);
+  const b = $('imStart'); b.classList.add('on'); b.querySelector('span').textContent = 'Stopp'; b.querySelector('use').setAttribute('href', '#i-stop');
+  imRun.raf = requestAnimationFrame(imFollow);
+  lockScreen(); imRender();
+}
+function imStop() {
+  if (!imRun.on) return;
+  imRun.on = false; clearInterval(imRun.timer); cancelAnimationFrame(imRun.raf);
+  if (PN_READY) pnSilence();
+  const b = $('imStart'); b.classList.remove('on'); b.querySelector('span').textContent = 'Begleitung'; b.querySelector('use').setAttribute('href', '#i-play');
+  imBeat = -1; imRender();
+}
+function imSchedule() {
+  if (!imRun.on) return;
+  const s = imSong(), per = imSlotBeats(), bd = 60 / IM.bpm;
+  while (imRun.nextT < ctx.currentTime + 0.12) {
+    const k = imRun.beat, slot = Math.floor(k / per), inSlot = k % per, ci = (imCur0 + slot) % s.chords.length;
+    if (IM.drums) imDrums(imRun.nextT, inSlot % 4); else prClick(imRun.nextT, inSlot % 4 === 0);
+    if (inSlot === 0 && IM.piano) imPianoChord(s.chords[ci], imRun.nextT, per);
+    imRun.marks.push({ t: imRun.nextT, ci, b: inSlot });
+    imRun.nextT += bd; imRun.beat++;
+  }
+}
+let imCur0 = 0;
+function imFollow() {
+  if (!imRun.on) return;
+  let m = null;
+  while (imRun.marks.length && imRun.marks[0].t <= ctx.currentTime + 0.02) m = imRun.marks.shift();
+  if (m) {
+    const changed = m.ci !== imCur, soon = (m.b === imSlotBeats() - 1) !== (imBeat === imSlotBeats() - 1);
+    imCur = m.ci; imBeat = m.b;
+    if (changed || soon) { imTap = null; imChordRender(); }
+  }
+  imRun.raf = requestAnimationFrame(imFollow);
+}
+// demo of a run: the chord on the piano, the run on the guitar, the finger shown on each note
+function imDemoStop() { for (const t of imDemoT) clearTimeout(t); imDemoT = []; for (const o of imVoices) { try { o.stop(); } catch (e) {} } imVoices = []; imActive = -1; for (const id of ['imPlayLick', 'imSlowLick']) $(id).classList.remove('on'); }
+async function imDemo(slow) {
+  const L = imLickList[IM.lick]; if (!L) return;
+  const was = imActive >= 0; imDemoStop(); if (was) { imBoardDraw(); return; }
+  imStop();
+  if (!audioContext()) return;
+  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  if (IM.piano) await Promise.race([loadPiano(), new Promise((r) => setTimeout(r, 1500))]);
+  const s = imSong(), c = s.chords[imCur], n = s.chords[imNextIdx()], bd = 60 / (IM.bpm * (slow ? 0.65 : 1)), t0 = ctx.currentTime + 0.12;
+  if (IM.piano) { const keep = IM.bpm; IM.bpm = 60 / bd; imPianoChord(c, t0, 4); if (L.len > 4) imPianoChord(L.id === 'lead' ? n : c, t0 + 4 * bd, 4); IM.bpm = keep; }
+  L.notes.forEach((x, i) => {
+    imPluck(x.m, t0 + x.at * bd, x.d * bd + 0.6, 0.55);
+    imDemoT.push(setTimeout(() => { imActive = i; imBoardDraw(); }, Math.max(0, (t0 - ctx.currentTime + x.at * bd) * 1000)));
+  });
+  const end = (t0 - ctx.currentTime + Math.max(L.len, 4) * bd) * 1000 + 250;
+  imDemoT.push(setTimeout(() => { imActive = -1; for (const id of ['imPlayLick', 'imSlowLick']) $(id).classList.remove('on'); imBoardDraw(); }, end));
+  $(slow ? 'imSlowLick' : 'imPlayLick').classList.add('on');
+}
+function imOpen() { imRender(); }
+function imClose() { imStop(); imDemoStop(); }
+
+// ---- input ----
+$('imMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; imDemoStop(); IM.mode = b.dataset.m; imScrolledFor = ''; imSave(); imRender(); });
+$('imSong').addEventListener('change', (e) => { imStop(); imDemoStop(); IM.song = e.target.value; imCur = 0; imScrolledFor = ''; imSave(); imRender(); });
+$('imSeq').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (imRun.on) return;   // while the band plays, the band decides
+  imDemoStop(); imCur = +b.dataset.i; imTap = null; imChordRender();
+  if (audioContext() && IM.piano) { loadPiano().then(() => imPianoChord(imSong().chords[imCur], ctx.currentTime + 0.02, 2)); }
+});
+$('imOpts').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  imDemoStop();
+  if (IM.mode === 'chord') IM.only = b.dataset.o; else IM.scale = b.dataset.o;
+  imSave(); imRender();
+});
+$('imPos').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; imDemoStop(); IM.pos = +b.dataset.p; imScrolledFor = ''; imSave(); imRender(); });
+$('imLicks').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; imDemoStop(); IM.lick = +b.dataset.i; imSave(); imLicksCards(); $('imTip').textContent = imTipText(imSong().chords[imCur]); imBoardDraw(); imDemo(false); });
+$('imPlayLick').addEventListener('click', () => imDemo(false));
+$('imSlowLick').addEventListener('click', () => imDemo(true));
+$('imNewLicks').addEventListener('click', () => { imDemoStop(); imSeed = (imSeed * 48271 + 11) % 2147483647 || 7; imChordRender(); });
+$('imBoard').addEventListener('click', (e) => {
+  const g = e.target.closest('.fb-dot'); if (!g || !audioContext()) return;
+  if (ctx.state !== 'running') ctx.resume();
+  const s = +g.dataset.s, f = +g.dataset.f;
+  imPluck(CH_TUNING[s] + f, ctx.currentTime + 0.01, 1.4, 0.55);
+  if (IM.mode !== 'licks') { imTap = { s, f }; imBoardDraw(); clearTimeout(imBoardDraw.t); imBoardDraw.t = setTimeout(() => { imTap = null; imBoardDraw(); }, 450); }
+});
+$('imStart').addEventListener('click', () => { if (imRun.on) imStop(); else { imCur0 = imCur; imStart(); } });
+const imTempo = (d) => { IM.bpm = Math.max(40, Math.min(160, IM.bpm + d)); $('imBpm').textContent = IM.bpm; imSave(); };
+$('imSlower').addEventListener('click', () => imTempo(-4));
+$('imFaster').addEventListener('click', () => imTempo(4));
+$('imTPiano').addEventListener('click', () => { IM.piano = !IM.piano; imSave(); imRender(); if (IM.piano) loadPiano(); });
+$('imTDrums').addEventListener('click', () => { IM.drums = !IM.drums; imSave(); imRender(); if (IM.drums) loadKit(); });
+$('imTDeg').addEventListener('click', () => { IM.deg = !IM.deg; imSave(); imRender(); });
+$('imTBars').addEventListener('click', () => { const on = imRun.on; imStop(); IM.bars = IM.bars === 2 ? 1 : 2; imSave(); imRender(); if (on) { imCur0 = imCur; imStart(); } });
+addEventListener('resize', () => { if (prScreen === 'impro' && !$('prImpro').hidden) { imScrolledFor = ''; imBoardDraw(); } });
+IM_OK = true;
+
+/* ================================================================ */
 syncSwitches();
 buildRefs();
 requestAnimationFrame(frame);
@@ -13867,8 +16198,9 @@ function sbSplit(text) {   // one file can hold several songs, separated by {new
   const parts = String(text).replace(/\r\n?/g, '\n').replace(/^﻿/, '').split(/^[ \t]*\{\s*(?:new_song|ns)\s*\}[ \t]*$/mi);
   return parts.map((p) => p.trim()).filter((p) => p && /\S/.test(p.replace(/^#.*$/mg, '')));
 }
+function sbAddTag(S, v) { v = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 30); if (v && !S.tags.includes(v)) S.tags.push(v); }
 function sbParse(src) {
-  const S = { meta: {}, lines: [], chordNames: [] };
+  const S = { meta: {}, lines: [], chordNames: [], tags: [] };
   let sec = null, pre = false, lastChorus = null, chorusBuf = null;
   const push = (l) => { S.lines.push(l); if (chorusBuf) chorusBuf.push(l); };
   for (const raw of String(src).replace(/\r\n?/g, '\n').split('\n')) {
@@ -13877,7 +16209,8 @@ function sbParse(src) {
     if (d) {
       let name = d[1].toLowerCase(); const val = (d[2] || '').trim();
       name = SB_DIR_ALIAS[name] || name;
-      if (name === 'meta') { const mm = /^(\S+)\s+(.*)$/.exec(val); if (mm && SB_META.includes(mm[1].toLowerCase())) S.meta[mm[1].toLowerCase()] = mm[2]; continue; }
+      if (name === 'meta') { const mm = /^(\S+)\s+(.*)$/.exec(val); if (mm && mm[1].toLowerCase() === 'tag') sbAddTag(S, mm[2]); else if (mm && SB_META.includes(mm[1].toLowerCase())) S.meta[mm[1].toLowerCase()] = mm[2]; continue; }
+      if (name === 'tag') { sbAddTag(S, val); continue; }   // {tag: Weihnachtslieder}: shown as a pill above the list
       if (SB_META.includes(name)) { if (!(name in S.meta)) S.meta[name] = val; else if (name === 'artist' || name === 'subtitle') S.meta[name] += ', ' + val; continue; }
       const so = /^start_of_(\w+)$/.exec(name), eo = /^end_of_(\w+)$/.exec(name);
       if (so) {
@@ -13960,8 +16293,9 @@ const sbHasChordPro = (t) => /^\s*\{\s*[a-zA-Z_]+[:\s}]/m.test(t) || /\[[A-Ha-h]
 /* ---------- storage ---------- */
 function sbPack() {
   const el = document.getElementById('sbPack');
-  return el ? sbSplit(el.textContent).map((src) => { const P = sbParse(src); return { id: 'pd-' + sbSlug(P.meta.title || ''), src, pd: true }; }) : [];
+  return el ? sbSplit(el.textContent).map((src) => { const P = sbParse(src); return { id: 'pd-' + sbSlug(P.meta.title || ''), src, pd: true, tk: sbTKey(P.meta.title), tags: P.tags }; }) : [];
 }
+function sbTKey(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9äöüß]+/g, ' ').trim(); }
 function sbSlug(s) { return String(s).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'lied'; }
 function sbLoad() {
   if (SB) return SB;
@@ -13985,7 +16319,7 @@ function sbLoad() {
     if (L && typeof L === 'object') {
       SB.lists.fav = ids(L.fav);
       if (Array.isArray(L.lists)) SB.lists.lists = L.lists.filter((x) => x && typeof x.id === 'string' && typeof x.name === 'string').map((x) => ({ id: x.id, name: x.name.slice(0, 40), ids: ids(x.ids) }));
-      if (typeof L.cur === 'string' && (L.cur === 'fav' || SB.lists.lists.some((x) => x.id === L.cur))) SB.lists.cur = L.cur;
+      if (typeof L.cur === 'string' && (L.cur === 'fav' || /^tag:./.test(L.cur) || SB.lists.lists.some((x) => x.id === L.cur))) SB.lists.cur = L.cur;
     }
   } catch (e) {}
   loadSaved('songbook.state', SB.st);
@@ -14013,9 +16347,22 @@ function sbGet(id) {
   if (!P) { P = sbParse(rec.src); sbCache.set(rec.src, P); }
   return { rec, P };
 }
+// a pack song steps aside when an own song carries the same title (e.g. imported from the backup ZIP); its tags go over to that song
+function sbOwnTitles() {
+  const m = new Map();
+  for (const r of SB.songs) { const g = sbGet(r.id); if (g) m.set(sbTKey(g.P.meta.title), r.id); }
+  return m;
+}
 function sbAll() {
   sbLoad();
-  return SB.songs.concat(SB.pack.filter((x) => !SB.hidden.includes(x.id) && !SB.songs.some((u) => u.id === x.id)));
+  const own = sbOwnTitles();
+  return SB.songs.concat(SB.pack.filter((x) => !SB.hidden.includes(x.id) && !SB.songs.some((u) => u.id === x.id) && !own.has(x.tk)));
+}
+function sbTagsOf(id, P) {
+  const t = P.tags.slice();
+  const pk = SB.pack.find((x) => x.tk === sbTKey(P.meta.title));
+  if (pk) for (const v of pk.tags) if (!t.includes(v)) t.push(v);
+  return t;
 }
 // transposition: written chords + file capo + user transposition = sounding; − user capo = shapes shown
 function sbView(id) {
@@ -14050,7 +16397,7 @@ function sbList() {
         const r = (c.root + V.sound + 120) % 12, k = r + '|' + c.type;
         if (!seen.has(k)) { seen.add(k); chords.push({ root: r, type: c.type }); }
       }
-      return { id: rec.id, title: V.P.meta.title || 'Ohne Titel', artist: V.P.meta.artist || [V.P.meta.lyricist, V.P.meta.composer].filter((x, i, a) => x && a.indexOf(x) === i).map((x) => x.replace(/\s*\(.*?\)/g, '')).join(' / '), key: V.key ? { root: (V.key.root + V.sound + 120) % 12, min: V.key.min } : null, time: V.P.meta.time || '', tempo: parseInt(V.P.meta.tempo, 10) || 0, chords, pd: !!rec.pd };
+      return { id: rec.id, title: V.P.meta.title || 'Ohne Titel', artist: V.P.meta.artist || [V.P.meta.lyricist, V.P.meta.composer].filter((x, i, a) => x && a.indexOf(x) === i).map((x) => x.replace(/\s*\(.*?\)/g, '')).join(' / '), key: V.key ? { root: (V.key.root + V.sound + 120) % 12, min: V.key.min } : null, time: V.P.meta.time || '', tempo: parseInt(V.P.meta.tempo, 10) || 0, chords, pd: !!rec.pd, tags: sbTagsOf(rec.id, V.P) };
     }).filter(Boolean);
   } catch (e) { return []; }
 }
@@ -14098,11 +16445,14 @@ function sbRenderList() {
   const all = sbList();
   const match = (s) => !q || (s.title + ' ' + s.artist).toLowerCase().includes(q) || sbGet(s.id).rec.src.toLowerCase().includes(q);
   sbRenderLists(all);
+  if (/^tag:/.test(SB.lists.cur) && !all.some((s) => s.tags.includes(SB.lists.cur.slice(4)))) { SB.lists.cur = 'all'; sbRenderLists(all); }
   const cur = SB.lists.cur, fav = new Set(SB.lists.fav), own = cur !== 'all' && cur !== 'fav' && SB.lists.lists.find((x) => x.id === cur);
+  const tag = /^tag:/.test(cur) ? cur.slice(4) : '';
   let groups;
-  if (cur === 'fav') groups = [['', all.filter((s) => fav.has(s.id) && match(s))]];
+  if (tag) groups = [['', all.filter((s) => s.tags.includes(tag) && match(s))]];
+  else if (cur === 'fav') groups = [['', all.filter((s) => fav.has(s.id) && match(s))]];
   else if (own) { const byId = new Map(all.map((s) => [s.id, s])); groups = [['', own.ids.map((id) => byId.get(id)).filter((s) => s && match(s)), true]]; }   // own list: in the order the songs were added
-  else groups = [['Meine Lieder', all.filter((s) => !s.pd && match(s))], ['Startpaket · gemeinfrei', all.filter((s) => s.pd && match(s))]];
+  else groups = [['Meine Lieder', all.filter((s) => !s.pd && match(s))], ['Gemeinfrei', all.filter((s) => s.pd && match(s))]];
   if (typeof SBL !== 'undefined' && SBL && !q) {
     const lv = document.createElement('button'); lv.type = 'button'; lv.className = 'sb-share';
     lv.innerHTML = '<svg aria-hidden="true"><use href="#i-play"/></svg><span></span>';
@@ -14110,7 +16460,7 @@ function sbRenderList() {
     lv.addEventListener('click', sbLiveOpen);
     box.appendChild(lv);
   }
-  if ((cur === 'fav' || own) && !q && groups[0][1].length) {
+  if ((cur === 'fav' || own || tag) && !q && groups[0][1].length) {
     const sh = document.createElement('button'); sh.type = 'button'; sh.className = 'sb-share';
     sh.innerHTML = '<svg aria-hidden="true"><use href="#i-share"/></svg><span>Liedtexte zum Mitsingen teilen<small>Link oder QR-Code, nur der Text</small></span>';
     sh.addEventListener('click', sbShareList);
@@ -14632,13 +16982,16 @@ function sbRenderLists(all) {
     b.append(label);
     if (n !== null) { const c = document.createElement('small'); c.textContent = n; b.appendChild(c); }
     b.addEventListener('click', () => {
-      if (SB.lists.cur === cur && cur !== 'all' && cur !== 'fav') { sbListEdit(cur); return; }   // tapping the open own list again: rename or delete it
+      if (SB.lists.cur === cur && cur !== 'all' && cur !== 'fav' && !/^tag:/.test(cur)) { sbListEdit(cur); return; }   // tapping the open own list again: rename or delete it
       sbSetList(cur);
     });
     box.appendChild(b); return b;
   };
   pill('Alle', 'all', null);
   pill('Favoriten', 'fav', count(SB.lists.fav), 'i-star');
+  const tags = new Map();
+  for (const s of all) for (const t of s.tags || []) tags.set(t, (tags.get(t) || 0) + 1);
+  for (const [t, n] of [...tags].sort((a, b) => a[0].localeCompare(b[0], 'de'))) pill(t, 'tag:' + t, n, null);
   for (const L of SB.lists.lists) {
     const b = pill(L.name, L.id, count(L.ids), SB.lists.cur === L.id ? 'i-pen' : null);
     if (SB.lists.cur === L.id) { b.setAttribute('aria-label', `${L.name}, ${count(L.ids)} Lieder. Nochmal antippen zum Umbenennen oder Löschen`); }
@@ -14933,6 +17286,7 @@ async function sbShImage() {
 function sbShareList() {
   const cur = SB.lists.cur, all = new Set(sbAll().map((r) => r.id));
   if (cur === 'fav') { const t = new Map(sbList().map((s) => [s.id, s.title])); sbShareOpen('Favoriten', SB.lists.fav.filter((id) => all.has(id)).sort((a, b) => (t.get(a) || '').localeCompare(t.get(b) || '', 'de'))); return; }
+  if (/^tag:/.test(cur)) { const tag = cur.slice(4); sbShareOpen(tag, sbList().filter((s) => s.tags.includes(tag)).sort((a, b) => a.title.localeCompare(b.title, 'de')).map((s) => s.id)); return; }
   const L = SB.lists.lists.find((x) => x.id === cur); if (L) sbShareOpen(L.name, L.ids.filter((id) => all.has(id)));
 }
 $('sbShareClose').addEventListener('click', () => { $('sbShareSheet').hidden = true; sbShRun++; });
@@ -15309,6 +17663,212 @@ new MutationObserver(() => {
   if (!navT) navT = setTimeout(() => { navT = 0; navSync(); }, 30);
   if (!modalT) { modalT = true; queueMicrotask(syncModalFocus); }
 }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+
+/* ================================================================
+   Wegweiser: a short guide on the first start (what do you play, what
+   do you want → a few steps to try) and „Wo finde ich was?“, a
+   searchable list of everything with a tap that opens the spot.
+   New areas in the bar and new entries in Üben show up here by
+   themselves (read from the page); GD_ITEMS only adds words for the
+   search and the smaller features inside an area.
+   ================================================================ */
+// one entry per feature: area (data-view of the bar), title, text, search words,
+// and how to get there: pr = Üben entry (data-go), spot = element to point at, hint = toast,
+// act = extra step before (e.g. choose the instrument)
+const GD_ITEMS = [
+  { id: 'tuner', v: 'tuner', t: 'Stimmgerät', s: 'Mikrofon an, Saite anschlagen, die Nadel zeigt zu hoch oder zu tief.', k: 'stimmen gitarre bass geige saite' },
+  { id: 'tuner-inst', v: 'tuner', t: 'Instrument wählen', s: 'Gitarre, Bass, Streicher, Bläser (auch Saxofon, Trompete).', k: 'bass geige bratsche cello saxofon trompete posaune klarinette querflöte bläser streicher', spot: '#inst' },
+  { id: 'tuner-tuning', v: 'tuner', t: 'Andere Stimmungen', s: 'Drop D, Open G und mehr für die Gitarre.', k: 'drop d open g dadgad stimmung', spot: '#tunPill' },
+  { id: 'tuner-ref', v: 'tuner', t: 'Kammerton', s: 'A4 frei von 415 bis 466 Hz, z. B. 442 Hz.', k: 'kammerton 440 442 hz a4', spot: '#refSwitch' },
+  { id: 'tuner-drone', v: 'tuner', t: 'Dauerton', s: 'Referenzton endlos halten, zum Stimmen nach Gehör.', k: 'dauerton referenz ton halten', spot: '#droneSw' },
+  { id: 'tuner-song', v: 'tuner', t: 'Liedvorschlag nach dem Stimmen', s: 'Alle Saiten gestimmt, Akkord anschlagen: die App schlägt passende Lieder vor.', k: 'akkord erkennen vorschlag', hint: 'Erst alle Saiten stimmen, dann einen Akkord anschlagen' },
+  { id: 'metro', v: 'metro', t: 'Metronom', s: 'Tempo am Rad drehen, Start in der Mitte.', k: 'tempo bpm takt klick' },
+  { id: 'metro-tap', v: 'metro', t: 'Tempo antippen (Tap)', s: 'Im Takt tippen, die App übernimmt das Tempo.', k: 'tap tempo antippen', spot: '#tapBtn' },
+  { id: 'metro-fan', v: 'metro', t: 'Takt, Klang, Schlagzeug', s: 'Taktart, Klick-Klang und echte Schlagzeug-Grooves (Rock, Swing, Ballade …).', k: 'taktart 3/4 6/8 schlagzeug groove begleitung drums swing rock', spot: '#fanCore' },
+  { id: 'metro-vis', v: 'metro', t: 'Sichtbares Metronom', s: 'Blinken am Rand, für laute Bühnen oder ohne Ton.', k: 'blinken licht stumm sichtbar', spot: '#visBtn' },
+  { id: 'chords', v: 'chords', t: 'Griffe für Gitarre', s: 'Jeder Akkord als Griffbild, antippen spielt ihn.', k: 'akkord griff griffbild gitarre grifftabelle' },
+  { id: 'chords-wheel', v: 'chords', t: 'Quintenzirkel-Rad', s: 'Drehen wählt den Akkord, Farben zeigen Tonika, Subdominante, Dominante.', k: 'quintenzirkel tonart rad funktion', spot: '#chWheel' },
+  { id: 'chords-next', v: 'chords', t: 'Passt als Nächstes', s: 'Merkliste: Akkorde eines Liedes sammeln und durchblättern.', k: 'merken liste lied folge', spot: '#chPicks' },
+  { id: 'chords-capo', v: 'chords', t: 'Kapodaster', s: 'Zeigt die Griffe mit Kapo und den besten Bund.', k: 'kapo kapodaster bund', spot: '#chCapoBtn' },
+  { id: 'chords-bass', v: 'chords', t: 'Anderer Basston (D/F#)', s: 'Akkorde mit eigenem Ton im Bass.', k: 'slash basston d/f#', spot: '#chBassBtn' },
+  { id: 'piano', v: 'piano', t: 'Klavier zum Spielen', s: 'Tastatur mit mehreren Fingern, Akkorde mit Umkehrungen und Fingersatz.', k: 'klavier keyboard piano tasten' },
+  { id: 'piano-inv', v: 'piano', t: 'Umkehrungen und Lagen', s: 'Grundstellung, 1. und 2. Umkehrung, Auto für kurze Wege.', k: 'umkehrung lage inversion stimmführung', spot: '#pnInv' },
+  { id: 'piano-rot', v: 'piano', t: 'Große Tastatur quer', s: 'Querformat für mehr Tasten.', k: 'quer querformat groß', spot: '#pnTRotate' },
+  { id: 'songs', v: 'songs', t: 'Liederbuch', s: 'Lieder mit Akkorden, transponieren, Kapo, automatisch scrollen.', k: 'lieder liederbuch chordpro text akkorde transponieren' },
+  { id: 'songs-import', v: 'songs', t: 'Lieder importieren', s: 'ChordPro-Dateien oder Text mit Akkorden einfügen.', k: 'import chordpro datei zip neu', spot: '#sbImport' },
+  { id: 'songs-lists', v: 'songs', t: 'Favoriten und Listen', s: 'Eigene Listen, z. B. für den Sonntag.', k: 'favorit liste setliste sonntag gottesdienst', spot: '#sbLists' },
+  { id: 'songs-share', v: 'songs', t: 'Zum Mitsingen teilen', s: 'Liedtexte als Link oder QR-Code für alle Handys. Im Lied unter ⋯.', k: 'teilen qr link beamer mitsingen gemeinde', hint: 'Lied öffnen, dann ⋯ › Zum Mitsingen teilen' },
+  { id: 'songs-mod', v: 'songs', t: 'Transponieren und Modulieren', s: 'Im offenen Lied: Tonart ändern, +½ oder +1 für die letzte Strophe.', k: 'tonart transponieren modulieren rückung halbton', hint: 'Lied öffnen: oben Tonart und +½/+1' },
+  { id: 'settings', t: 'Einstellungen', s: 'Farbschema, Leiste sortieren und ausblenden, Bildschirm anlassen, Backup.', k: 'einstellungen farbe dunkel leiste backup sichern bildschirm midi', set: true },
+];
+// words for the entries in Üben (they come from the page, so only search words here)
+const GD_PRK = { strum: 'schlagmuster zupfmuster anschlag begleitmuster rhythmus rechte hand', play: 'mitspielen schlagzeug lied begleiten', memo: 'auswendig', pray: 'gebet altar call untermalung übergang pad tonart wechsel lobpreis', rhythm: 'rhythmus noten klatschen silben', cajon: 'cajon trommel percussion groove', sing: 'singen solmisation do re mi handzeichen vom blatt', quiz: 'quiz akkord benennen', ear: 'gehör hören intervall dur moll', draw: 'zeichnen griff setzen', impro: 'improvisieren solo skala pentatonik tonleiter lauf griffbrett' };
+// what the first questions offer; path = steps (GD_ITEMS ids or 'pr:<data-go>')
+const GD_INST = [
+  { k: 'guitar', t: 'Gitarre', ic: 'i-guitar' }, { k: 'piano', t: 'Klavier', ic: 'i-piano' },
+  { k: 'bass', t: 'Bass', ic: 'i-bass' }, { k: 'str', t: 'Streicher', ic: 'i-violin' },
+  { k: 'wind', t: 'Bläser', ic: 'i-brass' }, { k: 'voice', t: 'Gesang', ic: 'i-mic' },
+  { k: 'cajon', t: 'Cajon', ic: 'i-cajon' }, { k: 'none', t: 'Noch nichts', ic: 'i-practice' },
+];
+const GD_GOAL = [
+  { k: 'learn', t: 'Von vorne lernen', s: 'Schritt für Schritt' },
+  { k: 'church', t: 'Lieder begleiten', s: 'Gottesdienst, Lobpreis, Kreis' },
+  { k: 'train', t: 'Gezielt üben', s: 'Gehör, Rhythmus, Griffe' },
+  { k: 'tools', t: 'Nur Werkzeuge', s: 'Stimmen, Metronom' },
+];
+const GD_PATHS = {
+  guitar: { learn: ['tuner', 'chords', 'pr:strum', 'pr:play', 'pr:quiz'], church: ['tuner', 'songs', 'chords-capo', 'pr:strum', 'pr:pray'], train: ['pr:impro', 'pr:ear', 'pr:quiz', 'pr:draw', 'pr:rhythm'], tools: ['tuner', 'metro', 'chords'] },
+  piano: { learn: ['piano', 'piano-inv', 'pr:strum', 'pr:play', 'pr:quiz'], church: ['songs', 'piano', 'pr:strum', 'pr:pray'], train: ['pr:ear', 'pr:quiz', 'pr:draw', 'pr:rhythm'], tools: ['piano', 'metro', 'songs'] },
+  bass: { learn: ['tuner', 'metro', 'pr:rhythm', 'pr:ear'], church: ['tuner', 'songs', 'metro-fan', 'pr:play'], train: ['pr:rhythm', 'pr:ear', 'metro-fan'], tools: ['tuner', 'metro'] },
+  str: { learn: ['tuner', 'tuner-drone', 'pr:sing', 'pr:ear'], church: ['tuner', 'songs', 'metro'], train: ['pr:ear', 'pr:sing', 'pr:rhythm'], tools: ['tuner', 'tuner-ref', 'metro'] },
+  wind: { learn: ['tuner', 'pr:sing', 'pr:rhythm', 'pr:ear'], church: ['tuner', 'songs', 'metro'], train: ['pr:ear', 'pr:sing', 'pr:rhythm'], tools: ['tuner', 'tuner-ref', 'metro'] },
+  voice: { learn: ['pr:sing', 'pr:ear', 'pr:rhythm'], church: ['songs', 'songs-share', 'pr:sing'], train: ['pr:sing', 'pr:ear', 'pr:rhythm'], tools: ['metro', 'songs'] },
+  cajon: { learn: ['pr:cajon', 'pr:rhythm', 'metro'], church: ['pr:cajon', 'songs', 'metro-fan'], train: ['pr:rhythm', 'pr:cajon', 'metro-tap'], tools: ['metro', 'metro-fan'] },
+  none: { learn: ['pr:rhythm', 'pr:ear', 'pr:sing', 'chords'], church: ['songs', 'pr:sing', 'metro'], train: ['pr:rhythm', 'pr:ear', 'pr:sing'], tools: ['tuner', 'metro'] },
+};
+const GD = loadSaved('guide', { done: 0, inst: '', goal: '', seen: [] });
+if (!Array.isArray(GD.seen)) GD.seen = [];
+if (!GD_PATHS[GD.inst]) GD.inst = '';
+if (!GD_GOAL.some((g) => g.k === GD.goal)) GD.goal = '';
+function gdSave() { try { localStorage.setItem('guide', JSON.stringify(GD)); } catch (e) {} }
+const gdIc = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+const gdEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function gdTab(v) { return document.querySelector(`.tabs button[data-view="${v}"]`); }
+function gdAreaName(v) { const b = gdTab(v); return b ? b.textContent.trim() : (NAV_NAMES[v] || v); }
+function gdAreaIcon(v) { const u = gdTab(v) && gdTab(v).querySelector('use'); return u ? u.getAttribute('href').slice(1) : 'i-next'; }
+// the Üben entries as the page has them now (also ones added later by other parts)
+function gdPrItems() {
+  const out = []; let sec = '';
+  for (const el of $('prList').children) {
+    if (el.matches('.pr-sec')) { sec = el.textContent.trim(); continue; }
+    if (!el.dataset.go || el.hidden) continue;
+    const b = el.querySelector('b'), sm = el.querySelector('small'), u = el.querySelector('.pr-ic use');
+    out.push({ id: 'pr:' + el.dataset.go, v: 'practice', pr: el.dataset.go, sec, t: b ? b.textContent.trim() : el.textContent.trim(), s: sm ? sm.textContent.trim() : '', k: GD_PRK[el.dataset.go] || '', ic: u ? u.getAttribute('href').slice(1) : 'i-practice' });
+  }
+  return out;
+}
+function gdAll() {
+  const items = GD_ITEMS.filter((it) => it.set || gdTab(it.v)).map((it) => Object.assign({ ic: it.set ? 'i-gear' : gdAreaIcon(it.v) }, it));
+  return items.concat(gdPrItems());
+}
+function gdFind(id) { return gdAll().find((it) => it.id === id); }
+function gdWhere(it) {
+  if (it.set) return 'Zahnrad oben rechts';
+  const a = gdAreaName(it.v), tb = gdTab(it.v);
+  const hid = tb && tb.hidden ? ' (in der Leiste ausgeblendet)' : '';
+  return (it.pr && it.sec ? `${a} › ${it.sec}` : a) + hid;
+}
+// open the spot of an entry
+function gdGo(it) {
+  if (!it) return;
+  if (!GD.seen.includes(it.id)) { GD.seen.push(it.id); gdSave(); }
+  $('gdSheet').hidden = true; $('ovSheet').hidden = true; gdMic();
+  if (it.set) { $('themeSheet').hidden = false; return; }
+  if (it.act) it.act();
+  if (it.v !== view) navTab(it.v);
+  if (it.pr) {
+    if (prScreen !== 'home') prShow('home');
+    const b = $('prList').querySelector(`[data-go="${it.pr}"]`); if (b) b.click();
+    return;
+  }
+  if (it.v === 'songs' && SB_READY && !$('sbSongPane').hidden && it.id !== 'songs-mod') $('sbBack').click();
+  const el = it.spot && document.querySelector(it.spot);
+  if (el && el.offsetParent) {
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.remove('gd-spot'); void el.offsetWidth; el.classList.add('gd-spot');
+    setTimeout(() => el.classList.remove('gd-spot'), 3400);
+  } else if (it.hint) toast(it.hint);
+}
+// the instrument answer also sets up the app: tuner instrument, Üben for guitar or piano
+function gdApplyInst(k) {
+  if (k === 'piano' || k === 'guitar') { PR.inst = k; prSave(); prSyncInst(); }
+  if (k === 'guitar' || k === 'bass' || k === 'str' || k === 'wind') {
+    const b = $('inst').querySelector(`[data-grp="${k}"]`);
+    if (b && b.getAttribute('aria-checked') !== 'true') { const m = micAsked; b.click(); micAsked = m; }
+  }
+}
+// ---- the guide (3 short steps) ----
+let gdStep = 1;
+function gdDots(n) { return `<div class="gd-dots" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</div>`; }
+function gdRender() {
+  const body = $('gdBody'), T = $('gdTitle');
+  if (gdStep === 1) {
+    T.textContent = GD.done ? 'Wegweiser' : 'Willkommen';
+    body.innerHTML = `<div class="gd-sheet" style="display:flex;flex-direction:column;gap:14px">${gdDots(1)}
+      <p class="gd-lead">Die App kann viel. Zwei kurze Fragen, dann zeigt sie dir, womit du anfangen kannst.<br><b style="color:var(--fg)">Was spielst du?</b></p>
+      <div class="gd-tiles" role="group" aria-label="Instrument">${GD_INST.map((x) => `<button class="gd-tile" type="button" data-inst="${x.k}" aria-pressed="${GD.inst === x.k}">${gdIc(x.ic)}<span>${x.t}</span></button>`).join('')}</div>
+      <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen ansehen</button><button class="gd-link muted" type="button" data-gd="skip">Nein danke, ich schaue selbst</button></div></div>`;
+  } else if (gdStep === 2) {
+    T.textContent = 'Was hast du vor?';
+    body.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${gdDots(2)}
+      <div class="gd-tiles" role="group" aria-label="Ziel">${GD_GOAL.map((x) => `<button class="gd-tile" type="button" data-goal="${x.k}" aria-pressed="${GD.goal === x.k}"><span>${x.t}<small>${x.s}</small></span></button>`).join('')}
+      <button class="gd-tile wide" type="button" data-gd="all">${gdIc('i-list')}<span>Alles erkunden<small>Alle Funktionen und wo sie liegen</small></span></button></div>
+      <div class="gd-links"><button class="gd-link muted" type="button" data-gd="back">‹ Zurück</button><button class="gd-link muted" type="button" data-gd="skip">Ich schaue selbst</button></div></div>`;
+  } else {
+    const path = ((GD_PATHS[GD.inst] || GD_PATHS.none)[GD.goal] || []).map(gdFind).filter(Boolean);
+    T.textContent = 'Dein Weg';
+    const ii = GD_INST.find((x) => x.k === GD.inst), gg = GD_GOAL.find((x) => x.k === GD.goal);
+    body.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${gdDots(3)}
+      <p class="gd-lead">${ii ? ii.t : ''}${gg ? ' · ' + gg.t : ''}. Antippen öffnet die Stelle, der Kompass oben links bringt dich hierher zurück.</p>
+      <div class="gd-path">${path.map((it, i) => `<button class="gd-step${GD.seen.includes(it.id) ? ' done' : ''}" type="button" data-id="${gdEsc(it.id)}"><span class="n">${GD.seen.includes(it.id) ? '✓' : i + 1}</span><span><em>${gdEsc(gdWhere(it))}</em><b>${gdEsc(it.t)}</b><small>${gdEsc(it.s)}</small></span>${gdIc('i-next')}</button>`).join('')}</div>
+      <button class="gd-done" type="button" data-gd="go">Los geht's mit ${gdEsc(path[0] ? path[0].t : 'der App')}</button>
+      <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen ansehen</button><button class="gd-link muted" type="button" data-gd="restart">Neu wählen</button></div></div>`;
+  }
+}
+function gdOpen(step) {
+  if (toastEl) toastEl.remove();
+  gdStep = step || (GD.inst && GD.goal ? 3 : 1);
+  gdRender(); $('ovSheet').hidden = true; $('gdSheet').hidden = false;
+}
+function gdClose() { $('gdSheet').hidden = true; if (!GD.done) { GD.done = 1; gdSave(); } gdMic(); }
+// the tuner waits with the microphone until the guide is closed (and asks inside that tap)
+let gdMicWait = false;
+function gdMic() { if (gdMicWait && $('gdSheet').hidden && $('ovSheet').hidden) { gdMicWait = false; micAsked = false; if (view === 'tuner') start(); } }
+$('gdClose').addEventListener('click', gdClose);
+$('gdBody').addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.inst) { GD.inst = t.dataset.inst; gdSave(); gdApplyInst(GD.inst); gdStep = 2; gdRender(); return; }
+  if (t.dataset.goal) { GD.goal = t.dataset.goal; GD.done = 1; gdSave(); gdStep = 3; gdRender(); return; }
+  if (t.dataset.id) { GD.done = 1; gdSave(); gdGo(gdFind(t.dataset.id)); return; }
+  const a = t.dataset.gd;
+  if (a === 'skip') { gdClose(); toast('Der Kompass oben links zeigt jederzeit, wo was ist'); }
+  else if (a === 'back') { gdStep = 1; gdRender(); }
+  else if (a === 'restart') { GD.goal = ''; gdStep = 1; gdRender(); }
+  else if (a === 'all') { GD.done = 1; gdSave(); ovOpen(); }
+  else if (a === 'go') { const f = $('gdBody').querySelector('.gd-step'); if (f) f.click(); else gdClose(); }
+});
+// ---- „Wo finde ich was?“ ----
+function ovRender() {
+  const q = $('ovSearch').value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+  const all = gdAll().filter((it) => { const h = (it.t + ' ' + it.s + ' ' + it.k + ' ' + gdWhere(it)).toLowerCase(); return words.every((w) => h.includes(w)); });
+  const areas = [...document.querySelectorAll('.tabs button[data-view]')].map((b) => b.dataset.view);
+  const groups = areas.map((v) => ({ v, items: all.filter((it) => it.v === v) })).concat([{ v: '', items: all.filter((it) => it.set) }]).filter((g) => g.items.length);
+  const list = $('ovList');
+  if (!groups.length) { list.innerHTML = `<p class="ov-empty">Nichts gefunden. Anders schreiben, z. B. „Tempo“ statt „BPM“.</p>`; return; }
+  list.innerHTML = groups.map((g) => {
+    const tb = g.v && gdTab(g.v), hid = tb && tb.hidden ? ' <i>· in der Leiste ausgeblendet</i>' : '';
+    const head = g.v ? `${gdIc(gdAreaIcon(g.v))}${gdEsc(gdAreaName(g.v))}${hid}` : `${gdIc('i-gear')}Einstellungen`;
+    const rows = g.items.map((it) => `<button class="row" type="button" data-id="${gdEsc(it.id)}">${it.pr ? gdIc(it.ic) : ''}<span>${gdEsc(it.t)}<small>${gdEsc(it.s)}</small>${q ? `<em>${gdEsc(gdWhere(it))}</em>` : ''}</span>${gdIc('i-next')}</button>`).join('');
+    return `<section class="ov-sec"><h3>${head}</h3><div class="rows">${rows}</div></section>`;
+  }).join('');
+}
+function ovOpen() { if (toastEl) toastEl.remove(); $('ovSearch').value = ''; ovRender(); $('gdSheet').hidden = true; $('ovSheet').hidden = false; $('ovList').parentElement.scrollTop = 0; }
+$('ovSearch').addEventListener('input', ovRender);
+$('ovList').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) gdGo(gdFind(b.dataset.id)); });
+$('ovClose').addEventListener('click', () => { $('ovSheet').hidden = true; if (!GD.done) { GD.done = 1; gdSave(); } gdMic(); });
+$('gdOpen').addEventListener('click', () => gdOpen());
+$('gdSettings').addEventListener('click', () => { $('themeSheet').hidden = true; gdOpen(1); });
+$('ovSettings').addEventListener('click', () => { $('themeSheet').hidden = true; ovOpen(); });
+// first start: the guide; people who used the app before get one quiet note instead
+(function gdFirst() {
+  if (GD.done) return;
+  let used = false;
+  try { used = !!(localStorage.getItem('app.view') || localStorage.getItem('app.offlineSeen') || localStorage.getItem('tuner.inst')); } catch (e) { return; }
+  if (document.documentElement.classList.contains('sing')) return;   // a shared song link opens the sing view
+  if (used) { GD.done = 1; gdSave(); setTimeout(() => toast('Neu: Wegweiser, alle Funktionen auf einen Blick', 'Ansehen', () => ovOpen()), 1500); return; }
+  gdMicWait = true; micAsked = true;   // no microphone question under the welcome card
+  gdOpen(1);
+})();
 
 if (view === 'strum') NAV_STACK.push({ v: 'practice', sb: '', arr: '' });   // Anschlag lives in Üben
 showView(view);
