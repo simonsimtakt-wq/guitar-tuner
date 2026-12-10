@@ -2,6 +2,83 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<script>/* Demo mode (index.html?demo): the app inside the presentation demo/. The visitor's own data stays untouched
+   (storage lives in memory, seeded by the presentation), no service worker, and a simulated microphone that the
+   presentation plays tones into (window.__DEMO.tone). Normal use never enters this block. */
+(function () {
+  if (!/[?&]demo\b/.test(location.search)) return;
+  function mem(seed) {
+    var m = {}, k;
+    if (seed) for (k in seed) m[k] = typeof seed[k] === 'string' ? seed[k] : JSON.stringify(seed[k]);
+    var s = {
+      getItem: function (k) { k = String(k); return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+      setItem: function (k, v) { m[String(k)] = String(v); },
+      removeItem: function (k) { delete m[String(k)]; },
+      clear: function () { m = {}; },
+      key: function (i) { var a = Object.keys(m); return i < a.length ? a[i] : null; }
+    };
+    Object.defineProperty(s, 'length', { get: function () { return Object.keys(m).length; } });
+    return s;
+  }
+  var seed = null;
+  try { seed = window.parent !== window && window.parent.DEMO_SEED; } catch (e) {}
+  try {
+    Object.defineProperty(window, 'localStorage', { value: mem(seed), configurable: true });
+    Object.defineProperty(window, 'sessionStorage', { value: mem(null), configurable: true });
+  } catch (e) { return; }   // storage could not be swapped: no demo mode, the presentation notices and stops
+  var D = window.__DEMO = { srcs: [], outs: [], vol: 1 }, fake = null;
+  // scrollIntoView would also scroll the presentation page around the app: keep scrolling inside the app
+  Element.prototype.scrollIntoView = function (o) {
+    var el = this, b = (o && typeof o === 'object' && o.block) || (o === false ? 'end' : 'start'), sm = o && o.behavior === 'smooth' ? 'smooth' : 'auto';
+    function d(a0, a1, p0, p1) { return b === 'center' ? (a0 + a1) / 2 - (p0 + p1) / 2 : b === 'end' ? a1 - p1 : b === 'nearest' ? (a0 < p0 ? a0 - p0 : a1 > p1 ? a1 - p1 : 0) : a0 - p0; }
+    function dx(a0, a1, p0, p1) { return a0 < p0 ? a0 - p0 : a1 > p1 ? a1 - p1 : 0; }
+    for (var n = el.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      var cs = getComputedStyle(n);
+      if (!/(auto|scroll)/.test(cs.overflowY + cs.overflowX) || (n.scrollHeight <= n.clientHeight && n.scrollWidth <= n.clientWidth)) continue;
+      var r = el.getBoundingClientRect(), pr = n.getBoundingClientRect();
+      n.scrollBy({ top: d(r.top, r.bottom, pr.top, pr.bottom), left: dx(r.left, r.right, pr.left, pr.right), behavior: sm });
+    }
+    var rr = el.getBoundingClientRect();
+    window.scrollBy({ top: d(rr.top, rr.bottom, 0, innerHeight), behavior: sm });
+  };
+  var AC = window.AudioContext || window.webkitAudioContext;
+  // one volume knob for the presentation: every context's output runs through a gain in front of the speakers
+  var dd = AC && Object.getOwnPropertyDescriptor(AC.prototype, 'destination') || (window.BaseAudioContext && Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'destination'));
+  if (dd && dd.get) Object.defineProperty(AC.prototype, 'destination', { configurable: true, get: function () {
+    if (!this.__demoOut) { var real = dd.get.call(this), g = this.createGain(); g.gain.value = D.vol; g.connect(real); this.__demoOut = g; D.outs.push(g); }
+    return this.__demoOut;
+  } });
+  D.setVolume = function (v) { D.vol = v; D.outs.forEach(function (g) { g.gain.value = v; }); };
+  if (navigator.mediaDevices && AC) {
+    navigator.mediaDevices.getUserMedia = function () {
+      if (!fake) { try { fake = new AC().createMediaStreamDestination().stream; } catch (e) { return Promise.reject(new DOMException('', 'NotFoundError')); } }
+      return Promise.resolve(fake);
+    };
+    var orig = AC.prototype.createMediaStreamSource;
+    AC.prototype.createMediaStreamSource = function (st) {
+      if (!fake || st !== fake) return orig.call(this, st);
+      var c = this, out = c.createGain(), osc = c.createOscillator(), n = 8, re = new Float32Array(n + 1), im = new Float32Array(n + 1);
+      for (var h = 1; h <= n; h++) im[h] = 1 / Math.pow(h, 1.3);   // a string-like tone: fundamental plus falling overtones
+      osc.setPeriodicWave(c.createPeriodicWave(re, im));
+      out.gain.value = 0; osc.connect(out); osc.start();
+      D.srcs.push({ c: c, osc: osc, out: out });
+      return out;
+    };
+  }
+  // tone(freq, startCents, glideMs, holdMs): a tone that starts off by startCents and slides onto freq
+  D.tone = function (f, cents, glide, hold) {
+    D.srcs.forEach(function (s) {
+      var t = s.c.currentTime, g = s.out.gain, fr = s.osc.frequency, end = t + (glide + hold) / 1000;
+      fr.cancelScheduledValues(t); g.cancelScheduledValues(t);
+      fr.setValueAtTime(f * Math.pow(2, (cents || 0) / 1200), t);
+      fr.setValueAtTime(f * Math.pow(2, (cents || 0) / 1200), t + 0.25);
+      fr.exponentialRampToValueAtTime(f, t + 0.25 + glide / 1000);
+      g.setValueAtTime(0.0001, t); g.exponentialRampToValueAtTime(0.35, t + 0.03);
+      g.setValueAtTime(0.35, end); g.exponentialRampToValueAtTime(0.0001, end + 0.4);
+    });
+  };
+  D.silence = function () { D.srcs.forEach(function (s) { var t = s.c.currentTime; s.out.gain.cancelScheduledValues(t); s.out.gain.setValueAtTime(0, t); }); };
+})();</script>
 <script>if (/^#(mitsingen|live)\//.test(location.hash)) document.documentElement.classList.add('sing');</script>
 <title>Musikwerkzeug</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -6159,7 +6236,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 setInterval(checkExpiry, 60000);
 // once opened, the page stays available offline: a light service worker (page only, no sounds) for people who don't use the app
 try {
-  if ('serviceWorker' in navigator && window.isSecureContext && !navigator.serviceWorker.controller) navigator.serviceWorker.register('sw.js?lite=1', { updateViaCache: 'none' }).catch(() => {});
+  if (!window.__DEMO && 'serviceWorker' in navigator && window.isSecureContext && !navigator.serviceWorker.controller) navigator.serviceWorker.register('sw.js?lite=1', { updateViaCache: 'none' }).catch(() => {});
 } catch (e) {}
 /* ---------- live guest: the texts and the leader's place come from the session ---------- */
 function liveBar() {
@@ -7832,7 +7909,7 @@ try { const v = +localStorage.getItem('tuner.ref'); if (v) setReference(v, false
    Progressive web app: offline-first, with "tap to update"
    ================================================================ */
 (function setupServiceWorker() {
-  if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+  if (window.__DEMO || !('serviceWorker' in navigator) || !window.isSecureContext) return;
   const btn = $('update');
   let worker = null, accepted = false;
   function offerUpdate(w) { worker = w; btn.hidden = false; }
