@@ -3715,7 +3715,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
             <p><b>Immer spielen:</b> die schönste Stelle ist oft die, an der die Gitarre aussetzt.</p>
           </div>
         </details>
-        <p class="eg-note">Die Gitarre ist echt aufgenommen (Telecaster, Hals-Tonabnehmer, direkt ins Pult), die Effekte sind digitale Effektschaltungen wie in Pedalen. Die Einstellungen sind ein guter Startpunkt für echte Pedale, das Ohr entscheidet am Ende.</p>
+        <p class="eg-note">Die Gitarre ist echt aufgenommen (Les Paul, Hals-Tonabnehmer, direkt ins Pult), die Effekte sind digitale Effektschaltungen wie in Pedalen. Die Einstellungen sind ein guter Startpunkt für echte Pedale, das Ohr entscheidet am Ende.</p>
       </div>
     </div>
     <div class="eg-foot" id="egFoot">
@@ -15247,7 +15247,7 @@ const EG_BASE = {
   mod: { on: false, type: 'cho', rate: 0.25, depth: 0.3, mix: 0.5 },
   delay: { on: false, sub: 'd8', fb: 0.35, mix: 0.35, tone: 0.45 },
   rev: { on: true, size: 0.35, mix: 0.3, tone: 0.5, shim: 0 },
-  amp: { gain: 0.3, bass: 0.4, mid: 0.55, treb: 0.55, vol: 0.6 },
+  amp: { gain: 0.3, bass: 0.45, mid: 0.55, treb: 0.45, vol: 0.6 },
 };
 const EG_PRE = [
   { id: 'clean', n: 'Clean', what: 'Klarer Klang mit etwas Raum. Für Zupfmuster und leise Strophen.',
@@ -15273,10 +15273,10 @@ const EG_TECH = [
     how: 'Nur die drei hohen Saiten. Die Griffe liegen nah beieinander, von Akkord zu Akkord wandert meist nur ein Finger. Rhythmus: 1, 2+, 4. Die Gitarre glänzt über dem Rest, statt ihn zu verdoppeln.',
     pat: [{ t: 0, st: 'D', v: 0.85 }, { t: 6, st: 'U', v: 0.55 }, { t: 12, st: 'D', v: 0.7 }] },
   { id: 'pulse', n: 'Achtel-Puls', snd: 'dotted', bpm: 72, key: 'D-Dur',
-    ch: [['D', [null, null, null, null, null, 5]], ['A', [null, null, null, null, null, 5]], ['Hm', [null, null, null, null, null, 7]], ['G', [null, null, null, null, null, 7]]],
+    ch: [['D', [null, null, null, 7, 7, 5]], ['A', [null, null, null, 6, 5, 5]], ['Hm', [null, null, null, 7, 7, 7]], ['G', [null, null, null, 7, 8, 7]]],
     when: 'Zweite Strophe oder Aufbau: bringt Bewegung, ohne laut zu werden.',
-    how: 'Ein einziger Ton auf der hohen e-Saite, gleichmäßige Achtel. Das Delay auf punktierte Achtel macht daraus Sechzehntel. Der Ton passt zu mehreren Akkorden, deshalb wechselt er nur zweimal. Ganz gleichmäßig spielen, sonst stolpert das Echo.',
-    pat: [0, 2, 4, 6, 8, 10, 12, 14].map((t, i) => ({ t, s: 5, v: i % 2 ? 0.62 : 0.8, len: 1.7 })) },
+    how: 'Die Dreiklänge auf G-, H- und e-Saite einzeln in gleichmäßigen Achteln anschlagen: G, H, e, H und wieder von vorn. Das Delay auf punktierte Achtel füllt die Sechzehntel dazwischen, so entsteht das rollende Muster. Ganz gleichmäßig spielen, sonst stolpert das Echo.',
+    pat: [3, 4, 5, 4, 3, 4, 5, 4].map((s, i) => ({ t: i * 2, s, v: i === 0 ? 0.85 : i % 2 ? 0.6 : 0.72, len: 3 })) },
   { id: 'swell', n: 'Swells', snd: 'pad', bpm: 64, key: 'D-Dur',
     ch: [['D', [null, null, 0, 7, 7, 5]], ['A', [null, 0, null, 6, 5, 5]], ['Hm', [null, 2, null, 7, 7, 7]], ['G', [3, null, null, 7, 8, 7]]],
     when: 'Intro, ruhige Strophe, Gebet und Altar Call. Klingt wie eine Streicherfläche.',
@@ -15326,11 +15326,11 @@ const EG_ARC = [
   ['Gebet, Ende', 'swell', 'Zurück in die Fläche.'],
 ];
 
-const EG = loadSaved('egit.prefs', { mode: 'play', tech: 'triad', pre: 'hall', bpm: 76, drums: true, dry: false, pickup: 'mid', fx: {} });
+const EG = loadSaved('egit.prefs', { mode: 'play', tech: 'triad', pre: 'hall', bpm: 76, drums: true, dry: false, pickup: 'neck', fx: {}, v: 0 });
 if (!['play', 'sound', 'gear'].includes(EG.mode)) EG.mode = 'play';
 if (!EG_TECH.some((t) => t.id === EG.tech)) EG.tech = 'triad';
 if (!EG_PRE.some((p) => p.id === EG.pre)) EG.pre = '';
-if (!['neck', 'mid', 'bridge'].includes(EG.pickup)) EG.pickup = 'mid';
+if (!['neck', 'mid', 'bridge'].includes(EG.pickup) || EG.v < 2) { EG.pickup = 'neck'; EG.v = 2; }   // v2: warm neck pickup first (the bright one sounded nasal)
 EG.bpm = Math.max(40, Math.min(180, Math.round(EG.bpm) || 76));
 for (const k of ['drums', 'dry']) EG[k] = EG[k] === true || EG[k] === 'true' || (k === 'drums' && EG[k] !== false && EG[k] !== 'false');
 // knobs: start from the base and take only valid saved values
@@ -15391,10 +15391,10 @@ function egBuf(midi, kind) {
   return (egBufs[key] = SYN.buffer(SYN.fade(SYN.norm(y, kind === 'h' ? 0.36 : 0.5), sr, 80)));
 }
 
-// ---- real recordings: a Telecaster, neck pickup, straight into the desk (FlameStudios, GPL) ----
+// ---- real recordings: a Les Paul, neck pickup, straight into the desk (FlameStudios, GPL) ----
 // Every whole tone E2–C6 let ring, and E2–F#4 muted with the palm. A note plays the nearest
 // recording, at most a semitone up or down; the measured tuning of each is evened out here.
-const EG_CENTS = { 40: 8.5, 42: 12.7, 44: 8.6, 46: 3.4, 48: -1.3, 50: -2.4, 52: -2.8, 54: -4, 56: 1.6, 58: -3.9, 60: 1.5, 62: -2.1, 64: -3.6, 66: -2.4, 68: -3.7, 70: -6.2, 72: -1.9, 74: 0.2, 76: 3.1, 78: 2.7, 80: 4, 82: 8.3, 84: 5.4 };
+const EG_CENTS = { 40: 7.6, 42: 9.1, 44: 4.8, 46: 12.7, 48: 13.4, 50: -0.9, 52: 6, 54: -3, 56: 11.9, 58: 11.5, 60: 8.3, 62: 4.4, 64: -0.7, 66: 3.2, 68: -2.4, 70: -4.2, 72: 0.1, 74: 1.7, 76: -1.9, 78: -0.4, 80: 4.2, 82: 2.8, 84: 6.8 };
 const egSmp = {}, egSmpM = {};
 let egSmpP = null;
 function egLoadSmp() {
@@ -15480,7 +15480,7 @@ function egGraph() {
   chain(g.mOut, g.aPre, g.aSh, g.aBass, g.aMid, g.aTreb, g.cab1, g.cab4, g.cab2, g.cab3, g.aVol);
   // delay: the send closes when switched off, the echoes ring out (trails)
   g.eSend = G(0); g.eDel = C.createDelay(2.5); g.eTone = F('lowpass', 3000, 0.5); g.eHp = F('highpass', 160); g.eFb = G(0.3); g.eW = G(0.3);
-  g.eLfo = C.createOscillator(); g.eLfo.frequency.value = 0.35; g.eLfoD = G(0.0012); g.eLfo.connect(g.eLfoD); g.eLfoD.connect(g.eDel.delayTime); g.eLfo.start();
+  g.eLfo = C.createOscillator(); g.eLfo.frequency.value = 0.35; g.eLfoD = G(0.0005); g.eLfo.connect(g.eLfoD); g.eLfoD.connect(g.eDel.delayTime); g.eLfo.start();
   g.ePan = C.createStereoPanner ? C.createStereoPanner() : G(1); if (g.ePan.pan) g.ePan.pan.value = -0.3;
   g.eOut = G(1);
   chain(g.aVol, g.eOut); chain(g.aVol, g.eSend, g.eDel, g.eTone, g.eHp, g.eFb, g.eDel); chain(g.eHp, g.eW, g.ePan, g.eOut);
@@ -15499,7 +15499,7 @@ const egDb = (v) => (v - 0.5) * 24;   // a tone-stack knob: ±12 dB
 function egApply(now) {
   const g = EGG; if (!g || !ctx) return;
   const fx = EG.fx, dry = EG.dry, on = (p) => !dry && fx[p].on;
-  const pu = { neck: [0, 0, 0], mid: [-2, 3, 3], bridge: [-5, 5, 5] }[EG.pickup] || [0, 0, 0];
+  const pu = { neck: [0, 0, -1], mid: [-1.5, 2.5, 1.5], bridge: [-4, 4, 3] }[EG.pickup] || [0, 0, 0];
   egSet(g.pu1.gain, pu[0], now); egSet(g.pu2.gain, pu[1], now); egSet(g.pu3.gain, pu[2], now);
   // compressor: more sustain = lower threshold, higher ratio; level makes up the loss
   const c = fx.comp;
