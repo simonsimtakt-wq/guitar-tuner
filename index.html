@@ -2584,6 +2584,98 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   .cj-stage, .cj-wrap:has(.cj-grooves:not([hidden])) .cj-stage { position: sticky; top: 8px; height: min(70vh, 640px); }
 }
 @media (orientation: landscape) and (max-height: 500px) { .cj-stage, .cj-wrap:has(.cj-grooves:not([hidden])) .cj-stage { height: calc(100vh - 120px); min-height: 220px; } .cj-drag { display: none; } }
+/* ---- Üben › E-Gitarre ---- */
+#viewPractice:has(#prEgit:not([hidden])) { max-width: 1100px; }
+.eg-mode { width: 100%; }
+.eg-mode button { font-size: 15px; padding: 10px 2px; }
+.eg-wrap { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.eg-play, .eg-sound, .eg-gear { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.eg-play[hidden], .eg-sound[hidden], .eg-gear[hidden], .eg-foot[hidden] { display: none; }
+.eg-list button { font-size: 14px; }
+.eg-list button.cur { background: var(--card); color: var(--fg); box-shadow: var(--shadow), inset 0 0 0 2px var(--fg); }
+.eg-fb { width: 100%; padding: 8px 6px 4px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+.eg-fb svg { display: block; width: 100%; height: auto; }
+.eg-dot circle { fill: var(--fg); transition: r .08s; }
+.eg-dot text { fill: var(--bg); }
+.eg-dot.open circle { fill: var(--card); stroke: var(--fg); stroke-width: 2.5; }
+.eg-dot.open text { fill: var(--fg); }
+.eg-dot.root circle { fill: var(--accent); stroke: none; }
+.eg-dot.root text { fill: var(--accent-ink); }
+.eg-dot.hit circle { r: 16; }
+.eg-chords { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.eg-chords button { height: 42px; border-radius: 12px; background: var(--soft); font-size: 16px; font-weight: 700; color: var(--muted); transition: background .1s, color .1s; }
+.eg-chords button.cur { background: var(--card); color: var(--fg); box-shadow: var(--shadow), inset 0 0 0 2px var(--accent); }
+.eg-how, .eg-recipe { padding: 14px 16px; border-radius: 18px; background: var(--soft); }
+.eg-how > b, .eg-recipe > b { font-size: 17px; }
+.eg-key { margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.eg-how p, .eg-recipe p { margin-top: 6px; font-size: 15px; line-height: 1.45; }
+.eg-when { color: var(--muted); }
+.eg-when b { color: var(--fg); }
+.eg-snd { margin-top: 10px; width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--card); font-size: 15px; font-weight: 700; text-align: left; }
+.eg-snd svg:first-child { width: 20px; height: 20px; color: var(--accent); }
+.eg-snd .pr-chev { margin-left: auto; }
+.eg-recipe .eg-rh { font-size: 13px; font-weight: 700; color: var(--muted); }
+.eg-recipe ul { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+.eg-recipe li { font-size: 14px; line-height: 1.4; }
+.eg-recipe li b { margin-right: 4px; }
+.eg-arc { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; }
+.eg-arc button { display: grid; grid-template-columns: 7.2em 1fr; gap: 0 10px; align-items: baseline; padding: 9px 12px; border-radius: 12px; background: var(--soft); text-align: left; }
+.eg-arc button b { font-size: 14px; }
+.eg-arc button span { font-size: 14px; font-weight: 700; color: var(--accent); }
+.eg-arc button small { grid-column: 2; font-size: 13px; color: var(--muted); line-height: 1.3; }
+.eg-arc button.cur { background: var(--card); box-shadow: var(--shadow), inset 0 0 0 2px var(--fg); }
+.eg-pickrow { display: flex; align-items: center; gap: 10px; }
+.eg-pickrow small { font-size: 13px; font-weight: 700; color: var(--muted); }
+.eg-pick { flex: 1; }
+.eg-chain { font-size: 13px; color: var(--muted); text-align: center; line-height: 1.35; }
+.eg-board { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.eg-pd { padding: 12px 12px 0; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; transition: opacity .2s; }
+.eg-pd header { display: flex; align-items: center; gap: 12px; }
+.eg-pd header b { display: block; font-size: 16px; }
+.eg-pd header small { display: block; font-size: 13px; line-height: 1.3; color: var(--muted); }
+.eg-fs { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--fg) 10%, transparent); transition: transform .08s; }
+.eg-fs:active { transform: scale(.92); }
+.eg-fs i { width: 12px; height: 12px; border-radius: 50%; background: color-mix(in srgb, var(--fg) 18%, transparent); transition: background .15s, box-shadow .15s; }
+.eg-fs[aria-pressed="true"] i, .eg-fs.fixed i { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.eg-pd:not(.on) .eg-knobs { opacity: .5; }
+.eg-knobs { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 4px; }
+.eg-knob { flex: 1 1 60px; max-width: 92px; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px 0 4px; border-radius: 12px; touch-action: none; cursor: ns-resize; user-select: none; -webkit-user-select: none; }
+.eg-knob:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eg-knob.drag { background: var(--accent-soft); }
+.eg-knob svg { width: 54px; height: 54px; }
+.eg-knob b { font-size: 13px; }
+.eg-knob small { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.eg-trk { fill: none; stroke: var(--soft); stroke-width: 5; stroke-linecap: round; }
+.eg-knob .eg-val { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; }
+.eg-cap { fill: var(--fg); }
+.eg-ptr { stroke: var(--bg); stroke-width: 3; stroke-linecap: round; }
+.eg-seg button { font-size: 13px; }
+.eg-tap { display: flex; align-items: center; gap: 12px; }
+.eg-tap span { display: flex; flex-direction: column; min-width: 6.5em; }
+.eg-tap span b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.eg-tap span small { font-size: 12px; color: var(--muted); }
+.eg-tap .pillbtn { height: 46px; font-size: 15px; }
+.eg-pt summary { padding: 10px 0 12px; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.eg-pt[open] summary { color: var(--fg); padding-bottom: 4px; }
+.eg-pt div { padding-bottom: 12px; }
+.eg-pt p, .eg-gear .rh-tips p { margin-top: 6px; font-size: 14px; line-height: 1.45; }
+.eg-gear .rh-tips div { padding-bottom: 12px; }
+.eg-note { font-size: 13px; line-height: 1.4; color: var(--muted); text-align: center; padding: 0 6px; }
+.eg-foot { position: sticky; bottom: 0; z-index: 2; width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 10px 0 4px;
+  background: linear-gradient(transparent, var(--bg) 14px); }
+.eg-foot .pr-start { flex: 1; }
+.eg-togs { grid-template-columns: repeat(3, 1fr); }
+@media (min-width: 560px) { .eg-board { grid-template-columns: 1fr 1fr; } }
+/* tablet and landscape phone: neck and text side by side, pedals in columns */
+@media (min-width: 760px) and (min-height: 600px), (orientation: landscape) and (max-height: 500px) {
+  .eg-play { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 16px; align-items: start; }
+  .eg-play[hidden] { display: none; }
+  .eg-play > .eg-list, .eg-play > .eg-fb, .eg-play > .eg-chords { grid-column: 1; }
+  .eg-play > .eg-how { grid-column: 2; grid-row: 1 / span 3; }
+  .eg-play > .eg-arcbox { grid-column: 1 / -1; }
+}
+@media (min-width: 900px) { .eg-board { grid-template-columns: repeat(3, 1fr); } }
+@media (orientation: landscape) and (max-height: 500px) { .eg-foot { flex-direction: row; } .eg-foot .pr-ctl { flex: 1.2; } .eg-togs { flex: 1; } }
 </style>
 </head>
 <body>
@@ -2653,6 +2745,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
     <symbol id="i-drum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <ellipse cx="12" cy="10" rx="8" ry="3"/><path d="M4 10v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="m9 6.5-4-4M15 6.5l4-4"/>
     </symbol>
+    <symbol id="i-egit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 10.5 20 4"/><path d="m18.6 2.6 2.8 2.8"/><path d="M12.2 9.3c-.6-1.2-2.4-1.7-3.3-.6l-.6.8c-.4.5-1 .6-1.6.4-1.6-.5-3.4.6-3.6 2.4-.2 1.4.6 2.4 1.6 2.9.6.3.9 1 .7 1.6-.4 1.3.3 2.9 1.8 3.4 1.5.5 2.9-.2 3.6-1.4.3-.6 1-.9 1.6-.8 1.6.3 3-1 2.8-2.6-.1-1-.7-1.6-1.5-1.9-.6-.2-1-.8-.9-1.4z"/><path d="M8 13.5l2.5 2.5"/></symbol>
     <symbol id="i-cajon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h11a1.5 1.5 0 0 1 1.5 1.5v15a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3Z"/><path d="M5 8h14"/><circle cx="12" cy="13.5" r="2.6"/></symbol>
     <symbol id="i-grip" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></symbol>
     <symbol id="i-chord" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 4h14M7 4v16M10.3 4v16M13.7 4v16M17 4v16M5 9h14M5 14h14"/><circle cx="10.3" cy="11.5" r="1.9" fill="currentColor" stroke="none"/><circle cx="13.7" cy="6.5" r="1.9" fill="currentColor" stroke="none"/></symbol>
@@ -2963,6 +3056,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
       <h3 class="pr-sec">Lernen</h3>
       <button class="pr-item" type="button" data-go="rhythm"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-drum"/></svg></span><span><b>Rhythmus</b><small>Bausteine mit Silben: sprechen, klatschen, klopfen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="cajon"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-cajon"/></svg></span><span><b>Cajon</b><small>3D-Cajon mit Händen: Schläge und Grooves Schritt für Schritt.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="egit"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-egit"/></svg></span><span><b>E-Gitarre</b><small>Moderne Begleitung: Spielweisen, Effekte und wie man sie einstellt.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="sing"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-hand"/></svg></span><span><b>Vom Blatt singen</b><small>Solmisation mit Handzeichen, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="quiz"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><span><b>Akkord-Quiz</b><small>Griffbild sehen, benennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="ear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-sound"/></svg></span><span><b>Gehörtraining</b><small>Akkorde hören und erkennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -3216,6 +3310,121 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
             <button class="st-tog" id="cjTMic" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mic"/></svg>Echtes Cajon</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+  <div class="pr-panel" id="prEgit" hidden>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>E-Gitarre</b><span></span></div>
+    <div class="segs eg-mode" id="egMode" role="radiogroup" aria-label="Was üben">
+      <button type="button" role="radio" data-m="play">Spielweisen</button>
+      <button type="button" role="radio" data-m="sound">Klang</button>
+      <button type="button" role="radio" data-m="gear">Ausrüstung</button>
+    </div>
+    <div class="eg-wrap">
+      <div class="eg-play" id="egPlay">
+        <div class="pr-seq eg-list" id="egTechs" aria-label="Spielweise"></div>
+        <div class="eg-fb" id="egFb"></div>
+        <div class="eg-chords" id="egChords" aria-label="Akkorde: antippen spielt sie einzeln"></div>
+        <div class="eg-how" id="egHow"></div>
+        <details class="rh-tips eg-arcbox">
+          <summary>Wo im Lied passt was?</summary>
+          <div class="eg-arc" id="egArc"></div>
+        </details>
+      </div>
+      <div class="eg-sound" id="egSound" hidden>
+        <div class="pr-seq eg-list" id="egPres" aria-label="Klang"></div>
+        <div class="eg-recipe" id="egRecipe"></div>
+        <div class="eg-pickrow"><small>Tonabnehmer</small>
+          <div class="segs eg-pick" id="egPick" role="radiogroup" aria-label="Tonabnehmer">
+            <button type="button" role="radio" data-p="neck">Hals</button>
+            <button type="button" role="radio" data-p="mid">Mitte</button>
+            <button type="button" role="radio" data-p="bridge">Steg</button>
+          </div>
+        </div>
+        <p class="eg-chain">Gitarre → Stimmgerät → Pedale in dieser Reihenfolge → Verstärker</p>
+        <div class="eg-board" id="egBoard"></div>
+      </div>
+      <div class="eg-gear" id="egGear" hidden>
+        <details class="rh-tips" open>
+          <summary>Das Minimum</summary>
+          <div>
+            <p><b>E-Gitarre</b> mit zwei oder drei Tonabnehmern. Frische Saiten (Stärke 10) halten die Stimmung und klingen klar.</p>
+            <p><b>Stimmgerät</b> als Pedal, ganz vorn in der Kette. Damit schaltest du die Gitarre beim Stimmen stumm.</p>
+            <p><b>Verstärker mit Hall</b>, clean eingestellt, oder ein kleiner Modeler.</p>
+            <p><b>Ein Delay mit Tap-Taster.</b> Mit Gitarre, Hall und Delay lassen sich fast alle Spielweisen hier spielen.</p>
+            <p><b>Kabel und Netzteil.</b> Ein Netzteil mit getrennten Ausgängen verhindert Brummen und Rauschen.</p>
+          </div>
+        </details>
+        <details class="rh-tips">
+          <summary>Sinnvoll dazu</summary>
+          <div>
+            <p><b>Overdrive</b> für Crunch und Lead. Zwei leichte Zerrer, die man kombinieren kann, sind flexibler als ein starker.</p>
+            <p><b>Volumenpedal</b> für Swells. Es dient auch als Lautstärke für die ganze Gitarre.</p>
+            <p><b>Zweites Delay oder ein Hallpedal</b> mit langem Hall und Shimmer für Flächen.</p>
+            <p><b>Kompressor</b> für gleichmäßige Achtel und längere Töne.</p>
+            <p><b>Kapodaster</b>, damit Griffe und leere Saiten in jeder Tonart passen.</p>
+          </div>
+        </details>
+        <details class="rh-tips">
+          <summary>Alles in einem: Multieffekt oder Modeler</summary>
+          <div>
+            <p>Ein Gerät mit Verstärker-Simulation, allen Effekten und Speicherplätzen. Es geht direkt ins Mischpult (über eine DI-Box oder den eigenen symmetrischen Ausgang), gehört wird über In-Ear oder Monitor.</p>
+            <p><b>Vorteile:</b> leise Bühne, gleicher Klang in jedem Raum, ein Speicherplatz pro Lied oder Liedteil.</p>
+            <p><b>Einrichten:</b> pro Lied eine Bank mit drei oder vier Klängen (Strophe, Refrain, Bridge, Fläche). Das Delay-Tempo im Speicherplatz ablegen, dann stimmt es auf Knopfdruck.</p>
+            <p><b>Lautstärke:</b> alle Klänge gleich laut einstellen, im Zusammenspiel mit der Band, nicht allein zu Hause. Leads etwa 2 bis 3 dB lauter.</p>
+          </div>
+        </details>
+        <details class="rh-tips">
+          <summary>Reihenfolge der Pedale</summary>
+          <div>
+            <p><b>Stimmgerät → Kompressor → Overdrive → Volumenpedal → Modulation → Delay → Hall → Verstärker.</b></p>
+            <p>Erst den Ton formen (Kompressor, Zerrung), dann Lautstärke, dann Raum (Delay und Hall). Hall vor dem Delay klingt matschig, Zerrung nach dem Delay ebenso.</p>
+            <p>Hat der Verstärker einen Effektweg (FX Loop) und zerrt er selbst, kommen Modulation, Delay und Hall dort hinein.</p>
+          </div>
+        </details>
+        <details class="rh-tips">
+          <summary>Gitarre selbst einstellen</summary>
+          <div>
+            <p><b>Hals-Tonabnehmer:</b> warm und rund, gut für Swells und Flächen.</p>
+            <p><b>Mitte oder Zwischenstellung:</b> glasig und klar, gut für Dreiklänge und Zupfmuster.</p>
+            <p><b>Steg:</b> hell und durchsetzungsfähig, gut für Oktaven, Leads und Palm-Mute.</p>
+            <p><b>Lautstärkeknopf</b> auf etwa 8 lassen. Dann hast du Reserve für das Solo und der Overdrive klingt bei 6 fast clean.</p>
+          </div>
+        </details>
+        <details class="rh-tips">
+          <summary>Im Gottesdienst</summary>
+          <div>
+            <p><b>Weniger spielen.</b> Klavier und Akustikgitarre tragen die Akkorde. Die E-Gitarre färbt: hohe Lagen, wenige Töne, Pausen.</p>
+            <p><b>Tempo vorbereiten.</b> Die BPM jedes Liedes in die Setliste schreiben und das Delay vor dem Lied eintippen.</p>
+            <p><b>Leise auf der Bühne.</b> Den Verstärker vom Publikum wegdrehen oder direkt ins Pult gehen. Die Tontechnik regelt die Lautstärke im Saal.</p>
+            <p><b>Bässe raus.</b> Unter etwa 100 Hz braucht die Gitarre nichts, dort spielen Bass und Klavier.</p>
+            <p><b>Beim Gebet</b> Swells und lange Flächen statt Rhythmus. Leiser als du denkst.</p>
+            <p><b>Stimmen</b> vor jedem Lied, das Stimmgerätpedal schaltet stumm.</p>
+          </div>
+        </details>
+        <details class="rh-tips">
+          <summary>Häufige Fehler</summary>
+          <div>
+            <p><b>Zu viel Hall und Delay:</b> im großen Raum verschwimmt alles. Erst mit der Band einstellen.</p>
+            <p><b>Delay nicht im Tempo:</b> punktierte Achtel funktionieren nur, wenn die Zeit genau stimmt.</p>
+            <p><b>Zu viel Zerrung:</b> klingt allein toll und verschwindet in der Band. Weniger Gain, mehr Mitten.</p>
+            <p><b>Immer spielen:</b> die schönste Stelle ist oft die, an der die Gitarre aussetzt.</p>
+          </div>
+        </details>
+        <p class="eg-note">Die Klänge in der App sind nachgebildet: Saite und Tonabnehmer berechnet, die Effekte sind echte digitale Effektschaltungen. Die Einstellungen sind ein guter Startpunkt für echte Pedale, das Ohr entscheidet am Ende.</p>
+      </div>
+    </div>
+    <div class="eg-foot" id="egFoot">
+      <div class="pr-ctl">
+        <button class="icon-btn" id="egSlower" type="button" aria-label="Langsamer">−</button>
+        <span class="pr-bpm"><b id="egBpm">76</b><small>BPM</small></span>
+        <button class="icon-btn" id="egFaster" type="button" aria-label="Schneller">+</button>
+        <button class="pillbtn pr-start" id="egStart" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Start</span></button>
+      </div>
+      <div class="st-togs eg-togs">
+        <button class="st-tog" id="egStrike" type="button"><svg aria-hidden="true"><use href="#i-guitar"/></svg>Anschlagen</button>
+        <button class="st-tog" id="egTDry" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-sliders"/></svg>Effekte</button>
+        <button class="st-tog" id="egTDrums" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-drum"/></svg>Schlagzeug</button>
       </div>
     </div>
   </div>
@@ -9643,6 +9852,7 @@ function prListen() {
 let prScreen = 'home';
 var RH_OK = false;   // var: the Rhythmus part runs further down
 var CJ_OK = false;   // same for Cajon
+var EG_OK = false;   // and E-Gitarre
 function prShow(s) {
   prScreen = s;
   $('prHome').hidden = s !== 'home'; $('prPlay').hidden = s !== 'play'; $('prDrill').hidden = s !== 'drill'; $('prDraw').hidden = s !== 'draw';
@@ -9654,12 +9864,14 @@ function prShow(s) {
   if (s !== 'rhythm') { if (RH_OK) rhStop(); } else if (RH_OK) rhOpen();
   $('prCajon').hidden = s !== 'cajon';
   if (s !== 'cajon') { if (CJ_OK) { cjStop(); if (CJM.on) cjMicOff(); } } else if (CJ_OK) cjOpen();
+  $('prEgit').hidden = s !== 'egit';
+  if (s !== 'egit') { if (EG_OK) egStop(); } else if (EG_OK) egOpen();
   if (s !== 'drill') Q.cur = null;
   if (s !== 'play') prStop();
   if (s === 'play') prPlayRender();
 }
 function prEnter() { prShow(prScreen); prSyncInst(); }
-function prLeave() { prStop(); pyStop(); sgStop(); if (RH_OK) rhStop(); if (CJ_OK) { cjStop(); if (CJM.on) cjMicOff(); } if (PN_READY) pnSilence(); }
+function prLeave() { prStop(); pyStop(); sgStop(); if (RH_OK) rhStop(); if (CJ_OK) { cjStop(); if (CJM.on) cjMicOff(); } if (EG_OK) egStop(); if (PN_READY) pnSilence(); }
 function prSyncInst() {
   for (const b of $('prInst').children) b.setAttribute('aria-checked', b.dataset.inst === PR.inst ? 'true' : 'false');
   const pn = PR.inst === 'piano';
@@ -12797,6 +13009,609 @@ function cjMicFrame() {
 }
 $('cjCalBtn').addEventListener('click', cjCalStart);
 CJ_OK = true;
+
+/* ================================================================
+   Üben › E-Gitarre: modern (worship and pop) electric guitar accompaniment.
+   A modelled electric string (Karplus–Strong, pickup comb and resonance) runs through a real
+   Web Audio effect chain: compressor, overdrive, volume swell, chorus/tremolo, delay, reverb
+   (with shimmer) and a clean amp with cabinet. Playing techniques loop over a short progression
+   with the fitting sound; every knob is shown as a clock position, so a setting carries over
+   to a real pedal.
+   ================================================================ */
+const EG_OPEN = [40, 45, 50, 55, 59, 64];   // E A D G H e
+const EG_SUBS = { q: { n: 'Viertel', s: '♩', f: 1 }, d8: { n: 'Punktierte Achtel', s: '♪.', f: 0.75 }, e8: { n: 'Achtel', s: '♪', f: 0.5 } };
+// the pedals in the order they sit on the floor (the amp comes last)
+const EG_PEDALS = [
+  { id: 'comp', n: 'Kompressor', what: 'Gleicht laut und leise an, Töne klingen länger.', k: [['sus', 'Sustain'], ['lvl', 'Level']],
+    tip: '<p><b>Sustain</b> (manchmal „Comp“): wie stark er drückt. Für cleane Begleitung 9 bis 11 Uhr. Darüber klingt es gequetscht und das Rauschen steigt.</p><p><b>Level</b>: so einstellen, dass es an und aus gleich laut ist. Der Kompressor soll gleichmäßiger machen, nicht lauter.</p><p><b>Wofür:</b> Achtel-Puls, Zupfmuster und Dreiklänge klingen gleichmäßig. Bei Swells hilft er, die Töne länger stehen zu lassen.</p>' },
+  { id: 'drive', n: 'Overdrive', what: 'Leichte Verzerrung, wie ein aufgedrehter Röhrenverstärker.', k: [['gain', 'Drive'], ['tone', 'Tone'], ['lvl', 'Level']],
+    tip: '<p><b>Drive</b>: wie stark es zerrt. Crunch für Strophe oder Bridge 9 bis 11 Uhr, Lead im Refrain 12 bis 2 Uhr. Weniger ist meistens mehr: mit Hall und Delay klingt alles verzerrter, als es ist.</p><p><b>Tone</b>: dunkler oder heller. Um 12 Uhr anfangen, im Raum eher etwas dunkler, sonst wird es spitz.</p><p><b>Level</b>: an und aus gleich laut für Begleitung, etwas lauter (1 bis 2 Uhr) für Melodien, damit man sie hört.</p><p><b>Tipp:</b> Viele spielen zwei Stufen: ein leichter Drive bleibt fast immer an, ein zweiter kommt im großen Refrain dazu.</p>' },
+  { id: 'swell', n: 'Volumenpedal', what: 'Blendet Töne ein statt sie anzuschlagen: Swells.', k: [['att', 'Swell-Zeit']],
+    tip: '<p><b>Mit dem Fuß:</b> Pedal ganz zurück, Akkord anschlagen, dann langsam nach vorn treten. Der Anschlag verschwindet, der Ton wächst wie eine Streicherfläche.</p><p><b>Swell-Zeit</b>: hier macht die App das Treten für dich (wie ein Auto-Swell-Pedal). 10 bis 12 Uhr für einzelne Töne, ab 1 Uhr für Flächen.</p><p><b>Wo im Pedalbrett:</b> nach Kompressor und Overdrive, vor Delay und Hall. So klingt der Hall weiter, wenn du zurücknimmst.</p>' },
+  { id: 'mod', n: 'Modulation', what: 'Chorus macht breiter, Tremolo lässt pulsieren.', k: [['rate', 'Rate'], ['depth', 'Depth'], ['mix', 'Mix']], modes: [['cho', 'Chorus'], ['trem', 'Tremolo']],
+    tip: '<p><b>Chorus</b>: Rate langsam (8 bis 10 Uhr), Depth gering. Sonst klingt es nach Kirmes. Mix um 12 Uhr.</p><p><b>Tremolo</b>: die Lautstärke pulsiert. Für ein Intro oder eine stille Stelle. Rate passend zum Lied einstellen, ungefähr Achtel. Depth 12 bis 2 Uhr.</p><p><b>Sparsam:</b> Modulation ist Würze, nicht Grundklang. Meistens bleibt sie aus.</p>' },
+  { id: 'delay', n: 'Delay', what: 'Echo im Tempo des Liedes. Das wichtigste Pedal im modernen Worship.', k: [['fb', 'Repeats'], ['mix', 'Mix'], ['tone', 'Tone']], sub: true,
+    tip: '<p><b>Time</b>: immer passend zum Tempo. Die App rechnet die Millisekunden aus. Am Pedal per Tap-Taster im Takt tippen oder die ms einstellen.</p><p><b>Punktierte Achtel</b>: Du spielst Achtel, das Echo füllt die Sechzehntel dazwischen. So entsteht der typische rollende Klang. <b>Viertel</b> für Flächen und Melodien, <b>Achtel</b> für einen kurzen Nachklang.</p><p><b>Repeats</b> (Feedback): 9 bis 11 Uhr für Rhythmus, 12 bis 2 Uhr für Flächen. Ab 3 Uhr schaukelt es sich auf.</p><p><b>Mix</b>: das Echo leiser als der gespielte Ton, meist 9 bis 11 Uhr. Für punktierte Achtel etwas mehr, sonst hört man das Muster nicht.</p><p><b>Tone</b>: dunklere Echos stören weniger und lassen dem Gesang Platz.</p>' },
+  { id: 'rev', n: 'Hall', what: 'Raum um den Ton. Von kleinem Zimmer bis zur Kathedrale.', k: [['size', 'Decay'], ['mix', 'Mix'], ['tone', 'Tone'], ['shim', 'Shimmer']],
+    tip: '<p><b>Decay</b>: wie lange der Hall klingt. Für Begleitung 10 bis 12 Uhr, für Flächen 2 Uhr und mehr.</p><p><b>Mix</b>: 9 bis 11 Uhr für normale Lieder. Der Raum der Gemeinde hallt auch noch mit, also lieber weniger.</p><p><b>Tone</b>: dunkler Hall klingt weicher und weiter weg.</p><p><b>Shimmer</b>: der Hall bekommt eine Oktave darüber, es klingt wie ein Chor oder eine Orgel. Nur für Flächen und Gebetszeiten. In echten Pedalen erzeugt das Gerät die Oktave selbst.</p><p><b>Spillover:</b> Hall und Delay klingen hier aus, wenn du sie abschaltest. Viele Pedale können das auch (Einstellung „Trails“).</p>' },
+  { id: 'amp', n: 'Verstärker', what: 'Sauber eingestellt, die Pedale machen den Klang.', k: [['gain', 'Gain'], ['bass', 'Bass'], ['mid', 'Middle'], ['treb', 'Treble'], ['vol', 'Volume']], fixed: true,
+    tip: '<p><b>Clean einstellen:</b> Gain so, dass der Verstärker bei hartem Anschlag gerade nicht zerrt. Die Verzerrung kommt aus dem Overdrive-Pedal.</p><p><b>Bass</b> eher zurück (10 Uhr). Die Bassgitarre und die linke Hand vom Klavier brauchen den Platz.</p><p><b>Middle</b> um 12 Uhr oder etwas mehr: Hier sitzt die Gitarre im Gesamtklang. Ganz rausgedreht verschwindet sie.</p><p><b>Treble</b> nach Raum: in hallenden Räumen etwas zurück.</p><p><b>Ohne Verstärker</b> (Multieffekt oder Modeler direkt ins Mischpult): gleiche Regeln, dazu eine Lautsprecher-Simulation (Cab/IR) anschalten.</p>' },
+];
+// the knobs as they start (0…1, 12 o'clock = 0.5) and the sounds built from them
+const EG_BASE = {
+  comp: { on: false, sus: 0.4, lvl: 0.5 },
+  drive: { on: false, gain: 0.35, tone: 0.5, lvl: 0.5 },
+  swell: { on: false, att: 0.45 },
+  mod: { on: false, type: 'cho', rate: 0.25, depth: 0.3, mix: 0.5 },
+  delay: { on: false, sub: 'd8', fb: 0.35, mix: 0.35, tone: 0.45 },
+  rev: { on: true, size: 0.35, mix: 0.3, tone: 0.5, shim: 0 },
+  amp: { gain: 0.3, bass: 0.4, mid: 0.55, treb: 0.55, vol: 0.6 },
+};
+const EG_PRE = [
+  { id: 'clean', n: 'Clean', what: 'Klarer Klang mit etwas Raum. Für Zupfmuster und leise Strophen.',
+    fx: { comp: { on: true, sus: 0.35 }, rev: { on: true, size: 0.3, mix: 0.25 } } },
+  { id: 'hall', n: 'Clean mit Hall', what: 'Weich und weit, ein leises Viertel-Echo dahinter. Der Grundklang für Dreiklänge.',
+    fx: { comp: { on: true, sus: 0.35 }, delay: { on: true, sub: 'q', fb: 0.25, mix: 0.22, tone: 0.4 }, rev: { on: true, size: 0.6, mix: 0.4, tone: 0.45 } } },
+  { id: 'dotted', n: 'Punktierte Achtel', what: 'Achtel spielen, das Echo füllt die Sechzehntel. Der rollende Klang vieler Worship-Lieder.',
+    fx: { comp: { on: true, sus: 0.45 }, delay: { on: true, sub: 'd8', fb: 0.35, mix: 0.45, tone: 0.5 }, rev: { on: true, size: 0.55, mix: 0.35 } } },
+  { id: 'pad', n: 'Swell-Teppich', what: 'Töne wachsen aus der Stille, langer Hall mit Oktave darüber. Für Gebet und Übergänge.',
+    fx: { comp: { on: true, sus: 0.5 }, swell: { on: true, att: 0.6 }, delay: { on: true, sub: 'q', fb: 0.55, mix: 0.45, tone: 0.35 }, rev: { on: true, size: 0.92, mix: 0.6, tone: 0.4, shim: 0.45 } } },
+  { id: 'crunch', n: 'Crunch', what: 'Leicht angezerrt, kurzes Echo. Für die Bridge oder eine treibende Strophe.',
+    fx: { drive: { on: true, gain: 0.38, tone: 0.5, lvl: 0.5 }, delay: { on: true, sub: 'e8', fb: 0.15, mix: 0.18 }, rev: { on: true, size: 0.35, mix: 0.22 }, amp: { gain: 0.38 } } },
+  { id: 'lead', n: 'Lead', what: 'Mehr Zerrung für Melodien und Oktaven im großen Refrain.',
+    fx: { drive: { on: true, gain: 0.66, tone: 0.6, lvl: 0.62 }, delay: { on: true, sub: 'd8', fb: 0.32, mix: 0.3 }, rev: { on: true, size: 0.6, mix: 0.34 }, amp: { mid: 0.65 } } },
+  { id: 'trem', n: 'Tremolo', what: 'Pulsierende Lautstärke für ein ruhiges Intro.',
+    fx: { mod: { on: true, type: 'trem', rate: 0.45, depth: 0.65 }, rev: { on: true, size: 0.55, mix: 0.36 }, delay: { on: true, sub: 'q', fb: 0.2, mix: 0.18 } } },
+];
+// playing techniques: chord shapes [E A D G H e] (null = not played), a pattern in 16ths per bar
+const EG_TECH = [
+  { id: 'triad', n: 'Dreiklänge oben', snd: 'hall', bpm: 76, key: 'D-Dur',
+    ch: [['D', [null, null, null, 7, 7, 5]], ['A', [null, null, null, 6, 5, 5]], ['Hm', [null, null, null, 7, 7, 7]], ['G', [null, null, null, 7, 8, 7]]],
+    when: 'Refrain und volle Stellen, wenn Klavier oder Akustikgitarre die Akkorde schon spielen.',
+    how: 'Nur die drei hohen Saiten. Die Griffe liegen nah beieinander, von Akkord zu Akkord wandert meist nur ein Finger. Rhythmus: 1, 2+, 4. Die Gitarre glänzt über dem Rest, statt ihn zu verdoppeln.',
+    pat: [{ t: 0, st: 'D', v: 0.85 }, { t: 6, st: 'U', v: 0.55 }, { t: 12, st: 'D', v: 0.7 }] },
+  { id: 'pulse', n: 'Achtel-Puls', snd: 'dotted', bpm: 72, key: 'D-Dur',
+    ch: [['D', [null, null, null, null, null, 5]], ['A', [null, null, null, null, null, 5]], ['Hm', [null, null, null, null, null, 7]], ['G', [null, null, null, null, null, 7]]],
+    when: 'Zweite Strophe oder Aufbau: bringt Bewegung, ohne laut zu werden.',
+    how: 'Ein einziger Ton auf der hohen e-Saite, gleichmäßige Achtel. Das Delay auf punktierte Achtel macht daraus Sechzehntel. Der Ton passt zu mehreren Akkorden, deshalb wechselt er nur zweimal. Ganz gleichmäßig spielen, sonst stolpert das Echo.',
+    pat: [0, 2, 4, 6, 8, 10, 12, 14].map((t, i) => ({ t, s: 5, v: i % 2 ? 0.62 : 0.8, len: 1.7 })) },
+  { id: 'swell', n: 'Swells', snd: 'pad', bpm: 64, key: 'D-Dur',
+    ch: [['D', [null, null, 0, 7, 7, 5]], ['A', [null, 0, null, 6, 5, 5]], ['Hm', [null, 2, null, 7, 7, 7]], ['G', [3, null, null, 7, 8, 7]]],
+    when: 'Intro, ruhige Strophe, Gebet und Altar Call. Klingt wie eine Streicherfläche.',
+    how: 'Volumenpedal zurück, Akkord leise anschlagen, dann langsam aufdrehen. Mit Delay und viel Hall verschwimmen die Akkorde ineinander. Statt Pedal geht auch der Lautstärkeknopf der Gitarre mit dem kleinen Finger.',
+    pat: [{ t: 0, st: 'D', v: 0.6 }] },
+  { id: 'dyad', n: 'Zweiklänge', snd: 'dotted', bpm: 80, key: 'D-Dur',
+    ch: [['D', [null, null, null, null, 7, 5]], ['A', [null, null, null, null, 5, 5]], ['Hm', [null, null, null, null, 7, 7]], ['G', [null, null, null, null, 8, 7]]],
+    when: 'Strophe, wenn Platz ist, oder als Gegenstimme zum Gesang.',
+    how: 'Zwei Töne auf H- und e-Saite, Terz oder Quarte. Weniger Töne heißt mehr Platz für Klavier und Gesang. Rhythmisch spielen und kurz abdämpfen, die Pausen sind Teil des Musters.',
+    pat: [{ t: 0, st: 'D', v: 0.8, len: 2.6 }, { t: 3, st: 'D', v: 0.55, len: 2 }, { t: 6, st: 'U', v: 0.6, len: 1.6 }, { t: 8, st: 'D', v: 0.75, len: 2.6 }, { t: 11, st: 'D', v: 0.55, len: 2 }, { t: 14, st: 'U', v: 0.5, len: 1.6 }] },
+  { id: 'oct', n: 'Oktaven', snd: 'lead', bpm: 72, key: 'D-Dur',
+    ch: [['D', null], ['A', null], ['Hm', null], ['G', null]],
+    when: 'Großer Refrain, Zwischenspiel: eine Melodie, die man durch die Band hört.',
+    how: 'Gleicher Ton zweimal: auf der D-Saite und drei Bünde höher auf der H-Saite. Die G-Saite dazwischen mit dem Finger abdämpfen, dann darf man über alle Saiten schlagen. Oktaven setzen sich mit Overdrive gut durch.',
+    mel: [[[0, 57, 6], [6, 54, 2], [8, 52, 4], [12, 50, 4]], [[0, 52, 6], [6, 54, 2], [8, 57, 8]], [[0, 54, 6], [6, 57, 2], [8, 59, 4], [12, 57, 4]], [[0, 55, 6], [6, 54, 2], [8, 52, 8]]] },
+  { id: 'open', n: 'Leere Saiten', snd: 'dotted', bpm: 74, key: 'E-Dur',
+    ch: [['E', [0, 7, 9, 9, 0, 0]], ['Hsus4', [null, 2, 4, 4, 0, 0]], ['C#m7', [null, 4, 6, 6, 0, 0]], ['A2', [null, 0, 7, 6, 0, 0]]],
+    when: 'Lieder in E oder D, Intro und Strophe. Die leeren Saiten klingen über alle Akkorde weiter.',
+    how: 'Die hohen Saiten H und e bleiben leer, nur die Finger auf A-, D- und G-Saite wandern. So klingt jeder Akkord voller und die Übergänge verschwimmen schön. Mit Delay locker in Achteln anschlagen.',
+    pat: [{ t: 0, st: 'D', v: 0.85 }, ...[4, 6, 8, 10, 12, 14].map((t, i) => ({ t, st: i % 2 ? 'U' : 'D', v: 0.45, top: 4 }))] },
+  { id: 'pm', n: 'Palm-Mute', snd: 'crunch', bpm: 76, key: 'D-Dur',
+    ch: [['D5', [null, 5, 7, null, null, null]], ['A5', [5, 7, null, null, null, null]], ['H5', [null, 2, 4, null, null, null]], ['G5', [3, 5, null, null, null, null]]],
+    when: 'Bridge oder Aufbau vor dem letzten Refrain: treibt nach vorn.',
+    how: 'Powerchord aus zwei Tönen, die Handkante liegt direkt am Steg auf den Saiten. Gleichmäßige Achtel nur abwärts. Zum Aufbauen die Hand Stück für Stück lösen, bis der Akkord offen klingt.',
+    pat: [0, 2, 4, 6, 8, 10, 12, 14].map((t) => ({ t, st: 'D', v: t === 0 || t === 6 ? 0.95 : 0.65, len: 1.5, mute: true })) },
+  { id: 'arp', n: 'Zupfmuster', snd: 'hall', bpm: 72, key: 'D-Dur',
+    ch: [['D', [null, null, 0, 2, 3, 2]], ['A', [null, 0, 2, 2, 2, 0]], ['Hm', [null, 2, 4, 4, 3, 2]], ['G', [3, 2, 0, 0, 3, 3]]],
+    when: 'Ruhige Strophe, wenn sonst wenig spielt. Ersetzt fast ein Klavier.',
+    how: 'Akkord greifen und die Töne einzeln in Achteln spielen: unten anfangen, hoch und wieder runter. Alle Töne klingen lassen. Mit Viertel-Delay entsteht ein Glitzern zwischen den Tönen.',
+    arp: [0, 2, 3, 4, 5, 4, 3, 2] },
+  { id: 'fill', n: 'Fill zwischen Zeilen', snd: 'dotted', bpm: 72, key: 'D-Dur',
+    ch: [['D', [null, null, null, 7, 7, 5]], ['A', [null, null, null, 6, 5, 5]], ['Hm', [null, null, null, 7, 7, 7]], ['G', [null, null, null, 7, 8, 7]]],
+    when: 'Am Ende einer Liedzeile, wenn der Gesang Luft holt. Nie über den Text spielen.',
+    how: 'Drei Takte nur einen Akkord anschlagen und klingen lassen. Im vierten Takt, wenn die Zeile zu Ende ist, eine kleine Melodie aus der Tonleiter: A, H (mit Hammer-on), A (Pull-off), Fis, E. Dann zurück zum Akkord.',
+    pat: [{ t: 0, st: 'D', v: 0.75 }],
+    last: [{ t: 0, st: 'D', v: 0.7 }, { t: 6, s: 5, f: 5, v: 0.8 }, { t: 8, s: 5, f: 7, v: 0.7, leg: true }, { t: 10, s: 5, f: 5, v: 0.62, leg: true }, { t: 11, s: 4, f: 7, v: 0.75 }, { t: 13, s: 4, f: 5, v: 0.7 }] },
+];
+// where in a song which technique fits (a worship song's arc, from quiet to full and back)
+const EG_ARC = [
+  ['Intro', 'swell', 'Fläche, die Band kommt dazu.'],
+  ['Strophe 1', 'arp', 'Wenig spielen, der Text ist neu.'],
+  ['Strophe 2', 'pulse', 'Bewegung dazu, noch leise.'],
+  ['Refrain', 'triad', 'Hoch und offen, Platz für den Gesang.'],
+  ['Zeilenende', 'fill', 'Kleine Antwort, wenn der Gesang Luft holt.'],
+  ['Bridge', 'pm', 'Aufbauen, Hand langsam öffnen.'],
+  ['Großer Refrain', 'oct', 'Melodie über der Band.'],
+  ['Gebet, Ende', 'swell', 'Zurück in die Fläche.'],
+];
+
+const EG = loadSaved('egit.prefs', { mode: 'play', tech: 'triad', pre: 'hall', bpm: 76, drums: true, dry: false, pickup: 'mid', fx: {} });
+if (!['play', 'sound', 'gear'].includes(EG.mode)) EG.mode = 'play';
+if (!EG_TECH.some((t) => t.id === EG.tech)) EG.tech = 'triad';
+if (!EG_PRE.some((p) => p.id === EG.pre)) EG.pre = '';
+if (!['neck', 'mid', 'bridge'].includes(EG.pickup)) EG.pickup = 'mid';
+EG.bpm = Math.max(40, Math.min(180, Math.round(EG.bpm) || 76));
+for (const k of ['drums', 'dry']) EG[k] = EG[k] === true || EG[k] === 'true' || (k === 'drums' && EG[k] !== false && EG[k] !== 'false');
+// knobs: start from the base and take only valid saved values
+EG.fx = (function (saved) {
+  const fx = JSON.parse(JSON.stringify(EG_BASE));
+  for (const p in fx) for (const k in fx[p]) {
+    const v = saved && saved[p] ? saved[p][k] : undefined;
+    if (typeof fx[p][k] === 'number' && typeof v === 'number' && isFinite(v)) fx[p][k] = Math.max(0, Math.min(1, v));
+    else if (typeof fx[p][k] === 'boolean' && typeof v === 'boolean') fx[p][k] = v;
+  }
+  const s = saved || {};
+  if (s.mod && ['cho', 'trem'].includes(s.mod.type)) fx.mod.type = s.mod.type;
+  if (s.delay && EG_SUBS[s.delay.sub]) fx.delay.sub = s.delay.sub;
+  return fx;
+})(EG.fx);
+function egSave() { try { localStorage.setItem('egit.prefs', JSON.stringify(EG)); } catch (e) {} }
+const egTech = () => EG_TECH.find((t) => t.id === EG.tech) || EG_TECH[0];
+const egPre = (id) => EG_PRE.find((p) => p.id === id);
+// a knob 0…1 as a clock position: 7 o'clock (all the way down) … 12 (middle) … 5 o'clock (full)
+function egClock(v) {
+  const h = 7 + Math.round(v * 20) / 2, hh = ((Math.floor(h) - 1) % 12) + 1;
+  return (h % 1 ? hh + ':30' : String(hh)) + ' Uhr';
+}
+const egMs = (sub, bpm) => Math.round(60000 / bpm * EG_SUBS[sub].f);
+
+// ---- the string: an electric guitar string (Karplus–Strong), picked up near the middle ----
+const egBufs = {};
+function egBuf(midi, kind) {
+  const sr = ctx.sampleRate, key = midi + kind + EG.pickup;
+  if (egBufs[key] && egBufs[key].sampleRate === sr) return egBufs[key];
+  const f = 440 * Math.pow(2, (midi - 69) / 12), mute = kind === 'm';
+  const dur = mute ? 0.4 : 4.6, n = Math.floor(sr * dur), x = new Float32Array(n);
+  const b = mute ? 0.55 : 0.2;                          // loop filter: share of the previous sample (more = darker, shorter)
+  const P = sr / f - b, Pi = Math.floor(P), frac = P - Pi, L = Pi + 3, line = new Float32Array(L);
+  // excitation: a pick is a short, bright push; a hammer-on is softer
+  const ex = SYN.biquad(SYN.noise(L), sr, 'lp', Math.min(sr / 2.3, kind === 'h' ? f * 3 : mute ? f * 5 : 6500));
+  const pos = Math.max(1, Math.floor(P * 0.11));       // picking position, a little away from the bridge
+  for (let i = 0; i < L; i++) line[i] = ex[i] - 0.75 * ex[(i - pos + L) % L];
+  const t60 = mute ? 0.16 : Math.max(1.8, 5.2 - (midi - 40) * 0.07);   // electric strings ring long, high ones shorter
+  const loss = Math.pow(0.001, 1 / (f * t60));
+  let w = 0, prev = 0;
+  for (let i = 0; i < n; i++) {
+    const r1 = line[(w - Pi + L) % L], r0 = line[(w - Pi - 1 + L) % L];
+    const v = r1 + (r0 - r1) * frac;
+    const y = loss * ((1 - b) * v + b * prev);
+    prev = v; line[w] = y; w = (w + 1) % L; x[i] = y;
+  }
+  // the pickup hears the string at one spot (comb) and has its own resonance
+  const pu = EG.pickup === 'neck' ? 0.26 : EG.pickup === 'bridge' ? 0.08 : 0.16;
+  const d = Math.max(1, Math.round((P + b) * pu)), y = new Float32Array(n);
+  for (let i = 0; i < n; i++) y[i] = x[i] - (i >= d ? x[i - d] : 0) * 0.85;
+  SYN.biquad(y, sr, 'peak', EG.pickup === 'neck' ? 2600 : EG.pickup === 'bridge' ? 4200 : 3400, 1.6, EG.pickup === 'neck' ? 3 : 5);
+  SYN.biquad(y, sr, 'lp', EG.pickup === 'neck' ? 5200 : 7500);
+  SYN.biquad(y, sr, 'hp', 70);
+  if (mute) SYN.biquad(y, sr, 'lp', Math.min(2400, f * 5));
+  // a soft start keeps the attack from clicking; levels follow the pick, not the pitch
+  for (let i = 0; i < 48 && i < n; i++) y[i] *= i / 48;
+  return (egBufs[key] = SYN.buffer(SYN.fade(SYN.norm(y, kind === 'h' ? 0.36 : 0.5), sr, 80)));
+}
+
+// ---- the effect chain ----
+let EGG = null;
+function egCurve(fn, n = 4096) { const c = new Float32Array(n); for (let i = 0; i < n; i++) c[i] = fn(i / (n - 1) * 2 - 1); return c; }
+function egIR(size, tone) {   // algorithmic room: early reflections, then a decaying tail that darkens
+  const sr = ctx.sampleRate, dec = 0.5 + Math.pow(size, 1.6) * 8.5, len = Math.floor(sr * Math.min(10, dec * 1.15 + 0.15));
+  const ir = ctx.createBuffer(2, len, sr), cut = 1600 + tone * 6500;
+  for (let c = 0; c < 2; c++) {
+    const nb = SYN.noise(len), nd = SYN.biquad(SYN.biquad(SYN.noise(len), sr, 'lp', cut), sr, 'lp', cut * 0.7), o = ir.getChannelData(c);
+    for (let i = 0; i < len; i++) {
+      const t = i / sr, e = Math.exp(-6.9 * t / dec), mixd = Math.min(1, t / (dec * 0.35));
+      o[i] = (nb[i] * (1 - mixd) * 0.5 + nd[i] * mixd * 1.6) * e * Math.min(1, t / 0.006);
+    }
+    for (let k = 0; k < 7; k++) {   // a few early reflections, different left and right
+      const at = Math.floor(sr * (0.007 + k * 0.009 + Math.random() * 0.006 + c * 0.003));
+      if (at < len) o[at] += (Math.random() < 0.5 ? -1 : 1) * (0.5 - k * 0.05) * (0.4 + 0.6 * (1 - size));
+    }
+  }
+  return ir;
+}
+function egGraph() {
+  if (EGG && EGG.ctx === ctx) return EGG;
+  const C = ctx, G = (v = 1) => { const n = C.createGain(); n.gain.value = v; return n; };
+  const F = (type, f, q = 0.707, gain = 0) => { const n = C.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.gain.value = gain; return n; };
+  const g = { ctx: C, voices: [] };
+  const chain = (...ns) => { for (let i = 0; i < ns.length - 1; i++) ns[i].connect(ns[i + 1]); return ns[ns.length - 1]; };
+  g.in = G(1.8);
+  // compressor
+  g.cD = G(1); g.cW = G(0); g.cOut = G(1); g.comp = C.createDynamicsCompressor(); g.comp.attack.value = 0.006; g.comp.release.value = 0.22; g.comp.knee.value = 8; g.cMk = G(1);
+  chain(g.in, g.cD, g.cOut); chain(g.in, g.comp, g.cMk, g.cW, g.cOut);
+  // overdrive: low cut and a mid hump before soft clipping, a tone filter after
+  g.dD = G(1); g.dW = G(0); g.dOut = G(1);
+  g.dHp = F('highpass', 170); g.dMid = F('peaking', 760, 0.9, 6); g.dPre = G(4);
+  g.dSh = C.createWaveShaper(); g.dSh.oversample = '4x'; g.dSh.curve = egCurve((x) => x >= 0 ? Math.tanh(x * 1.6) : Math.tanh(x * 1.3) * 0.94);
+  g.dTone = F('lowpass', 3500, 0.6); g.dLvl = G(0.5);
+  g.dLow = F('lowpass', 260); g.dLowG = G(0.35);   // some clean low end, as the classic green pedals keep it
+  chain(g.cOut, g.dD, g.dOut); chain(g.cOut, g.dHp, g.dMid, g.dPre, g.dSh, g.dTone, g.dLvl, g.dW, g.dOut); chain(g.cOut, g.dLow, g.dLowG, g.dW);
+  // volume swell (automated per attack)
+  g.sw = G(1); g.dOut.connect(g.sw);
+  // modulation: tremolo (gain wobble), then chorus (short wobbling delay)
+  g.tr = G(1); g.trLfo = C.createOscillator(); g.trLfo.type = 'sine'; g.trD = G(0); g.trLfo.connect(g.trD); g.trD.connect(g.tr.gain); g.trLfo.start();
+  g.sw.connect(g.tr);
+  g.chDel = C.createDelay(0.05); g.chDel.delayTime.value = 0.014; g.chLfo = C.createOscillator(); g.chLfo.frequency.value = 0.6; g.chD = G(0);
+  g.chLfo.connect(g.chD); g.chD.connect(g.chDel.delayTime); g.chLfo.start();
+  g.chW = G(0); g.mOut = G(1);
+  g.chPan = C.createStereoPanner ? C.createStereoPanner() : G(1); if (g.chPan.pan) g.chPan.pan.value = 0.5;
+  chain(g.tr, g.mOut); chain(g.tr, g.chDel, g.chW, g.chPan, g.mOut);
+  // clean amp with a bit of headroom, tone stack and a 12" cabinet
+  g.aPre = G(1); g.aSh = C.createWaveShaper(); g.aSh.oversample = '2x'; g.aSh.curve = egCurve((x) => Math.tanh(x));
+  g.aBass = F('lowshelf', 130, 0.7, 0); g.aMid = F('peaking', 650, 0.8, 0); g.aTreb = F('highshelf', 2600, 0.7, 0);
+  g.cab1 = F('highpass', 85, 0.8); g.cab2 = F('peaking', 2300, 1.2, 3); g.cab3 = F('lowpass', 5200, 0.9); g.cab4 = F('peaking', 180, 1, 2);
+  g.aVol = G(0.6);
+  chain(g.mOut, g.aPre, g.aSh, g.aBass, g.aMid, g.aTreb, g.cab1, g.cab4, g.cab2, g.cab3, g.aVol);
+  // delay: the send closes when switched off, the echoes ring out (trails)
+  g.eSend = G(0); g.eDel = C.createDelay(2.5); g.eTone = F('lowpass', 3000, 0.5); g.eHp = F('highpass', 160); g.eFb = G(0.3); g.eW = G(0.3);
+  g.eLfo = C.createOscillator(); g.eLfo.frequency.value = 0.35; g.eLfoD = G(0.0012); g.eLfo.connect(g.eLfoD); g.eLfoD.connect(g.eDel.delayTime); g.eLfo.start();
+  g.ePan = C.createStereoPanner ? C.createStereoPanner() : G(1); if (g.ePan.pan) g.ePan.pan.value = -0.3;
+  g.eOut = G(1);
+  chain(g.aVol, g.eOut); chain(g.aVol, g.eSend, g.eDel, g.eTone, g.eHp, g.eFb, g.eDel); chain(g.eHp, g.eW, g.ePan, g.eOut);
+  // reverb (and the shimmer octave, which only feeds the reverb)
+  g.rSend = G(1); g.rPre = C.createDelay(0.2); g.rPre.delayTime.value = 0.025; g.conv = C.createConvolver(); g.rTone = F('lowpass', 6000, 0.5); g.rW = G(0.3); g.out = G(0.9);
+  g.shim = G(0); chain(g.shim, g.rSend);
+  chain(g.eOut, g.out); chain(g.eOut, g.rSend, g.rPre, g.conv, g.rTone, g.rW, g.out);
+  g.out.connect(master());
+  g.irKey = '';
+  EGG = g;
+  egApply(true);
+  return g;
+}
+function egSet(p, v, now) { const t = ctx.currentTime; if (now) { p.cancelScheduledValues(t); p.setValueAtTime(v, t); } else p.setTargetAtTime(v, t, 0.03); }
+const egDb = (v) => (v - 0.5) * 24;   // a tone-stack knob: ±12 dB
+function egApply(now) {
+  const g = EGG; if (!g || !ctx) return;
+  const fx = EG.fx, dry = EG.dry, on = (p) => !dry && fx[p].on;
+  // compressor: more sustain = lower threshold, higher ratio; level makes up the loss
+  const c = fx.comp;
+  egSet(g.comp.threshold, -8 - c.sus * 34, now); egSet(g.comp.ratio, 2 + c.sus * 10, now);
+  egSet(g.cMk.gain, Math.pow(10, (-4.5 + 2.4 * c.sus) / 20) * (0.5 + c.lvl), now);   // the node adds its own make-up gain; this evens it out
+  egSet(g.cW.gain, on('comp') ? 1 : 0, now); egSet(g.cD.gain, on('comp') ? 0 : 1, now);
+  // overdrive
+  const d = fx.drive, k = 1.2 + Math.pow(d.gain, 1.6) * 38;
+  egSet(g.dPre.gain, k, now); egSet(g.dMid.gain, 3 + d.gain * 6, now);
+  egSet(g.dTone.frequency, 900 + Math.pow(d.tone, 1.5) * 6500, now);
+  egSet(g.dLvl.gain, (0.5 + d.lvl) * 0.43 * Math.pow(10, (2.7 - 16.5 * (1 - Math.exp(-4.5 * d.gain))) / 20), now);   // same loudness at Level 12 o'clock, whatever the drive egSet(g.dLowG.gain, 0.3 * (0.4 + d.lvl), now);
+  egSet(g.dW.gain, on('drive') ? 1 : 0, now); egSet(g.dD.gain, on('drive') ? 0 : 1, now);
+  if (!on('swell')) egSet(g.sw.gain, 1, now);
+  // modulation
+  const m = fx.mod, trem = on('mod') && m.type === 'trem', cho = on('mod') && m.type === 'cho';
+  egSet(g.trLfo.frequency, 1 + m.rate * 9, now); egSet(g.trD.gain, trem ? m.depth * 0.5 : 0, now); egSet(g.tr.gain, trem ? 1 - m.depth * 0.5 : 1, now);
+  egSet(g.chLfo.frequency, 0.15 + m.rate * 3.5, now); egSet(g.chD.gain, 0.0003 + m.depth * 0.0045, now); egSet(g.chW.gain, cho ? m.mix * 0.9 : 0, now);
+  // amp
+  const a = fx.amp;
+  egSet(g.aPre.gain, 0.6 + Math.pow(a.gain, 2) * 5, now);
+  egSet(g.aBass.gain, egDb(a.bass), now); egSet(g.aMid.gain, egDb(a.mid) * 0.8, now); egSet(g.aTreb.gain, egDb(a.treb) * 0.8, now);
+  egSet(g.aVol.gain, (0.2 + a.vol * 1.1) / (0.75 + Math.pow(0.3, 2) * 1.6) * Math.pow(10, -(a.gain > 0.3 ? 22 * (a.gain - 0.3) - 8 * Math.pow(a.gain - 0.3, 2) : 12 * (a.gain - 0.3)) / 20), now);
+  // delay
+  const e = fx.delay;
+  egSet(g.eDel.delayTime, egMs(e.sub, EG.bpm) / 1000, now);
+  egSet(g.eSend.gain, on('delay') ? 1 : 0, now); egSet(g.eFb.gain, Math.min(0.9, e.fb * 0.92), now); egSet(g.eW.gain, e.mix * 1.1, now);
+  egSet(g.eTone.frequency, 900 + Math.pow(e.tone, 1.4) * 7000, now);
+  // reverb
+  const r = fx.rev;
+  egSet(g.rSend.gain, on('rev') ? 1 : 0, now); egSet(g.rW.gain, r.mix * 1.4, now); egSet(g.rTone.frequency, 1500 + r.tone * 9000, now);
+  egSet(g.shim.gain, on('rev') ? r.shim * 0.9 : 0, now);
+  const irKey = Math.round(r.size * 40) + '|' + Math.round(r.tone * 10);
+  if (irKey !== g.irKey) {
+    g.irKey = irKey; clearTimeout(g.irT);
+    const make = () => { try { g.conv.buffer = egIR(r.size, r.tone); } catch (er) {} };
+    if (!g.conv.buffer) make(); else g.irT = setTimeout(make, 180);
+  }
+}
+// a swell: the volume pedal goes from back to front
+function egSwell(t) {
+  const g = EGG, len = 0.12 + Math.pow(EG.fx.swell.att, 1.4) * 2.6, p = g.sw.gain;
+  p.cancelScheduledValues(t); p.setValueAtTime(0.0001, t);
+  const top = Math.pow(10, (3 + 9 * EG.fx.swell.att) / 20);   // a swelled chord has lost its attack: the pedal ends higher to make up
+  const n = 24, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1); c[i] = Math.max(0.0001, top * x * x * (3 - 2 * x)); }
+  try { p.setValueCurveAtTime(c, t + 0.005, len); } catch (er) { p.linearRampToValueAtTime(top, t + len); }
+}
+
+// ---- playing ----
+const EGV = [];   // one voice per string: a new note stops the old one, as on a real string
+function egRelease(v, t) { try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, 0.025); v.src.stop(t + 0.25); } catch (e) {} }
+function egNote(s, midi, t, o = {}) {
+  const g = egGraph(), kind = o.mute ? 'm' : o.leg ? 'h' : 'n';
+  const src = ctx.createBufferSource(), gn = ctx.createGain();
+  src.buffer = egBuf(midi, kind);
+  gn.gain.setValueAtTime((o.v == null ? 0.8 : o.v) * (o.mute ? 1.5 : 0.55), t);
+  src.connect(gn); gn.connect(g.in);
+  if (EGV[s] && EGV[s].end > t) egRelease(EGV[s], t + 0.004);
+  src.start(t); src.stop(t + src.buffer.duration);
+  const v = { src, g: gn, end: t + src.buffer.duration };
+  if (o.len) { egRelease(v, t + o.len); v.end = t + o.len; }
+  EGV[s] = v;
+  // shimmer: the octave above, only into the reverb, growing in slowly
+  if (EG.fx.rev.on && EG.fx.rev.shim > 0.02 && !EG.dry && !o.mute) {
+    const s2 = ctx.createBufferSource(), g2 = ctx.createGain();
+    s2.buffer = egBuf(midi + 12, 'h');
+    g2.gain.setValueAtTime(0.0001, t); g2.gain.setTargetAtTime((o.v || 0.7) * 0.5, t + 0.05, 0.5);
+    s2.connect(g2); g2.connect(g.shim); s2.start(t); s2.stop(t + s2.buffer.duration);
+    g.voices.push({ src: s2, g: g2, end: t + s2.buffer.duration });
+  }
+}
+function egStrum(v, t, dir, o = {}) {
+  let ss = [0, 1, 2, 3, 4, 5].filter((s) => v[s] !== null && v[s] !== undefined);
+  if (o.top) ss = ss.slice(-o.top);
+  if (dir === 'U') ss.reverse();
+  const gap = o.mute ? 0.006 : dir === 'U' ? 0.009 : 0.013;
+  ss.forEach((s, i) => egNote(s, EG_OPEN[s] + v[s], t + i * gap, { v: (o.v || 0.8) * (dir === 'U' ? 0.85 : 1) * (1 - i * 0.03), len: o.len, mute: o.mute }));
+  EGR.hits.push({ t, ss: ss.map((s) => s + ':' + v[s]) });
+}
+// the events of one bar: [{t (16ths), strum or note}]
+function egBar(T, bi) {
+  const [name, v] = T.ch[bi % T.ch.length];
+  if (T.mel) {
+    return T.mel[bi % T.mel.length].map(([t, m, l]) => ({ t, v: [null, null, m - 50, null, m - 47, null], st: 'D', len: l * 0.95, vel: 0.85 }));
+  }
+  if (T.arp) {
+    const ss = [0, 1, 2, 3, 4, 5].filter((s) => v[s] !== null);
+    return T.arp.map((ix, i) => ({ t: i * 2, s: ss[Math.min(ss.length - 1, ix)], f: v[ss[Math.min(ss.length - 1, ix)]], vel: i === 0 ? 0.85 : 0.62 }));
+  }
+  const pat = T.last && bi % T.ch.length === T.ch.length - 1 ? T.last : T.pat;
+  return pat.map((e) => e.st ? { t: e.t, v, st: e.st, vel: e.v, len: e.len, mute: e.mute, top: e.top }
+    : { t: e.t, s: e.s, f: e.f == null ? v[e.s] : e.f, vel: e.v, len: e.len, leg: e.leg });
+}
+function egPlayEv(e, t, sd) {
+  const len = e.len ? e.len * sd : 0;
+  if (EG.fx.swell.on && !EG.dry && !e.leg) egSwell(t);
+  if (e.st) egStrum(e.v, t, e.st, { v: e.vel, len, mute: e.mute, top: e.top });
+  else { egNote(e.s, EG_OPEN[e.s] + e.f, t, { v: e.vel, len, leg: e.leg }); EGR.hits.push({ t, ss: [e.s + ':' + e.f] }); }
+}
+
+// ---- the loop: four bars, one chord each, drums optional ----
+const EGS = { on: false, timer: 0, next: 0, j: 0, sd: 0.2, bar: [], t0: 0 };
+const EGR = { hits: [], raf: 0, shownBar: -1, barAt: [] };
+async function egStart() {
+  if (EGS.on || !audioContext()) return;
+  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  stopTone(); metroStop(); if (RH_OK) rhStop(); if (CJ_OK) cjStop();
+  egGraph(); egApply(true);
+  if (EG.drums) { try { loadKit(); } catch (e) {} }
+  Object.assign(EGS, { on: true, sd: 60 / EG.bpm / 4, j: 0, next: ctx.currentTime + 0.15 });
+  EGS.t0 = EGS.next; EGR.barAt = [];
+  egPrep(egTech());
+  egTick(); EGS.timer = setInterval(egTick, 25);
+  egCtlSync(); egRaf();
+}
+function egStop() {
+  if (!EGS.on) return;
+  EGS.on = false; clearInterval(EGS.timer);
+  if (ctx) { const t = ctx.currentTime; for (const v of EGV) if (v) egRelease(v, t); if (EGG) for (const v of EGG.voices) egRelease(v, t); if (EGG) EGG.voices = []; }
+  egCtlSync();
+  EGR.shownBar = -1; egChordsMark(-1);
+}
+function egTick() {
+  const T = egTech(), ahead = ctx.currentTime + 0.12;
+  while (EGS.next < ahead) {
+    const j = EGS.j, bi = Math.floor(j / 16), pos = j % 16, t = EGS.next;
+    if (pos === 0) { EGS.bar = egBar(T, bi); EGR.barAt.push({ t, bi }); if (EGR.barAt.length > 8) EGR.barAt.shift(); }
+    for (const e of EGS.bar) if (Math.floor(e.t) === pos) egPlayEv(e, t + (e.t - pos) * EGS.sd, EGS.sd);
+    if (EG.drums && T.id !== 'swell') egDrum(pos, t);
+    EGS.j++; EGS.next += EGS.sd;
+  }
+}
+function egDrum(pos, t) {
+  if (pos % 2 === 0) drumHit('hat', t, pos % 4 ? 0.22 : 0.3);
+  if (pos === 0 || pos === 10) drumHit('kick', t, 0.6);
+  if (pos === 4 || pos === 12) drumHit('snare', t, 0.45);
+}
+// one chord on its own, to hear the tail of delay and reverb
+async function egStrike() {
+  if (!audioContext()) return;
+  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  egGraph(); egApply(true);
+  const T = egTech(), bi = EGS.on ? 0 : (EGR.strikeBar = ((EGR.strikeBar ?? -1) + 1) % T.ch.length), t = ctx.currentTime + 0.03;
+  const v = T.mel ? [null, null, T.mel[bi][0][1] - 50, null, T.mel[bi][0][1] - 47, null] : T.ch[bi][1];
+  if (EG.fx.swell.on && !EG.dry) egSwell(t);
+  egStrum(v, t, 'D', { v: 0.8 });
+  if (!EGS.on) { egFbRender(bi); egChordsMark(bi); egRaf(); }
+}
+// prepare the strings of a technique ahead of time, a few per frame (each takes a few ms)
+function egPrep(T) {
+  const want = new Set();
+  T.ch.forEach(([, v], bi) => { for (const e of egBar(T, bi)) {
+    if (e.st) e.v.forEach((f, s) => { if (f !== null) want.add(EG_OPEN[s] + f + (e.mute ? 'm' : 'n')); });
+    else want.add(EG_OPEN[e.s] + e.f + (e.leg ? 'h' : 'n'));
+  } });
+  for (const k of want) { const m = parseInt(k, 10); egBuf(m, k.slice(String(m).length)); }
+}
+
+// ---- screen ----
+function egRaf() {
+  cancelAnimationFrame(EGR.raf);
+  const step = () => {
+    if (!ctx) return;
+    const now = ctx.currentTime - cjLatSafe();
+    if (EGS.on) {
+      let bi = -1; for (const b of EGR.barAt) if (b.t <= now) bi = b.bi;
+      if (bi >= 0 && bi !== EGR.shownBar) { EGR.shownBar = bi; egFbRender(bi % egTech().ch.length); egChordsMark(bi % egTech().ch.length); }
+    }
+    const lit = new Set();
+    EGR.hits = EGR.hits.filter((h) => h.t > now - 1);
+    for (const h of EGR.hits) if (h.t <= now && now - h.t < 0.18) h.ss.forEach((k) => lit.add(k));
+    for (const d of $('egFb').querySelectorAll('[data-sf]')) d.classList.toggle('hit', lit.has(d.dataset.sf));
+    if (EGS.on || EGR.hits.length) EGR.raf = requestAnimationFrame(step);
+  };
+  EGR.raf = requestAnimationFrame(step);
+}
+function cjLatSafe() { return ctx ? Math.min(0.25, ctx.outputLatency || ctx.baseLatency || 0.02) : 0; }
+const EG_PC = { C: 0, 'C#': 1, D: 2, E: 4, F: 5, G: 7, A: 9, H: 11 };
+const EG_NN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'B', 'H'];
+function egRootPc(name) { const m = /^([A-H])(#?)/.exec(name); return m ? (EG_PC[m[1]] + (m[2] ? 1 : 0)) % 12 : -1; }
+// the neck from the player's view in tab order (high e on top), frets 0–15
+function egFbRender(bi) {
+  const T = egTech(), ev = egBar(T, bi), root = egRootPc(T.ch[bi][0]);
+  const pos = new Map();
+  for (const e of ev) {
+    if (e.st) e.v.forEach((f, s) => { if (f !== null) pos.set(s + ':' + f, { s, f }); });
+    else pos.set(e.s + ':' + e.f, { s: e.s, f: e.f });
+  }
+  // a window of frets around everything the technique plays (stays put while the chords change)
+  let lo = 99, hi = 0;
+  T.ch.forEach((c, i) => { for (const e of egBar(T, i)) { const fs = e.st ? e.v.filter((f) => f !== null) : [e.f]; for (const f of fs) if (f > 0) { lo = Math.min(lo, f); hi = Math.max(hi, f); } } });
+  if (hi === 0) { lo = 1; hi = 5; }
+  let f0 = Math.max(1, lo - 1), f1 = Math.max(hi + 1, f0 + 6); if (f1 > 15) { f1 = 15; f0 = Math.min(f0, 9); }
+  const NF = f1 - f0 + 1, W = 480, H = 168, x0 = f0 === 1 ? 34 : 30, fw = (W - x0 - 8) / NF, y0 = 18, sh = (H - 2 * y0 - 6) / 5;
+  const fx = (f) => f === 0 ? x0 - 17 : x0 + (f - f0 + 0.5) * fw, sy = (s) => y0 + (5 - s) * sh;
+  let o = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Griffbrett: ${T.ch[bi][0]}">`;
+  const mid = y0 + sh * 2.5;
+  for (const f of [3, 5, 7, 9, 15]) if (f >= f0 && f <= f1) o += `<circle cx="${x0 + (f - f0 + 0.5) * fw}" cy="${mid}" r="5" fill="var(--tick)"/>`;
+  if (12 >= f0 && 12 <= f1) o += `<circle cx="${x0 + (12 - f0 + 0.5) * fw}" cy="${y0 + sh * 1.5}" r="5" fill="var(--tick)"/><circle cx="${x0 + (12 - f0 + 0.5) * fw}" cy="${y0 + sh * 3.5}" r="5" fill="var(--tick)"/>`;
+  for (let k = 1; k <= NF; k++) o += `<line x1="${x0 + k * fw}" x2="${x0 + k * fw}" y1="${y0}" y2="${y0 + 5 * sh}" stroke="var(--tick)" stroke-width="2"/>`;
+  o += f0 === 1 ? `<line x1="${x0}" x2="${x0}" y1="${y0 - 2}" y2="${y0 + 5 * sh + 2}" stroke="var(--fg)" stroke-width="6" stroke-linecap="round"/>`
+    : `<line x1="${x0}" x2="${x0}" y1="${y0}" y2="${y0 + 5 * sh}" stroke="var(--tick)" stroke-width="2"/>`;
+  for (let s = 0; s < 6; s++) o += `<line x1="${x0 - 26}" x2="${W - 4}" y1="${sy(s)}" y2="${sy(s)}" stroke="var(--muted)" stroke-width="${(1 + (5 - s) * 0.3).toFixed(2)}"/>`;
+  for (let f = f0; f <= f1; f++) if ([1, 3, 5, 7, 9, 12, 15].includes(f) || f === f0) o += `<text x="${x0 + (f - f0 + 0.5) * fw}" y="${H - 2}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--muted)">${f}</text>`;
+  for (const { s, f } of pos.values()) {
+    const m = EG_OPEN[s] + f, isRoot = m % 12 === root, nm = EG_NN[m % 12];
+    o += `<g class="eg-dot${isRoot ? ' root' : ''}${f === 0 ? ' open' : ''}" data-sf="${s}:${f}"><circle cx="${fx(f)}" cy="${sy(s)}" r="13"/><text x="${fx(f)}" y="${sy(s) + 5}" text-anchor="middle" font-size="${nm.length > 1 ? 12 : 14}" font-weight="800">${nm}</text></g>`;
+  }
+  $('egFb').innerHTML = o + '</svg>';
+}
+function egChordsMark(bi) { for (const b of $('egChords').children) b.classList.toggle('cur', +b.dataset.i === bi); }
+function egCtlSync() {
+  $('egBpm').textContent = EG.bpm;
+  const s = $('egStart'); s.classList.toggle('on', EGS.on); s.querySelector('span').textContent = EGS.on ? 'Stopp' : 'Start'; s.querySelector('use').setAttribute('href', EGS.on ? '#i-stop' : '#i-play');
+  $('egTDry').setAttribute('aria-pressed', EG.dry ? 'false' : 'true');
+  $('egTDrums').setAttribute('aria-pressed', EG.drums ? 'true' : 'false');
+  for (const b of $('egPick').children) b.setAttribute('aria-checked', b.dataset.p === EG.pickup ? 'true' : 'false');
+  egDelayMs();
+}
+function egTechRender() {
+  const T = egTech();
+  $('egTechs').innerHTML = EG_TECH.map((t) => `<button type="button" data-t="${t.id}" class="${t.id === T.id ? 'cur' : ''}">${t.n}</button>`).join('');
+  const P = egPre(T.snd);
+  $('egHow').innerHTML = `<b>${T.n}</b><span class="eg-key">${T.key}</span><p>${T.how}</p><p class="eg-when"><b>Wann:</b> ${T.when}</p>`
+    + `<button type="button" class="eg-snd" data-pre="${T.snd}"><svg aria-hidden="true"><use href="#i-sliders"/></svg>Klang: ${P ? P.n : ''}<svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>`;
+  $('egChords').innerHTML = T.ch.map(([n], i) => `<button type="button" data-i="${i}">${n}</button>`).join('');
+  const cur = $('egTechs').querySelector('.cur'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+  egFbRender(0); egChordsMark(EGS.on ? EGR.shownBar % T.ch.length : -1);
+  $('egArc').innerHTML = EG_ARC.map(([sec, id, txt]) => { const t = EG_TECH.find((x) => x.id === id); return `<button type="button" data-t="${id}" class="${id === T.id ? 'cur' : ''}"><b>${sec}</b><span>${t.n}</span><small>${txt}</small></button>`; }).join('');
+}
+function egTechSet(id) {
+  if (!EG_TECH.some((t) => t.id === id)) return;
+  const was = EGS.on; if (was) egStop();
+  EG.tech = id; const T = egTech(); EG.bpm = T.bpm; egPreApply(T.snd, true); egSave();
+  egTechRender(); egCtlSync();
+  if (was) egStart();
+}
+function egPreApply(id, quiet) {
+  const P = egPre(id); if (!P) return;
+  const fx = JSON.parse(JSON.stringify(EG_BASE));
+  for (const p in P.fx) Object.assign(fx[p], P.fx[p]);
+  EG.fx = fx; EG.pre = id; EG.dry = false; egSave();
+  egApply(false); egPedalsRender(); egPreRender(); egCtlSync();
+  if (!quiet && !EGS.on) egStrike();
+}
+function egPreRender() {
+  $('egPres').innerHTML = EG_PRE.map((p) => `<button type="button" data-pre="${p.id}" class="${p.id === EG.pre ? 'cur' : ''}">${p.n}</button>`).join('');
+  const P = egPre(EG.pre);
+  // the recipe: every pedal that is on, with its knobs as clock positions
+  const rows = [];
+  for (const pd of EG_PEDALS) {
+    const v = EG.fx[pd.id]; if (!pd.fixed && !v.on) continue;
+    let ks = pd.k.filter(([k]) => !(pd.id === 'rev' && k === 'shim' && v.shim < 0.02)).map(([k, n]) => `${n} ${egClock(v[k])}`);
+    if (pd.id === 'delay') ks.unshift(`${EG_SUBS[v.sub].n} = ${egMs(v.sub, EG.bpm)} ms`);
+    if (pd.id === 'mod') ks.unshift(v.type === 'trem' ? 'Tremolo' : 'Chorus');
+    if (pd.id === 'mod' && v.type === 'trem') ks = ks.filter((x) => !x.startsWith('Mix'));
+    rows.push(`<li><b>${pd.n}</b> ${ks.join(', ')}</li>`);
+  }
+  $('egRecipe').innerHTML = `<b>${P ? P.n : 'Eigener Klang'}</b>${P ? `<p>${P.what}</p>` : ''}<p class="eg-rh">So stellst du es ein (bei ${EG.bpm} BPM):</p><ul>${rows.join('')}</ul>`;
+}
+// ---- pedals and knobs ----
+function egKnobSvg(v) {
+  const a0 = -150, a = a0 + v * 300, r = 22, c = 30;
+  const pt = (deg) => [c + r * Math.sin(deg * Math.PI / 180), c - r * Math.cos(deg * Math.PI / 180)];
+  const [x0, y0] = pt(a0), [x1, y1] = pt(a), [xe, ye] = pt(150), big = a - a0 > 180 ? 1 : 0;
+  return `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 1 1 ${xe.toFixed(1)} ${ye.toFixed(1)}" class="eg-trk"/>`
+    + (v > 0.004 ? `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${big} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" class="eg-val"/>` : '')
+    + `<circle cx="30" cy="30" r="15" class="eg-cap"/><line x1="30" y1="30" x2="${(30 + 12 * Math.sin(a * Math.PI / 180)).toFixed(1)}" y2="${(30 - 12 * Math.cos(a * Math.PI / 180)).toFixed(1)}" class="eg-ptr"/></svg>`;
+}
+function egPedalsRender() {
+  $('egBoard').innerHTML = EG_PEDALS.map((pd) => {
+    const v = EG.fx[pd.id], on = pd.fixed || v.on;
+    const knobs = pd.k.filter(([k]) => !(pd.id === 'mod' && v.type === 'trem' && k === 'mix')).map(([k, n]) => `<div class="eg-knob" role="slider" tabindex="0" data-p="${pd.id}" data-k="${k}" aria-label="${pd.n} ${n}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v[k] * 100)}" aria-valuetext="${egClock(v[k])}">${egKnobSvg(v[k])}<b>${n}</b><small>${egClock(v[k])}</small></div>`).join('');
+    const modes = pd.modes ? `<div class="segs eg-seg" data-p="${pd.id}" role="radiogroup" aria-label="Art">${pd.modes.map(([m, n]) => `<button type="button" role="radio" data-m="${m}" aria-checked="${v.type === m}">${n}</button>`).join('')}</div>` : '';
+    const sub = pd.sub ? `<div class="segs eg-seg" data-p="delay" role="radiogroup" aria-label="Notenwert">${Object.entries(EG_SUBS).map(([s, o]) => `<button type="button" role="radio" data-sub="${s}" aria-checked="${v.sub === s}">${o.n}</button>`).join('')}</div>`
+      + `<div class="eg-tap"><span><b id="egMs">${egMs(v.sub, EG.bpm)} ms</b><small id="egMsTxt">bei ${EG.bpm} BPM</small></span><button type="button" class="pillbtn" id="egTap">Tempo tippen</button></div>` : '';
+    return `<section class="eg-pd${on ? ' on' : ''}" data-p="${pd.id}">`
+      + `<header>${pd.fixed ? '<span class="eg-fs fixed" aria-hidden="true"><i></i></span>' : `<button type="button" class="eg-fs" data-p="${pd.id}" aria-pressed="${on}" aria-label="${pd.n} ${on ? 'aus' : 'an'}schalten"><i></i></button>`}<span><b>${pd.n}</b><small>${pd.what}</small></span></header>`
+      + modes + `<div class="eg-knobs">${knobs}</div>` + sub
+      + `<details class="eg-pt"><summary>So stellst du es ein</summary><div>${pd.tip}</div></details></section>`;
+  }).join('');
+}
+function egKnobSet(el, v) {
+  const p = el.dataset.p, k = el.dataset.k;
+  v = Math.max(0, Math.min(1, Math.round(v * 200) / 200));
+  if (EG.fx[p][k] === v) return;
+  EG.fx[p][k] = v; EG.pre = '';
+  el.innerHTML = egKnobSvg(v) + `<b>${el.querySelector('b').textContent}</b><small>${egClock(v)}</small>`;
+  el.setAttribute('aria-valuenow', Math.round(v * 100)); el.setAttribute('aria-valuetext', egClock(v));
+  egApply(false); clearTimeout(EGR.saveT); EGR.saveT = setTimeout(() => { egSave(); egPreRender(); }, 250);
+}
+function egDelayMs() { const a = $('egMs'), b = $('egMsTxt'); if (a) { a.textContent = egMs(EG.fx.delay.sub, EG.bpm) + ' ms'; b.textContent = 'bei ' + EG.bpm + ' BPM'; } }
+function egTempo(bpm) {
+  EG.bpm = Math.max(40, Math.min(180, Math.round(bpm)));
+  EGS.sd = 60 / EG.bpm / 4; egSave(); egApply(false); egCtlSync(); egPreRender();
+}
+function egModeSet(m) {
+  EG.mode = m; egSave();
+  for (const b of $('egMode').children) b.setAttribute('aria-checked', b.dataset.m === m ? 'true' : 'false');
+  $('egPlay').hidden = m !== 'play'; $('egSound').hidden = m !== 'sound'; $('egGear').hidden = m !== 'gear';
+  $('egFoot').hidden = m === 'gear';
+}
+function egOpen() { egTechRender(); egPedalsRender(); egPreRender(); egModeSet(EG.mode); egCtlSync(); }
+
+// ---- wiring ----
+$('egMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) egModeSet(b.dataset.m); });
+$('egTechs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) egTechSet(b.dataset.t); });
+$('egArc').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { egTechSet(b.dataset.t); $('egHow').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }); } });
+$('egHow').addEventListener('click', (e) => { if (e.target.closest('.eg-snd')) egModeSet('sound'); });
+$('egChords').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || EGS.on) return; EGR.strikeBar = +b.dataset.i - 1; egStrike(); });
+$('egPres').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) egPreApply(b.dataset.pre); });
+$('egStart').addEventListener('click', () => (EGS.on ? egStop() : egStart()));
+$('egStrike').addEventListener('click', egStrike);
+$('egSlower').addEventListener('click', () => egTempo(EG.bpm - 2));
+$('egFaster').addEventListener('click', () => egTempo(EG.bpm + 2));
+$('egTDry').addEventListener('click', () => { EG.dry = !EG.dry; egSave(); egApply(false); egCtlSync(); });
+$('egTDrums').addEventListener('click', () => { EG.drums = !EG.drums; egSave(); egCtlSync(); if (EG.drums && ctx) { try { loadKit(); } catch (e) {} } });
+$('egPick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; EG.pickup = b.dataset.p; egSave(); egCtlSync(); if (EGS.on) egPrep(egTech()); else egStrike(); });
+$('egBoard').addEventListener('click', (e) => {
+  const fs = e.target.closest('button.eg-fs');
+  if (fs) { const p = fs.dataset.p; EG.fx[p].on = !EG.fx[p].on; EG.pre = ''; if (EG.dry) EG.dry = false; egSave(); egApply(false); egPedalsRender(); egPreRender(); egCtlSync(); return; }
+  const sb = e.target.closest('[data-sub]');
+  if (sb) { EG.fx.delay.sub = sb.dataset.sub; EG.pre = ''; egSave(); egApply(false); for (const x of sb.parentNode.children) x.setAttribute('aria-checked', x === sb ? 'true' : 'false'); egDelayMs(); egPreRender(); return; }
+  const mb = e.target.closest('[data-m]');
+  if (mb && mb.closest('.eg-seg')) { EG.fx.mod.type = mb.dataset.m; EG.pre = ''; egSave(); egApply(false); egPedalsRender(); egPreRender(); return; }
+  if (e.target.closest('#egTap')) {
+    const now = performance.now(), T = EGR.taps = (EGR.taps || []).filter((x) => now - x < 2500); T.push(now);
+    if (T.length >= 2) { const d = (T[T.length - 1] - T[0]) / (T.length - 1); if (d > 250 && d < 1500) egTempo(60000 / d); }
+  }
+});
+// knobs: drag up or right to turn up; arrow keys step
+let egDrag = null;
+$('egBoard').addEventListener('pointerdown', (e) => {
+  const k = e.target.closest('.eg-knob'); if (!k) return;
+  e.preventDefault(); k.setPointerCapture(e.pointerId);
+  egDrag = { k, x: e.clientX, y: e.clientY, v: EG.fx[k.dataset.p][k.dataset.k] };
+  k.classList.add('drag');
+});
+$('egBoard').addEventListener('pointermove', (e) => {
+  if (!egDrag) return;
+  egKnobSet(egDrag.k, egDrag.v + ((egDrag.y - e.clientY) + (e.clientX - egDrag.x)) / 180);
+});
+const egDragEnd = () => { if (egDrag) { egDrag.k.classList.remove('drag'); egDrag = null; } };
+$('egBoard').addEventListener('pointerup', egDragEnd);
+$('egBoard').addEventListener('pointercancel', egDragEnd);
+$('egBoard').addEventListener('keydown', (e) => {
+  const k = e.target.closest('.eg-knob'); if (!k) return;
+  const d = { ArrowUp: 0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowLeft: -0.05, PageUp: 0.25, PageDown: -0.25, Home: -1, End: 1 }[e.key];
+  if (d === undefined) return;
+  e.preventDefault(); egKnobSet(k, EG.fx[k.dataset.p][k.dataset.k] + d);
+});
+EG_OK = true;
 PR_READY = true;
 
 /* ================================================================ */
