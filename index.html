@@ -2961,6 +2961,19 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   .im-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: 12px; }
   .im-licks { grid-template-columns: repeat(2, 1fr); }
 }
+/* iPhone mit Notch / Dynamic Island: Querformat. Oben und unten halten Kopf, Leiste und Sheets
+   schon Abstand (env(safe-area-inset-top/bottom)); hier kommen die Seiten dazu, damit im Querformat
+   nichts unter der Notch oder den runden Ecken liegt. Auf Geräten ohne Aussparung ist der Wert 0. */
+body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+#sing { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+/* iPhone: Schrift im Querformat nicht von selbst vergrößern, kein Gummiband der ganzen Seite,
+   kein Kontextmenü beim langen Drücken auf Knöpfe (z. B. Tap). */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
+button, .tabs, .apphead { -webkit-touch-callout: none; }
+/* nur iOS/iPadOS: Felder unter 16px lassen Safari beim Tippen hineinzoomen */
+@supports (-webkit-touch-callout: none) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea, select { font-size: max(16px, 1em); }
+}
 </style>
 </head>
 <body>
