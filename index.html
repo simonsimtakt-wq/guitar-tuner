@@ -2584,6 +2584,55 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   .cj-stage, .cj-wrap:has(.cj-grooves:not([hidden])) .cj-stage { position: sticky; top: 8px; height: min(70vh, 640px); }
 }
 @media (orientation: landscape) and (max-height: 500px) { .cj-stage, .cj-wrap:has(.cj-grooves:not([hidden])) .cj-stage { height: calc(100vh - 120px); min-height: 220px; } .cj-drag { display: none; } }
+/* ---------- Wegweiser: Einstieg beim ersten Öffnen und „Wo finde ich was?“ ---------- */
+.apphead .hd-guide { position: absolute; left: 6px; top: env(safe-area-inset-top); width: 44px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: var(--muted); }
+.apphead .hd-guide svg { width: 21px; height: 21px; color: inherit; }
+.apphead .hd-guide:active { background: var(--soft); color: var(--fg); }
+.apphead .hd-guide::after { content: ""; position: absolute; inset: -4px -2px; }
+.navback { max-width: calc(100vw - 120px); }
+.gd-sheet { gap: 14px; }
+.gd-sheet .sheet-title small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.gd-lead { margin: -4px 2px 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+.gd-dots { display: flex; gap: 6px; }
+.gd-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--soft); }
+.gd-dots i.on { background: var(--accent); width: 18px; border-radius: 4px; }
+.gd-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gd-tile { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); text-align: left; font-size: 15px; font-weight: 600; color: var(--fg); transition: transform .12s; }
+.gd-tile:active { transform: scale(.97); }
+.gd-tile svg { flex: none; width: 24px; height: 24px; color: var(--accent); }
+.gd-tile small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+.gd-tile.wide { grid-column: 1 / -1; }
+.gd-tile[aria-pressed="true"] { background: var(--accent-soft); }
+.gd-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin-top: 2px; }
+.gd-link { min-height: 40px; padding: 0 4px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.gd-link.muted { color: var(--muted); }
+.gd-path { display: flex; flex-direction: column; gap: 8px; counter-reset: gd; }
+.gd-step { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); text-align: left; color: var(--fg); }
+.gd-step .n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); font-size: 14px; font-weight: 800; }
+.gd-step.done .n { background: var(--accent); color: var(--accent-ink); }
+.gd-step span:not(.n) { flex: 1; min-width: 0; }
+.gd-step b { display: block; font-size: 16px; }
+.gd-step small { display: block; font-size: 13px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+.gd-step em { display: block; font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+.gd-step > svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
+.gd-done { align-self: stretch; min-height: 48px; border-radius: 14px; background: var(--fg); color: var(--bg); font-size: 16px; font-weight: 700; }
+.ov-sheet { height: min(88%, 760px); }
+.ov-search { width: 100%; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--card); box-shadow: var(--shadow); color: var(--fg); font: inherit; font-size: 16px; }
+.ov-list { display: flex; flex-direction: column; gap: 14px; }
+.ov-sec h3 { display: flex; align-items: center; gap: 8px; margin: 0 2px 6px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.ov-sec h3 svg { width: 17px; height: 17px; }
+.ov-sec h3 i { font-style: normal; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.ov-sec .row { width: 100%; color: var(--fg); }
+.ov-sec .row > span { flex: 1; min-width: 0; }
+.ov-sec .row small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.35; margin-top: 1px; }
+.ov-sec .row em { display: block; font-style: normal; font-size: 12px; font-weight: 600; color: var(--accent); margin-top: 3px; }
+.ov-sec .row > svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
+.ov-empty { padding: 20px 4px; text-align: center; color: var(--muted); font-size: 14px; }
+.ov-foot { margin: 0 2px; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.gd-spot { animation: gdSpot 1.1s ease-out 3; outline: 3px solid var(--accent); outline-offset: 3px; }
+@keyframes gdSpot { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 100% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 0%, transparent); } }
+@media (min-width: 700px) { .gd-tiles { grid-template-columns: 1fr 1fr 1fr; } }
+@media (orientation: landscape) and (max-height: 500px) { .apphead .hd-guide { height: 30px; } .gd-tiles { grid-template-columns: repeat(4, 1fr); } .gd-tile { min-height: 46px; } }
 /* ---- Üben › Improvisieren: großes Griffbrett ---- */
 .im-mode { width: 100%; }
 .im-mode button { font-size: 15px; padding: 10px 2px; }
@@ -2713,6 +2762,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
     <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
     <symbol id="i-ds" viewBox="4 9 54 55"><path fill="currentColor" fill-rule="evenodd" d="M31 12v27c0 7.5-5 13-12 13S7 46.5 7 39s5-13 12-13c2.3 0 4.4.6 6 1.8V14zm-6 27a6 6 0 1 0-12 0 6 6 0 0 0 12 0"/><path fill="currentColor" d="m55 30-4.4 4.5c-1.6-1.5-3.5-2.3-5.5-2.3-2.3 0-3.8.8-3.8 2.2 0 1.5 1.8 2 5.4 2.9 5.2 1.3 9.3 3 9.3 7.6 0 5.1-4.5 8.1-10.7 8.1-4.6 0-8.7-1.7-11.3-4.8l4.6-4.5c1.9 2.1 4.1 3.1 6.8 3.1 2.5 0 4-.8 4-2.2 0-1.5-1.8-2-5.6-3-5.1-1.2-9-2.9-9-7.5 0-4.8 4.3-8.1 10.4-8.1 4 0 7.6 1.4 9.8 4"/><rect x="9" y="56" width="46" height="5" rx="2.5" fill="#df692c"/></symbol>
     <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
     <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.2 0-1 .8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7.3" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7.3" r="1.2" fill="currentColor"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -2775,7 +2825,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   </defs>
 </svg>
 
-<header class="apphead"><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug</span><button class="navback" id="navBack" type="button" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg><span id="navBackLbl"></span></button><button class="hd-gear" id="themeOpen" type="button" aria-haspopup="dialog" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></header>
+<header class="apphead"><button class="hd-guide" id="gdOpen" type="button" aria-haspopup="dialog" aria-label="Wegweiser: wo finde ich was?" title="Wegweiser"><svg aria-hidden="true"><use href="#i-compass"/></svg></button><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug</span><button class="navback" id="navBack" type="button" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg><span id="navBackLbl"></span></button><button class="hd-gear" id="themeOpen" type="button" aria-haspopup="dialog" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></header>
 <div class="views">
 <main class="app" id="viewTuner">
   <div class="seg" role="radiogroup" aria-label="Instrument" id="inst">
@@ -3378,6 +3428,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 <div class="sheet-bg" id="themeSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Einstellungen">
     <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="themeClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="group"><label>Hilfe</label><div class="bk-row"><button type="button" class="bk-btn" id="gdSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-compass"/></svg>Wegweiser</button><button type="button" class="bk-btn" id="ovSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg>Wo finde ich was?</button></div></div>
     <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="group"><label>Kammerton</label><div class="refctl" data-refctl></div></div>
     <div class="group"><label>Bildschirm</label><div class="segs" id="awakeSeg" role="radiogroup" aria-label="Bildschirm anlassen"><button type="button" role="radio" data-awake="1">Immer an</button><button type="button" role="radio" data-awake="0">Normal abdunkeln</button></div><p class="tip" style="margin-top:6px">Solange die App offen ist, bleibt das Display an, damit du in Ruhe alle Saiten stimmen kannst.</p></div>
@@ -3583,6 +3634,21 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Lied zum Mitspielen">
     <div class="sheet-title"><b>Lied wählen</b><button class="icon-btn" id="prSongClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="pr-sheetlist" id="prSheetList"></div>
+  </div>
+</div>
+
+<div class="sheet-bg" id="gdSheet" hidden>
+  <div class="sheet gd-sheet" role="dialog" aria-modal="true" aria-labelledby="gdTitle">
+    <div class="sheet-title"><b id="gdTitle">Willkommen</b><button class="icon-btn" id="gdClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div id="gdBody"></div>
+  </div>
+</div>
+<div class="sheet-bg" id="ovSheet" hidden>
+  <div class="sheet ov-sheet" role="dialog" aria-modal="true" aria-label="Alle Funktionen">
+    <div class="sheet-title"><b>Wo finde ich was?</b><button class="icon-btn" id="ovClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <input class="ov-search" id="ovSearch" type="search" placeholder="Suchen, z. B. Kapo, Cajon, Tempo" autocomplete="off" aria-label="Funktion suchen">
+    <div class="ov-list" id="ovList"></div>
+    <p class="ov-foot">Antippen öffnet die Stelle. Den Wegweiser gibt es jederzeit oben links über den Kompass.</p>
   </div>
 </div>
 
@@ -16779,6 +16845,212 @@ new MutationObserver(() => {
   if (!navT) navT = setTimeout(() => { navT = 0; navSync(); }, 30);
   if (!modalT) { modalT = true; queueMicrotask(syncModalFocus); }
 }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+
+/* ================================================================
+   Wegweiser: a short guide on the first start (what do you play, what
+   do you want → a few steps to try) and „Wo finde ich was?“, a
+   searchable list of everything with a tap that opens the spot.
+   New areas in the bar and new entries in Üben show up here by
+   themselves (read from the page); GD_ITEMS only adds words for the
+   search and the smaller features inside an area.
+   ================================================================ */
+// one entry per feature: area (data-view of the bar), title, text, search words,
+// and how to get there: pr = Üben entry (data-go), spot = element to point at, hint = toast,
+// act = extra step before (e.g. choose the instrument)
+const GD_ITEMS = [
+  { id: 'tuner', v: 'tuner', t: 'Stimmgerät', s: 'Mikrofon an, Saite anschlagen, die Nadel zeigt zu hoch oder zu tief.', k: 'stimmen gitarre bass geige saite' },
+  { id: 'tuner-inst', v: 'tuner', t: 'Instrument wählen', s: 'Gitarre, Bass, Streicher, Bläser (auch Saxofon, Trompete).', k: 'bass geige bratsche cello saxofon trompete posaune klarinette querflöte bläser streicher', spot: '#inst' },
+  { id: 'tuner-tuning', v: 'tuner', t: 'Andere Stimmungen', s: 'Drop D, Open G und mehr für die Gitarre.', k: 'drop d open g dadgad stimmung', spot: '#tunPill' },
+  { id: 'tuner-ref', v: 'tuner', t: 'Kammerton', s: 'A4 frei von 415 bis 466 Hz, z. B. 442 Hz.', k: 'kammerton 440 442 hz a4', spot: '#refSwitch' },
+  { id: 'tuner-drone', v: 'tuner', t: 'Dauerton', s: 'Referenzton endlos halten, zum Stimmen nach Gehör.', k: 'dauerton referenz ton halten', spot: '#droneSw' },
+  { id: 'tuner-song', v: 'tuner', t: 'Liedvorschlag nach dem Stimmen', s: 'Alle Saiten gestimmt, Akkord anschlagen: die App schlägt passende Lieder vor.', k: 'akkord erkennen vorschlag', hint: 'Erst alle Saiten stimmen, dann einen Akkord anschlagen' },
+  { id: 'metro', v: 'metro', t: 'Metronom', s: 'Tempo am Rad drehen, Start in der Mitte.', k: 'tempo bpm takt klick' },
+  { id: 'metro-tap', v: 'metro', t: 'Tempo antippen (Tap)', s: 'Im Takt tippen, die App übernimmt das Tempo.', k: 'tap tempo antippen', spot: '#tapBtn' },
+  { id: 'metro-fan', v: 'metro', t: 'Takt, Klang, Schlagzeug', s: 'Taktart, Klick-Klang und echte Schlagzeug-Grooves (Rock, Swing, Ballade …).', k: 'taktart 3/4 6/8 schlagzeug groove begleitung drums swing rock', spot: '#fanCore' },
+  { id: 'metro-vis', v: 'metro', t: 'Sichtbares Metronom', s: 'Blinken am Rand, für laute Bühnen oder ohne Ton.', k: 'blinken licht stumm sichtbar', spot: '#visBtn' },
+  { id: 'chords', v: 'chords', t: 'Griffe für Gitarre', s: 'Jeder Akkord als Griffbild, antippen spielt ihn.', k: 'akkord griff griffbild gitarre grifftabelle' },
+  { id: 'chords-wheel', v: 'chords', t: 'Quintenzirkel-Rad', s: 'Drehen wählt den Akkord, Farben zeigen Tonika, Subdominante, Dominante.', k: 'quintenzirkel tonart rad funktion', spot: '#chWheel' },
+  { id: 'chords-next', v: 'chords', t: 'Passt als Nächstes', s: 'Merkliste: Akkorde eines Liedes sammeln und durchblättern.', k: 'merken liste lied folge', spot: '#chPicks' },
+  { id: 'chords-capo', v: 'chords', t: 'Kapodaster', s: 'Zeigt die Griffe mit Kapo und den besten Bund.', k: 'kapo kapodaster bund', spot: '#chCapoBtn' },
+  { id: 'chords-bass', v: 'chords', t: 'Anderer Basston (D/F#)', s: 'Akkorde mit eigenem Ton im Bass.', k: 'slash basston d/f#', spot: '#chBassBtn' },
+  { id: 'piano', v: 'piano', t: 'Klavier zum Spielen', s: 'Tastatur mit mehreren Fingern, Akkorde mit Umkehrungen und Fingersatz.', k: 'klavier keyboard piano tasten' },
+  { id: 'piano-inv', v: 'piano', t: 'Umkehrungen und Lagen', s: 'Grundstellung, 1. und 2. Umkehrung, Auto für kurze Wege.', k: 'umkehrung lage inversion stimmführung', spot: '#pnInv' },
+  { id: 'piano-rot', v: 'piano', t: 'Große Tastatur quer', s: 'Querformat für mehr Tasten.', k: 'quer querformat groß', spot: '#pnTRotate' },
+  { id: 'songs', v: 'songs', t: 'Liederbuch', s: 'Lieder mit Akkorden, transponieren, Kapo, automatisch scrollen.', k: 'lieder liederbuch chordpro text akkorde transponieren' },
+  { id: 'songs-import', v: 'songs', t: 'Lieder importieren', s: 'ChordPro-Dateien oder Text mit Akkorden einfügen.', k: 'import chordpro datei zip neu', spot: '#sbImport' },
+  { id: 'songs-lists', v: 'songs', t: 'Favoriten und Listen', s: 'Eigene Listen, z. B. für den Sonntag.', k: 'favorit liste setliste sonntag gottesdienst', spot: '#sbLists' },
+  { id: 'songs-share', v: 'songs', t: 'Zum Mitsingen teilen', s: 'Liedtexte als Link oder QR-Code für alle Handys. Im Lied unter ⋯.', k: 'teilen qr link beamer mitsingen gemeinde', hint: 'Lied öffnen, dann ⋯ › Zum Mitsingen teilen' },
+  { id: 'songs-mod', v: 'songs', t: 'Transponieren und Modulieren', s: 'Im offenen Lied: Tonart ändern, +½ oder +1 für die letzte Strophe.', k: 'tonart transponieren modulieren rückung halbton', hint: 'Lied öffnen: oben Tonart und +½/+1' },
+  { id: 'settings', t: 'Einstellungen', s: 'Farbschema, Leiste sortieren und ausblenden, Bildschirm anlassen, Backup.', k: 'einstellungen farbe dunkel leiste backup sichern bildschirm midi', set: true },
+];
+// words for the entries in Üben (they come from the page, so only search words here)
+const GD_PRK = { strum: 'schlagmuster zupfmuster anschlag begleitmuster rhythmus rechte hand', play: 'mitspielen schlagzeug lied begleiten', memo: 'auswendig', pray: 'gebet altar call untermalung übergang pad tonart wechsel lobpreis', rhythm: 'rhythmus noten klatschen silben', cajon: 'cajon trommel percussion groove', sing: 'singen solmisation do re mi handzeichen vom blatt', quiz: 'quiz akkord benennen', ear: 'gehör hören intervall dur moll', draw: 'zeichnen griff setzen', impro: 'improvisieren solo skala pentatonik tonleiter lauf griffbrett' };
+// what the first questions offer; path = steps (GD_ITEMS ids or 'pr:<data-go>')
+const GD_INST = [
+  { k: 'guitar', t: 'Gitarre', ic: 'i-guitar' }, { k: 'piano', t: 'Klavier', ic: 'i-piano' },
+  { k: 'bass', t: 'Bass', ic: 'i-bass' }, { k: 'str', t: 'Streicher', ic: 'i-violin' },
+  { k: 'wind', t: 'Bläser', ic: 'i-brass' }, { k: 'voice', t: 'Gesang', ic: 'i-mic' },
+  { k: 'cajon', t: 'Cajon', ic: 'i-cajon' }, { k: 'none', t: 'Noch nichts', ic: 'i-practice' },
+];
+const GD_GOAL = [
+  { k: 'learn', t: 'Von vorne lernen', s: 'Schritt für Schritt' },
+  { k: 'church', t: 'Lieder begleiten', s: 'Gottesdienst, Lobpreis, Kreis' },
+  { k: 'train', t: 'Gezielt üben', s: 'Gehör, Rhythmus, Griffe' },
+  { k: 'tools', t: 'Nur Werkzeuge', s: 'Stimmen, Metronom' },
+];
+const GD_PATHS = {
+  guitar: { learn: ['tuner', 'chords', 'pr:strum', 'pr:play', 'pr:quiz'], church: ['tuner', 'songs', 'chords-capo', 'pr:strum', 'pr:pray'], train: ['pr:impro', 'pr:ear', 'pr:quiz', 'pr:draw', 'pr:rhythm'], tools: ['tuner', 'metro', 'chords'] },
+  piano: { learn: ['piano', 'piano-inv', 'pr:strum', 'pr:play', 'pr:quiz'], church: ['songs', 'piano', 'pr:strum', 'pr:pray'], train: ['pr:ear', 'pr:quiz', 'pr:draw', 'pr:rhythm'], tools: ['piano', 'metro', 'songs'] },
+  bass: { learn: ['tuner', 'metro', 'pr:rhythm', 'pr:ear'], church: ['tuner', 'songs', 'metro-fan', 'pr:play'], train: ['pr:rhythm', 'pr:ear', 'metro-fan'], tools: ['tuner', 'metro'] },
+  str: { learn: ['tuner', 'tuner-drone', 'pr:sing', 'pr:ear'], church: ['tuner', 'songs', 'metro'], train: ['pr:ear', 'pr:sing', 'pr:rhythm'], tools: ['tuner', 'tuner-ref', 'metro'] },
+  wind: { learn: ['tuner', 'pr:sing', 'pr:rhythm', 'pr:ear'], church: ['tuner', 'songs', 'metro'], train: ['pr:ear', 'pr:sing', 'pr:rhythm'], tools: ['tuner', 'tuner-ref', 'metro'] },
+  voice: { learn: ['pr:sing', 'pr:ear', 'pr:rhythm'], church: ['songs', 'songs-share', 'pr:sing'], train: ['pr:sing', 'pr:ear', 'pr:rhythm'], tools: ['metro', 'songs'] },
+  cajon: { learn: ['pr:cajon', 'pr:rhythm', 'metro'], church: ['pr:cajon', 'songs', 'metro-fan'], train: ['pr:rhythm', 'pr:cajon', 'metro-tap'], tools: ['metro', 'metro-fan'] },
+  none: { learn: ['pr:rhythm', 'pr:ear', 'pr:sing', 'chords'], church: ['songs', 'pr:sing', 'metro'], train: ['pr:rhythm', 'pr:ear', 'pr:sing'], tools: ['tuner', 'metro'] },
+};
+const GD = loadSaved('guide', { done: 0, inst: '', goal: '', seen: [] });
+if (!Array.isArray(GD.seen)) GD.seen = [];
+if (!GD_PATHS[GD.inst]) GD.inst = '';
+if (!GD_GOAL.some((g) => g.k === GD.goal)) GD.goal = '';
+function gdSave() { try { localStorage.setItem('guide', JSON.stringify(GD)); } catch (e) {} }
+const gdIc = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+const gdEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function gdTab(v) { return document.querySelector(`.tabs button[data-view="${v}"]`); }
+function gdAreaName(v) { const b = gdTab(v); return b ? b.textContent.trim() : (NAV_NAMES[v] || v); }
+function gdAreaIcon(v) { const u = gdTab(v) && gdTab(v).querySelector('use'); return u ? u.getAttribute('href').slice(1) : 'i-next'; }
+// the Üben entries as the page has them now (also ones added later by other parts)
+function gdPrItems() {
+  const out = []; let sec = '';
+  for (const el of $('prList').children) {
+    if (el.matches('.pr-sec')) { sec = el.textContent.trim(); continue; }
+    if (!el.dataset.go || el.hidden) continue;
+    const b = el.querySelector('b'), sm = el.querySelector('small'), u = el.querySelector('.pr-ic use');
+    out.push({ id: 'pr:' + el.dataset.go, v: 'practice', pr: el.dataset.go, sec, t: b ? b.textContent.trim() : el.textContent.trim(), s: sm ? sm.textContent.trim() : '', k: GD_PRK[el.dataset.go] || '', ic: u ? u.getAttribute('href').slice(1) : 'i-practice' });
+  }
+  return out;
+}
+function gdAll() {
+  const items = GD_ITEMS.filter((it) => it.set || gdTab(it.v)).map((it) => Object.assign({ ic: it.set ? 'i-gear' : gdAreaIcon(it.v) }, it));
+  return items.concat(gdPrItems());
+}
+function gdFind(id) { return gdAll().find((it) => it.id === id); }
+function gdWhere(it) {
+  if (it.set) return 'Zahnrad oben rechts';
+  const a = gdAreaName(it.v), tb = gdTab(it.v);
+  const hid = tb && tb.hidden ? ' (in der Leiste ausgeblendet)' : '';
+  return (it.pr && it.sec ? `${a} › ${it.sec}` : a) + hid;
+}
+// open the spot of an entry
+function gdGo(it) {
+  if (!it) return;
+  if (!GD.seen.includes(it.id)) { GD.seen.push(it.id); gdSave(); }
+  $('gdSheet').hidden = true; $('ovSheet').hidden = true; gdMic();
+  if (it.set) { $('themeSheet').hidden = false; return; }
+  if (it.act) it.act();
+  if (it.v !== view) navTab(it.v);
+  if (it.pr) {
+    if (prScreen !== 'home') prShow('home');
+    const b = $('prList').querySelector(`[data-go="${it.pr}"]`); if (b) b.click();
+    return;
+  }
+  if (it.v === 'songs' && SB_READY && !$('sbSongPane').hidden && it.id !== 'songs-mod') $('sbBack').click();
+  const el = it.spot && document.querySelector(it.spot);
+  if (el && el.offsetParent) {
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.remove('gd-spot'); void el.offsetWidth; el.classList.add('gd-spot');
+    setTimeout(() => el.classList.remove('gd-spot'), 3400);
+  } else if (it.hint) toast(it.hint);
+}
+// the instrument answer also sets up the app: tuner instrument, Üben for guitar or piano
+function gdApplyInst(k) {
+  if (k === 'piano' || k === 'guitar') { PR.inst = k; prSave(); prSyncInst(); }
+  if (k === 'guitar' || k === 'bass' || k === 'str' || k === 'wind') {
+    const b = $('inst').querySelector(`[data-grp="${k}"]`);
+    if (b && b.getAttribute('aria-checked') !== 'true') { const m = micAsked; b.click(); micAsked = m; }
+  }
+}
+// ---- the guide (3 short steps) ----
+let gdStep = 1;
+function gdDots(n) { return `<div class="gd-dots" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</div>`; }
+function gdRender() {
+  const body = $('gdBody'), T = $('gdTitle');
+  if (gdStep === 1) {
+    T.textContent = GD.done ? 'Wegweiser' : 'Willkommen';
+    body.innerHTML = `<div class="gd-sheet" style="display:flex;flex-direction:column;gap:14px">${gdDots(1)}
+      <p class="gd-lead">Die App kann viel. Zwei kurze Fragen, dann zeigt sie dir, womit du anfangen kannst.<br><b style="color:var(--fg)">Was spielst du?</b></p>
+      <div class="gd-tiles" role="group" aria-label="Instrument">${GD_INST.map((x) => `<button class="gd-tile" type="button" data-inst="${x.k}" aria-pressed="${GD.inst === x.k}">${gdIc(x.ic)}<span>${x.t}</span></button>`).join('')}</div>
+      <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen ansehen</button><button class="gd-link muted" type="button" data-gd="skip">Nein danke, ich schaue selbst</button></div></div>`;
+  } else if (gdStep === 2) {
+    T.textContent = 'Was hast du vor?';
+    body.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${gdDots(2)}
+      <div class="gd-tiles" role="group" aria-label="Ziel">${GD_GOAL.map((x) => `<button class="gd-tile" type="button" data-goal="${x.k}" aria-pressed="${GD.goal === x.k}"><span>${x.t}<small>${x.s}</small></span></button>`).join('')}
+      <button class="gd-tile wide" type="button" data-gd="all">${gdIc('i-list')}<span>Alles erkunden<small>Alle Funktionen und wo sie liegen</small></span></button></div>
+      <div class="gd-links"><button class="gd-link muted" type="button" data-gd="back">‹ Zurück</button><button class="gd-link muted" type="button" data-gd="skip">Ich schaue selbst</button></div></div>`;
+  } else {
+    const path = ((GD_PATHS[GD.inst] || GD_PATHS.none)[GD.goal] || []).map(gdFind).filter(Boolean);
+    T.textContent = 'Dein Weg';
+    const ii = GD_INST.find((x) => x.k === GD.inst), gg = GD_GOAL.find((x) => x.k === GD.goal);
+    body.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${gdDots(3)}
+      <p class="gd-lead">${ii ? ii.t : ''}${gg ? ' · ' + gg.t : ''}. Antippen öffnet die Stelle, der Kompass oben links bringt dich hierher zurück.</p>
+      <div class="gd-path">${path.map((it, i) => `<button class="gd-step${GD.seen.includes(it.id) ? ' done' : ''}" type="button" data-id="${gdEsc(it.id)}"><span class="n">${GD.seen.includes(it.id) ? '✓' : i + 1}</span><span><em>${gdEsc(gdWhere(it))}</em><b>${gdEsc(it.t)}</b><small>${gdEsc(it.s)}</small></span>${gdIc('i-next')}</button>`).join('')}</div>
+      <button class="gd-done" type="button" data-gd="go">Los geht's mit ${gdEsc(path[0] ? path[0].t : 'der App')}</button>
+      <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen ansehen</button><button class="gd-link muted" type="button" data-gd="restart">Neu wählen</button></div></div>`;
+  }
+}
+function gdOpen(step) {
+  if (toastEl) toastEl.remove();
+  gdStep = step || (GD.inst && GD.goal ? 3 : 1);
+  gdRender(); $('ovSheet').hidden = true; $('gdSheet').hidden = false;
+}
+function gdClose() { $('gdSheet').hidden = true; if (!GD.done) { GD.done = 1; gdSave(); } gdMic(); }
+// the tuner waits with the microphone until the guide is closed (and asks inside that tap)
+let gdMicWait = false;
+function gdMic() { if (gdMicWait && $('gdSheet').hidden && $('ovSheet').hidden) { gdMicWait = false; micAsked = false; if (view === 'tuner') start(); } }
+$('gdClose').addEventListener('click', gdClose);
+$('gdBody').addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.inst) { GD.inst = t.dataset.inst; gdSave(); gdApplyInst(GD.inst); gdStep = 2; gdRender(); return; }
+  if (t.dataset.goal) { GD.goal = t.dataset.goal; GD.done = 1; gdSave(); gdStep = 3; gdRender(); return; }
+  if (t.dataset.id) { GD.done = 1; gdSave(); gdGo(gdFind(t.dataset.id)); return; }
+  const a = t.dataset.gd;
+  if (a === 'skip') { gdClose(); toast('Der Kompass oben links zeigt jederzeit, wo was ist'); }
+  else if (a === 'back') { gdStep = 1; gdRender(); }
+  else if (a === 'restart') { GD.goal = ''; gdStep = 1; gdRender(); }
+  else if (a === 'all') { GD.done = 1; gdSave(); ovOpen(); }
+  else if (a === 'go') { const f = $('gdBody').querySelector('.gd-step'); if (f) f.click(); else gdClose(); }
+});
+// ---- „Wo finde ich was?“ ----
+function ovRender() {
+  const q = $('ovSearch').value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+  const all = gdAll().filter((it) => { const h = (it.t + ' ' + it.s + ' ' + it.k + ' ' + gdWhere(it)).toLowerCase(); return words.every((w) => h.includes(w)); });
+  const areas = [...document.querySelectorAll('.tabs button[data-view]')].map((b) => b.dataset.view);
+  const groups = areas.map((v) => ({ v, items: all.filter((it) => it.v === v) })).concat([{ v: '', items: all.filter((it) => it.set) }]).filter((g) => g.items.length);
+  const list = $('ovList');
+  if (!groups.length) { list.innerHTML = `<p class="ov-empty">Nichts gefunden. Anders schreiben, z. B. „Tempo“ statt „BPM“.</p>`; return; }
+  list.innerHTML = groups.map((g) => {
+    const tb = g.v && gdTab(g.v), hid = tb && tb.hidden ? ' <i>· in der Leiste ausgeblendet</i>' : '';
+    const head = g.v ? `${gdIc(gdAreaIcon(g.v))}${gdEsc(gdAreaName(g.v))}${hid}` : `${gdIc('i-gear')}Einstellungen`;
+    const rows = g.items.map((it) => `<button class="row" type="button" data-id="${gdEsc(it.id)}">${it.pr ? gdIc(it.ic) : ''}<span>${gdEsc(it.t)}<small>${gdEsc(it.s)}</small>${q ? `<em>${gdEsc(gdWhere(it))}</em>` : ''}</span>${gdIc('i-next')}</button>`).join('');
+    return `<section class="ov-sec"><h3>${head}</h3><div class="rows">${rows}</div></section>`;
+  }).join('');
+}
+function ovOpen() { if (toastEl) toastEl.remove(); $('ovSearch').value = ''; ovRender(); $('gdSheet').hidden = true; $('ovSheet').hidden = false; $('ovList').parentElement.scrollTop = 0; }
+$('ovSearch').addEventListener('input', ovRender);
+$('ovList').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) gdGo(gdFind(b.dataset.id)); });
+$('ovClose').addEventListener('click', () => { $('ovSheet').hidden = true; if (!GD.done) { GD.done = 1; gdSave(); } gdMic(); });
+$('gdOpen').addEventListener('click', () => gdOpen());
+$('gdSettings').addEventListener('click', () => { $('themeSheet').hidden = true; gdOpen(1); });
+$('ovSettings').addEventListener('click', () => { $('themeSheet').hidden = true; ovOpen(); });
+// first start: the guide; people who used the app before get one quiet note instead
+(function gdFirst() {
+  if (GD.done) return;
+  let used = false;
+  try { used = !!(localStorage.getItem('app.view') || localStorage.getItem('app.offlineSeen') || localStorage.getItem('tuner.inst')); } catch (e) { return; }
+  if (document.documentElement.classList.contains('sing')) return;   // a shared song link opens the sing view
+  if (used) { GD.done = 1; gdSave(); setTimeout(() => toast('Neu: Wegweiser, alle Funktionen auf einen Blick', 'Ansehen', () => ovOpen()), 1500); return; }
+  gdMicWait = true; micAsked = true;   // no microphone question under the welcome card
+  gdOpen(1);
+})();
 
 if (view === 'strum') NAV_STACK.push({ v: 'practice', sb: '', arr: '' });   // Anschlag lives in Üben
 showView(view);
