@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<script>if (location.hash.indexOf('#mitsingen/') === 0) document.documentElement.classList.add('sing');</script>
+<script>if (/^#(mitsingen|live)\//.test(location.hash)) document.documentElement.classList.add('sing');</script>
 <title>Musikwerkzeug</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
@@ -2285,6 +2285,46 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--
 .sb-qrbig .icon-btn { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: 12px; background: #ecebe6; color: #161616; }
 @media (orientation: landscape) and (max-height: 500px) { .sb-qrbig > b { font-size: 16px; } .sheet-bg.sb-qrbig { gap: 6px; } }
 
+/* live session (Stufe 2) */
+.sb-golive { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); }
+.sb-golive[hidden] { display: none; }
+.sb-golive svg { width: 22px; height: 22px; flex: none; }
+.sb-golive span { display: flex; flex-direction: column; font-size: 15px; font-weight: 700; }
+.sb-golive small { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.sb-livedot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ok); margin-right: 6px; vertical-align: 1px; }
+.sb-livedot.off { background: var(--warn); }
+#sbLiveSheet .sheet { height: 100%; max-height: 100%; border-radius: 0; padding-top: calc(env(safe-area-inset-top) + 12px); gap: 10px; }
+.sb-livebar { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: none; }
+.sb-livebar .sb-btn { flex: none; }
+.sb-livechips { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; }
+.sb-livechips button { flex: none; display: flex; align-items: center; gap: 7px; height: 36px; max-width: 70vw; padding: 0 14px 0 6px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-livechips i { flex: none; font-style: normal; min-width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); font-size: 12px; }
+.sb-livechips button[aria-current="true"] { background: var(--accent-soft); color: var(--accent); }
+.sb-liveblocks { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.sb-liveblocks button { text-align: left; padding: 10px 14px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); font-size: 15px; line-height: 1.35; border-left: 4px solid transparent; }
+.sb-liveblocks button small { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.sb-liveblocks button[aria-current="true"] { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.sb-livenav { flex: none; display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.sb-livenav button { height: 52px; border-radius: 14px; background: var(--soft); font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.sb-livenav button svg { width: 20px; height: 20px; }
+.sb-livenav .next { background: var(--fg); color: var(--bg); }
+.sb-livenav button:disabled { opacity: .35; }
+.sb-liveend { flex: none; height: 40px; border-radius: 12px; color: var(--warn); font-weight: 700; font-size: 14px; }
+#sbLivePick .sheet { height: 88%; }
+#sbLivePickItems { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+#sbLivePickItems button { text-align: left; padding: 11px 14px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); font-size: 15px; font-weight: 600; }
+#sbLivePickItems button:disabled { opacity: .45; }
+.sg-live { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px 8px 18px; font-size: 13px; color: var(--sg-muted); user-select: none; -webkit-user-select: none; }
+.sg-lstat i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #d08a1e; margin-right: 6px; vertical-align: 1px; }
+.sg-lstat[data-on="1"] i { background: #22a35a; }
+.sg-follow { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 4px 0 12px; border-radius: 999px; background: var(--sg-soft); color: var(--sg-fg); font-size: 13.5px; font-weight: 600; }
+.sg-follow .sw { width: 38px; height: 22px; border-radius: 11px; background: color-mix(in srgb, var(--sg-muted) 45%, transparent); position: relative; }
+.sg-follow .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.sg-follow[aria-pressed="true"] .sw { background: var(--sg-acc); }
+.sg-follow[aria-pressed="true"] .sw::after { transform: translateX(16px); }
+.sg-page { position: relative; }
+.sg-blk { transition: background .3s; border-radius: .3em; }
+.sg-blk.now { background: var(--sg-acc-soft); box-shadow: 0 0 0 .4em var(--sg-acc-soft); }
 html.sing body > :not(#sing):not(svg) { display: none !important; }
 #sing { --sg-bg: #fbfaf7; --sg-fg: #161616; --sg-muted: #64635e; --sg-soft: #ecebe6; --sg-acc: #17707c; --sg-acc-soft: rgba(23,112,124,.12);
   position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--sg-bg); color: var(--sg-fg); user-select: text; -webkit-user-select: text; }
@@ -2908,6 +2948,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
       <p id="sbQrCap"></p>
       <div class="sb-qrparts" id="sbQrParts" hidden><button type="button" id="sbQrPrev" aria-label="Voriger QR-Code"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><span id="sbQrPart"></span><button type="button" id="sbQrNext" aria-label="Nächster QR-Code"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
     </div>
+    <button class="sb-golive" id="sbGoLive" type="button" hidden><svg aria-hidden="true"><use href="#i-play"/></svg><span>Gemeinsam singen (live)<small>Du steuerst, alle Handys springen mit. Braucht Netz.</small></span></button>
     <div class="sb-shbtns">
       <button class="sb-btn sb-shmain" id="sbShareLink" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg>Link teilen</button>
       <button class="sb-btn" id="sbShareBig" type="button">QR groß zeigen</button>
@@ -2926,6 +2967,24 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   <canvas id="sbQrBigCanvas" role="img" aria-label="QR-Code mit dem Link"></canvas>
   <p id="sbQrBigCap"></p>
   <div class="sb-qrparts" id="sbQrBigParts" hidden><button type="button" id="sbQrBigPrev" aria-label="Voriger QR-Code"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><span id="sbQrBigPart"></span><button type="button" id="sbQrBigNext" aria-label="Nächster QR-Code"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
+</div>
+<div class="sheet-bg" id="sbLiveSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sbLiveTitle">
+    <div class="sheet-title"><b id="sbLiveTitle">Gemeinsam singen</b><button class="icon-btn" id="sbLiveClose" type="button" aria-label="Schließen, die Sitzung läuft weiter"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <p class="sb-shsub" id="sbLiveSub"></p>
+    <div class="sb-livebar"><button class="sb-btn" id="sbLiveQr" type="button">QR-Code zeigen</button><button class="sb-btn" id="sbLiveShare" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg>Link</button><button class="sb-btn" id="sbLiveAdd" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>Lied</button></div>
+    <nav class="sb-livechips" id="sbLiveChips" aria-label="Lieder der Sitzung"></nav>
+    <div class="sb-liveblocks" id="sbLiveBlocks" role="group" aria-label="Teile des Lieds, antippen zeigt sie allen"></div>
+    <div class="sb-livenav"><button type="button" id="sbLivePrev"><svg aria-hidden="true"><use href="#i-prev"/></svg>Zurück</button><button type="button" class="next" id="sbLiveNext">Weiter<svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
+    <button class="sb-liveend" id="sbLiveEnd" type="button">Sitzung beenden</button>
+  </div>
+</div>
+<div class="sheet-bg" id="sbLivePick" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sbLivePickT">
+    <div class="sheet-title"><b id="sbLivePickT">Lied ergänzen</b><button class="icon-btn" id="sbLivePickClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <input class="sb-search" id="sbLivePickQ" type="search" placeholder="Lied suchen" autocomplete="off" aria-label="Lied suchen">
+    <div id="sbLivePickItems"></div>
+  </div>
 </div>
 <div class="sheet-bg" id="sbEditSheet" hidden>
   <div class="sheet sb-edit" role="dialog" aria-modal="true" aria-label="Lied bearbeiten">
@@ -3134,15 +3193,17 @@ const canPack = () => typeof CompressionStream === 'function' && typeof BigInt =
 const FS = '\x1f', RS = '\x1e';
 function clean(s) { return String(s || '').replace(/[\x00-\x09\x0b-\x1f]/g, ' '); }
 // data = {name, exp (ms), lic, songs:[{t, info, ccli, x}]} → the full link (base = page URL without hash)
-async function pack(data, base) {
+async function encode(data) {
   const head = ['M1', clean(data.name), String(Math.ceil(data.exp / 36e5)), clean(data.lic)].join(FS);
   const body = data.songs.map((s) => [clean(s.t), clean(s.info), clean(s.ccli), clean(s.x).replace(/\r/g, '')].join(FS)).join(RS);
-  const z = await pipe(new TextEncoder().encode(head + RS + body), new CompressionStream('deflate-raw'));
-  return base + HASH + b42enc(z) + '0';   // the closing 0 keeps chat apps from cutting a final "." or ":" off the link
+  return pipe(new TextEncoder().encode(head + RS + body), new CompressionStream('deflate-raw'));
 }
-async function unpack(hash) {
-  const code = hash.slice(HASH.length).replace(/0$/, '');
-  const raw = await pipe(b42dec(code), new DecompressionStream('deflate-raw'));
+async function pack(data, base) {
+  return base + HASH + b42enc(await encode(data)) + '0';   // the closing 0 keeps chat apps from cutting a final "." or ":" off the link
+}
+async function unpack(hash) { return decode(b42dec(hash.slice(HASH.length).replace(/0$/, ''))); }
+async function decode(bytes) {
+  const raw = await pipe(bytes, new DecompressionStream('deflate-raw'));
   const parts = new TextDecoder().decode(raw).split(RS), h = parts.shift().split(FS);
   if (h[0] !== 'M1') throw new Error('version');
   return { name: h[1] || 'Lieder', exp: (parseInt(h[2], 10) || 0) * 36e5, lic: h[3] || '', songs: parts.map((p) => { const f = p.split(FS); return { t: f[0] || 'Lied', info: f[1] || '', ccli: f[2] || '', x: f[3] || '' }; }) };
@@ -3305,33 +3366,6 @@ function qrDraw(canvas, code, cssPx, fill) {
   g.fillStyle = '#fff'; g.fillRect(0, 0, px, px); g.fillStyle = '#000';
   for (let y = 0; y < code.size; y++) for (let x = 0; x < code.size; x++) if (code.dark(x, y)) g.fillRect((x + 4) * s, (y + 4) * s, s, s);
 }
-window.MWSING = { HASH, canPack, pack, unpack, qr, qrVersion, qrDraw };
-
-/* ---------- the sing view ---------- */
-const root = document.documentElement;
-addEventListener('hashchange', () => { if (location.hash.startsWith(HASH) || root.classList.contains('sing')) location.reload(); });
-if (!root.classList.contains('sing')) return;
-const box = document.getElementById('sing');
-const ICON = {
-  minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 12h10"/></svg>',
-  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
-  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
-  auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
-  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
-};
-const FSZ = [16, 18, 20, 22, 24, 27, 30, 34, 38, 44];
-const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
-function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
-function message(title, text) {
-  box.textContent = '';
-  const m = el('div', 'sg-msg'); m.append(el('b', '', title), el('p', '', text)); box.appendChild(m);
-  box.hidden = false;
-}
-function untilText(ms) {
-  const d = new Date(ms), now = new Date();
-  const day = d.toDateString() === now.toDateString() ? 'heute' : d.toLocaleDateString('de-DE', { weekday: 'short' }) + (d - now > 6 * 864e5 ? ' ' + d.toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' }) : '');
-  return `bis ${day} ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
-}
 // song text: "§Label" starts a block, "§+Label" a chorus, "@Label" repeats the last chorus, "~text" a note, "\" escapes
 function blocks(x) {
   const out = []; let cur = null, lastChorus = null;
@@ -3347,7 +3381,93 @@ function blocks(x) {
   close();
   return out;
 }
-let D = null, idx = 0, fs = Math.max(0, Math.min(FSZ.length - 1, parseInt(store('sing.fs'), 10) || 3));
+
+/* ---------- Gemeinsam singen (live): one person leads, every phone follows ----------
+   Firebase Realtime Database over plain REST + server-sent events (no SDK). One node per session:
+   /r/<room> = {uid, exp, v, songs, pos, end}. "songs" is AES-GCM encrypted with a key that exists only in the
+   link's #fragment (#live/<room>.<key>), so the server never sees the texts. pos = "<song>.<block>.<time>".
+   The leader signs in anonymously; the database rules let only that uid write, and anyone delete an expired session.
+   LIVE_CFG stays empty until the Firebase project exists: then the live parts of the app stay hidden. */
+const LIVE = '#live/';
+const LIVE_CFG = { apiKey: '', db: '' };   // e.g. { apiKey: 'AIza…', db: 'https://<projekt>-default-rtdb.europe-west1.firebasedatabase.app' }
+function liveCfg() {
+  let c = LIVE_CFG;
+  try { const o = JSON.parse(localStorage.getItem('live.cfg') || 'null'); if (o && o.db && o.apiKey) c = o; } catch (e) {}   // for tests against the local emulator
+  if (!c.db || !c.apiKey) return null;
+  return { auth: 'https://identitytoolkit.googleapis.com', token: 'https://securetoken.googleapis.com', q: '', ...c };
+}
+const b64u = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (str) => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+function b64(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); }
+const unb64 = (str) => Uint8Array.from(atob(str), (c) => c.charCodeAt(0));
+const aesKey = (k) => crypto.subtle.importKey('raw', unb64u(k), 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function seal(k, bytes) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aesKey(k), bytes));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+  return b64(out);
+}
+async function unseal(k, str) {
+  const all = unb64(str);
+  return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.subarray(0, 12) }, await aesKey(k), all.subarray(12)));
+}
+function randomId(n) { const A = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(n)); let s = ''; for (const x of r) s += A[x % A.length]; return s; }
+async function api(url, opt) {
+  const r = await fetch(url, opt);
+  if (!r.ok) { const t = await r.text().catch(() => ''); const e = new Error(r.status + ' ' + t.slice(0, 160)); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+const live = {
+  ok: () => !!liveCfg() && !!(window.crypto && crypto.subtle) && typeof CompressionStream === 'function',
+  parse(hash) { const m = /^#live\/([A-Za-z0-9]{16,40})\.([A-Za-z0-9_-]{22})$/.exec(hash); return m ? { room: m[1], key: m[2] } : null; },
+  link: (base, room, key) => base + LIVE + room + '.' + key,
+  newRoom: () => ({ room: randomId(20), key: b64u(crypto.getRandomValues(new Uint8Array(16))) }),
+  url(room, s) { const c = liveCfg(); const q = [s ? 'auth=' + encodeURIComponent(s.token) : '', c.q].filter(Boolean).join('&'); return `${c.db}/r/${room}.json${q ? '?' + q : ''}`; },
+  async signIn() {
+    const c = liveCfg();
+    const j = await api(`${c.auth}/v1/accounts:signUp?key=${encodeURIComponent(c.apiKey)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }) });
+    return { uid: j.localId, token: j.idToken, refresh: j.refreshToken, until: Date.now() + (parseInt(j.expiresIn, 10) - 120) * 1000 };
+  },
+  async fresh(s) {   // the sign-in token lasts an hour: renew it with the refresh token, same uid
+    if (Date.now() < s.until) return s;
+    const c = liveCfg();
+    const j = await api(`${c.token}/v1/token?key=${encodeURIComponent(c.apiKey)}`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(s.refresh) });
+    return { uid: j.user_id || s.uid, token: j.id_token, refresh: j.refresh_token, until: Date.now() + (parseInt(j.expires_in, 10) - 120) * 1000 };
+  },
+  async sealSongs(key, data) { return seal(key, await encode(data)); },
+  async openSongs(key, str) { return decode(await unseal(key, str)); },
+  write: (room, s, obj, method) => api(live.url(room, s), { method: method || 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(obj) }),
+  remove: (room, s) => api(live.url(room, s), { method: 'DELETE' }),
+};
+window.MWSING = { HASH, LIVE, canPack, pack, unpack, encode, decode, blocks, live, qr, qrVersion, qrDraw };
+
+/* ---------- the sing view ---------- */
+const root = document.documentElement;
+addEventListener('hashchange', () => { if (location.hash.startsWith(HASH) || location.hash.startsWith(LIVE) || root.classList.contains('sing')) location.reload(); });
+if (!root.classList.contains('sing')) return;
+const box = document.getElementById('sing');
+const ICON = {
+  minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 12h10"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  follow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6"/><path d="M20 5v14"/></svg>',
+};
+const FSZ = [16, 18, 20, 22, 24, 27, 30, 34, 38, 44];
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+function message(title, text) {
+  box.textContent = '';
+  const m = el('div', 'sg-msg'); m.append(el('b', '', title), el('p', '', text)); box.appendChild(m);
+  box.hidden = false;
+}
+function untilText(ms) {
+  const d = new Date(ms), now = new Date();
+  const day = d.toDateString() === now.toDateString() ? 'heute' : d.toLocaleDateString('de-DE', { weekday: 'short' }) + (d - now > 6 * 864e5 ? ' ' + d.toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' }) : '');
+  return `bis ${day} ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
+}
+let D = null, LV = null, idx = 0, fs = Math.max(0, Math.min(FSZ.length - 1, parseInt(store('sing.fs'), 10) || 3));
 let theme = ['auto', 'light', 'dark'].includes(store('sing.theme')) ? store('sing.theme') : 'auto';
 function applyTheme() {
   box.dataset.sg = theme;
@@ -3360,22 +3480,23 @@ function render() {
   box.textContent = '';
   document.title = D.name + ' · Mitsingen';
   const head = el('header', 'sg-head');
-  const ttl = el('div', 'sg-ttl'); ttl.append(el('b', '', D.name), el('span', '', `${D.songs.length} ${D.songs.length === 1 ? 'Lied' : 'Lieder'} · ${untilText(D.exp)}`));
+  const ttl = el('div', 'sg-ttl'); ttl.append(el('b', '', D.name), el('span', 'sg-sub', `${D.songs.length} ${D.songs.length === 1 ? 'Lied' : 'Lieder'}` + (LV ? '' : ' · ' + untilText(D.exp))));
   const smaller = el('button', 'sg-ib'); smaller.type = 'button'; smaller.innerHTML = 'A<small>−</small>'; smaller.setAttribute('aria-label', 'Schrift kleiner');
   const bigger = el('button', 'sg-ib'); bigger.type = 'button'; bigger.innerHTML = 'A<small>+</small>'; bigger.setAttribute('aria-label', 'Schrift größer');
   const th = el('button', 'sg-ib sg-theme'); th.type = 'button';
   head.append(ttl, smaller, bigger, th);
+
   const chips = el('nav', 'sg-chips'); chips.setAttribute('aria-label', 'Lieder');
   const pages = el('main', 'sg-pages');
   D.songs.forEach((s, i) => {
     const c = el('button', '', ''); c.type = 'button'; c.append(el('i', '', String(i + 1)), s.t);
-    c.addEventListener('click', () => go(i));
+    c.addEventListener('click', () => { go(i); if (LV) setFollow(false); });
     chips.appendChild(c);
     const p = el('article', 'sg-page'); p.setAttribute('aria-label', s.t);
     const inner = el('div', 'sg-in');
     inner.appendChild(el('h1', '', s.t));
-    for (const b of blocks(s.x)) {
-      const be = el('div', 'sg-blk' + (b.chorus ? ' chorus' : '') + (b.again ? ' again' : ''));
+    for (const [bi, b] of blocks(s.x).entries()) {
+      const be = el('div', 'sg-blk' + (b.chorus ? ' chorus' : '') + (b.again ? ' again' : '')); be.dataset.b = bi;
       if (b.label) be.appendChild(el('div', 'sg-lab', b.label));
       for (const l of b.lines) be.appendChild(el('p', l.note ? 'sg-note' : '', l.t));
       inner.appendChild(be);
@@ -3385,12 +3506,12 @@ function render() {
     if (i + 1 < D.songs.length) {
       const nx = el('button', 'sg-next'); nx.type = 'button';
       nx.append(el('span', '', 'Nächstes Lied')); nx.appendChild(el('b', '', D.songs[i + 1].t)); nx.insertAdjacentHTML('beforeend', ICON.next);
-      nx.addEventListener('click', () => go(i + 1));
+      nx.addEventListener('click', () => { go(i + 1); if (LV) setFollow(false); });
       inner.appendChild(nx);
     }
     p.appendChild(inner); pages.appendChild(p);
   });
-  box.append(head, chips, pages);
+  box.append(head); if (LV) box.appendChild(liveBar()); box.append(chips, pages);
   if (D.songs.length < 2) chips.hidden = true;
   box.style.setProperty('--sg-fs', FSZ[fs] + 'px');
   const setFs = (d) => { fs = Math.max(0, Math.min(FSZ.length - 1, fs + d)); store('sing.fs', String(fs)); box.style.setProperty('--sg-fs', FSZ[fs] + 'px'); smaller.disabled = fs === 0; bigger.disabled = fs === FSZ.length - 1; };
@@ -3401,9 +3522,12 @@ function render() {
   let raf = 0;
   pages.addEventListener('scroll', () => {
     cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() => { const i = Math.round(pages.scrollLeft / Math.max(1, pages.clientWidth)); if (i !== idx) mark(i); });
+    raf = requestAnimationFrame(() => { const i = Math.round(pages.scrollLeft / Math.max(1, pages.clientWidth)); if (i !== idx) { mark(i); if (LV && Date.now() > autoUntil) setFollow(false); } });
   }, { passive: true });
-  mark(0);
+  const keep = Math.min(idx, D.songs.length - 1);
+  if (keep > 0) requestAnimationFrame(() => { pages.scrollLeft = keep * pages.clientWidth; });
+  mark(keep);
+  if (LV) { setFollow(LV.follow); liveStatus(); }
 }
 function mark(i) {
   idx = Math.max(0, Math.min(D.songs.length - 1, i));
@@ -3412,9 +3536,11 @@ function mark(i) {
   const on = chips.children[idx]; if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   try { sessionStorage.setItem('sing.at', location.hash.length + ':' + idx); } catch (e) {}
 }
-function go(i) {
+let autoUntil = 0;   // a jump made for the leader is not a swipe of your own
+function go(i, auto) {
   const pages = box.querySelector('.sg-pages'); i = Math.max(0, Math.min(D.songs.length - 1, i));
-  const pg = pages.children[i]; if (pg) pg.scrollTop = 0;
+  const pg = pages.children[i]; if (pg && i !== idx) pg.scrollTop = 0;
+  if (auto) autoUntil = Date.now() + 900;
   pages.scrollTo({ left: i * pages.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   mark(i);
 }
@@ -3423,7 +3549,7 @@ addEventListener('resize', () => { if (!D) return; const p = box.querySelector('
 // keep the screen on while singing
 let wake = null;
 async function awake() { try { if ('wakeLock' in navigator && !wake && document.visibilityState === 'visible') { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) { wake = null; } }
-function expired() { return D && D.exp && Date.now() > D.exp; }
+function expired() { return D && D.exp && !LV && Date.now() > D.exp; }
 function checkExpiry() { if (expired()) { D = null; message('Dieser Link ist abgelaufen', 'Die Liedtexte sind nicht mehr zu sehen. Frag nach einem neuen Link.'); } }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkExpiry(); if (D) awake(); } });
 setInterval(checkExpiry, 60000);
@@ -3431,8 +3557,77 @@ setInterval(checkExpiry, 60000);
 try {
   if ('serviceWorker' in navigator && window.isSecureContext && !navigator.serviceWorker.controller) navigator.serviceWorker.register('sw.js?lite=1', { updateViaCache: 'none' }).catch(() => {});
 } catch (e) {}
+/* ---------- live guest: the texts and the leader's place come from the session ---------- */
+function liveBar() {
+  const bar = el('div', 'sg-live');
+  const st = el('span', 'sg-lstat'); st.append(el('i', ''), el('span', '', ''));
+  const f = el('button', 'sg-follow'); f.type = 'button';
+  f.innerHTML = '<span>Mitspringen</span><i class="sw" aria-hidden="true"></i>';
+  f.addEventListener('click', () => setFollow(!LV.follow, true));
+  bar.append(st, f);
+  return bar;
+}
+function liveStatus() {
+  const st = box.querySelector('.sg-lstat'); if (!st || !LV) return;
+  st.dataset.on = LV.conn ? '1' : '0';
+  st.lastChild.textContent = !LV.conn ? 'Verbindung wird gesucht …' : LV.follow ? 'Live: springt mit' : 'Live: du blätterst selbst';
+}
+function setFollow(on, jump) {
+  LV.follow = on;
+  const f = box.querySelector('.sg-follow'); if (f) f.setAttribute('aria-pressed', on ? 'true' : 'false');
+  liveStatus();
+  if (on && jump) livePos();
+}
+// mark where the leader is, and go there when following
+function livePos() {
+  if (!LV || !D || !LV.pos) return;
+  const [i, b] = LV.pos.split('.').map((x) => parseInt(x, 10) || 0);
+  box.querySelectorAll('.sg-blk.now').forEach((e) => e.classList.remove('now'));
+  const pages = box.querySelector('.sg-pages'), page = pages && pages.children[i]; if (!page) return;
+  const blk = page.querySelector(`.sg-blk[data-b="${b}"]`); if (blk) blk.classList.add('now');
+  if (!LV.follow) return;
+  if (i !== idx) go(i, true);
+  const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  if (blk) page.scrollTo({ top: b === 0 ? 0 : Math.max(0, blk.offsetTop - page.clientHeight * 0.2), behavior: smooth });
+}
+function liveEnded(title, text) {
+  if (LV && LV.es) LV.es.close();
+  D = null; message(title || 'Die Sitzung ist beendet', text || 'Danke fürs Mitsingen! Die Liedtexte sind jetzt nicht mehr zu sehen.');
+}
+async function liveUpdate() {
+  const st = LV.state;
+  if (!st || !st.uid || st.end || (st.exp && Date.now() > st.exp)) { liveEnded(); return; }
+  if (st.songs && st.songs !== LV.songs) {
+    LV.songs = st.songs;
+    try { D = await live.openSongs(LV.key, st.songs); } catch (e) { liveEnded('Der Link passt nicht', 'Öffne bitte den ganzen Link oder scanne den QR-Code noch einmal.'); return; }
+    box.hidden = false; render(); awake();
+    LV.pos = ''; 
+  }
+  if ((st.pos || '') !== LV.pos) { LV.pos = st.pos || ''; livePos(); }
+}
+function liveStart() {
+  const id = live.parse(location.hash);
+  if (!id) { message('Der Link ist unvollständig', 'Öffne bitte den ganzen Link oder scanne den QR-Code noch einmal.'); return; }
+  if (!live.ok()) { message('Gemeinsam singen geht hier nicht', 'Diese Seite kennt den Live-Dienst nicht, oder der Browser ist zu alt.'); return; }
+  LV = { ...id, follow: true, conn: false, pos: '', songs: '', state: null, q: Promise.resolve() };
+  message('Verbinde …', 'Die Liedtexte kommen gleich.');
+  const es = LV.es = new EventSource(live.url(id.room));
+  const apply = (j, patch) => {
+    if (j.path === '/') LV.state = patch ? { ...(LV.state || {}), ...j.data } : j.data;
+    else { const k = j.path.split('/')[1]; LV.state = LV.state || {}; if (j.data === null) delete LV.state[k]; else LV.state[k] = j.data; }
+    LV.conn = true;
+    LV.q = LV.q.then(liveUpdate).catch(() => {});
+  };
+  es.addEventListener('put', (e) => apply(JSON.parse(e.data), false));
+  es.addEventListener('patch', (e) => apply(JSON.parse(e.data), true));
+  es.addEventListener('cancel', () => liveEnded());
+  es.addEventListener('open', () => { LV.conn = true; liveStatus(); });
+  es.addEventListener('error', () => { LV.conn = false; liveStatus(); });
+  setInterval(() => { if (LV.state && LV.state.exp && Date.now() > LV.state.exp) liveEnded(); }, 60000);
+}
 (async () => {
   if (typeof DecompressionStream !== 'function' || typeof BigInt !== 'function') { message('Dieser Browser ist zu alt', 'Öffne den Link bitte in einem aktuellen Chrome, Firefox oder Safari.'); return; }
+  if (location.hash.startsWith(LIVE)) { liveStart(); return; }
   try { D = await unpack(location.hash); } catch (e) { message('Der Link ist unvollständig', 'Öffne bitte den ganzen Link oder scanne den QR-Code noch einmal.'); return; }
   if (expired()) { checkExpiry(); return; }
   box.hidden = false;
@@ -11155,6 +11350,13 @@ function sbRenderList() {
   if (cur === 'fav') groups = [['', all.filter((s) => fav.has(s.id) && match(s))]];
   else if (own) { const byId = new Map(all.map((s) => [s.id, s])); groups = [['', own.ids.map((id) => byId.get(id)).filter((s) => s && match(s)), true]]; }   // own list: in the order the songs were added
   else groups = [['Meine Lieder', all.filter((s) => !s.pd && match(s))], ['Startpaket · gemeinfrei', all.filter((s) => s.pd && match(s))]];
+  if (typeof SBL !== 'undefined' && SBL && !q) {
+    const lv = document.createElement('button'); lv.type = 'button'; lv.className = 'sb-share';
+    lv.innerHTML = '<svg aria-hidden="true"><use href="#i-play"/></svg><span></span>';
+    lv.lastChild.append(`Live: ${SBL.name}`); const sm = document.createElement('small'); sm.textContent = 'Sitzung läuft, antippen zum Steuern'; lv.lastChild.appendChild(sm);
+    lv.addEventListener('click', sbLiveOpen);
+    box.appendChild(lv);
+  }
   if ((cur === 'fav' || own) && !q && groups[0][1].length) {
     const sh = document.createElement('button'); sh.type = 'button'; sh.className = 'sb-share';
     sh.innerHTML = '<svg aria-hidden="true"><use href="#i-share"/></svg><span>Liedtexte zum Mitsingen teilen<small>Link oder QR-Code, nur der Text</small></span>';
@@ -11851,7 +12053,8 @@ function sbShareOpen(name, ids) {
   if (!SB_SH.lic) {   // SongSelect files carry the church's licence number
     for (const id of ids) { const g = sbGet(id), m = g && /\{\s*(?:meta\s*:?\s*)?ccli_license\s*[:\s]\s*(\d{3,9})\s*\}/i.exec(g.rec.src); if (m) { SB_SH.lic = m[1]; break; } }
   }
-  sbSh = { name, songs, skipped, parts: [], part: 0, url: '' };
+  sbSh = { name, songs, skipped, ids: ids.slice(), parts: [], part: 0, url: '' };
+  $('sbGoLive').hidden = !MWSING.live.ok();
   $('sbShareTitle').textContent = `„${name}“ zum Mitsingen`;
   $('sbShLic').value = SB_SH.lic;
   const days = $('sbShDays'); days.textContent = '';
@@ -11992,6 +12195,143 @@ $('sbQrPrev').addEventListener('click', () => sbShStep(-1)); $('sbQrNext').addEv
 $('sbQrBigPrev').addEventListener('click', () => sbShStep(-1)); $('sbQrBigNext').addEventListener('click', () => sbShStep(1));
 $('sbShLic').addEventListener('change', () => { const v = $('sbShLic').value.replace(/[^\d]/g, '').slice(0, 12); $('sbShLic').value = v; if (v !== SB_SH.lic) { SB_SH.lic = v; sbShSave(); sbShBuild(); } });
 $('sbMSing').addEventListener('click', () => { const V = sbView(SB.st.cur); if (V) sbShareOpen(V.P.meta.title || 'Lied', [SB.st.cur]); });
+/* ---------- Gemeinsam singen (live, Stufe 2): you lead, every phone follows ----------
+   Needs MWSING.live (Firebase project set in LIVE_CFG); without it the button stays hidden.
+   live.session in localStorage {room, key, s (sign-in), name, ids, exp, i, b} lets a session survive a reload. */
+const SB_LIVE_H = 12;   // a session ends by itself after 12 hours
+var SBL = null, sbLiveSongs = [], sbLiveOk = true, sbLiveQ = Promise.resolve(), sbLiveEndArm = 0;
+try { SBL = JSON.parse(localStorage.getItem('live.session') || 'null'); } catch (e) { SBL = null; }
+if (SBL && (typeof SBL.room !== 'string' || typeof SBL.key !== 'string' || !SBL.s || !Array.isArray(SBL.ids) || typeof SBL.exp !== 'number')) SBL = null;
+function sbLiveSave() { try { if (SBL) localStorage.setItem('live.session', JSON.stringify(SBL)); else localStorage.removeItem('live.session'); } catch (e) {} }
+if (SBL && Date.now() > SBL.exp) {   // ran out while the app was closed: tidy up on the server, quietly
+  const old = SBL; SBL = null; sbLiveSave();
+  if (window.MWSING && MWSING.live.ok()) MWSING.live.fresh(old.s).then((s) => MWSING.live.remove(old.room, s)).catch(() => {});
+}
+if (SBL && SB_READY) sbRenderList();
+function sbLiveUrl() { return MWSING.live.link(location.origin + location.pathname, SBL.room, SBL.key); }
+function sbLiveData() {
+  sbLiveSongs = SBL.ids.map((id) => sbSingSong(id)).filter(Boolean);
+  for (const s of sbLiveSongs) s.blocks = MWSING.blocks(s.x);
+  return { name: SBL.name, exp: SBL.exp, lic: SB_SH.lic, songs: sbLiveSongs.map(({ t, info, ccli, x }) => ({ t, info, ccli, x })) };
+}
+function sbLiveNet(ok) { sbLiveOk = ok; if (!$('sbLiveSheet').hidden) sbLiveHead(); }
+// writes go one after another, always with a fresh sign-in token
+function sbLiveWrite(obj, method) {
+  const room = SBL.room;
+  sbLiveQ = sbLiveQ.then(async () => {
+    if (!SBL || SBL.room !== room) return;
+    SBL.s = await MWSING.live.fresh(SBL.s); sbLiveSave();
+    await MWSING.live.write(room, SBL.s, obj, method);
+    sbLiveNet(true);
+  }).catch(() => { sbLiveNet(false); });
+  return sbLiveQ;
+}
+async function sbLiveStart(name, ids) {
+  if (SBL) { sbLiveOpen(); toast('Es läuft schon eine Sitzung. Beende sie für eine neue.'); return; }
+  $('sbShareSheet').hidden = true;
+  toast('Sitzung wird gestartet …');
+  try {
+    const s = await MWSING.live.signIn(), r = MWSING.live.newRoom();
+    SBL = { room: r.room, key: r.key, s, name, ids: ids.slice(), exp: Date.now() + SB_LIVE_H * 36e5, i: 0, b: 0 };
+    const data = sbLiveData(); if (!sbLiveSongs.length) throw new Error('empty');
+    await MWSING.live.write(SBL.room, s, { uid: s.uid, exp: SBL.exp, v: 1, songs: await MWSING.live.sealSongs(SBL.key, data), pos: '0.0.' + Date.now() }, 'PUT');
+    sbLiveSave(); sbLiveOk = true; sbLiveOpen();
+    toast('Sitzung läuft. Zeig den QR-Code oder teile den Link.');
+  } catch (e) { SBL = null; sbLiveSave(); toast('Die Sitzung ließ sich nicht starten. Ist das Handy online?'); }
+}
+function sbLiveOpen() {
+  if (!SBL) return;
+  sbLiveData();
+  $('sbLiveSheet').hidden = false; sbLiveEndArm = 0; $('sbLiveEnd').textContent = 'Sitzung beenden';
+  sbLiveRender();
+}
+function sbLiveHead() {
+  $('sbLiveTitle').textContent = 'Live: ' + SBL.name;
+  const end = new Date(SBL.exp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  const sub = $('sbLiveSub'); sub.textContent = '';
+  const dot = document.createElement('i'); dot.className = 'sb-livedot' + (sbLiveOk ? '' : ' off'); sub.appendChild(dot);
+  sub.append(sbLiveOk ? `${sbLiveSongs.length} ${sbLiveSongs.length === 1 ? 'Lied' : 'Lieder'} · Tippe einen Teil an, alle Handys springen mit · endet ${end} Uhr` : 'Keine Verbindung. Deine Schritte gehen raus, sobald das Netz wieder da ist.');
+}
+function sbLiveRender() {
+  if (!SBL) return;
+  SBL.i = Math.max(0, Math.min(sbLiveSongs.length - 1, SBL.i));
+  sbLiveHead();
+  const chips = $('sbLiveChips'); chips.textContent = '';
+  sbLiveSongs.forEach((s, i) => {
+    const c = document.createElement('button'); c.type = 'button'; c.setAttribute('aria-current', i === SBL.i ? 'true' : 'false');
+    const n = document.createElement('i'); n.textContent = i + 1; c.append(n, s.t);
+    c.addEventListener('click', () => sbLiveGo(i, 0));
+    chips.appendChild(c);
+  });
+  const on = chips.children[SBL.i]; if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  const box = $('sbLiveBlocks'); box.textContent = '';
+  const song = sbLiveSongs[SBL.i];
+  (song ? song.blocks : []).forEach((bl, b) => {
+    const e = document.createElement('button'); e.type = 'button'; e.setAttribute('aria-current', b === SBL.b ? 'true' : 'false');
+    const lab = document.createElement('small'); lab.textContent = bl.label || (b === 0 ? 'Anfang' : 'Teil ' + (b + 1));
+    e.append(lab, bl.lines.slice(0, 2).map((l) => l.t).join(' / ') + (bl.lines.length > 2 ? ' …' : ''));
+    e.addEventListener('click', () => sbLiveGo(SBL.i, b));
+    box.appendChild(e);
+  });
+  const cur = box.children[SBL.b]; if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
+  const nb = song ? song.blocks.length : 0;
+  $('sbLivePrev').disabled = SBL.i === 0 && SBL.b === 0;
+  $('sbLiveNext').disabled = SBL.i >= sbLiveSongs.length - 1 && SBL.b >= nb - 1;
+}
+function sbLiveGo(i, b) {
+  if (!SBL) return;
+  SBL.i = i; SBL.b = b; sbLiveSave(); sbLiveRender();
+  sbLiveWrite({ pos: `${i}.${b}.${Date.now()}` });
+}
+function sbLiveStep(d) {
+  if (!SBL || !sbLiveSongs.length) return;
+  let { i, b } = SBL; b += d;
+  if (b >= sbLiveSongs[i].blocks.length) { if (i < sbLiveSongs.length - 1) { i++; b = 0; } else b--; }
+  else if (b < 0) { if (i > 0) { i--; b = Math.max(0, sbLiveSongs[i].blocks.length - 1); } else b = 0; }
+  sbLiveGo(i, b);
+}
+async function sbLiveSongsPush() { sbLiveWrite({ songs: await MWSING.live.sealSongs(SBL.key, sbLiveData()) }); }
+function sbLivePickRender() {
+  const q = $('sbLivePickQ').value.trim().toLowerCase(), box = $('sbLivePickItems'); box.textContent = '';
+  const list = sbList().filter((s) => !q || (s.title + ' ' + s.artist).toLowerCase().includes(q)).sort((a, b) => a.title.localeCompare(b.title, 'de'));
+  for (const s of list) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = s.title; b.disabled = SBL.ids.includes(s.id);
+    b.addEventListener('click', async () => {
+      if (!sbSingSong(s.id)) { toast('Dieses Lied hat keinen Text'); return; }
+      SBL.ids.push(s.id); sbLiveSave(); $('sbLivePick').hidden = true;
+      await sbLiveSongsPush(); sbLiveRender(); toast(`„${s.title}“ ist jetzt bei allen dabei`);
+    });
+    box.appendChild(b);
+  }
+  if (!list.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'Kein passendes Lied.'; box.appendChild(p); }
+}
+async function sbLiveEnd() {
+  if (!SBL) return;
+  if (Date.now() > sbLiveEndArm) { sbLiveEndArm = Date.now() + 4000; $('sbLiveEnd').textContent = 'Wirklich beenden? Nochmal tippen'; setTimeout(() => { if (Date.now() >= sbLiveEndArm) $('sbLiveEnd').textContent = 'Sitzung beenden'; }, 4100); return; }
+  const old = SBL; SBL = null; sbLiveSave(); $('sbLiveSheet').hidden = true; sbRenderList();
+  try { const s = await MWSING.live.fresh(old.s); await MWSING.live.remove(old.room, s); toast('Sitzung beendet. Die Texte sind bei allen weg.'); }
+  catch (e) { toast('Beendet. Der Dienst war nicht erreichbar, die Texte verschwinden spätestens nach 12 Stunden.'); }
+}
+$('sbGoLive').addEventListener('click', () => { if (sbSh) sbLiveStart(sbSh.name, sbSh.ids); });
+$('sbLiveClose').addEventListener('click', () => { $('sbLiveSheet').hidden = true; sbRenderList(); });
+$('sbLivePrev').addEventListener('click', () => sbLiveStep(-1));
+$('sbLiveNext').addEventListener('click', () => sbLiveStep(1));
+$('sbLiveEnd').addEventListener('click', sbLiveEnd);
+$('sbLiveQr').addEventListener('click', () => {
+  if (!SBL) return;
+  sbSh = { name: SBL.name, songs: sbLiveSongs, ids: SBL.ids.slice(), skipped: [], parts: [{ a: 0, b: sbLiveSongs.length, url: sbLiveUrl() }], part: 0, url: sbLiveUrl() };
+  sbShBig();
+  $('sbQrBigCap').textContent = 'Gemeinsam singen: mit der Handykamera scannen';
+});
+$('sbLiveShare').addEventListener('click', async () => {
+  if (!SBL) return;
+  const url = sbLiveUrl(), text = `Gemeinsam singen: ${SBL.name}`;
+  if (navigator.share) { try { await navigator.share({ title: text, text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); toast('Link kopiert'); } catch (e) { toast('Kopieren ging nicht'); }
+});
+$('sbLiveAdd').addEventListener('click', () => { $('sbLivePickQ').value = ''; sbLivePickRender(); $('sbLivePick').hidden = false; });
+$('sbLivePickClose').addEventListener('click', () => { $('sbLivePick').hidden = true; });
+$('sbLivePickQ').addEventListener('input', sbLivePickRender);
 $('sbSearch').addEventListener('input', () => { sbRenderList(); });
 $('sbNew').addEventListener('click', () => sbEdit(null));
 $('sbImport').addEventListener('click', () => $('sbFile').click());
@@ -12057,7 +12397,7 @@ $('sbMDel').addEventListener('click', () => {
 });
 $('sbEditClose').addEventListener('click', () => { $('sbEditSheet').hidden = true; });
 $('sbEditSave').addEventListener('click', sbSaveEdit);
-for (const id of ['sbCapoSheet', 'sbMoreSheet', 'sbEditSheet', 'sbListSheet', 'sbLEditSheet']) $(id).addEventListener('click', (e) => { if (e.target === $(id) && id !== 'sbEditSheet') $(id).hidden = true; });
+for (const id of ['sbCapoSheet', 'sbMoreSheet', 'sbEditSheet', 'sbListSheet', 'sbLEditSheet', 'sbLivePick']) $(id).addEventListener('click', (e) => { if (e.target === $(id) && id !== 'sbEditSheet') $(id).hidden = true; });
 $('sbChords').addEventListener('click', (e) => { const b = e.target.closest('.sb-chip'); if (b) sbPopOpen(b); });
 $('sbBody').addEventListener('click', (e) => { const b = e.target.closest('button.sb-ch'); if (b) sbPopOpen(b); else sbPopClose(); });
 $('sbPop').querySelector('.sb-pop-x').addEventListener('click', sbPopClose);

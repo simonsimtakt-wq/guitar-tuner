@@ -1,0 +1,20 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "r": {
+      "$room": {
+        ".read": "$room.length >= 16",
+        ".write": "(auth != null && (data.exists() ? data.child('uid').val() === auth.uid : newData.child('uid').val() === auth.uid)) || (!newData.exists() && data.child('exp').val() < now)",
+        ".validate": "newData.hasChildren(['uid', 'exp', 'v']) && newData.child('exp').isNumber() && newData.child('exp').val() <= now + 172800000 && newData.child('uid').val() === (data.exists() ? data.child('uid').val() : newData.child('uid').val())",
+        "uid": { ".validate": "newData.isString()" },
+        "exp": { ".validate": true },
+        "v": { ".validate": "newData.isNumber()" },
+        "songs": { ".validate": "newData.isString() && newData.val().length < 400000" },
+        "pos": { ".validate": "newData.isString() && newData.val().length < 400" },
+        "end": { ".validate": "newData.isBoolean()" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
