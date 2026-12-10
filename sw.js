@@ -1,7 +1,7 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v106';
+const VERSION = 'app-v107';
 
 // The whole app shell. Every path here must exist, or install fails.
 // (CSS, JS and images are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
@@ -132,11 +132,16 @@ const SHELL = [
 
 const NET_TIMEOUT_MS = 3000;
 
+// sw.js?lite=1: registered by a shared sing link (#mitsingen/…) on a phone that does not use the app.
+// It keeps only the page, so guests don't download the sounds; opening the app itself later installs the full shell.
+const LITE = /[?&]lite=1\b/.test(self.location.search);
+const LITE_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/favicon-32.png'];
+
 self.addEventListener('install', (event) => {
   // cache: 'reload' skips the browser's HTTP cache so the shell matches this VERSION.
   // No skipWaiting here: an update waits until the person taps "update".
   event.waitUntil(
-    caches.open(VERSION).then((cache) => cache.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
+    caches.open(VERSION).then((cache) => cache.addAll((LITE ? LITE_SHELL : SHELL).map((u) => new Request(u, { cache: 'reload' }))))
   );
 });
 
