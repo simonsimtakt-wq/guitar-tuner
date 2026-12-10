@@ -2584,6 +2584,93 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   .cj-stage, .cj-wrap:has(.cj-grooves:not([hidden])) .cj-stage { position: sticky; top: 8px; height: min(70vh, 640px); }
 }
 @media (orientation: landscape) and (max-height: 500px) { .cj-stage, .cj-wrap:has(.cj-grooves:not([hidden])) .cj-stage { height: calc(100vh - 120px); min-height: 220px; } .cj-drag { display: none; } }
+/* ---- Üben › Improvisieren: großes Griffbrett ---- */
+.im-mode { width: 100%; }
+.im-mode button { font-size: 15px; padding: 10px 2px; }
+.im-wrap, .im-main, .im-side { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.im-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.im-song { position: relative; min-width: 0; flex: 1 1 auto; max-width: 70%; cursor: pointer; }
+.im-song select { min-width: 0; flex: 1; appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; padding-right: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.im-song select:focus-visible { outline: none; }
+.im-song:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.im-key { flex: none; font-size: 14px; font-weight: 700; color: var(--muted); text-align: right; }
+.im-now { display: flex; align-items: baseline; gap: 8px; min-height: 34px; padding: 0 4px; }
+.im-now b { font-size: 28px; font-weight: 800; letter-spacing: -.01em; line-height: 1; }
+.im-now small { font-size: 14px; color: var(--muted); }
+.im-next { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--muted); }
+.im-next.soon { color: var(--fg); }
+.im-board { width: 100%; overflow-x: auto; overflow-y: hidden; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); scrollbar-width: thin; -webkit-overflow-scrolling: touch; touch-action: pan-x; }
+.im-board svg { display: block; }
+.im-board .fb-wood { fill: color-mix(in srgb, var(--fg) 5%, var(--card)); }
+.im-board .fb-fret { stroke: color-mix(in srgb, var(--fg) 26%, transparent); stroke-width: 2; }
+.im-board .fb-nut { stroke: var(--fg); stroke-width: 5; stroke-linecap: round; }
+.im-board .fb-str { stroke: color-mix(in srgb, var(--fg) 45%, transparent); }
+.im-board .fb-inlay { fill: color-mix(in srgb, var(--fg) 12%, transparent); }
+.im-board .fb-num { fill: var(--muted); font-size: 12px; font-weight: 700; text-anchor: middle; }
+.im-board .fb-num.in { fill: var(--fg); }
+.im-board .fb-win { fill: var(--accent-soft); }
+.im-board .fb-dot { cursor: pointer; }
+.im-board .fb-dot circle { stroke-width: 2; }
+.im-board .fb-dot text { font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.im-board .d-root circle { fill: var(--accent); stroke: var(--accent); }
+.im-board .d-root text { fill: var(--accent-ink); }
+.im-board .d-ct circle { fill: color-mix(in srgb, var(--accent) 22%, var(--card)); stroke: var(--accent); }
+.im-board .d-ct text { fill: var(--fg); }
+.im-board .d-sc circle { fill: var(--card); stroke: color-mix(in srgb, var(--fg) 35%, transparent); }
+.im-board .d-sc text { fill: var(--muted); font-weight: 700; }
+.im-board .d-out { opacity: .28; }
+.im-board .d-next circle.ring { fill: none; stroke: var(--fg); stroke-width: 2; stroke-dasharray: 4 3; }
+.im-board .d-path circle { stroke-width: 3; }
+.im-board .d-ord { fill: var(--fg); }
+.im-board .d-ord-t { fill: var(--bg); font-size: 10px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.im-board .d-on circle { fill: var(--fg); stroke: var(--fg); }
+.im-board .d-on text { fill: var(--bg); font-size: 16px; }
+.im-board .d-on { animation: imPop .18s ease-out; }
+@keyframes imPop { from { transform: scale(.7); } to { transform: none; } }
+.im-board .d-tap circle { fill: var(--fg); stroke: var(--fg); }
+.im-board .d-tap text { fill: var(--bg); }
+.im-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+.im-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.im-legend i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); }
+.im-legend i.root { background: var(--accent); }
+.im-legend i.ct { background: color-mix(in srgb, var(--accent) 22%, var(--card)); }
+.im-legend i.sc { border-color: color-mix(in srgb, var(--fg) 35%, transparent); background: var(--card); }
+.im-legend i.next { border: 2px dashed var(--fg); }
+.im-legend i.fing { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 0; background: var(--fg); color: var(--bg); font-style: normal; font-size: 11px; font-weight: 800; }
+.im-chips button { font-size: 14px; height: 38px; white-space: nowrap; }
+.im-chips button[aria-checked="true"] { background: var(--card); color: var(--fg); box-shadow: var(--shadow), inset 0 0 0 2px var(--fg); }
+.im-chips button small { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+.im-licks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.im-licks[hidden], .im-demo[hidden] { display: none; }
+.im-lick { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 11px 12px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); text-align: left; transition: transform .12s, box-shadow .2s; }
+.im-lick:active { transform: scale(.97); }
+.im-lick.cur { box-shadow: var(--shadow), inset 0 0 0 2px var(--fg); }
+.im-lick b { font-size: 15px; }
+.im-lick small { font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+.im-lick em { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--fg); letter-spacing: .01em; }
+.im-demo { display: flex; gap: 8px; }
+.im-demo .pillbtn { height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 15px; }
+.im-demo .pillbtn svg { width: 18px; height: 18px; }
+.im-demo #imPlayLick { background: var(--fg); color: var(--bg); }
+.im-demo #imNewLicks { flex: none; width: 48px; }
+.im-demo .pillbtn.on { background: var(--accent); color: var(--accent-ink); }
+.im-side .pr-ctl .pr-start { flex: 1; }
+.im-togs { grid-template-columns: repeat(4, 1fr); }
+.im-tip { min-height: 2.8em; }
+@media (min-width: 760px) and (min-height: 600px) {
+  .im-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: 16px; }
+  .im-side > .im-chips, .im-side > .im-licks, .im-side > .im-demo, .im-side > .im-tip { grid-column: 1; }
+  .im-side > .pr-ctl, .im-side > .im-togs, .im-side > .im-how { grid-column: 2; }
+  .im-side > .pr-ctl { grid-row: 1; } .im-side > .im-togs { grid-row: 2; } .im-side > .im-how { grid-row: 3 / span 4; }
+  .im-licks { grid-template-columns: repeat(3, 1fr); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .im-now b { font-size: 22px; } .im-now { min-height: 26px; }
+  .im-main .im-now { order: -2; } .im-main .im-board { order: -1; } .im-main .im-legend { order: -1; }
+  #prImpro .im-mode button { padding: 6px 2px; }
+  .im-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: 12px; }
+  .im-licks { grid-template-columns: repeat(2, 1fr); }
+}
 </style>
 </head>
 <body>
@@ -2654,6 +2741,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
       <ellipse cx="12" cy="10" rx="8" ry="3"/><path d="M4 10v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="m9 6.5-4-4M15 6.5l4-4"/>
     </symbol>
     <symbol id="i-cajon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h11a1.5 1.5 0 0 1 1.5 1.5v15a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3Z"/><path d="M5 8h14"/><circle cx="12" cy="13.5" r="2.6"/></symbol>
+    <symbol id="i-impro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 6h18M3 10h18M3 14h18M3 18h18M7.5 5v14M13 5v14M18.5 5v14"/><circle cx="10.2" cy="10" r="2" fill="currentColor" stroke="none"/><circle cx="15.8" cy="14" r="2" fill="currentColor" stroke="none"/><circle cx="4.9" cy="18" r="2" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-grip" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></symbol>
     <symbol id="i-chord" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 4h14M7 4v16M10.3 4v16M13.7 4v16M17 4v16M5 9h14M5 14h14"/><circle cx="10.3" cy="11.5" r="1.9" fill="currentColor" stroke="none"/><circle cx="13.7" cy="6.5" r="1.9" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
@@ -2964,6 +3052,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
       <button class="pr-item" type="button" data-go="rhythm"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-drum"/></svg></span><span><b>Rhythmus</b><small>Bausteine mit Silben: sprechen, klatschen, klopfen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="cajon"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-cajon"/></svg></span><span><b>Cajon</b><small>3D-Cajon mit Händen: Schläge und Grooves Schritt für Schritt.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="sing"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-hand"/></svg></span><span><b>Vom Blatt singen</b><small>Solmisation mit Handzeichen, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="impro"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-impro"/></svg></span><span><b>Improvisieren</b><small>Großes Griffbrett: passende Töne, Skalen und Läufe zur Begleitung.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="quiz"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><span><b>Akkord-Quiz</b><small>Griffbild sehen, benennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="ear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-sound"/></svg></span><span><b>Gehörtraining</b><small>Akkorde hören und erkennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="draw"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>Akkord zeichnen</b><small>Griff selbst setzen, die App prüft.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -3216,6 +3305,59 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
             <button class="st-tog" id="cjTMic" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mic"/></svg>Echtes Cajon</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+  <div class="pr-panel" id="prImpro" hidden>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Improvisieren</b><span></span></div>
+    <div class="segs im-mode" id="imMode" role="radiogroup" aria-label="Was üben">
+      <button type="button" role="radio" data-m="chord">Akkordtöne</button>
+      <button type="button" role="radio" data-m="scale">Skalen</button>
+      <button type="button" role="radio" data-m="licks">Läufe</button>
+    </div>
+    <div class="im-wrap">
+      <div class="im-main">
+        <div class="im-head">
+          <label class="pr-songbtn im-song"><svg aria-hidden="true"><use href="#i-list"/></svg><select id="imSong" aria-label="Akkordfolge"></select></label>
+          <span class="im-key" id="imKey"></span>
+        </div>
+        <div class="pr-seq" id="imSeq" aria-label="Akkordfolge: Antippen wählt den Akkord"></div>
+        <div class="im-now" aria-live="polite"><b id="imNow"></b><small id="imNowKind"></small><span class="im-next" id="imNext"></span></div>
+        <div class="im-board" id="imBoard" role="group" aria-label="Griffbrett: Punkt antippen spielt den Ton"></div>
+        <div class="im-legend" id="imLegend" aria-hidden="true"></div>
+      </div>
+      <div class="im-side">
+        <div class="pr-seq im-chips" id="imOpts" role="radiogroup"></div>
+        <div class="pr-seq im-chips" id="imPos" role="radiogroup" aria-label="Lage auf dem Griffbrett"></div>
+        <div class="im-licks" id="imLicks" hidden></div>
+        <div class="im-demo" id="imDemo" hidden>
+          <button class="pillbtn" id="imPlayLick" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Vorspielen</span></button>
+          <button class="pillbtn" id="imSlowLick" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Langsam</span></button>
+          <button class="pillbtn" id="imNewLicks" type="button" aria-label="Andere Angebote"><svg aria-hidden="true"><use href="#i-reset"/></svg></button>
+        </div>
+        <p class="cj-tip im-tip" id="imTip"></p>
+        <div class="pr-ctl">
+          <button class="icon-btn" id="imSlower" type="button" aria-label="Langsamer">−</button>
+          <span class="pr-bpm"><b id="imBpm">80</b><small>BPM</small></span>
+          <button class="icon-btn" id="imFaster" type="button" aria-label="Schneller">+</button>
+          <button class="pillbtn pr-start" id="imStart" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Begleitung</span></button>
+        </div>
+        <div class="st-togs im-togs">
+          <button class="st-tog" id="imTPiano" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-piano"/></svg>Klavier</button>
+          <button class="st-tog" id="imTDrums" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-drum"/></svg>Schlagzeug</button>
+          <button class="st-tog" id="imTDeg" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-count"/></svg>Stufen</button>
+          <button class="st-tog" id="imTBars" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-eighths"/></svg>2 Takte</button>
+        </div>
+        <details class="rh-tips im-how">
+          <summary>So lernst du improvisieren</summary>
+          <div>
+            <p><b>Wenig Töne.</b> Fang mit nur einem oder zwei Tönen an. Rhythmus ist wichtiger als viele Töne.</p>
+            <p><b>Akkordtöne als Ziel.</b> Die gefüllten Punkte gehören zum Akkord, der gerade klingt. Auf ihnen darfst du landen und ausruhen. Die hellen Punkte sind Wege dazwischen.</p>
+            <p><b>Eine Lage.</b> Bleib erst in einer Lage (ein Finger pro Bund). Wenn sie sitzt, nimm die nächste dazu.</p>
+            <p><b>Frage und Antwort.</b> Spiel eine kurze Idee, mach eine Pause, und antworte mit einer Abwandlung, die auf dem Grundton endet.</p>
+            <p><b>Finger.</b> 1 Zeigefinger, 2 Mittelfinger, 3 Ringfinger, 4 kleiner Finger, 0 leere Saite.</p>
+          </div>
+        </details>
       </div>
     </div>
   </div>
@@ -9643,6 +9785,7 @@ function prListen() {
 let prScreen = 'home';
 var RH_OK = false;   // var: the Rhythmus part runs further down
 var CJ_OK = false;   // same for Cajon
+var IM_OK = false;   // same for Improvisieren
 function prShow(s) {
   prScreen = s;
   $('prHome').hidden = s !== 'home'; $('prPlay').hidden = s !== 'play'; $('prDrill').hidden = s !== 'drill'; $('prDraw').hidden = s !== 'draw';
@@ -9654,12 +9797,14 @@ function prShow(s) {
   if (s !== 'rhythm') { if (RH_OK) rhStop(); } else if (RH_OK) rhOpen();
   $('prCajon').hidden = s !== 'cajon';
   if (s !== 'cajon') { if (CJ_OK) { cjStop(); if (CJM.on) cjMicOff(); } } else if (CJ_OK) cjOpen();
+  $('prImpro').hidden = s !== 'impro';
+  if (s !== 'impro') { if (IM_OK) imClose(); } else if (IM_OK) imOpen();
   if (s !== 'drill') Q.cur = null;
   if (s !== 'play') prStop();
   if (s === 'play') prPlayRender();
 }
 function prEnter() { prShow(prScreen); prSyncInst(); }
-function prLeave() { prStop(); pyStop(); sgStop(); if (RH_OK) rhStop(); if (CJ_OK) { cjStop(); if (CJM.on) cjMicOff(); } if (PN_READY) pnSilence(); }
+function prLeave() { prStop(); pyStop(); sgStop(); if (RH_OK) rhStop(); if (CJ_OK) { cjStop(); if (CJM.on) cjMicOff(); } if (IM_OK) imClose(); if (PN_READY) pnSilence(); }
 function prSyncInst() {
   for (const b of $('prInst').children) b.setAttribute('aria-checked', b.dataset.inst === PR.inst ? 'true' : 'false');
   const pn = PR.inst === 'piano';
@@ -12798,6 +12943,408 @@ function cjMicFrame() {
 $('cjCalBtn').addEventListener('click', cjCalStart);
 CJ_OK = true;
 PR_READY = true;
+
+/* ================================================================ */
+/* Üben › Improvisieren: großes Griffbrett, Akkordtöne, Skalen, Läufe */
+const IM = loadSaved('impro.prefs', { mode: 'chord', song: 'b:camp', scale: 'penta', only: 'all', pos: -2, bpm: 80, bars: 1, piano: true, drums: true, deg: false, lick: 0 });
+if (!['chord', 'scale', 'licks'].includes(IM.mode)) IM.mode = 'chord';
+if (!['root', 'all'].includes(IM.only)) IM.only = 'all';
+if (IM.bars !== 1 && IM.bars !== 2) IM.bars = 1;
+IM.bpm = Math.max(40, Math.min(160, Math.round(IM.bpm) || 80));
+for (const k of ['piano', 'drums', 'deg']) IM[k] = IM[k] === true || IM[k] === 'true';
+const imSave = () => { try { const { mode, song, scale, only, pos, bpm, bars, piano, drums, deg, lick } = IM; localStorage.setItem('impro.prefs', JSON.stringify({ mode, song, scale, only, pos, bpm, bars, piano, drums, deg, lick })); } catch (e) {} };
+// scales: steps above the tonic, for a major and a minor key ('chord' = pentatonic of each chord as it comes)
+const IM_SCALES = [
+  { id: 'penta', name: 'Pentatonik', maj: [0, 2, 4, 7, 9], min: [0, 3, 5, 7, 10] },
+  { id: 'diat', name: 'Tonleiter', maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10] },
+  { id: 'blues', name: 'Blues', maj: [0, 2, 3, 4, 7, 9], min: [0, 3, 5, 6, 7, 10] },
+  { id: 'chord', name: 'Je Akkord', maj: [0, 2, 4, 7, 9], min: [0, 3, 5, 7, 10] },
+];
+if (!IM_SCALES.some((x) => x.id === IM.scale)) IM.scale = 'penta';
+const IM_FRETS = 15, IM_IV = ['1', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7'];
+let imSongs = [], imCur = 0, imKeyV = { t: 7, minor: false }, imBeat = -1, imLickList = [], imSeed = 1, imTap = null, imActive = -1;
+const imSong = () => imSongs.find((s) => s.id === IM.song) || imSongs[0];
+const imChordPcs = (c) => new Set((CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3].map((x) => (c.root + x) % 12));
+const imMinorish = (c) => { const q = CH_QUAL[c.type]; return q === 'min' || q === 'dim'; };
+function imName(pc, minor) { return chPcName(pc, !!minor, chKeyFifths(imKeyV)); }
+function imChordName(c) { const t = CH_TYPES.find((x) => x[0] === c.type); return imName(c.root, imMinorish(c)) + (t ? t[1] : ''); }
+function imScaleOf(c) {
+  const sc = IM_SCALES.find((x) => x.id === IM.scale) || IM_SCALES[0];
+  if (sc.id === 'chord') { const m = imMinorish(c); return { tonic: c.root, minor: m, pcs: new Set((m ? sc.min : sc.maj).map((x) => (c.root + x) % 12)) }; }
+  return { tonic: imKeyV.t, minor: imKeyV.minor, pcs: new Set((imKeyV.minor ? sc.min : sc.maj).map((x) => (imKeyV.t + x) % 12)) };
+}
+function imScaleName() {
+  const sc = IM_SCALES.find((x) => x.id === IM.scale) || IM_SCALES[0], k = imKeyV;
+  const kn = k.minor ? imName(k.t, true).toLowerCase() + '-Moll' : imName(k.t, false) + '-Dur';
+  if (sc.id === 'chord') return 'Pentatonik vom jeweiligen Akkord';
+  if (sc.id === 'blues') return (k.minor ? imName(k.t, true).toLowerCase() + '-Moll' : imName(k.t, false) + '-Dur') + '-Blues-Tonleiter';
+  return kn + (sc.id === 'penta' ? '-Pentatonik' : '-Tonleiter');
+}
+// the five positions ("Lagen"): a 5-fret window that starts one fret below each note of the key's pentatonic on the low E string
+function imPositions() {
+  const k = imKeyV, pen = (k.minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9]).map((x) => (k.t + x) % 12), box1 = k.minor ? k.t : (k.t + 9) % 12;
+  const out = [];
+  for (let f = 0; f <= 12 && out.length < 5; f++) if (pen.includes((CH_TUNING[0] + f) % 12)) out.push({ f, a: Math.max(0, f - 1), b: Math.max(0, f - 1) + 4, home: (CH_TUNING[0] + f) % 12 === box1 });
+  return out;
+}
+function imWindow() {
+  const ps = imPositions();
+  if (IM.pos === -1) return null;   // whole neck
+  if (IM.pos < 0 || IM.pos >= ps.length) { const h = ps.findIndex((p) => p.home); return ps[h >= 0 ? h : 0]; }
+  return ps[IM.pos];
+}
+function imLickWindow() { const w = imWindow(); if (w) return w; const ps = imPositions(); return ps.find((p) => p.home) || ps[0]; }
+
+// ---- the board ----
+const FB = { FW: 50, SY: 30, X0: 44, Y0: 22 };
+// dots: [{s (0 = low E), f, cls, label, ord, ring}], win: {a, b} or null
+function fbSvg(dots, win, opts = {}) {
+  const ns = 'http://www.w3.org/2000/svg', n = opts.frets || IM_FRETS, { FW, SY, X0, Y0 } = FB;
+  const W = X0 + n * FW + 14, H = Y0 + 5 * SY + 40;
+  const fx = (f) => (f === 0 ? X0 - 22 : X0 + (f - 0.5) * FW), sy = (s) => Y0 + (5 - s) * SY;
+  let g = `<svg xmlns="${ns}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${opts.label || 'Griffbrett'}">`;
+  if (win) { const x1 = win.a === 0 ? 2 : X0 + (win.a - 1) * FW + 2, x2 = X0 + win.b * FW - 2; g += `<rect class="fb-win" x="${x1}" y="${Y0 - 16}" width="${x2 - x1}" height="${5 * SY + 32}" rx="12"/>`; }
+  g += `<rect class="fb-wood" x="${X0}" y="${Y0 - 6}" width="${n * FW}" height="${5 * SY + 12}" rx="3"/>`;
+  for (const f of [3, 5, 7, 9, 15]) if (f <= n) g += `<circle class="fb-inlay" cx="${X0 + (f - 0.5) * FW}" cy="${Y0 + 2.5 * SY}" r="5"/>`;
+  if (n >= 12) g += `<circle class="fb-inlay" cx="${X0 + 11.5 * FW}" cy="${Y0 + 1.5 * SY}" r="5"/><circle class="fb-inlay" cx="${X0 + 11.5 * FW}" cy="${Y0 + 3.5 * SY}" r="5"/>`;
+  for (let f = 1; f <= n; f++) g += `<line class="fb-fret" x1="${X0 + f * FW}" y1="${Y0 - 6}" x2="${X0 + f * FW}" y2="${Y0 + 5 * SY + 6}"/>`;
+  g += `<line class="fb-nut" x1="${X0}" y1="${Y0 - 6}" x2="${X0}" y2="${Y0 + 5 * SY + 6}"/>`;
+  for (let s = 0; s < 6; s++) g += `<line class="fb-str" x1="${X0 - 34}" y1="${sy(s)}" x2="${X0 + n * FW}" y2="${sy(s)}" stroke-width="${(2.6 - s * 0.32).toFixed(2)}"/>`;
+  for (let f = 0; f <= n; f++) g += `<text class="fb-num${win && f >= win.a && f <= win.b ? ' in' : ''}" x="${fx(f)}" y="${Y0 + 5 * SY + 28}">${f === 0 ? '0' : f}</text>`;
+  for (const d of dots) {
+    const x = fx(d.f), y = sy(d.s), r = d.cls.includes('d-on') ? 15 : d.cls.includes('d-sc') && !d.cls.includes('d-path') ? 11 : 13;
+    g += `<g class="fb-dot ${d.cls}" data-s="${d.s}" data-f="${d.f}" style="transform-origin:${x}px ${y}px">`;
+    if (d.ring) g += `<circle class="ring" cx="${x}" cy="${y}" r="${r + 5}"/>`;
+    g += `<circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y + 0.5}">${d.label}</text>`;
+    if (d.ord) g += `<circle class="d-ord" cx="${x + r - 1}" cy="${y - r + 1}" r="7.5"/><text class="d-ord-t" x="${x + r - 1}" y="${y - r + 1.5}">${d.ord}</text>`;
+    g += '</g>';
+  }
+  return g + '</svg>';
+}
+function imLabel(pc, c) { return IM.deg ? IM_IV[(pc - c.root + 12) % 12] : imName(pc, imMinorish(c) && pc === c.root); }
+function imDots(c) {
+  const ct = imChordPcs(c), sc = imScaleOf(c), win = imWindow(), out = [];
+  const nIdx = imNextIdx(), n = imSong().chords[nIdx], nct = imChordPcs(n), soon = imBeat >= 0 && imBeat === imSlotBeats() - 1 && nIdx !== imCur;
+  const lick = IM.mode === 'licks' ? imLickList[IM.lick] : null;
+  for (let s = 0; s < 6; s++) for (let f = 0; f <= IM_FRETS; f++) {
+    const pc = (CH_TUNING[s] + f) % 12, isCt = ct.has(pc), isRoot = pc === c.root;
+    let cls;
+    if (IM.mode === 'chord') { if (IM.only === 'root' ? !isRoot : !isCt) continue; cls = isRoot ? 'd-root' : 'd-ct'; }
+    else { if (!sc.pcs.has(pc) && !isCt) continue; if (!sc.pcs.has(pc)) continue; cls = isRoot ? 'd-root' : isCt ? 'd-ct' : 'd-sc'; }
+    const inWin = !win || (f >= win.a && f <= win.b);
+    if (lick) {   // runs: the path stands out, the rest of the scale stays faint
+      const k = lick.notes.findIndex((x) => x.s === s && x.f === f);
+      if (k < 0) { out.push({ s, f, cls: cls + ' d-out', label: imLabel(pc, c) }); continue; }
+      const on = imActive >= 0 && lick.notes[imActive].s === s && lick.notes[imActive].f === f;
+      const ords = lick.notes.map((x, i) => (x.s === s && x.f === f ? i + 1 : 0)).filter(Boolean);
+      out.push({ s, f, cls: cls + ' d-path' + (on ? ' d-on' : ''), label: on ? String(lick.notes[imActive].fi) : imLabel(pc, c), ord: on ? 0 : ords[0] });
+      continue;
+    }
+    const tap = imTap && imTap.s === s && imTap.f === f;
+    out.push({ s, f, cls: cls + (inWin ? '' : ' d-out') + (tap ? ' d-tap' : ''), label: imLabel(pc, c), ring: soon && nct.has(pc) && inWin });
+  }
+  if (soon && IM.mode !== 'licks') {   // the next chord is coming: its tones get a dashed ring, also where nothing is drawn yet
+    for (let s = 0; s < 6; s++) for (let f = 0; f <= IM_FRETS; f++) {
+      const pc = (CH_TUNING[s] + f) % 12; if (!nct.has(pc) || (win && (f < win.a || f > win.b))) continue;
+      if (IM.mode === 'chord' && IM.only === 'root' && pc !== n.root) continue;
+      if (!out.some((d) => d.s === s && d.f === f)) out.push({ s, f, cls: 'd-sc d-next', label: '', ring: true });
+    }
+    for (const d of out) if (d.ring) d.cls += ' d-next';
+  }
+  return out;
+}
+let imScrolledFor = '';
+function imBoardDraw() {
+  const s = imSong(); if (!s) return;
+  const c = s.chords[imCur % s.chords.length], box = $('imBoard');
+  const win = IM.mode === 'licks' ? imLickWindow() : imWindow();
+  box.innerHTML = fbSvg(imDots(c), win, { label: 'Griffbrett, 15 Bünde, ' + imChordName(c) });
+  // fit: the whole neck when the screen is wide enough, else readable size and scroll to the position
+  const svg = box.firstChild, W = +svg.getAttribute('width'), H = +svg.getAttribute('height');
+  const avail = box.clientWidth || 360, maxH = Math.max(170, Math.min(300, innerHeight * (innerHeight < 520 ? 0.5 : 0.34)));
+  let k = Math.min(avail / W, maxH / H);
+  if (W * k < avail && k < maxH / H) k = Math.min(maxH / H, avail / W);
+  k = Math.max(k, (innerHeight < 520 ? 140 : 170) / H);
+  svg.setAttribute('width', Math.round(W * k)); svg.setAttribute('height', Math.round(H * k));
+  const key = (win ? win.a : 'all') + '|' + IM.mode + '|' + Math.round(W * k);
+  if (win && key !== imScrolledFor) {
+    imScrolledFor = key;
+    const x = (FB.X0 + (Math.max(0, win.a - 1)) * FB.FW) * k, w = 6 * FB.FW * k;
+    box.scrollTo({ left: Math.max(0, x - (avail - w) / 2), behavior: 'smooth' });
+  }
+}
+
+// ---- screen ----
+function imRender() {
+  imSongs = prSongs();
+  const s = imSong(); if (!s) return;
+  IM.song = s.id;
+  imKeyV = chGuessKey(s.chords, s.chords[0]);
+  if (imCur >= s.chords.length) imCur = 0;
+  for (const b of $('imMode').children) b.setAttribute('aria-checked', b.dataset.m === IM.mode ? 'true' : 'false');
+  const sel = $('imSong');
+  const sig = imSongs.map((x) => x.id).join('|');
+  if (sel.dataset.sig !== sig) {
+    sel.dataset.sig = sig; sel.textContent = '';
+    const groups = [['Eigene Folgen', imSongs.filter((x) => x.id.startsWith('b:'))], ['Aus dem Liederbuch', imSongs.filter((x) => !x.id.startsWith('b:'))]];
+    for (const [label, list] of groups) {
+      if (!list.length) continue;
+      const og = document.createElement('optgroup'); og.label = label;
+      for (const x of list) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name; og.appendChild(o); }
+      sel.appendChild(og);
+    }
+  }
+  sel.value = s.id;
+  $('imKey').textContent = chKeyName(imKeyV);
+  const seq = $('imSeq');
+  const sigSeq = s.id + ':' + s.chords.map(imChordName).join(' ');
+  if (seq.dataset.sig !== sigSeq) {
+    seq.dataset.sig = sigSeq; seq.textContent = '';
+    s.chords.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.textContent = imChordName(c); seq.appendChild(b); });
+  }
+  // options: chord tones (root only / all) or the scale
+  const opts = $('imOpts'); opts.textContent = '';
+  if (IM.mode === 'chord') {
+    opts.setAttribute('aria-label', 'Welche Töne');
+    for (const [v, t] of [['root', 'Nur Grundton'], ['all', 'Alle Akkordtöne']]) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.o = v; b.textContent = t; b.setAttribute('aria-checked', IM.only === v ? 'true' : 'false'); opts.appendChild(b); }
+  } else {
+    opts.setAttribute('aria-label', 'Skala');
+    for (const x of IM_SCALES) {
+      if (IM.mode === 'licks' && x.id === 'chord') continue;
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.o = x.id;
+      b.textContent = x.id === 'penta' || x.id === 'diat' ? x.name + ' ' + (imKeyV.minor ? 'Moll' : 'Dur') : x.name;
+      b.setAttribute('aria-checked', IM.scale === x.id ? 'true' : 'false'); opts.appendChild(b);
+    }
+    if (IM.mode === 'licks' && IM.scale === 'chord') IM.scale = 'penta';
+  }
+  const pos = $('imPos'); pos.textContent = '';
+  const ps = imPositions(), w = IM.mode === 'licks' ? imLickWindow() : imWindow();
+  if (IM.mode !== 'licks') { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.p = -1; b.textContent = 'Ganzes Griffbrett'; b.setAttribute('aria-checked', w ? 'false' : 'true'); pos.appendChild(b); }
+  ps.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.p = i; b.innerHTML = `Lage ${i + 1}<small>${p.a === 0 ? 'offen' : p.f + '. Bund'}</small>`; b.setAttribute('aria-checked', w && w.a === p.a ? 'true' : 'false'); pos.appendChild(b); });
+  $('imLicks').hidden = $('imDemo').hidden = IM.mode !== 'licks';
+  $('imBpm').textContent = IM.bpm;
+  $('imTPiano').setAttribute('aria-pressed', IM.piano); $('imTDrums').setAttribute('aria-pressed', IM.drums);
+  $('imTDeg').setAttribute('aria-pressed', IM.deg); $('imTBars').setAttribute('aria-pressed', IM.bars === 2);
+  const leg = IM.mode === 'chord' ? (IM.only === 'root' ? [['root', 'Grundton']] : [['root', 'Grundton'], ['ct', 'Akkordton']])
+    : IM.mode === 'scale' ? [['root', 'Grundton'], ['ct', 'Akkordton'], ['sc', 'Skalenton']] : [['ct', 'Lauf'], ['fing', '1', 'Finger beim Vorspielen']];
+  if (IM.mode !== 'licks' && imRun.on) leg.push(['next', 'Nächster Akkord']);
+  $('imLegend').innerHTML = leg.map(([c, a, b]) => `<span><i class="${c}">${c === 'fing' ? a : ''}</i>${c === 'fing' ? b : a}</span>`).join('');
+  imChordRender();
+}
+function imTipText(c) {
+  const n = imChordName(c);
+  if (IM.mode === 'chord') return IM.only === 'root'
+    ? `Spiel zu jedem Akkord nur seinen Grundton, erst auf die Eins, dann im Rhythmus. Jetzt: ${imName(c.root, imMinorish(c))}.`
+    : `Alle Punkte gehören zu ${n} und klingen immer richtig. Bleib in einer Lage und spiel zu jedem Akkord zwei, drei seiner Töne.`;
+  if (IM.mode === 'scale') return `${imScaleName()}: alle Punkte passen. Auf den gefüllten (Töne von ${n}) ausruhen, die hellen sind Wege dazwischen.`;
+  const L = imLickList[IM.lick];
+  return L ? `${L.name}: ${L.how} Hör es dir an, spiel es nach und verändere dann den Rhythmus oder den letzten Ton.` : '';
+}
+function imChordRender() {
+  const s = imSong(); if (!s) return;
+  const c = s.chords[imCur % s.chords.length], nIdx = imNextIdx(), n = s.chords[nIdx];
+  [...$('imSeq').children].forEach((b, i) => b.classList.toggle('cur', i === imCur));
+  const cb = $('imSeq').children[imCur]; if (cb && cb.scrollIntoView && imRun.on) cb.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  $('imNow').textContent = imChordName(c);
+  const t = CH_TYPES.find((x) => x[0] === c.type);
+  $('imNowKind').textContent = (IM.mode === 'chord' ? [...imChordPcs(c)].length + ' Töne: ' + (CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3].map((x) => imName((c.root + x) % 12, imMinorish(c))).join(' ') : t ? t[4] : '');
+  const soon = imRun.on && imBeat === imSlotBeats() - 1;
+  $('imNext').textContent = s.chords.length > 1 ? (soon ? 'gleich ' : 'dann ') + imChordName(n) : '';
+  $('imNext').classList.toggle('soon', soon);
+  if (IM.mode === 'licks') imLicksBuild(c, n);
+  $('imTip').textContent = imTipText(c);
+  imBoardDraw();
+}
+function imNextIdx() { const s = imSong(); return s ? (imCur + 1) % s.chords.length : 0; }
+const imSlotBeats = () => 4 * IM.bars;
+
+// ---- runs ("Läufe"): built from rules on the notes of the chosen position, never copied ----
+function imPool(win, pcs) {
+  const out = [];
+  for (let s = 0; s < 6; s++) for (let f = win.a; f <= win.b; f++) {
+    const m = CH_TUNING[s] + f; if (!pcs.has(m % 12)) continue;
+    const dup = out.findIndex((x) => x.m === m);
+    if (dup >= 0) { if (s > out[dup].s) out.splice(dup, 1); else continue; }   // same pitch twice: take the higher string
+    out.push({ s, f, m, fi: f === 0 ? 0 : Math.max(1, Math.min(4, f - win.a)) });
+  }
+  return out.sort((a, b) => a.m - b.m);
+}
+function imRand() { imSeed = (imSeed * 16807) % 2147483647; return (imSeed - 1) / 2147483646; }
+function imLicksBuild(c, n) {
+  const win = imLickWindow(), sc = imScaleOf(c), P = imPool(win, sc.pcs);
+  const key = [win.a, IM.scale, imSong().id, imCur, imSeed].join('|');
+  if (imLicksBuild.key === key && imLickList.length) { imLicksCards(); return; }
+  imLicksBuild.key = key;
+  const ct = imChordPcs(c), nct = imChordPcs(n), L = P.length, mid = Math.floor(L / 2);
+  const isCt = (i) => i >= 0 && i < L && ct.has(P[i].m % 12), isRoot = (i) => i >= 0 && i < L && P[i].m % 12 === c.root;
+  const near = (from, test, dir) => { for (let d = 0; d < L; d++) for (const s of dir ? [dir] : [1, -1]) { const i = from + s * d; if (i >= 0 && i < L && test(i)) return i; } return -1; };
+  const pick = (list) => list[Math.floor(imRand() * list.length)];
+  const roots = P.map((_, i) => i).filter(isRoot), cts = P.map((_, i) => i).filter(isCt);
+  const lo = roots.filter((i) => i <= mid + 1), hi = roots.filter((i) => i >= 3);
+  const mk = (id, name, how, seq) => {   // seq: [[index, beats], …], index null = rest
+    let t = 0; const notes = [];
+    for (const [i, d] of seq) { if (i !== null && i >= 0 && i < L) notes.push({ ...P[i], at: t, d }); t += d; }
+    return notes.length >= 3 ? { id, name, how, notes, len: t } : null;
+  };
+  const out = [];
+  // 1 chord tones up: root, then the next three chord tones
+  { const r = lo.length ? pick(lo) : cts[0]; const up = cts.filter((i) => i > r).slice(0, 3);
+    out.push(mk('arp', 'Akkordtöne hoch', `Die Töne von ${imChordName(c)} nacheinander, vom Grundton aufwärts.`, [[r, 1], ...up.map((i, k) => [i, k === 2 ? 2 : 1])].slice(0, 4).map((x, k, a) => (k === a.length - 1 ? [x[0], 1] : x)))); }
+  // 2 run down to the root
+  { const r = hi.length ? pick(hi) : roots[roots.length - 1]; const top = Math.min(L - 1, r + 4);
+    const seq = []; for (let i = top; i > r; i--) seq.push([i, 0.5]); seq.push([r, 4 - 0.5 * seq.length]);
+    out.push(mk('down', 'Lauf zum Grundton', 'Stufe für Stufe abwärts, Ziel ist der Grundton auf der Eins des nächsten Takts.', seq)); }
+  // 3 lead-in to the next chord: three steps up into one of its tones
+  if (imSong().chords.length > 1) {
+    const tg = near(Math.min(L - 1, Math.max(3, mid + Math.round((imRand() - 0.5) * 4))), (i) => i >= 3 && nct.has(P[i].m % 12));
+    if (tg >= 3) { const r = out.push(mk('lead', `Anlauf zu ${imChordName(n)}`, `Auf der Zwei geht es los, auf der Eins von ${imChordName(n)} landest du auf seinem Ton.`, [[null, 1], [tg - 3, 1], [tg - 2, 1], [tg - 1, 1], [tg, 2]])); void r; }
+  }
+  // 4 neighbour tones around a chord tone
+  { const x = pick(cts.filter((i) => i > 0 && i < L - 1).length ? cts.filter((i) => i > 0 && i < L - 1) : cts);
+    out.push(mk('nb', 'Umspielen', 'Ein Akkordton, ein Schritt hoch, zurück, ein Schritt runter, zurück.', [[x, 0.5], [x + 1, 0.5], [x, 0.5], [x - 1, 0.5], [x, 2]])); }
+  // 5 groups of three going up
+  { const st = Math.max(0, Math.min(L - 6, Math.floor(imRand() * Math.max(1, L - 6))));
+    const seq = []; for (let g = 0; g < 3; g++) for (let k = 0; k < 3; k++) seq.push([st + g + k, 1 / 3]);
+    const end = near(st + 5, isCt, 0); seq.push([end, 2]);
+    out.push(mk('three', 'Dreiergruppen', 'Drei Töne aufwärts, einen Ton weiter, wieder drei: eine Sequenz. Endet auf einem Akkordton.', seq)); }
+  // 6 question and answer: up from a root, rest, then down back to it
+  { const rs = roots.filter((i) => i + 3 < L), r = rs.length ? pick(rs) : 0;
+    out.push(mk('qa', 'Frage und Antwort', 'Drei Töne als Frage nach oben, Pause, dann die Antwort zurück zum Grundton.', [[r, 0.5], [r + 1, 0.5], [r + 2, 1], [null, 1], [r + 3, 0.5], [r + 2, 0.5], [r + 1, 1], [r, 2]])); }
+  imLickList = out.filter(Boolean);
+  if (IM.lick >= imLickList.length) IM.lick = 0;
+  imLicksCards();
+}
+function imLicksCards() {
+  const box = $('imLicks'); box.textContent = '';
+  const c = imSong().chords[imCur];
+  imLickList.forEach((L, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'im-lick' + (i === IM.lick ? ' cur' : ''); b.dataset.i = i;
+    b.innerHTML = `<b>${L.name}</b><em>${L.notes.map((x) => imLabel(x.m % 12, c)).join(' ')}</em>`;
+    b.setAttribute('aria-label', `${L.name}: ${L.notes.map((x) => imName(x.m % 12)).join(', ')}`);
+    box.appendChild(b);
+  });
+}
+
+// ---- sound ----
+let imVoices = [], imDemoT = [];
+function imPluck(m, t, dur = 1.6, vel = 0.5) {
+  const o = ctx.createBufferSource(); o.buffer = stringBuf(A4 * Math.pow(2, (m - 69) / 12), Math.max(1.2, dur), 0.55);
+  const g = ctx.createGain(); g.gain.value = vel; o.connect(g); g.connect(master()); o.start(t);
+  imVoices.push(o); if (imVoices.length > 40) imVoices.shift();
+}
+function imPianoChord(c, t, beats) {
+  const iv = (CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3];
+  const r = 48 + ((c.root + 12 - 4) % 12) + 4 - 12, when = Math.max(0, t - ctx.currentTime), dur = beats * 60 / IM.bpm * 0.92;
+  pnNote(r, when, 0.42, dur);
+  for (const x of iv.slice(0, 4)) { let m = c.root + x; while (m < 55) m += 12; while (m > 69) m -= 12; pnNote(m, when + 0.01, 0.32, dur); }
+}
+function imDrums(t, b) {
+  const e = 30 / IM.bpm;
+  if (b % 2 === 0) drumHit('kick', t, b === 0 ? 0.7 : 0.55); else drumHit('snare', t, 0.45);
+  drumHit('hat', t, 0.35); drumHit('hat', t + e, 0.2);
+}
+const imRun = { on: false, timer: 0, nextT: 0, beat: 0, marks: [], raf: 0 };
+async function imStart() {
+  if (imRun.on) return;
+  if (!audioContext()) return;
+  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  imDemoStop(); stopTone(); metroStop(); chStopSound();
+  if (IM.drums) loadKit(); if (IM.piano) loadPiano();
+  Object.assign(imRun, { on: true, nextT: ctx.currentTime + 0.15, beat: 0, marks: [] });
+  imSchedule(); imRun.timer = setInterval(imSchedule, 25);
+  const b = $('imStart'); b.classList.add('on'); b.querySelector('span').textContent = 'Stopp'; b.querySelector('use').setAttribute('href', '#i-stop');
+  imRun.raf = requestAnimationFrame(imFollow);
+  lockScreen(); imRender();
+}
+function imStop() {
+  if (!imRun.on) return;
+  imRun.on = false; clearInterval(imRun.timer); cancelAnimationFrame(imRun.raf);
+  if (PN_READY) pnSilence();
+  const b = $('imStart'); b.classList.remove('on'); b.querySelector('span').textContent = 'Begleitung'; b.querySelector('use').setAttribute('href', '#i-play');
+  imBeat = -1; imRender();
+}
+function imSchedule() {
+  if (!imRun.on) return;
+  const s = imSong(), per = imSlotBeats(), bd = 60 / IM.bpm;
+  while (imRun.nextT < ctx.currentTime + 0.12) {
+    const k = imRun.beat, slot = Math.floor(k / per), inSlot = k % per, ci = (imCur0 + slot) % s.chords.length;
+    if (IM.drums) imDrums(imRun.nextT, inSlot % 4); else prClick(imRun.nextT, inSlot % 4 === 0);
+    if (inSlot === 0 && IM.piano) imPianoChord(s.chords[ci], imRun.nextT, per);
+    imRun.marks.push({ t: imRun.nextT, ci, b: inSlot });
+    imRun.nextT += bd; imRun.beat++;
+  }
+}
+let imCur0 = 0;
+function imFollow() {
+  if (!imRun.on) return;
+  let m = null;
+  while (imRun.marks.length && imRun.marks[0].t <= ctx.currentTime + 0.02) m = imRun.marks.shift();
+  if (m) {
+    const changed = m.ci !== imCur, soon = (m.b === imSlotBeats() - 1) !== (imBeat === imSlotBeats() - 1);
+    imCur = m.ci; imBeat = m.b;
+    if (changed || soon) { imTap = null; imChordRender(); }
+  }
+  imRun.raf = requestAnimationFrame(imFollow);
+}
+// demo of a run: the chord on the piano, the run on the guitar, the finger shown on each note
+function imDemoStop() { for (const t of imDemoT) clearTimeout(t); imDemoT = []; for (const o of imVoices) { try { o.stop(); } catch (e) {} } imVoices = []; imActive = -1; for (const id of ['imPlayLick', 'imSlowLick']) $(id).classList.remove('on'); }
+async function imDemo(slow) {
+  const L = imLickList[IM.lick]; if (!L) return;
+  const was = imActive >= 0; imDemoStop(); if (was) { imBoardDraw(); return; }
+  imStop();
+  if (!audioContext()) return;
+  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  if (IM.piano) await Promise.race([loadPiano(), new Promise((r) => setTimeout(r, 1500))]);
+  const s = imSong(), c = s.chords[imCur], n = s.chords[imNextIdx()], bd = 60 / (IM.bpm * (slow ? 0.65 : 1)), t0 = ctx.currentTime + 0.12;
+  if (IM.piano) { const keep = IM.bpm; IM.bpm = 60 / bd; imPianoChord(c, t0, 4); if (L.len > 4) imPianoChord(L.id === 'lead' ? n : c, t0 + 4 * bd, 4); IM.bpm = keep; }
+  L.notes.forEach((x, i) => {
+    imPluck(x.m, t0 + x.at * bd, x.d * bd + 0.6, 0.55);
+    imDemoT.push(setTimeout(() => { imActive = i; imBoardDraw(); }, Math.max(0, (t0 - ctx.currentTime + x.at * bd) * 1000)));
+  });
+  const end = (t0 - ctx.currentTime + Math.max(L.len, 4) * bd) * 1000 + 250;
+  imDemoT.push(setTimeout(() => { imActive = -1; for (const id of ['imPlayLick', 'imSlowLick']) $(id).classList.remove('on'); imBoardDraw(); }, end));
+  $(slow ? 'imSlowLick' : 'imPlayLick').classList.add('on');
+}
+function imOpen() { imRender(); }
+function imClose() { imStop(); imDemoStop(); }
+
+// ---- input ----
+$('imMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; imDemoStop(); IM.mode = b.dataset.m; imScrolledFor = ''; imSave(); imRender(); });
+$('imSong').addEventListener('change', (e) => { imStop(); imDemoStop(); IM.song = e.target.value; imCur = 0; imScrolledFor = ''; imSave(); imRender(); });
+$('imSeq').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (imRun.on) return;   // while the band plays, the band decides
+  imDemoStop(); imCur = +b.dataset.i; imTap = null; imChordRender();
+  if (audioContext() && IM.piano) { loadPiano().then(() => imPianoChord(imSong().chords[imCur], ctx.currentTime + 0.02, 2)); }
+});
+$('imOpts').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  imDemoStop();
+  if (IM.mode === 'chord') IM.only = b.dataset.o; else IM.scale = b.dataset.o;
+  imSave(); imRender();
+});
+$('imPos').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; imDemoStop(); IM.pos = +b.dataset.p; imScrolledFor = ''; imSave(); imRender(); });
+$('imLicks').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; imDemoStop(); IM.lick = +b.dataset.i; imSave(); imLicksCards(); $('imTip').textContent = imTipText(imSong().chords[imCur]); imBoardDraw(); imDemo(false); });
+$('imPlayLick').addEventListener('click', () => imDemo(false));
+$('imSlowLick').addEventListener('click', () => imDemo(true));
+$('imNewLicks').addEventListener('click', () => { imDemoStop(); imSeed = (imSeed * 48271 + 11) % 2147483647 || 7; imChordRender(); });
+$('imBoard').addEventListener('click', (e) => {
+  const g = e.target.closest('.fb-dot'); if (!g || !audioContext()) return;
+  if (ctx.state !== 'running') ctx.resume();
+  const s = +g.dataset.s, f = +g.dataset.f;
+  imPluck(CH_TUNING[s] + f, ctx.currentTime + 0.01, 1.4, 0.55);
+  if (IM.mode !== 'licks') { imTap = { s, f }; imBoardDraw(); clearTimeout(imBoardDraw.t); imBoardDraw.t = setTimeout(() => { imTap = null; imBoardDraw(); }, 450); }
+});
+$('imStart').addEventListener('click', () => { if (imRun.on) imStop(); else { imCur0 = imCur; imStart(); } });
+const imTempo = (d) => { IM.bpm = Math.max(40, Math.min(160, IM.bpm + d)); $('imBpm').textContent = IM.bpm; imSave(); };
+$('imSlower').addEventListener('click', () => imTempo(-4));
+$('imFaster').addEventListener('click', () => imTempo(4));
+$('imTPiano').addEventListener('click', () => { IM.piano = !IM.piano; imSave(); imRender(); if (IM.piano) loadPiano(); });
+$('imTDrums').addEventListener('click', () => { IM.drums = !IM.drums; imSave(); imRender(); if (IM.drums) loadKit(); });
+$('imTDeg').addEventListener('click', () => { IM.deg = !IM.deg; imSave(); imRender(); });
+$('imTBars').addEventListener('click', () => { const on = imRun.on; imStop(); IM.bars = IM.bars === 2 ? 1 : 2; imSave(); imRender(); if (on) { imCur0 = imCur; imStart(); } });
+addEventListener('resize', () => { if (prScreen === 'impro' && !$('prImpro').hidden) { imScrolledFor = ''; imBoardDraw(); } });
+IM_OK = true;
 
 /* ================================================================ */
 syncSwitches();
