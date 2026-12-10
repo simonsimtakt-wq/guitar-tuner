@@ -2971,6 +2971,18 @@ body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-are
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
 button, .tabs, .apphead { -webkit-touch-callout: none; }
 /* nur iOS/iPadOS: Felder unter 16px lassen Safari beim Tippen hineinzoomen */
+/* iOS 26+: Ohne festen, vollbreiten Streifen ganz oben legt iOS unter Uhr und Notch einen
+   Unschärfe-/Verlaufsschleier über den App-Kopf und färbt die Statusleiste nicht passend ein.
+   iOS sucht 4px unter der Mitte des oberen Rands ein fixed/sticky-Element, mehr als 10px hoch,
+   und nimmt dessen Hintergrundfarbe: .safe-top ist dieses Element (11px + Notch, gleicher
+   Hintergrund wie die Seite), der Kopf rückt dafür 5px tiefer. Nur Hochformat (quer keine Uhr).
+   Bei offenem Sheet tritt es zurück, dann färbt der abgedunkelte Hintergrund die Leiste. */
+@supports (-webkit-touch-callout: none) { @media (orientation: portrait) {
+  .safe-top { height: calc(env(safe-area-inset-top, 0px) + 11px); background-image: var(--bgimg, none); background-attachment: fixed; }
+  .apphead { padding-top: calc(env(safe-area-inset-top, 0px) + 11px); }
+  .apphead .hd-gear, .apphead .hd-guide { top: calc(env(safe-area-inset-top, 0px) + 5px); }
+  body:has(.sheet-bg:not([hidden])) .safe-top { display: none; }
+} }
 @supports (-webkit-touch-callout: none) {
   input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea, select { font-size: max(16px, 1em); }
 }
