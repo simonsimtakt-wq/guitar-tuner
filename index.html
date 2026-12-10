@@ -2361,6 +2361,86 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .sg-msg { margin: auto; max-width: 22em; padding: 24px; text-align: center; }
 .sg-msg b { display: block; font-size: 20px; margin-bottom: 8px; }
 .sg-msg p { font-size: 16px; line-height: 1.45; color: var(--sg-muted); }
+/* ================= Üben › Vom Blatt singen (Solmisation, Handzeichen) ================= */
+.sg-voice { justify-self: end; display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; padding: 4px 12px; border-radius: 12px; background: var(--soft); font-size: 14px; font-weight: 700; }
+.sg-voice small { font-size: 10px; font-weight: 600; color: var(--muted); }
+.sg-lvls { width: 100%; flex: none; min-height: 42px; display: flex; gap: 6px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+.sg-lvls::-webkit-scrollbar { display: none; }
+.sg-lvls button { flex: none; position: relative; height: 38px; padding: 0 12px; border-radius: 12px; background: var(--soft); font-size: 14px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.sg-lvls button small { font-size: 11px; opacity: .7; margin-right: 5px; }
+.sg-lvls button[aria-checked="true"] { background: var(--card); color: var(--fg); box-shadow: var(--shadow), inset 0 0 0 2px var(--accent); }
+.sg-lvls button.done::after { content: ''; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.sg-what { width: 100%; margin-top: -6px; font-size: 14px; color: var(--muted); }
+.sg-mode { width: 100%; }
+.sg-stage { width: 100%; flex: 1; min-height: 210px; max-height: 360px; display: flex; gap: 10px; }
+.sg-main { position: relative; flex: 1; min-width: 0; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+.sg-sign { position: absolute; left: 50%; top: 50%; width: 118px; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -50%); transition: top .35s cubic-bezier(.3,.7,.3,1); }
+.sg-sign b { font-size: 26px; font-weight: 800; line-height: 1; margin-top: 6px; }
+.sg-sign.ok svg { color: var(--ok-ink); }
+.sg-hand { display: block; color: var(--fg); overflow: visible; }
+.sg-hand * { fill: var(--card); stroke: currentColor; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+.sg-hand .a { fill: var(--soft); }
+.sg-hand .l { fill: none; stroke-width: 2; }
+.sg-hand .o { fill: none; stroke-width: 22.4; }
+.sg-hand .i { fill: none; stroke: var(--card); stroke-width: 16; }
+.sg-sign .sg-hand { width: 118px; height: 118px; }
+.sg-staff { position: absolute; inset: 0; display: grid; place-items: center; padding: 6px; }
+.sg-staff svg { width: 100%; height: 100%; max-height: 260px; color: var(--fg); }
+.sg-ans { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); align-content: center; gap: 8px; padding: 10px; }
+.sg-ans button { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 6px 2px 7px; border-radius: 14px; background: var(--soft); font-size: 15px; font-weight: 800; transition: transform .1s, background .2s; }
+.sg-ans button .sg-hand { width: 44px; height: 44px; }
+.sg-ans button .sg-hand * { stroke-width: 4; }
+.sg-ans button .sg-hand .i { stroke: var(--soft); }
+.sg-ans button:active { transform: scale(.95); }
+.sg-ans button.ok { background: var(--ok-soft); }
+.sg-ans button.bad { background: color-mix(in srgb, #d9534f 22%, var(--card)); }
+.sg-ans[aria-disabled="true"] button { opacity: .45; }
+.sg-main[data-m="hand"] .sg-staff, .sg-main[data-m="hand"] .sg-ans, .sg-main[data-m="note"] .sg-sign, .sg-main[data-m="note"] .sg-ans, .sg-main[data-m="hear"] .sg-sign, .sg-main[data-m="hear"] .sg-staff { display: none; }
+.sg-ladder { position: relative; flex: none; width: 62px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+.sg-ladder[hidden] { display: none; }
+.sg-ladder button { position: absolute; left: 6px; right: 6px; height: 17px; margin-top: -9px; padding: 0; font-size: 12px; line-height: 15px; font-weight: 700; color: var(--muted); border-bottom: 2px solid var(--tick); border-radius: 5px 5px 2px 2px; }
+.sg-ladder.tight button { height: 13px; margin-top: -7px; font-size: 10.5px; line-height: 11px; border-bottom-width: 1.5px; }
+.sg-ladder button.cur { color: var(--accent); background: var(--accent-soft); border-bottom-color: var(--accent); }
+.sg-dot { position: absolute; left: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 3px var(--card); transition: top .08s linear; pointer-events: none; z-index: 1; }
+.sg-dot.ok { background: var(--ok); }
+.sg-dot[hidden] { display: none; }
+.sg-seq { width: 100%; flex: none; display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; min-height: 50px; }
+.sg-seq[hidden] { display: none; }
+.sg-seq span { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 38px; height: 50px; padding: 2px 3px; border-radius: 11px; background: var(--soft); font-size: 12px; font-weight: 700; color: var(--muted); }
+.sg-seq span .sg-hand { width: 28px; height: 28px; }
+.sg-seq span .sg-hand * { stroke-width: 5; }
+.sg-seq span .sg-hand .i { stroke: var(--soft); }
+.sg-seq span.cur { background: var(--card); color: var(--fg); box-shadow: var(--shadow), inset 0 0 0 2px var(--fg); }
+.sg-seq span.cur .sg-hand .i { stroke: var(--card); }
+.sg-seq span.ok { color: var(--ok-ink); } .sg-seq span.late { color: var(--warn); } .sg-seq span.bad { color: #d9534f; }
+.sg-seq span::after { content: ''; position: absolute; bottom: 3px; width: 5px; height: 5px; border-radius: 50%; }
+.sg-seq span.ok::after { background: var(--ok); } .sg-seq span.late::after { background: var(--warn); } .sg-seq span.bad::after { background: #d9534f; }
+.sg-status { min-height: 2.8em; margin: -4px 0; }
+.sg-status.ok { color: var(--ok-ink); }
+.sg-ctl .pr-start { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.sg-ctl .pr-start svg { width: 20px; height: 20px; }
+.sg-syl { flex: none; width: 64px; padding: 14px 2px 12px; }
+.sg-syl[hidden], .sg-ctl[hidden], .sg-stage[hidden], #sgNext[hidden] { display: none; }
+.sg-again { width: 100%; flex: none; }
+.sg-staff .sg-cur { fill: var(--accent); } .sg-staff .sg-ok { fill: var(--ok); } .sg-staff .sg-late { fill: var(--warn); } .sg-staff .sg-bad { fill: #d9534f; }
+@media (min-width: 700px) and (min-height: 700px) { .sg-stage { max-height: 520px; } .sg-sign, .sg-sign .sg-hand { width: 150px; } .sg-sign .sg-hand { height: 150px; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  #viewPractice:has(#prSing:not([hidden])) { max-width: 860px; padding-top: 4px; padding-bottom: 6px; }
+  #prSing:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto auto auto 1fr auto; column-gap: 14px; row-gap: 8px; align-items: start; }
+  #prSing > .pr-bar { grid-column: 1; grid-row: 1; }
+  #prSing > .sg-lvls { grid-column: 1; grid-row: 2; }
+  #prSing > .sg-what, #prSing > .pr-dots { display: none; }
+  #prSing > .sg-mode { grid-column: 1; grid-row: 3; }
+  #prSing > .sg-seq { grid-column: 1; grid-row: 4; }
+  #prSing > .sg-status { grid-column: 1; grid-row: 5; margin: 0; min-height: 1.4em; }
+  #prSing:not([hidden]) { row-gap: 6px; } .sg-mode button { padding: 7px 2px; } #prSing .pr-bar { min-height: 38px; }
+  #prSing > .sg-ctl { grid-column: 1; grid-row: 6; }
+  #prSing > .sg-stage { grid-column: 2; grid-row: 1 / 7; height: 100%; min-height: 0; max-height: none; }
+  #prSing > .pr-result { grid-column: 2; grid-row: 1 / 7; }
+  .sg-sign, .sg-sign .sg-hand { width: 92px; } .sg-sign .sg-hand { height: 92px; } .sg-sign b { font-size: 20px; }
+  .sg-ctl .pillbtn { height: 48px; } .sg-ctl .icon-btn { width: 44px; height: 44px; } .sg-syl { padding: 10px 2px 8px; }
+  .sg-seq span { height: 40px; min-width: 34px; } .sg-seq span .sg-hand { width: 22px; height: 22px; }
+}
 /* ---- Üben › Rhythmus ---- */
 #viewPractice:has(#prRhythm:not([hidden])) { max-width: 980px; }
 .rh-mode { width: 100%; }
@@ -2505,6 +2585,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
     <symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path style="fill: var(--star-fill, none)" d="M12 3.6l2.55 5.2 5.7.83-4.13 4.02.98 5.68L12 16.65l-5.1 2.68.98-5.68-4.13-4.02 5.7-.83z"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5V5.8a1.4 1.4 0 0 1 2.8 0V11M10.8 10.5V4.4a1.4 1.4 0 0 1 2.8 0v6.1M13.6 10.5V5.6a1.4 1.4 0 0 1 2.8 0v6.9M16.4 11.2V8.4a1.4 1.4 0 0 1 2.8 0v5.4c0 4.2-2.6 7.2-6.6 7.2-2.6 0-4.2-1.2-5.4-3.2L4.6 13.6a1.4 1.4 0 0 1 2.3-1.6L8 13.5"/></symbol>
     <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
     <symbol id="i-shake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="4" width="7" height="16" rx="1.8"/><path d="M3.5 9v6m-1.6-4.4L3.5 9l1.6 1.6M20.5 15V9m-1.6 4.4 1.6 1.6 1.6-1.6"/></symbol>
@@ -2801,6 +2882,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
       <button class="pr-item" type="button" data-go="pray"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pray"/></svg></span><span><b>Untermalung &amp; Übergänge</b><small>Leise unter Gebet und Altar Call.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <h3 class="pr-sec">Lernen</h3>
       <button class="pr-item" type="button" data-go="rhythm"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-drum"/></svg></span><span><b>Rhythmus</b><small>Bausteine mit Silben: sprechen, klatschen, klopfen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="sing"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-hand"/></svg></span><span><b>Vom Blatt singen</b><small>Solmisation mit Handzeichen, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="quiz"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><span><b>Akkord-Quiz</b><small>Griffbild sehen, benennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="ear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-sound"/></svg></span><span><b>Gehörtraining</b><small>Akkorde hören und erkennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="draw"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>Akkord zeichnen</b><small>Griff selbst setzen, die App prüft.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -2919,6 +3001,37 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
       <div id="pyTipBody"></div>
     </details>
   </div>
+  <div class="pr-panel" id="prSing" hidden>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Vom Blatt singen</b><button class="sg-voice" id="sgVoice" type="button" aria-label="Stimmlage wechseln"><small>Stimme</small><span id="sgVoiceName">hoch</span></button></div>
+    <div class="sg-lvls" id="sgLvls" role="radiogroup" aria-label="Stufe"></div>
+    <p class="sg-what" id="sgWhat"></p>
+    <div class="segs sg-mode" id="sgMode" role="radiogroup" aria-label="Übung">
+      <button type="button" role="radio" data-m="hand">Handzeichen</button>
+      <button type="button" role="radio" data-m="note">Noten</button>
+      <button type="button" role="radio" data-m="hear">Hören</button>
+    </div>
+    <div class="sg-stage" id="sgStage">
+      <div class="sg-main" id="sgMain">
+        <div class="sg-sign" id="sgSign" aria-hidden="true"></div>
+        <div class="sg-staff" id="sgStaff"></div>
+        <div class="sg-ans" id="sgAns" role="group" aria-label="Silben"></div>
+      </div>
+      <div class="sg-ladder" id="sgLadder" aria-label="Tonleiter: antippen spielt den Ton"><i class="sg-dot" id="sgDot" hidden></i></div>
+    </div>
+    <div class="sg-seq" id="sgSeq" aria-label="Melodie"></div>
+    <p class="pr-status sg-status" id="sgStatus" role="status"></p>
+    <div class="pr-result" id="sgResult" hidden>
+      <b id="sgResScore"></b>
+      <span id="sgResText"></span>
+      <button class="pillbtn pr-start" id="sgNext" type="button" hidden></button>
+      <button class="pillbtn sg-again" id="sgAgain" type="button">Nochmal</button>
+    </div>
+    <div class="pr-ctl sg-ctl" id="sgCtl">
+      <button class="icon-btn" id="sgHear" type="button" aria-label="Ton anhören"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
+      <button class="pillbtn pr-start" id="sgGo" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span id="sgGoLbl">Start</span></button>
+      <button class="st-tog sg-syl" id="sgSyl" type="button" aria-pressed="true">Silben</button>
+    </div>
+    <div class="pr-dots" id="sgDots" aria-hidden="true"></div>
   <div class="pr-panel" id="prRhythm" hidden>
     <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Rhythmus</b><button class="py-share rh-share" id="rhShare" type="button" aria-label="Übersicht als Bild teilen"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Bild</span></button></div>
     <div class="segs rh-mode" id="rhMode" role="radiogroup" aria-label="Was üben">
@@ -9391,6 +9504,8 @@ function prShow(s) {
   $('prHome').hidden = s !== 'home'; $('prPlay').hidden = s !== 'play'; $('prDrill').hidden = s !== 'drill'; $('prDraw').hidden = s !== 'draw';
   $('prPray').hidden = s !== 'pray';
   if (s !== 'pray') pyStop(); else pyOpen();
+  $('prSing').hidden = s !== 'sing';
+  if (s !== 'sing') sgStop(); else sgOpen();
   $('prRhythm').hidden = s !== 'rhythm';
   if (s !== 'rhythm') { if (RH_OK) rhStop(); } else if (RH_OK) rhOpen();
   if (s !== 'drill') Q.cur = null;
@@ -9398,7 +9513,7 @@ function prShow(s) {
   if (s === 'play') prPlayRender();
 }
 function prEnter() { prShow(prScreen); prSyncInst(); }
-function prLeave() { prStop(); pyStop(); if (RH_OK) rhStop(); if (PN_READY) pnSilence(); }
+function prLeave() { prStop(); pyStop(); sgStop(); if (RH_OK) rhStop(); if (PN_READY) pnSilence(); }
 function prSyncInst() {
   for (const b of $('prInst').children) b.setAttribute('aria-checked', b.dataset.inst === PR.inst ? 'true' : 'false');
   const pn = PR.inst === 'piano';
@@ -9905,6 +10020,7 @@ function prMidiNote(note, isDown, held) {
 function prFrame(t) {
   if (view === 'practice') {
     if (prScreen === 'play' && P.on) prPlayFrame(t);
+    else if (prScreen === 'sing') sgFrame(t);
   } else if (view === 'tuner' && running && analyser && !tone) prTunerFrame(t);
 }
 // ---- Quiz and ear training: ten questions, four (or two) big answers ----
@@ -10998,6 +11114,419 @@ async function pyExport() {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast(`Gespeichert als ${name}`);
 }
+/* ================================================================
+   Üben › Vom Blatt singen: relative Solmisation (bewegliches Do) mit
+   eigenen Handzeichen-Bildern. Stufen nach Kodály / Tonika-Do: so–mi,
+   la, do, re (Pentatonik), tiefe und hohe Töne, fa, ti, Moll, Sprünge.
+   Die App prüft gesungene Töne per Mikrofon (YIN wie das Stimmgerät),
+   oktavunabhängig: Ton für Ton, sie wartet, bis der Ton sitzt.
+   ================================================================ */
+var SG_READY = false;   // var: prShow may ask before this part has run
+const SG_HAND = {
+  // do: closed fist, knuckles toward the viewer, thumb across
+  do: '<path class="a" d="M42 70 L40 100 H62 L60 70Z"/><rect x="25" y="26" width="50" height="48" rx="15"/><path class="l" d="M38 31v20M50 30v21M62 31v20"/><rect x="29" y="52" width="38" height="14" rx="7"/>',
+  // re: flat hand, palm down, fingers slanting up
+  re: '<path class="a" d="M60 64 L82 100 H100 V88 L76 56Z"/><g transform="rotate(-32 62 60)"><path d="M15 50 Q11 50 11 55 V65 Q11 70 16 70 H68 Q78 70 78 60 Q78 50 68 50Z"/><path class="l" d="M14 55.5H46M14 60H46M14 64.5H44"/><rect x="44" y="65" width="20" height="10" rx="5"/></g>',
+  // mi: flat hand, palm down, level
+  mi: '<path class="a" d="M62 52 L84 100 H100 V84 L78 46Z"/><path d="M13 40 Q9 40 9 45 V55 Q9 60 14 60 H70 Q80 60 80 50 Q80 40 70 40Z"/><path class="l" d="M12 45.5H44M12 50H44M12 54.5H42"/><rect x="42" y="55" width="22" height="10" rx="5"/>',
+  // fa: fist, thumb pointing down
+  fa: '<path class="a" d="M60 40 L88 70 L98 58 L70 30Z"/><rect x="24" y="22" width="46" height="40" rx="13"/><path class="l" d="M36 27v18M47 26v19M58 27v18"/><rect x="30" y="52" width="13" height="38" rx="6.5"/>',
+  // so: flat hand upright, palm toward the singer, fingers sideways
+  so: '<path class="a" d="M64 44 L86 100 H100 V80 L78 38Z"/><path d="M14 30 H66 Q78 30 78 42 V60 Q78 72 66 72 H14 Q8 72 8 66 V36 Q8 30 14 30Z"/><path class="l" d="M10 41H46M10 51H46M10 61H46"/><rect x="50" y="18" width="11" height="24" rx="5.5"/>',
+  // la: hand hanging loosely from the wrist, fingers down
+  la: '<path class="a" d="M60 40 L84 100 H100 V80 L74 30Z"/><path class="o" d="M70 36 L42 38 Q32 39 31 50 L30 76"/><path class="i" d="M70 36 L42 38 Q32 39 31 50 L30 76"/><path class="l" d="M27 54 L26.5 80M34 54 L33.5 80"/>',
+  // ti: fist, index finger pointing up at a slant
+  ti: '<path class="a" d="M48 74 L52 100 H72 L66 70Z"/><rect x="32" y="40" width="44" height="40" rx="13"/><path class="l" d="M46 58v18M57 56v20M67 58v18"/><g transform="rotate(-38 40 46)"><rect x="34" y="6" width="12" height="44" rx="6"/></g>',
+};
+const sgHand = (syl, cls) => `<svg class="sg-hand${cls ? ' ' + cls : ''}" viewBox="0 0 100 100" aria-hidden="true">${SG_HAND[syl.replace(/[,']/g, '')]}</svg>`;
+// semitones above do; "la," = low la, "do'" = high do (Tonika-Do writing)
+const SG_DEG = { 'so,': -5, 'la,': -3, 'ti,': -1, do: 0, re: 2, mi: 4, fa: 5, so: 7, la: 9, ti: 11, "do'": 12, "re'": 14 };
+const SG_STEP = { do: 0, re: 1, mi: 2, fa: 3, so: 4, la: 5, ti: 6 };
+const SG_MAJ = ['so,', 'la,', 'ti,', 'do', 're', 'mi', 'fa', 'so', 'la', 'ti', "do'"];
+const SG_LV = [
+  { c: 'so mi', w: 'Der Kuckucksruf: so oben, mi darunter.', s: ['mi', 'so'], n: 4, start: ['so'], keys: 0 },
+  { c: '+ la', w: 'la liegt einen Ganzton über so.', s: ['mi', 'so', 'la'], n: 5, start: ['so'], keys: 0 },
+  { c: '+ do', w: 'do ist der Grundton, „zu Hause“.', s: ['do', 'mi', 'so', 'la'], n: 5, start: ['do', 'so', 'mi'], end: 'do', keys: 0 },
+  { c: '+ re', w: 'Pentatonik: do re mi so la, ohne Halbtöne.', s: ['do', 're', 'mi', 'so', 'la'], n: 6, start: ['do', 'mi', 'so'], end: 'do', keys: 1 },
+  { c: 'tief & hoch', w: 'Unter do: la, und so, – darüber das hohe do\'.', s: ['so,', 'la,', 'do', 're', 'mi', 'so', 'la', "do'"], n: 6, start: ['do', 'so,', 'mi'], end: 'do', keys: 1, need: ['so,', 'la,', "do'"] },
+  { c: '+ fa', w: 'fa liegt einen Halbton über mi und will zu mi zurück.', s: ['so,', 'la,', 'do', 're', 'mi', 'fa', 'so', 'la'], n: 7, start: ['do', 'mi', 'so'], end: 'do', keys: 1 },
+  { c: '+ ti', w: 'Die ganze Tonleiter: ti will hinauf zum do.', s: SG_MAJ, n: 7, start: ['do', 'mi', 'so'], end: 'do', keys: 2 },
+  { c: 'Moll', w: 'Moll: la ist jetzt der Grundton (la-Moll).', s: ['mi,', 'la,', 'ti,', 'do', 're', 'mi', 'fa', 'so', 'la'].filter((x) => x in SG_DEG), n: 7, start: ['la,', 'do', 'mi'], end: 'la,', keys: 2, minor: true, need: ['la,', 'ti,'] },
+  { c: 'Sprünge', w: 'Größere Sprünge, die ganze Tonleiter.', s: SG_MAJ, n: 8, start: ['do', 'mi', 'so'], end: 'do', keys: 2, leap: true },
+];
+// the tonic and the keys (do) to read in: few signs first
+const SG_KEYS = [
+  { n: 'C', pc: 0, l: 0, sig: 0 }, { n: 'F', pc: 5, l: 3, sig: -1 }, { n: 'G', pc: 7, l: 4, sig: 1 },
+  { n: 'D', pc: 2, l: 1, sig: 2 }, { n: 'B', pc: 10, l: 6, sig: -2 },
+  { n: 'A', pc: 9, l: 5, sig: 3 }, { n: 'Es', pc: 3, l: 2, sig: -3 },
+];
+const SG_KEYN = [3, 5, 7];
+const SG_ROUND = 5;
+const SG = { lv: 0, mode: 'hand', voice: 'high', syl: true, best: {} };
+loadSaved('sing.prefs', SG);
+if (!Number.isInteger(SG.lv) || SG.lv < 0 || SG.lv >= SG_LV.length) SG.lv = 0;
+if (!['hand', 'note', 'hear'].includes(SG.mode)) SG.mode = 'hand';
+if (SG.voice !== 'high' && SG.voice !== 'low') SG.voice = 'high';
+SG.syl = SG.syl === true || SG.syl === 'true';
+if (!SG.best || typeof SG.best !== 'object') SG.best = {};
+const sgSave = () => { try { localStorage.setItem('sing.prefs', JSON.stringify(SG)); } catch (e) {} };
+// one round = SG_ROUND short melodies
+const SGR = { mel: [], key: SG_KEYS[0], do: 60, i: 0, marks: [], phase: 'idle', n: 0, ok: 0, tot: 0, timers: [], okSince: 0, badSince: 0, miss: false, helped: false, t0: 0, lastDet: 0, mute: 0, tries: 0, hist: [], mic: false, tipShown: false };
+const sgRand = (a) => a[Math.floor(Math.random() * a.length)];
+const sgLv = () => SG_LV[SG.lv];
+const sgTonic = () => (sgLv().minor ? 'la,' : 'do');
+
+// ---- melodies: small steps first, the new tone of the level always in it ----
+function sgMelody(L) {
+  const set = L.s.slice().sort((a, b) => SG_DEG[a] - SG_DEG[b]);
+  const fresh = L.need || (SG.lv > 0 ? L.s.filter((x) => !SG_LV[SG.lv - 1].s.includes(x)) : []);
+  for (let tries = 0; tries < 200; tries++) {
+    const m = [sgRand(L.start)];
+    while (m.length < L.n) {
+      const p = m[m.length - 1], pi = set.indexOf(p);
+      const w = set.map((x, j) => {
+        const d = Math.abs(j - pi), semi = Math.abs(SG_DEG[x] - SG_DEG[p]);
+        let v = L.leap ? [0.1, 1, 1.6, 1.6, 1.2, 0.8, 0.4][d] || 0 : [set.length <= 3 ? 1 : 0.15, 3, 2, 0.8, 0.3][d] || 0;
+        if (semi > (L.leap ? 12 : 9)) v = 0;
+        const chord = (y) => ['so,', 'do', 'mi', 'so', "do'"].includes(y) || (L.minor && ['la,', 'do', 'mi', 'la'].includes(y));
+        if (!L.leap && semi > 7) v *= 0.3;                          // big leaps stay rare
+        if (L.leap && semi > 4) v *= chord(p) && chord(x) ? 2 : 0.35; // leaps along the tonic chord
+        if (p === 'fa' && x === 'mi') v *= 4;      // fa leans down to mi
+        if (p === 'ti' && x === "do'") v *= 4;     // ti leans up to do
+        if (p === 'ti,' && x === 'do' && !L.minor) v *= 4;
+        if (p === m[m.length - 2] && x === m[m.length - 3]) v *= 0.3;   // no ping-pong
+        return v;
+      });
+      const sum = w.reduce((a, b) => a + b, 0); if (!sum) break;
+      let r = Math.random() * sum, j = 0;
+      while ((r -= w[j]) > 0) j++;
+      m.push(set[j]);
+    }
+    if (m.length < L.n) continue;
+    if (L.end) {
+      m[m.length - 1] = L.end;
+      const a = m[m.length - 2], gap = Math.abs(SG_DEG[a] - SG_DEG[L.end]);
+      if (gap > (L.leap ? 9 : 5) || a === L.end) continue;
+    }
+    const lo = Math.min(...m.map((x) => SG_DEG[x])), hi = Math.max(...m.map((x) => SG_DEG[x]));
+    if (hi - lo > (L.leap ? 14 : 12)) continue;
+    if (fresh.length && !fresh.some((x) => m.includes(x)) && tries < 150) continue;
+    if (new Set(m).size < Math.min(3, L.s.length)) continue;
+    return m;
+  }
+  return L.s.slice(0, L.n);
+}
+// key and octave: the melody sits in A3…E5 (high voice) or an octave lower
+function sgPickKey(m) {
+  const L = sgLv(), keys = SG_KEYS.slice(0, SG_KEYN[L.keys]);
+  const lo = Math.min(...m.map((x) => SG_DEG[x])), hi = Math.max(...m.map((x) => SG_DEG[x]));
+  const opts = [];
+  for (const k of keys) for (const o of [3, 4, 5]) {
+    const d = 12 * (o + 1) + k.pc, a = d + lo, b = d + hi;
+    const out = Math.max(0, 57 - a) + Math.max(0, b - 76);
+    opts.push({ k, d, out });
+  }
+  const best = Math.min(...opts.map((x) => x.out));
+  const pick = sgRand(opts.filter((x) => x.out === best && (x.k !== SGR.key || opts.filter((y) => y.out === best).length < 2)));
+  return { key: pick.k, do: pick.d - (SG.voice === 'low' ? 12 : 0) };
+}
+const sgMidi = (syl) => SGR.do + SG_DEG[syl];
+
+// ---- pictures ----
+function sgStaffSvg() {
+  const k = SGR.key, n = SGR.mel.length, sigN = Math.abs(k.sig), H = 10;
+  const wDo = SGR.do + (SG.voice === 'low' ? 12 : 0);   // written pitch: the low voice reads treble-8
+  const dnDo = (Math.floor(wDo / 12) - 1) * 7 + k.l;
+  const y = (dn) => 30 + (38 - dn) * H / 2;
+  const x0 = 34 + sigN * 9 + 10, gap = 34, W = x0 + n * gap + 4;
+  let s = `<svg viewBox="0 0 ${W} 122" preserveAspectRatio="xMidYMid meet" aria-hidden="true">`;
+  for (let i = 0; i < 5; i++) s += `<line x1="2" x2="${W - 2}" y1="${30 + i * H}" y2="${30 + i * H}" stroke="currentColor" stroke-width="1.2"/>`;
+  // treble clef (own drawing)
+  s += '<path d="M15.5 92 C 11 95 6 92 7.5 87.5 C 9 84 14 85 13.8 89 M 13.8 89 L 15.2 25 C 15.5 15 23 12 23 20 C 23 31 7 37 6.5 52 C 6 64 17 69 23 63 C 28 57 24 47 16.5 48.5 C 11 49.5 10.5 57 15 59" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>';
+  if (SG.voice === 'low') s += '<text x="14" y="104" font-size="10" font-weight="700" text-anchor="middle" fill="currentColor">8</text>';
+  const SH = [38, 35, 39, 36, 33, 37, 34], FL = [34, 37, 33, 36, 32, 35, 31];
+  for (let i = 0; i < sigN; i++) {
+    const cx = 34 + i * 9, cy = y(k.sig > 0 ? SH[i] : FL[i]);
+    s += k.sig > 0
+      ? `<path d="M${cx - 1.6} ${cy - 8}v15M${cx + 1.6} ${cy - 7}v15M${cx - 4} ${cy - 1.5}l8 -2.5M${cx - 4} ${cy + 3.5}l8 -2.5" stroke="currentColor" stroke-width="1.3" fill="none"/>`
+      : `<path d="M${cx - 2.5} ${cy - 12}v15c3 -1.5 6.5 -3.5 6 -6.3c-.4 -2.5 -3.8 -2 -6 .3" stroke="currentColor" stroke-width="1.4" fill="none"/>`;
+  }
+  SGR.mel.forEach((syl, i) => {
+    const off = SG_DEG[syl] < 0 ? -1 : SG_DEG[syl] >= 12 ? 1 : 0;
+    const dn = dnDo + SG_STEP[syl.replace(/[,']/g, '')] + 7 * off, cx = x0 + i * gap + gap / 2, cy = y(dn);
+    for (let l = 28; l >= dn; l -= 2) s += `<line x1="${cx - 9}" x2="${cx + 9}" y1="${y(l)}" y2="${y(l)}" stroke="currentColor" stroke-width="1.2"/>`;
+    for (let l = 40; l <= dn; l += 2) s += `<line x1="${cx - 9}" x2="${cx + 9}" y1="${y(l)}" y2="${y(l)}" stroke="currentColor" stroke-width="1.2"/>`;
+    const st = SGR.marks[i] ? 'sg-' + SGR.marks[i] : i === SGR.i && SGR.phase === 'sing' ? 'sg-cur' : '';
+    const up = dn < 34;
+    s += `<g class="${st}" fill="currentColor"><ellipse cx="${cx}" cy="${cy}" rx="5.8" ry="4.3" transform="rotate(-20 ${cx} ${cy})"/>`;
+    s += up ? `<line x1="${cx + 5.2}" x2="${cx + 5.2}" y1="${cy - 1}" y2="${cy - 30}" stroke="currentColor" stroke-width="1.4"/>` : `<line x1="${cx - 5.2}" x2="${cx - 5.2}" y1="${cy + 1}" y2="${cy + 30}" stroke="currentColor" stroke-width="1.4"/>`;
+    s += '</g>';
+    if (SG.syl || SGR.marks[i]) s += `<text x="${cx}" y="118" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor" opacity="${i === SGR.i && SGR.phase === 'sing' ? 1 : 0.6}">${syl}</text>`;
+  });
+  return s + '</svg>';
+}
+function sgRange() {
+  const set = sgLv().s.map((x) => SG_DEG[x]);
+  return [Math.min(...set) - 1, Math.max(...set) + 1];
+}
+const sgPct = (v) => { const [lo, hi] = sgRange(); return 6 + (hi - v) / (hi - lo) * 88; };
+function sgBuildLadder() {
+  const L = $('sgLadder'), dot = $('sgDot');
+  L.replaceChildren(dot);
+  for (const syl of sgLv().s) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.syl = syl; b.textContent = syl;
+    b.style.top = sgPct(SG_DEG[syl]) + '%';
+    b.setAttribute('aria-label', syl + ' anhören');
+    L.append(b);
+  }
+  sgLadderFit();
+}
+// half steps sit close together: smaller labels when the ladder is short
+function sgLadderFit() {
+  const L = $('sgLadder'), [lo, hi] = sgRange();
+  if (!L.clientHeight) return;
+  L.classList.toggle('tight', L.clientHeight * 0.88 / (hi - lo) < 18);
+}
+addEventListener('resize', () => { if (SG_READY && prScreen === 'sing') sgLadderFit(); });
+function sgRenderLvls() {
+  const box = $('sgLvls');
+  if (box.children.length !== SG_LV.length) {
+    box.replaceChildren(...SG_LV.map((L, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.lv = i; b.innerHTML = `<small>${i + 1}</small>${L.c}`; return b; }));
+  }
+  for (const b of box.children) {
+    const i = +b.dataset.lv;
+    b.setAttribute('aria-checked', i === SG.lv ? 'true' : 'false');
+    b.classList.toggle('done', ['hand', 'note', 'hear'].some((m) => (SG.best[i + ':' + m] || 0) >= 80));
+  }
+  const L = sgLv();
+  $('sgWhat').textContent = `Stufe ${SG.lv + 1}: ${L.w}`;
+  for (const b of $('sgMode').children) b.setAttribute('aria-checked', b.dataset.m === SG.mode ? 'true' : 'false');
+  $('sgVoiceName').textContent = SG.voice === 'low' ? 'tief' : 'hoch';
+  $('sgSyl').setAttribute('aria-pressed', SG.syl ? 'true' : 'false');
+  $('sgSyl').hidden = SG.mode === 'hear';
+}
+function sgRender() {
+  const M = $('sgMain'); M.dataset.m = SG.mode;
+  const cur = SGR.mel[SGR.i], live = SGR.phase === 'sing' || SGR.phase === 'ref' || SGR.phase === 'idle';
+  // hand sign, at the height of its tone
+  if (SG.mode === 'hand' && cur) {
+    const sg = $('sgSign');
+    const want = sgHand(cur) + (SG.syl ? `<b>${cur}</b>` : '');
+    if (sg.dataset.k !== cur + SG.syl) { sg.innerHTML = want; sg.dataset.k = cur + SG.syl; }
+    const p = sgPct(SG_DEG[cur]);
+    const hh = Math.round((sg.offsetHeight || 140) / 2) + 6;
+    sg.style.top = `clamp(${hh}px, ${p}%, calc(100% - ${hh}px))`;
+    sg.classList.toggle('ok', SGR.phase === 'done');
+  }
+  if (SG.mode === 'note') $('sgStaff').innerHTML = sgStaffSvg();
+  if (SG.mode === 'hear') sgRenderAns();
+  $('sgLadder').hidden = SG.mode === 'hear';
+  if (!$('sgLadder').hidden) sgLadderFit();
+  for (const b of $('sgLadder').querySelectorAll('button')) b.classList.toggle('cur', SG.mode !== 'hear' && SGR.phase === 'sing' && b.dataset.syl === cur);
+  // the row of the melody
+  const seq = $('sgSeq');
+  seq.hidden = SG.mode === 'note';
+  if (!seq.hidden) {
+    seq.replaceChildren(...SGR.mel.map((syl, i) => {
+      const e = document.createElement('span');
+      const shown = SG.mode === 'hear' ? !!SGR.marks[i] : true;
+      e.innerHTML = shown ? sgHand(syl) + (SG.syl || SG.mode === 'hear' ? syl : '') : '?';
+      if (SGR.marks[i]) e.classList.add(SGR.marks[i]); else if (i === SGR.i && (SGR.phase === 'sing' || SGR.phase === 'answer')) e.classList.add('cur');
+      return e;
+    }));
+  }
+  // round progress
+  const dots = $('sgDots');
+  if (dots.children.length !== SG_ROUND) dots.replaceChildren(...Array.from({ length: SG_ROUND }, () => document.createElement('i')));
+  [...dots.children].forEach((d, i) => { d.className = i < SGR.n ? 'ok' : i === SGR.n && SGR.phase !== 'idle' ? 'cur' : ''; });
+  // buttons
+  const go = $('sgGo'), lbl = $('sgGoLbl');
+  const L = { idle: 'Start', ref: 'Hör zu …', play: 'Hör zu …', sing: SG.mode === 'hear' ? 'Nochmal hören' : (sgLv().minor ? 'la hören' : 'do hören'), answer: 'Nochmal hören', done: SGR.n + 1 >= SG_ROUND ? 'Ergebnis' : 'Weiter' }[SGR.phase] || 'Start';
+  if (lbl.textContent !== L) lbl.textContent = L;
+  go.disabled = SGR.phase === 'ref' || SGR.phase === 'play';
+  $('sgHear').disabled = !(SGR.phase === 'sing' || SGR.phase === 'done' || SGR.phase === 'answer');
+  $('sgHear').setAttribute('aria-label', SG.mode === 'hear' ? sgLv().minor ? 'la hören' : 'do hören' : 'Gesuchten Ton anhören');
+  void live;
+}
+function sgRenderAns() {
+  const box = $('sgAns'), set = sgLv().s.slice().sort((a, b) => SG_DEG[a] - SG_DEG[b]);
+  if (box.dataset.k !== SG.lv + '') {
+    box.dataset.k = SG.lv + '';
+    box.replaceChildren(...set.map((syl) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.syl = syl; b.innerHTML = sgHand(syl) + syl; return b; }));
+  }
+  box.setAttribute('aria-disabled', SGR.phase === 'ref' || SGR.phase === 'play' ? 'true' : 'false');
+}
+function sgStatus(msg, cls) { const e = $('sgStatus'); if (e.textContent !== msg) e.textContent = msg; e.className = 'pr-status sg-status' + (cls ? ' ' + cls : ''); }
+
+// ---- sound ----
+function sgClear() { for (const t of SGR.timers) clearTimeout(t); SGR.timers = []; }
+function sgLater(ms, fn) { SGR.timers.push(setTimeout(fn, ms)); }
+function sgTone(midi, when, ring, vel = 0.75) { pnNote(midi, when, vel, ring); if (ctx) SGR.mute = Math.max(SGR.mute, ctx.currentTime + when + ring + 0.45); }
+// the tonic as a short broken chord, then held: do mi so do' (Moll: la do mi la)
+function sgRefPlay() {
+  const t = SG_DEG[sgTonic()], d = SGR.do + t, third = sgLv().minor ? 3 : 4;
+  [0, third, 7, 12].forEach((iv, i) => sgTone(d + iv, i * 0.3, 0.32, 0.6));
+  sgTone(d, 1.35, 0.9, 0.7); sgTone(d + third, 1.35, 0.9, 0.5); sgTone(d + 7, 1.35, 0.9, 0.5);
+  return 2400;
+}
+function sgMelPlay() {
+  SGR.mel.forEach((syl, i) => sgTone(sgMidi(syl), i * 0.62, 0.5, 0.75));
+  return SGR.mel.length * 620 + 300;
+}
+async function sgSoundReady() {
+  if (!audioContext()) return false;
+  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  try { await loadPiano(); } catch (e) {}
+  return true;
+}
+
+// ---- flow ----
+function sgNewMelody() {
+  sgClear();
+  SGR.mel = sgMelody(sgLv());
+  Object.assign(SGR, sgPickKey(SGR.mel));
+  SGR.i = 0; SGR.marks = []; SGR.tries = 0; SGR.miss = false; SGR.helped = false; SGR.okSince = 0; SGR.badSince = 0; SGR.hist = []; SGR.tipShown = false;
+}
+function sgNewRound() {
+  sgClear(); SGR.n = 0; SGR.ok = 0; SGR.tot = 0; SGR.phase = 'idle';
+  sgNewMelody();
+  $('sgResult').hidden = true; $('sgCtl').hidden = false; $('sgStage').hidden = false;
+  sgStatus(SG.mode === 'hear' ? 'Die App spielt erst den Grundton, dann eine Melodie. Tippe die Silben in der richtigen Reihenfolge.' : SG.mode === 'note' ? 'Lies die Noten in Silben. Die App spielt den Grundton, dann singst du Ton für Ton.' : 'Sing die Handzeichen in Silben. Die App spielt den Grundton, dann hört sie zu.');
+  sgRender();
+}
+async function sgGo() {
+  if (SGR.phase === 'ref' || SGR.phase === 'play') return;
+  if (SGR.phase === 'done') { SGR.n++; if (SGR.n >= SG_ROUND) { sgRoundEnd(); return; } sgNewMelody(); SGR.phase = 'idle'; }
+  if (SGR.phase === 'sing' || SGR.phase === 'answer') {   // hear the tonic (or the melody) again
+    if (!(await sgSoundReady())) return;
+    if (SG.mode === 'hear') { SGR.phase = 'play'; sgRender(); sgLater(sgMelPlay(), () => { SGR.phase = 'answer'; sgRender(); }); }
+    else { sgRefPlay(); }
+    return;
+  }
+  // start a melody: tonic first
+  SGR.phase = 'ref'; sgRender();
+  sgStatus(sgLv().minor ? 'Das ist la, der Grundton.' : 'Das ist do, der Grundton.');
+  const okSound = await sgSoundReady();
+  if (SG.mode !== 'hear' && !SGR.mic) { SGR.mic = await prMic(); }
+  if (!okSound) { sgStatus('Hier lässt sich kein Ton abspielen.', 'warn'); }
+  const wait = okSound ? sgRefPlay() : 0;
+  sgLater(wait, () => {
+    if (SG.mode === 'hear') {
+      SGR.phase = 'play'; sgRender(); sgStatus('Hör gut zu …');
+      sgLater(sgMelPlay(), () => { SGR.phase = 'answer'; sgStatus('Welche Silben waren das? Tippe sie der Reihe nach.'); sgRender(); });
+    } else {
+      SGR.phase = 'sing'; SGR.t0 = performance.now(); sgRender();
+      if (SGR.mic) sgStatus(`Sing ${SGR.mel[0]}.`);
+      else prMicFail($('sgStatus'));
+    }
+  });
+}
+function sgMarkNow() { return SGR.helped || SGR.miss ? 'late' : 'ok'; }
+function sgNext(mark) {
+  SGR.marks[SGR.i] = mark; SGR.tot++; if (mark === 'ok') SGR.ok++;
+  SGR.i++; SGR.miss = false; SGR.helped = false; SGR.okSince = 0; SGR.badSince = 0; SGR.hist = []; SGR.t0 = performance.now(); SGR.tries = 0; SGR.tipShown = false;
+  if (SGR.i >= SGR.mel.length) {
+    SGR.phase = 'done'; $('sgDot').hidden = true;
+    const good = SGR.marks.filter((m) => m === 'ok').length;
+    sgStatus(good === SGR.mel.length ? 'Sauber! Alles beim ersten Mal getroffen.' : `${good} von ${SGR.mel.length} Tönen auf Anhieb.`, good === SGR.mel.length ? 'ok' : '');
+    if (SG.mode === 'hear') sgLater(200, () => sgMelPlay());
+  } else if (SG.mode === 'hear') sgStatus('Richtig. Weiter: welche Silbe kommt jetzt?');
+  else sgStatus(`Sing ${SGR.mel[SGR.i]}.`, mark === 'ok' ? 'ok' : '');
+  sgRender();
+}
+function sgRoundEnd() {
+  sgClear(); SGR.phase = 'idle';
+  const pct = SGR.tot ? Math.round(100 * SGR.ok / SGR.tot) : 0, key = SG.lv + ':' + SG.mode;
+  const old = SG.best[key] || 0;
+  if (pct > old) { SG.best[key] = pct; sgSave(); }
+  $('sgResScore').textContent = `${SGR.ok} von ${SGR.tot}`;
+  const nextOk = pct >= 80 && SG.lv < SG_LV.length - 1;
+  $('sgResText').textContent = (pct >= 80 ? 'Töne auf Anhieb richtig. Das sitzt!' : pct >= 50 ? 'Töne auf Anhieb richtig. Noch eine Runde, dann sitzt es.' : (SG.mode === 'hear' ? 'Töne auf Anhieb richtig. Tipp: Tippe die Silben an, sie klingen dann, und vergleiche mit dem Grundton.' : 'Töne auf Anhieb richtig. Nimm dir Zeit: Grundton summen, dann die Silbe denken und singen.')) + (pct > old && old ? ` Neuer Bestwert (vorher ${old} %).` : '');
+  $('sgNext').hidden = !nextOk;
+  if (nextOk) $('sgNext').textContent = `Weiter zu Stufe ${SG.lv + 2}: ${SG_LV[SG.lv + 1].c}`;
+  $('sgAgain').classList.toggle('pr-start', !nextOk);
+  $('sgResult').hidden = false; $('sgCtl').hidden = true; $('sgStage').hidden = true; $('sgSeq').hidden = true;
+  sgStatus('');
+  sgRenderLvls(); sgRender(); $('sgSeq').hidden = true;
+}
+// hearing exercise: tap the syllables
+function sgAnswer(syl) {
+  if (SGR.phase !== 'answer' && SGR.phase !== 'done') { if (SGR.phase !== 'play' && SGR.phase !== 'ref') sgTone(sgMidi(syl), 0, 0.5); return; }
+  sgTone(sgMidi(syl), 0, 0.5);
+  if (SGR.phase !== 'answer') return;
+  const want = SGR.mel[SGR.i], b = $('sgAns').querySelector(`[data-syl="${CSS.escape(syl)}"]`);
+  const same = syl === want || (SG_DEG[syl] - SG_DEG[want]) % 12 === 0;
+  const flash = (c) => { if (!b) return; b.classList.add(c); setTimeout(() => b.classList.remove(c), 450); };
+  if (same) { flash('ok'); sgNext(SGR.tries ? 'late' : 'ok'); return; }
+  flash('bad'); SGR.tries++;
+  if (SGR.tries >= 2) { sgStatus(`Das war ${want}.`, 'warn'); sgNext('bad'); sgStatus(SGR.phase === 'done' ? $('sgStatus').textContent : `Das war ${want}. Weiter mit dem nächsten Ton.`, 'warn'); }
+  else sgStatus(`Nicht ${syl}. Hör noch mal hin: ${SG_DEG[syl] > SG_DEG[want] ? 'tiefer' : 'höher'}.`, 'warn');
+}
+// the syllable for a sung pitch (relative to do), for feedback
+function sgName(rel) {
+  const r = ((Math.round(rel) % 12) + 12) % 12;
+  return { 0: 'do', 2: 're', 4: 'mi', 5: 'fa', 7: 'so', 9: 'la', 11: 'ti' }[r] || null;
+}
+// microphone: called each frame while this screen is open
+function sgFrame(t) {
+  if (SGR.phase !== 'sing' || SG.mode === 'hear' || !SGR.mic || !running || !analyser) { return; }
+  if (t - SGR.lastDet < 40) return;
+  SGR.lastDet = t;
+  const dot = $('sgDot');
+  if (ctx.currentTime < SGR.mute) { dot.hidden = true; SGR.okSince = 0; return; }
+  analyser.getFloatTimeDomainData(buf);
+  const r = detectBest(buf, ctx.sampleRate, work, half, false, gateFor(floorRms), 1800);
+  if (!r.freq || r.freq < 70 || r.freq > 1300) {
+    floorRms = trackNoise(floorRms, r.rms);
+    SGR.hist = []; SGR.okSince = 0; SGR.badSince = 0; dot.hidden = true;
+    if (!SGR.tipShown && t - SGR.t0 > 9000) { SGR.tipShown = true; sgStatus(`Sing ${SGR.mel[SGR.i]}. Tipp: Lautsprecher-Knopf spielt den Ton vor.`); }
+    return;
+  }
+  const m = 69 + 12 * Math.log2(r.freq / A4);
+  SGR.hist.push(m); if (SGR.hist.length > 3) SGR.hist.shift();
+  const med = SGR.hist.slice().sort((a, b) => a - b)[SGR.hist.length >> 1];
+  const want = SGR.mel[SGR.i], tgt = sgMidi(want);
+  const d = ((((med - tgt) % 12) + 18) % 12) - 6;   // semitones, octave does not count
+  dot.hidden = false;
+  dot.style.top = Math.max(2, Math.min(98, sgPct(SG_DEG[want] + d))) + '%';
+  const hit = Math.abs(d) <= 0.5;
+  dot.classList.toggle('ok', hit);
+  if (hit) {
+    SGR.badSince = 0;
+    if (!SGR.okSince) SGR.okSince = t;
+    if (t - SGR.okSince >= 260) sgNext(sgMarkNow());
+    return;
+  }
+  SGR.okSince = 0;
+  if (!SGR.badSince) SGR.badSince = t;
+  if (t - SGR.badSince > 550) {
+    SGR.miss = true;
+    const nm = sgName(med - SGR.do), dir = d > 0 ? 'tiefer' : 'höher';
+    const near = Math.abs(d) < 1.5 && !(nm && nm !== sgName(SG_DEG[want]));
+    sgStatus(near ? `Fast! Etwas ${dir}.` : nm ? `Das klingt nach ${nm}. Gesucht ist ${want}: ${dir}.` : `Gesucht ist ${want}: ${dir}.`, 'warn');
+  }
+}
+function sgOpen() { if (!SG_READY) return; sgRenderLvls(); sgBuildLadder(); if (!SGR.mel.length) sgNewRound(); else sgRender(); loadPiano(); }
+function sgStop() { if (!SG_READY) return; sgClear(); if (['ref', 'play', 'sing', 'answer'].includes(SGR.phase)) { SGR.phase = 'idle'; SGR.i = 0; SGR.marks = []; } const d = $('sgDot'); if (d) d.hidden = true; }
+function sgSetup(change) { change(); sgSave(); sgRenderLvls(); sgBuildLadder(); sgNewRound(); }
+$('sgLvls').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) sgSetup(() => { SG.lv = +b.dataset.lv; }); b && b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); });
+$('sgMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) sgSetup(() => { SG.mode = b.dataset.m; }); });
+$('sgVoice').addEventListener('click', () => sgSetup(() => { SG.voice = SG.voice === 'low' ? 'high' : 'low'; toast(SG.voice === 'low' ? 'Tiefe Stimme: eine Oktave tiefer, Violinschlüssel mit 8' : 'Hohe Stimme'); }));
+$('sgSyl').addEventListener('click', () => { SG.syl = !SG.syl; sgSave(); sgRenderLvls(); $('sgSign').dataset.k = ''; sgRender(); });
+$('sgGo').addEventListener('click', sgGo);
+$('sgHear').addEventListener('click', async () => {
+  if (!(await sgSoundReady())) return;
+  if (SG.mode === 'hear') { sgRefPlay(); return; }
+  if (SGR.phase === 'sing') { SGR.helped = true; SGR.okSince = 0; }
+  const syl = SGR.mel[Math.min(SGR.i, SGR.mel.length - 1)];
+  sgTone(sgMidi(syl), 0, 0.9);
+});
+$('sgLadder').addEventListener('click', async (e) => { const b = e.target.closest('button[data-syl]'); if (!b || !(await sgSoundReady())) return; if (SGR.phase === 'sing' && b.dataset.syl === SGR.mel[SGR.i]) SGR.helped = true; sgTone(sgMidi(b.dataset.syl), 0, 0.6); });
+$('sgAns').addEventListener('click', async (e) => { const b = e.target.closest('button[data-syl]'); if (b && (await sgSoundReady())) sgAnswer(b.dataset.syl); });
+$('sgAgain').addEventListener('click', () => { sgNewRound(); sgRenderLvls(); });
+$('sgNext').addEventListener('click', () => sgSetup(() => { SG.lv = Math.min(SG_LV.length - 1, SG.lv + 1); }));
+SG_READY = true;
+
 /* ================================================================
    Üben › Rhythmus: Rhythmus-Bausteine (je ein Schlag) mit Silben, Übersichtstafel,
    Bausteine und zusammengesetzte Takte vorspielen und nachklopfen.
