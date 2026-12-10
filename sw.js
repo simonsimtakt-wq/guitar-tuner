@@ -1,7 +1,7 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v111';
+const VERSION = 'app-v112';
 
 // The whole app shell. Every path here must exist, or install fails.
 // (CSS, JS and images are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
@@ -110,6 +110,14 @@ const SHELL = [
   './sounds/snare-55.mp3',
   './sounds/snare-84.mp3',
   './sounds/swish-100.mp3',
+  // recorded cajon for Üben › Cajon (CC0, VCSL)
+  './sounds/cajon-bass-1.mp3',
+  './sounds/cajon-bass-2.mp3',
+  './sounds/cajon-ghost-1.mp3',
+  './sounds/cajon-ghost-2.mp3',
+  './sounds/cajon-slap-1.mp3',
+  './sounds/cajon-slap-2.mp3',
+  './sounds/cajon-tone-1.mp3',
   // upright piano for the Klavier view (CC0, VSCO 2 CE), one recording every major third
   './sounds/piano-33.mp3',
   './sounds/piano-37.mp3',
