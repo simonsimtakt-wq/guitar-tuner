@@ -5,6 +5,8 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 
 **Live:** https://simonsimtakt-wq.github.io/guitar-tuner/
 
+**Vorführung:** https://simonsimtakt-wq.github.io/guitar-tuner/demo/ zeigt die echte App als ablaufende, klickbare Präsentation mit Texten und Klängen, dazu alle Funktionen nach Bereichen. Ein Bereich lässt sich direkt verlinken, z. B. `demo/#lieder`. Die App läuft dort im Demo-Modus (`index.html?demo`): Speicher nur im Arbeitsspeicher, kein Service Worker, simuliertes Mikrofon. Die Szenen stehen in `demo/index.html` (`SCENES`); fehlt ein Element nach einer Änderung der App, wird der Schritt übersprungen.
+
 ## Funktionen
 
 ### Stimmgerät

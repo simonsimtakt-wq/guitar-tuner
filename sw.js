@@ -1,7 +1,7 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v120';
+const VERSION = 'app-v121';
 
 // The whole app shell. Every path here must exist, or install fails.
 // (CSS, JS and images are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
@@ -180,6 +180,14 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;   // the app makes no cross-origin requests
 
+  // The presentation demo/ is its own page (not the app): network first, a saved copy only when offline.
+  if (req.mode === 'navigate' && /\/demo\/(index\.html)?$/.test(url.pathname)) {
+    event.respondWith(fetchWithTimeout(req, NET_TIMEOUT_MS).then((res) => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
+      return res;
+    }).catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match('./index.html'))));
+    return;
+  }
   // Any navigation inside the app (any hash, any query): the cached page, immediately.
   if (req.mode === 'navigate') {
     event.respondWith(
