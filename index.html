@@ -3649,10 +3649,16 @@ if (document.documentElement.classList.contains('sing')) return;   // a shared s
    Pitch detection (YIN). Kept self-contained so it can be tested.
    ================================================================ */
 /* <yin> */
-const RMS_FLOOR = 0.0008;       // below this the room counts as silent
-const F_MIN = 48, F_MAX = 1600; // baritone sax low A (55 Hz) up to soprano altissimo
+const RMS_FLOOR = 0.0008;       // a room this loud never counts as silent (upper end of the gate)
+const RMS_MIN = 0.00012;        // the gate never drops below this, however quiet the room is
+const F_MIN = 48, F_MAX = 2600; // baritone sax low A (55 Hz) up to flute and soprano recorder at the top
 const F_MIN_BASS = 28;          // 5-string bass low B is 30.9 Hz
-function detectPitch(buf, fs, work, W, fMin) {
+// Level gate that follows the room: phone mics pick up low strings weakly, so a fixed gate cut off
+// quiet low notes (and the tail of every plucked note). Just above the measured background noise,
+// never below RMS_MIN and never above RMS_FLOOR; periodicity and the fine step keep noise out.
+const gateFor = (noise) => Math.max(RMS_MIN, Math.min(RMS_FLOOR, noise * 1.6));
+function trackNoise(noise, rms) { return noise + (rms - noise) * (rms < noise ? 0.25 : 0.03); }
+function detectPitch(buf, fs, work, W, fMin, floor) {
   W = W || 2048;
   const tauMin = Math.max(2, Math.floor(fs / F_MAX));
   const tauMax = Math.floor(fs / (fMin || F_MIN));
@@ -3662,7 +3668,7 @@ function detectPitch(buf, fs, work, W, fMin) {
   let e = 0;
   for (let i = 0; i < W; i++) e += b[i] * b[i];
   const rms = Math.sqrt(e / W);
-  if (rms < RMS_FLOOR) return { freq: null, rms };
+  if (rms < (floor || RMS_FLOOR)) return { freq: null, rms };
 
   const n = tauMax + 2;
   const d = work.subarray(0, n);      // normalised difference (for choosing the period)
@@ -3756,16 +3762,35 @@ function refinePitch(x, fs, tau) {
 
 // Whole pipeline for one buffer: coarse YIN (longer look when the note is faint), then the fine step.
 const QUIET = 0.006;
-function detectBest(buf, fs, work, half, bass) {
+let lpBuf = new Float32Array(0);
+function detectBest(buf, fs, work, half, bass, floor, lpHz) {
   let x = buf, f = fs;
-  if (bass) {          // halve the sample rate (cheap low-pass + decimate) so the long low-B period stays affordable
-    for (let i = 0; i < half.length; i++) half[i] = 0.5 * (buf[2 * i] + buf[2 * i + 1]);
+  if (lpHz && !bass) {
+    // strings only go so high: a low-pass a few overtones above the top string drops hiss the same way
+    const y = lpBuf.length === buf.length ? lpBuf : (lpBuf = new Float32Array(buf.length));
+    const g = 1 - Math.exp(-2 * Math.PI * lpHz / fs);
+    let s1 = buf[0], s2 = buf[0];
+    for (let i = 0; i < buf.length; i++) { s1 += g * (buf[i] - s1); s2 += g * (s1 - s2); y[i] = s2; }
+    x = y;
+  }
+  if (bass) {
+    // low-pass at ~1 kHz, then halve the sample rate so the long low-B period stays affordable.
+    // Phone mics barely hear a 41 Hz fundamental; the low-pass keeps its overtones and drops
+    // most of the hiss above them, so quiet low strings still stand out from the noise.
+    const g = 1 - Math.exp(-2 * Math.PI * 1000 / fs);
+    let s1 = buf[0], s2 = buf[0];
+    for (let i = 0; i < half.length; i++) {
+      s1 += g * (buf[2 * i] - s1); s2 += g * (s1 - s2); const a = s2;
+      s1 += g * (buf[2 * i + 1] - s1); s2 += g * (s1 - s2);
+      half[i] = 0.5 * (a + s2);
+    }
     x = half; f = fs / 2;
   }
   const fMin = bass ? F_MIN_BASS : F_MIN;
-  let r = detectPitch(x, f, work, 2048, fMin);
-  if (r.rms >= RMS_FLOOR && (!r.freq || r.rms < QUIET)) {
-    const r2 = detectPitch(x, f, work, bass ? 3072 : 4096, fMin);
+  floor = floor || RMS_FLOOR;
+  let r = detectPitch(x, f, work, 2048, fMin, floor);
+  if (r.rms >= floor * 0.7 && (!r.freq || r.rms < QUIET)) {   // the longer look averages more noise away
+    const r2 = detectPitch(x, f, work, bass ? 3072 : 4096, fMin, floor);
     if (r2.freq || !r.freq) r = r2;
   }
   r.conf = 0;
@@ -3949,6 +3974,8 @@ const wind = () => WINDS[windKey];
 const realTranspose = () => inst().kind === 'wind' ? wind().tr : 0;   // fingered vs sounding
 const transpose = () => concertMode ? 0 : realTranspose();           // what the display shows
 const lowMode = () => !!(inst().lowF || (inst().kind === 'wind' ? wind().lowF : stringsOf().some((m) => m < 33)));
+// strings: low-pass for the pitch search a few overtones above the highest string (winds go up to the flute's top, no filter)
+const lowPassHz = () => inst().kind === 'strings' ? Math.max(1500, 4 * A4 * Math.pow(2, (Math.max(...stringsOf()) - 69) / 12)) : 0;
 const hints = () => inst().kind === 'wind' ? WIND_HINT[wind().h] : [inst().low, inst().high];
 
 /* ================================================================
@@ -4975,7 +5002,7 @@ function frame(t) {
     analyser.getFloatTimeDomainData(buf);
     const fs = ctx.sampleRate;
     const c0 = performance.now();
-    const r = detectBest(buf, fs, work, half, lowMode());
+    const r = detectBest(buf, fs, work, half, lowMode(), gateFor(floorRms), lowPassHz());
     detectGap = Math.max(36, Math.min(90, (performance.now() - c0) * 2));   // slower phones: look a little less often
     if (t - toneEnded < 400) r.freq = null;   // speaker still ringing in the room
     scopeHz = r.freq || 0; scopeRms = r.rms;
@@ -4983,7 +5010,7 @@ function frame(t) {
     else {
       // sound well above the room's background, but no clear pitch -> tell the player
       if (r.rms > Math.max(RMS_FLOOR * 1.5, floorRms * 2.5)) lastSound = t;
-      floorRms += (r.rms - floorRms) * 0.03;
+      floorRms = trackNoise(floorRms, r.rms);
     }
   }
   if (tone) toneEnded = t;
@@ -5064,8 +5091,8 @@ function drawScope(t) {
     }
     let peak = 0;
     for (let i = 0; i < N; i++) { const v = scopeBuf[s0 + Math.floor(i * span / N)] || 0; pts[i] = v; peak = Math.max(peak, Math.abs(v)); }
-    const want = scopeRms < RMS_FLOOR ? 1 : 0.8 / Math.max(peak, 0.004);
-    scopeGain += (Math.min(want, 60) - scopeGain) * ease(3);
+    const want = scopeRms < gateFor(floorRms) ? 1 : 0.8 / Math.max(peak, 0.002);
+    scopeGain += (Math.min(want, 150) - scopeGain) * ease(3);
     for (let i = 0; i < N; i++) pts[i] = Math.max(-1, Math.min(1, pts[i] * scopeGain)) * (0.15 + 0.85 * scopeOn);
   } else {
     scopePh += dt * 1.5;   // idle: a faint breathing line
