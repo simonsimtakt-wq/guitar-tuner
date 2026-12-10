@@ -2661,6 +2661,10 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   .cj-stage, .cj-wrap:has(.cj-grooves:not([hidden])) .cj-stage { position: sticky; top: 8px; height: min(70vh, 640px); }
 }
 @media (orientation: landscape) and (max-height: 500px) { .cj-stage, .cj-wrap:has(.cj-grooves:not([hidden])) .cj-stage { height: calc(100vh - 120px); min-height: 220px; } .cj-drag { display: none; } }
+#prList .pr-off { display: none; }
+#prInst[hidden] { display: none; }
+#prInst button { white-space: nowrap; }
+#prInst [data-inst="voice"] { flex: 1.5; }
 /* ---- Üben › E-Gitarre ---- */
 #viewPractice:has(#prEgit:not([hidden])) { max-width: 1100px; }
 .eg-mode { width: 100%; }
@@ -3261,6 +3265,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
     <div class="segs pr-inst" id="prInst" role="radiogroup" aria-label="Instrument">
       <button type="button" role="radio" data-inst="guitar" aria-checked="true">Gitarre</button>
       <button type="button" role="radio" data-inst="piano" aria-checked="false">Klavier</button>
+      <button type="button" role="radio" data-inst="voice" aria-checked="false">Singen &amp; Gehör</button>
     </div>
     <div class="pr-list" id="prList">
       <h3 class="pr-sec">Spielen</h3>
@@ -3269,7 +3274,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
       <button class="pr-item" type="button" data-go="memo"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-eye"/></svg></span><span><b>Auswendig spielen</b><small>Nur Akkordnamen, ohne Griffbild.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="pray"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pray"/></svg></span><span><b>Untermalung &amp; Übergänge</b><small>Leise unter Gebet und Altar Call.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <h3 class="pr-sec">Lernen</h3>
-      <button class="pr-item" type="button" data-go="rhythm"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-drum"/></svg></span><span><b>Rhythmus</b><small>Bausteine mit Silben: sprechen, klatschen, klopfen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="rhythm"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-drum"/></svg></span><span><b>Rhythmustrainer</b><small>Bausteine mit Silben: sprechen, klatschen, klopfen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="cajon"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-cajon"/></svg></span><span><b>Cajon</b><small>3D-Cajon mit Händen: Schläge und Grooves Schritt für Schritt.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="egit"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-egit"/></svg></span><span><b>E-Gitarre</b><small>Moderne Begleitung: Spielweisen, Effekte und wie man sie einstellt.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="sing"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-hand"/></svg></span><span><b>Vom Blatt singen</b><small>Solmisation mit Handzeichen, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -3277,6 +3282,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
       <button class="pr-item" type="button" data-go="quiz"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><span><b>Akkord-Quiz</b><small>Griffbild sehen, benennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="ear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-sound"/></svg></span><span><b>Gehörtraining</b><small>Akkorde hören und erkennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="draw"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>Akkord zeichnen</b><small>Griff selbst setzen, die App prüft.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="metro"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-metro"/></svg></span><span><b>Metronom mit Schlagzeug</b><small>Echte Grooves zum Mitspielen: Rock, Swing, Ballade und mehr.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
   </div>
 
@@ -3945,6 +3951,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   <button type="button" role="tab" data-view="piano"><svg aria-hidden="true"><use href="#i-piano"/></svg>Klavier</button>
   <button type="button" role="tab" data-view="songs"><svg aria-hidden="true"><use href="#i-book"/></svg>Lieder</button>
   <button type="button" role="tab" data-view="practice"><svg aria-hidden="true"><use href="#i-practice"/></svg>Üben</button>
+  <button type="button" role="tab" data-view="rhythm"><svg aria-hidden="true"><use href="#i-drum"/></svg>Rhythmus</button>
 </nav>
 <button class="pill" id="update" type="button" hidden>Neue Version – tippen</button>
 <div id="flash"></div><div id="frame"></div><div class="edge" id="edgeL"></div><div class="edge" id="edgeR"></div>
@@ -7868,8 +7875,10 @@ if (!('serviceWorker' in navigator) || !window.isSecureContext) showOffline(fals
    Views: tuner / metronome
    ================================================================ */
 let view = 'tuner', micAsked = false;
-try { const v = localStorage.getItem('app.view'); if (v === 'metro' || v === 'chords' || v === 'strum' || v === 'piano' || v === 'songs' || v === 'practice') view = v; } catch (e) {}
+try { const v = localStorage.getItem('app.view'); if (v === 'metro' || v === 'chords' || v === 'strum' || v === 'piano' || v === 'songs' || v === 'practice' || v === 'rhythm') view = v; } catch (e) {}
+function isPrV(v) { return v === 'practice' || v === 'rhythm'; }   // Üben and Rhythmus share one screen with different lists
 function showView(v) {
+  const prev = view;
   view = v;
   $('viewTuner').hidden = v !== 'tuner';
   $('viewMetro').hidden = v !== 'metro';
@@ -7877,10 +7886,10 @@ function showView(v) {
   $('viewStrum').hidden = v !== 'strum';
   $('viewPiano').hidden = v !== 'piano';
   $('viewSongs').hidden = v !== 'songs';
-  $('viewPractice').hidden = v !== 'practice';
+  $('viewPractice').hidden = !isPrV(v);
   if (v !== 'piano' && PN_READY) pnLeave();
   if (v !== 'songs' && SB_READY) sbLeave();
-  if (v !== 'practice' && PR_READY) prLeave();
+  if (PR_READY && (isPrV(v) ? isPrV(prev) && prev !== v : true)) prLeave();
   strumStop();   // the trainer (and the pattern preview in Griffe) belongs to the view it was started in
   for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.view === (v === 'strum' ? 'practice' : v) ? 'true' : 'false');   // Anschlag lives in Üben
   try { localStorage.setItem('app.view', v); } catch (e) {}
@@ -7888,7 +7897,7 @@ function showView(v) {
   else if (v === 'metro') { stopTone(); chStopSound(); resetTrack(); placeDial(); loadKit(); }
   else if (v === 'piano') { stopTone(); chStopSound(); pnEnter(); }
   else if (v === 'songs') { stopTone(); sbEnter(); }   // the metronome may keep running while playing a song
-  else if (v === 'practice') { stopTone(); chStopSound(); metroStop(); resetTrack(); if (PR_READY) prEnter(); }
+  else if (isPrV(v)) { stopTone(); chStopSound(); metroStop(); resetTrack(); if (PR_READY) prEnter(); }
   else if (v === 'strum') { stopTone(); chStopSound(); resetTrack(); metroStop(); stShownChord = -1; stShowChord(0, true); stSync(); if (ST.inst === 'piano' && PN_READY) loadPiano(); }
   else { stopTone(); slideInd($('chRoots')); slideInd($('chTypes')); }   // chords: the metronome may keep running for practice
 }
@@ -11873,10 +11882,36 @@ function prShow(s) {
   if (s !== 'play') prStop();
   if (s === 'play') prPlayRender();
 }
-function prEnter() { prShow(prScreen); prSyncInst(); }
+var PRF = 'guitar';   // filter in Üben: guitar | piano | voice
+try { const f = localStorage.getItem('practice.filter'); if (f === 'guitar' || f === 'piano' || f === 'voice') PRF = f; } catch (e) {}
+// which list an entry belongs to: g Gitarre, p Klavier, v Singen & Gehör, r Rhythmus (new entries: Gitarre and Klavier)
+const PR_GRP = { strum: 'gp', play: 'gp', memo: 'gp', pray: 'gp', impro: 'g', egit: 'g', quiz: 'gp', ear: 'gpv', draw: 'gp', sing: 'v', rhythm: 'r', cajon: 'r', metro: 'r' };
+const PR_RSCR = ['rhythm', 'cajon'];   // screens that belong to Rhythmus
+function prGrpOf(go) { return PR_GRP[go] || 'gp'; }
+function prFilter() {
+  const rh = view === 'rhythm', key = rh ? 'r' : PRF[0];
+  $('prHome').querySelector('.pr-h').textContent = rh ? 'Rhythmus' : 'Üben';
+  $('prInst').hidden = rh;
+  let sec = null, any = false;
+  const flush = () => { if (sec) sec.classList.toggle('pr-off', rh || !any); };
+  for (const el of $('prList').children) {
+    if (el.matches('.pr-sec')) { flush(); sec = el; any = false; continue; }
+    if (!el.dataset.go) continue;
+    const on = prGrpOf(el.dataset.go).includes(key);
+    el.classList.toggle('pr-off', !on); if (on) any = true;
+  }
+  flush();
+  for (const b of document.querySelectorAll('#viewPractice .pr-back')) { const t = b.lastChild; const want = rh ? 'Rhythmus' : 'Üben'; if (t && t.nodeType === 3 && t.textContent !== want) t.textContent = want; }
+}
+function prEnter() {
+  if (prScreen !== 'home' && PR_RSCR.includes(prScreen) !== (view === 'rhythm')) prScreen = 'home';
+  prShow(prScreen); prSyncInst();
+}
 function prLeave() { prStop(); pyStop(); sgStop(); if (RH_OK) rhStop(); if (CJ_OK) { cjStop(); if (CJM.on) cjMicOff(); } if (IM_OK) imClose(); if (EG_OK) egStop(); if (PN_READY) pnSilence(); }
 function prSyncInst() {
-  for (const b of $('prInst').children) b.setAttribute('aria-checked', b.dataset.inst === PR.inst ? 'true' : 'false');
+  if (PRF !== 'voice') PRF = PR.inst;
+  for (const b of $('prInst').children) b.setAttribute('aria-checked', b.dataset.inst === PRF ? 'true' : 'false');
+  prFilter();
   const pn = PR.inst === 'piano';
   $('prStrumT').textContent = pn ? 'Begleitmuster' : 'Anschlag';
   $('prStrumS').textContent = pn ? 'Rhythmen und gebrochene Akkorde, Schritt für Schritt.' : 'Schlag- und Zupfmuster.';
@@ -11890,7 +11925,7 @@ function goStrum(inst) {
 // "Üben" row at the bottom of Griffe and Klavier: what else there is for the chord on screen
 function goMore(go, inst) {
   const ch = { root: CH.root, type: CH.type };
-  PR.inst = inst; prSave(); prSyncInst();
+  PR.inst = inst; PRF = inst; prSave(); prSyncInst();
   if (go === 'strum') { goStrum(inst); return; }
   if (go === 'pray') {
     PY.mode = 'loop'; PY.key = prFam(ch.type) === 'min' ? (ch.root + 3) % 12 : ch.root; pySave();
@@ -11906,10 +11941,11 @@ $('stBack').addEventListener('click', () => { if (NAV_STACK.length) navReturn(NA
 function goMoreName() { const n = chNameOf({ root: CH.root, type: CH.type }); for (const id of ['chMoreH', 'pnMoreH']) { const b = $(id).querySelector('b'); if (b.textContent !== n) b.textContent = n; } }
 $('chMore').addEventListener('click', (e) => { const b = e.target.closest('button[data-go]'); if (b) goMore(b.dataset.go, 'guitar'); });
 $('pnMore').addEventListener('click', (e) => { const b = e.target.closest('button[data-go]'); if (b) goMore(b.dataset.go, 'piano'); });
-$('prInst').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; PR.inst = b.dataset.inst; prSave(); prSyncInst(); });
+$('prInst').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; PRF = b.dataset.inst; if (PRF !== 'voice') { PR.inst = PRF; prSave(); } try { localStorage.setItem('practice.filter', PRF); } catch (er) {} prSyncInst(); });
 $('prList').addEventListener('click', (e) => {
   const b = e.target.closest('[data-go]'); if (!b) return;
   const go = b.dataset.go;
+  if (go === 'metro') { goView('metro'); return; }
   if (go === 'quiz' || go === 'ear') { prShow('drill'); prDrillOpen(go); }
   else if (go === 'draw') { prShow('draw'); prDrawOpen(); }
   else if (go === 'memo' || go === 'play') { PR.memo = go === 'memo'; prSave(); prShow('play'); }
@@ -12343,7 +12379,7 @@ function prTHintHide() { const el = $('prTHint'); el.classList.remove('on'); set
 $('prTHintX').addEventListener('click', () => { prTHintHide(); prTOffer.t = performance.now() + 60000; });
 
 function prMidiNote(note, isDown, held) {
-  if (view !== 'practice') return;
+  if (!isPrV(view)) return;
   if (prScreen === 'draw' && PR.inst === 'piano' && !DR.done && isDown) {
     let k = note - 48;
     while (k < 0) k += 12;
@@ -12379,7 +12415,7 @@ function prMidiNote(note, isDown, held) {
 }
 
 function prFrame(t) {
-  if (view === 'practice') {
+  if (isPrV(view)) {
     if (prScreen === 'play' && P.on) prPlayFrame(t);
     else if (prScreen === 'sing') sgFrame(t);
   } else if (view === 'tuner' && running && analyser && !tone) prTunerFrame(t);
@@ -12523,7 +12559,7 @@ function prDrillNext() {
     br.addEventListener('click', () => prHearChord(q.prog ? q.play : q.play.slice(-1), true));
     col.append(b, br); box.appendChild(col);
     st.textContent = q.prog ? `Welche Akkordfolge hörst du? (${CH_NOTE[q.key]}-Dur)` : q.ref ? `Tonart ${CH_NOTE[Q.key]}-Dur: erst der Grundakkord, dann der gesuchte.` : 'Wie klingt dieser Akkord?';
-    if (Q.n > 0 || Q.kind === 'ear') setTimeout(() => { if (Q.cur === q && view === 'practice') prHearChord(q.play, false); }, 350);
+    if (Q.n > 0 || Q.kind === 'ear') setTimeout(() => { if (Q.cur === q && isPrV(view)) prHearChord(q.play, false); }, 350);
   }
   const ans = $('prAns'); ans.textContent = ''; ans.classList.toggle('two', q.answers.length === 2);
   for (const a of q.answers) {
@@ -12548,7 +12584,7 @@ function prAnswer(a, btn) {
   try { navigator.vibrate && navigator.vibrate(a.ok ? 10 : [20, 40, 20]); } catch (e) {}
   if (Q.kind === 'quiz') prHearChord([q.chord], false);   // hear what it looks like
   Q.n++; prDots();
-  setTimeout(() => { if (Q.cur === q && view === 'practice' && prScreen === 'drill') prDrillNext(); }, a.ok ? 1100 : 2200);
+  setTimeout(() => { if (Q.cur === q && isPrV(view) && prScreen === 'drill') prDrillNext(); }, a.ok ? 1100 : 2200);
 }
 function prDrillDone() {
   Q.cur = null;
@@ -14899,7 +14935,7 @@ for (const b of $('cjPads').children) b.addEventListener('pointerdown', (e) => {
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
 })();
 document.addEventListener('keydown', (e) => {
-  if (e.repeat || $('prCajon').hidden || view !== 'practice' || (e.target.closest && e.target.closest('input, textarea'))) return;
+  if (e.repeat || $('prCajon').hidden || !isPrV(view) || (e.target.closest && e.target.closest('input, textarea'))) return;
   const k = { f: 'B', F: 'B', ArrowLeft: 'B', j: 'S', J: 'S', ArrowRight: 'S' }[e.key];
   if (k) { e.preventDefault(); cjInput(k); }
 });
@@ -17618,10 +17654,10 @@ addEventListener('keydown', (e) => {
    header shows "‹ <where it came from>" meanwhile (no system key on iOS).
    ================================================================ */
 var NAV_STACK = [];   // where jumps came from: { v, sb: open song in Lieder, arr: level the jump arrived at }
-const NAV_NAMES = { tuner: 'Stimmen', metro: 'Metronom', chords: 'Griffe', strum: 'Anschlag', piano: 'Klavier', songs: 'Lieder', practice: 'Üben' };
+const NAV_NAMES = { tuner: 'Stimmen', metro: 'Metronom', chords: 'Griffe', strum: 'Anschlag', piano: 'Klavier', songs: 'Lieder', practice: 'Üben', rhythm: 'Rhythmus' };
 function navSub() {   // the level inside the current area, '' at its top
   if (view === 'songs' && SB_READY && SB.st.cur && !$('sbSongPane').hidden) return 'songs:' + SB.st.cur;
-  if (view === 'practice' && PR_READY && prScreen !== 'home') return 'practice:' + prScreen;
+  if (isPrV(view) && PR_READY && prScreen !== 'home') return view + ':' + prScreen;
   if (view === 'strum') return 'strum';   // Anschlag lives in Üben
   return '';
 }
@@ -17779,7 +17815,7 @@ const GD_ITEMS = [
   { id: 'settings', t: 'Einstellungen', s: 'Farbschema, Leiste sortieren und ausblenden, Bildschirm anlassen, Backup.', k: 'einstellungen farbe dunkel leiste backup sichern bildschirm midi', set: true },
 ];
 // words for the entries in Üben (they come from the page, so only search words here)
-const GD_PRK = { strum: 'schlagmuster zupfmuster anschlag begleitmuster rhythmus rechte hand', play: 'mitspielen schlagzeug lied begleiten', memo: 'auswendig', pray: 'gebet altar call untermalung übergang pad tonart wechsel lobpreis', rhythm: 'rhythmus noten klatschen silben', cajon: 'cajon trommel percussion groove', sing: 'singen solmisation do re mi handzeichen vom blatt', quiz: 'quiz akkord benennen', ear: 'gehör hören intervall dur moll', draw: 'zeichnen griff setzen', impro: 'improvisieren solo skala pentatonik tonleiter lauf griffbrett' };
+const GD_PRK = { strum: 'schlagmuster zupfmuster anschlag begleitmuster rhythmus rechte hand', play: 'mitspielen schlagzeug lied begleiten', memo: 'auswendig', pray: 'gebet altar call untermalung übergang pad tonart wechsel lobpreis', rhythm: 'rhythmus noten klatschen silben', cajon: 'cajon trommel percussion groove', sing: 'singen solmisation do re mi handzeichen vom blatt', quiz: 'quiz akkord benennen', ear: 'gehör hören intervall dur moll', draw: 'zeichnen griff setzen', impro: 'improvisieren solo skala pentatonik tonleiter lauf griffbrett', egit: 'e-gitarre egitarre elektrische gitarre effekte pedal delay echo hall reverb overdrive verzerrung swell volumenpedal verstärker sound klang lobpreis worship' };
 // what the first questions offer; path = steps (GD_ITEMS ids or 'pr:<data-go>')
 const GD_INST = [
   { k: 'guitar', t: 'Gitarre', ic: 'i-guitar' }, { k: 'piano', t: 'Klavier', ic: 'i-piano' },
@@ -17820,7 +17856,9 @@ function gdPrItems() {
     if (el.matches('.pr-sec')) { sec = el.textContent.trim(); continue; }
     if (!el.dataset.go || el.hidden) continue;
     const b = el.querySelector('b'), sm = el.querySelector('small'), u = el.querySelector('.pr-ic use');
-    out.push({ id: 'pr:' + el.dataset.go, v: 'practice', pr: el.dataset.go, sec, t: b ? b.textContent.trim() : el.textContent.trim(), s: sm ? sm.textContent.trim() : '', k: GD_PRK[el.dataset.go] || '', ic: u ? u.getAttribute('href').slice(1) : 'i-practice' });
+    if (el.dataset.go === 'metro') continue;
+    const rh = prGrpOf(el.dataset.go) === 'r';
+    out.push({ id: 'pr:' + el.dataset.go, v: rh ? 'rhythm' : 'practice', pr: el.dataset.go, sec: rh ? '' : sec, t: b ? b.textContent.trim() : el.textContent.trim(), s: sm ? sm.textContent.trim() : '', k: GD_PRK[el.dataset.go] || '', ic: u ? u.getAttribute('href').slice(1) : 'i-practice' });
   }
   return out;
 }
@@ -17845,6 +17883,8 @@ function gdGo(it) {
   if (it.v !== view) navTab(it.v);
   if (it.pr) {
     if (prScreen !== 'home') prShow('home');
+    const g = prGrpOf(it.pr);
+    if (it.v === 'practice' && !g.includes(PRF[0])) { PRF = g.includes(PR.inst[0]) ? PR.inst : 'voice'; prSyncInst(); }
     const b = $('prList').querySelector(`[data-go="${it.pr}"]`); if (b) b.click();
     return;
   }
