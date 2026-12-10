@@ -4053,7 +4053,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
     <div class="group" data-g="groove"><div class="ghead"><label>Begleitung</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div><div class="chips" id="grooves" role="radiogroup" aria-label="Begleitung"></div></div>
     <div class="group" data-g="sound"><div class="ghead"><label>Klang</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div><div class="segs" id="soundSeg" role="radiogroup" aria-label="Klang"></div></div>
     <div class="group" data-g="vol"><div class="ghead"><label>Lautstärke</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div>
-      <div class="vol"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Gesamt</span><input type="range" id="volRange" min="10" max="100" step="5" aria-label="Lautstärke"><b id="volVal"></b></div>
+      <div class="vol"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Gesamt</span><input type="range" id="volRange" min="10" max="100" step="1" aria-label="Lautstärke"><b id="volVal"></b></div>
     </div>
     <div class="group" data-g="vis"><div class="ghead"><label>Sichtbares Metronom</label><button class="grip" type="button" aria-label="Bereich verschieben"><svg aria-hidden="true"><use href="#i-grip"/></svg></button></div><div class="segs" id="visSeg" role="radiogroup" aria-label="Sichtbares Metronom"></div>
       <div class="visopts" id="visOpts">
@@ -9065,10 +9065,16 @@ const M = { bpm: 100, sig: '4/4', sub: false, gap: 'off', rl: false, accent: tru
 loadSaved('metro.state', M);
 if (!GAPS[M.gap]) M.gap = 'off';
 M.bpm = Math.round(Math.min(300, Math.max(20, M.bpm)));
-M.vol = Math.min(1, Math.max(0.1, M.vol)); M.subVol = Math.min(1.5, Math.max(0, +M.subVol || 0));
+M.vol = Math.min(1, Math.max(0.02, +M.vol || 1)); M.subVol = Math.min(1.62, Math.max(0, +M.subVol || 0));
 M.swing = Math.min(0.75, Math.max(0.5, +M.swing || 0.5));   // where the off-beat eighth falls: 0.5 straight, 0.67 triplet feel
 if (!SIGS.some((x) => x[0] === M.sig)) M.sig = '4/4';
 if (M.sound === true) M.sound = 'wood'; else if (M.sound === false) M.sound = 'off';
+// volume sliders follow the ear: every 1 % step is the same small change (0.35 dB), 100 % = full, 0 % = silent.
+// Stored values stay gain factors (M.vol, M.subVol), only the slider positions are on this scale.
+const VOL_DB = 0.35;
+const pctToGain = (p, ref = 1) => p <= 0 ? 0 : Math.pow(10, (p - 100) * VOL_DB / 20) * ref;
+const gainToPct = (g, ref = 1) => g <= 0 ? 0 : Math.max(1, Math.round(100 + 20 * Math.log10(g / ref) / VOL_DB));
+const SUB_REF = 1 / 0.62;   // subdivision at 100 % is as loud as the accented 1
 const SOUNDS = { wood: 'Holz', soft: 'Weich', bell: 'Glocke', beep: 'Digital', off: 'Klang aus' };
 const SOUND_ORDER = ['wood', 'soft', 'bell', 'beep', 'off'];
 if (!SOUNDS[M.sound]) M.sound = 'wood';
@@ -9195,7 +9201,8 @@ function hiss(time, peak, decay, ftype, f, q, pan) {
 }
 function clickSound(time, kind, pan) {
   // loudness per kind (after the limiter); the sound itself is synthesised at full level
-  outLevel = Math.max(0.02, { accent: 1, mid: 0.8, beat: 0.62, sub: 0.62 * M.subVol }[kind]);
+  if (kind === 'sub' && M.subVol <= 0) return;   // 0 % really is silent
+  outLevel = Math.max(0.005, { accent: 1, mid: 0.8, beat: 0.62, sub: Math.min(1, 0.62 * M.subVol) }[kind]);
   try { clickVoice(time, kind, pan, 1); } finally { outLevel = 1; }
 }
 function clickVoice(time, kind, pan, lvl) {
@@ -9430,19 +9437,19 @@ segButtons($('gapSeg'), GAPS, (v) => { M.gap = v; changed(true); });
 $('optRL').addEventListener('click', () => { M.rl = !M.rl; changed(true); });
 $('optAccent').addEventListener('click', () => { M.accent = !M.accent; changed(true); });
 function renderVol() {
-  $('volRange').value = Math.round(M.vol * 100); $('volVal').textContent = Math.round(M.vol * 100) + ' %';
+  const vp = gainToPct(M.vol); $('volRange').value = vp; $('volVal').textContent = vp + ' %';
   syncSubFine();
 }
-$('volRange').addEventListener('input', (e) => { M.vol = e.target.value / 100; renderVol(); renderMute(); saveM(); });
+$('volRange').addEventListener('input', (e) => { M.vol = pctToGain(+e.target.value); renderVol(); renderMute(); saveM(); });
 // fine control of the subdivision, built into the settings and into the fan card: slider plus − / + in 1 % steps
 var subFineBoxes;   // var: renderVol may run before this line during start-up
 const SF = {
-  vol:   { min: 0, max: 150, get: () => Math.round(M.subVol * 100), put: (v) => { M.subVol = v / 100; }, show: (v) => v + ' %' },
+  vol:   { min: 0, max: 100, get: () => gainToPct(M.subVol, SUB_REF), put: (v) => { M.subVol = pctToGain(v, SUB_REF); }, show: (v) => v ? v + ' %' : 'aus' },
   swing: { min: 50, max: 75, get: () => Math.round(M.swing * 100), put: (v) => { M.swing = v / 100; },
            show: (v) => v <= 50 ? 'gerade' : v === 67 ? 'triolisch' : v + ':' + (100 - v) },
 };
 function subFine(box) {
-  box.innerHTML = `<div class="sf-row" data-k="vol"><span>Lautstärke</span><button class="sf-step" type="button" data-d="-1" aria-label="Unterteilung leiser">−</button><input type="range" min="0" max="150" step="1" aria-label="Lautstärke der Unterteilung"><button class="sf-step" type="button" data-d="1" aria-label="Unterteilung lauter">+</button><b></b></div>`
+  box.innerHTML = `<div class="sf-row" data-k="vol"><span>Lautstärke</span><button class="sf-step" type="button" data-d="-1" aria-label="Unterteilung leiser">−</button><input type="range" min="0" max="100" step="1" aria-label="Lautstärke der Unterteilung"><button class="sf-step" type="button" data-d="1" aria-label="Unterteilung lauter">+</button><b></b></div>`
     + `<div class="sf-row" data-k="swing"><span>Swing<small>lang-kurz</small></span><button class="sf-step" type="button" data-d="-1" aria-label="Weniger Swing">−</button><input type="range" min="50" max="75" step="1" aria-label="Swing der Achtel"><button class="sf-step" type="button" data-d="1" aria-label="Mehr Swing">+</button><b></b></div>`;
   const put = (k, v) => { const c = SF[k]; c.put(Math.min(c.max, Math.max(c.min, Math.round(v)))); saveM(); syncSubFine(); };
   box.addEventListener('input', (e) => { const r = e.target.closest('.sf-row'); if (r && e.target.type === 'range') put(r.dataset.k, +e.target.value); });
@@ -16304,8 +16311,8 @@ function goCfgGroup(key) {
     { k: 'sound', ic: 'i-sound', t: 'Klang', v: () => SOUNDS[M.sound], cur: () => M.sound, opts: () => Object.entries(SOUNDS),
       set: (x) => { M.sound = x; changed(false);
         if (x !== 'off' && audioContext() && !mOn) { ctx.resume(); clickSound(ctx.currentTime + 0.03, 'accent'); clickSound(ctx.currentTime + 0.3, 'beat'); } } },
-    { k: 'vol', ic: 'i-sound', t: 'Lautstärke', v: () => Math.round(M.vol * 100) + ' %', range: true, cur: () => Math.round(M.vol * 100),
-      set: (x) => { M.vol = +x / 100; renderVol(); renderMute(); saveM(); } },
+    { k: 'vol', ic: 'i-sound', t: 'Lautstärke', v: () => gainToPct(M.vol) + ' %', range: true, cur: () => gainToPct(M.vol),
+      set: (x) => { M.vol = pctToGain(+x); renderVol(); renderMute(); saveM(); } },
     { k: 'vis', ic: 'i-eye', t: 'Sichtbar', v: () => VISUALS[M.visual], cur: () => M.visual, opts: () => Object.entries(VISUALS),
       set: (x) => { M.visual = x; changed(false); previewVis(); } },
     { k: 'opts', ic: 'i-eighths', t: 'Unterteilung', v: () => SUBS[M.sub], cur: () => M.sub, opts: () => Object.entries(SUBS),
