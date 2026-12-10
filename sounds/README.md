@@ -29,3 +29,11 @@ Bearbeitung wie bei der Geige: Tonhöhe jeder Aufnahme gemessen und exakt auf de
 Quelle: [Versilian Community Sample Library (VCSL)](https://github.com/sgossner/VCSL), Idiophones/Struck Idiophones/Cajon (`Cajon_hit3_f` = Bass, `Cajon_hit1_fff` = Slap, `Cajon_hit1_mp` = Ghost, `Cajon_hit2_f` = Faust, je zwei Takes). Versilian Studios, Lizenz **CC0 1.0** (gemeinfrei).
 
 Bearbeitung: Mono, gekürzt (0,5 bis 0,9 s) mit kurzem Ausklang, Lautstärke wie aufgenommen. Die Hände in der Animation sind Fluent Emoji 3D von Microsoft (MIT-Lizenz), als Bild in index.html.
+
+## E-Gitarre
+
+`egit-40.mp3` … `egit-84.mp3` (jeder Ganzton von E2 bis C6, klingen lassen) und `egit-m40.mp3` … `egit-m66.mp3` (dieselben Töne mit dem Handballen gedämpft, für Palm-Mute): Klänge für Üben › E-Gitarre.
+
+Quelle: „FS Fender Telecaster Electric Guitar Neck Pickup Direct In“ von Gary Campion (FlameStudios, 2008), in der SF3-Fassung aus [gdm-2112/electric-guitar-soundfonts](https://github.com/gdm-2112/electric-guitar-soundfonts) (`SF3/FlameStudios/std_muted_mod`). Lizenz **GNU GPL v3** (siehe `LIZENZ-GPL.txt`); die vollständige Quelle (SF2/SF3-Datei mit allen Aufnahmen) liegt unter dem Link oben.
+
+Bearbeitung: mittlere Anschlagstärke, Anfang auf den Anschlag geschnitten, 4,5 s (gedämpft 0,7 s) mit sanftem Ausklang, auf gleiche Lautheit gebracht, als MP3 gespeichert. Jeder Ton spielt die nächste Aufnahme (höchstens einen Halbton verschoben), die gemessene Stimmung jeder Aufnahme wird beim Abspielen ausgeglichen (`EG_CENTS` in index.html). Hals, Mitte und Steg sind Klangfilter über derselben Aufnahme.
