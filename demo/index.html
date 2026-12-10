@@ -28,6 +28,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 a { color: inherit; }
 svg.i { width: 20px; height: 20px; flex: none; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+/* iPhone im Querformat: nicht unter Notch und runde Ecken */
+.wrap { padding-left: max(20px, calc(env(safe-area-inset-left, 0px) + 8px)); padding-right: max(20px, calc(env(safe-area-inset-right, 0px) + 8px)); }
+body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* header */
 .top { display: flex; align-items: center; gap: 10px; padding: 14px 0; }
