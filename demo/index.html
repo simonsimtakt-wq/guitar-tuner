@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <title>Musikwerkzeug: die App in Aktion</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Stimmgerät, Metronom, Griffe, Klavier, Liederbuch und Üben in einer App. Werbefrei, ohne Konto, läuft offline. Hier läuft die echte App als Vorführung.">
+<meta name="description" content="Stimmgerät, Metronom, Griffe, Klavier, Liederbuch, Üben und Rhythmus in einer App. Werbefrei, ohne Konto, läuft offline. Hier läuft die echte App als Vorführung.">
 <meta property="og:title" content="Musikwerkzeug: die App in Aktion">
-<meta property="og:description" content="Stimmgerät, Metronom, Griffe, Klavier, Liederbuch und Üben in einer App. Werbefrei, ohne Konto, läuft offline.">
+<meta property="og:description" content="Stimmgerät, Metronom, Griffe, Klavier, Liederbuch, Üben und Rhythmus in einer App. Werbefrei, ohne Konto, läuft offline.">
 <meta property="og:image" content="../icons/icon-512.png">
 <meta name="theme-color" content="#f6f6f4">
 <meta name="color-scheme" content="light">
@@ -168,6 +168,7 @@ footer p + p { margin-top: 6px; }
   <symbol id="i-piano" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 20v-6M12 20v-6M16 20v-6"/><path d="M7 4v10h2V4M15 4v10h2V4" fill="currentColor"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></symbol>
   <symbol id="i-practice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-drum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/><path d="M8 10.6v8M16 10.6v8"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
 </svg>
 
@@ -417,8 +418,15 @@ const AREAS = [
     'Untermalung und Übergänge für Gebet und Altar Call, in allen Tonarten, mit Pad',
     'Improvisieren: großes Griffbrett mit passenden Tönen, Skalen und Läufen zur Begleitung',
     'E-Gitarre: moderne Spielweisen, Effekte und wie man sie einstellt',
-    'Rhythmus mit Silben, Cajon in 3D mit animierten Händen, Vom Blatt singen mit Handzeichen',
-    'Akkord-Quiz, Gehörtraining und Akkord zeichnen' ] },
+    'Vom Blatt singen mit Solmisation und Handzeichen, das Mikrofon prüft die Töne',
+    'Akkord-Quiz, Gehörtraining und Akkord zeichnen',
+    'Liste nach Gitarre, Klavier oder Singen und Gehör gefiltert' ] },
+  { id: 'rhythmus', name: 'Rhythmus', icon: 'i-drum', list: [
+    'Rhythmustrainer: 16tel-Bausteine mit Silben sprechen, klatschen und auf dem Bildschirm nachklopfen',
+    'Stufen vom Viertel bis zur Synkope, Übersicht als Bild zum Ausdrucken',
+    'Cajon in 3D zum Drehen, animierte Hände zeigen Bass, Slap, Ghost und Faust',
+    '17 Grooves mit Lernweg, das Mikrofon hört beim Üben zu',
+    'Metronom mit echtem Schlagzeug direkt erreichbar' ] },
   { id: 'ende', name: 'Los geht’s', icon: 'i-star' },
 ];
 
@@ -426,7 +434,7 @@ const AREAS = [
 // area, t (title), x (text), s (true: plays sound), d (planned length in ms), run(A)
 const SCENES = [
   { area: 'start', t: 'Musikwerkzeug', d: 6500,
-    x: 'Stimmgerät, Metronom, Griffe, Klavier, Liederbuch und Üben in einer App. Werbefrei, ohne Konto, und nach dem ersten Öffnen läuft alles offline.',
+    x: 'Stimmgerät, Metronom, Griffe, Klavier, Liederbuch, Üben und Rhythmus in einer App. Werbefrei, ohne Konto, und nach dem ersten Öffnen läuft alles offline.',
     async run(A) { await A.wait(6500); } },
 
   { area: 'stimmen', t: 'Stimmen mit dem Mikrofon', d: 8000,
@@ -597,7 +605,7 @@ const SCENES = [
     } },
 
   { area: 'ueben', t: 'Üben', d: 5000,
-    x: 'Ein eigener Bereich zum Üben: mitspielen, improvisieren, Rhythmus lernen, Cajon, Singen vom Blatt, Quiz und Gehörtraining. Für Gitarre und Klavier.',
+    x: 'Ein eigener Bereich zum Üben: mitspielen, improvisieren, begleiten, Singen vom Blatt, Quiz und Gehörtraining. Gefiltert nach Gitarre, Klavier oder Singen.',
     async run(A) {
       await A.tab('practice');
       await A.wait(1500);
@@ -628,17 +636,6 @@ const SCENES = [
       await A.wait(300);
       await A.back();
     } },
-  { area: 'ueben', t: 'Cajon in 3D', d: 8500, s: true,
-    x: 'Eine drehbare Cajon mit animierten Händen zeigt jeden Schlag. 17 Grooves mit Lernweg, das Mikrofon hört beim Üben zu.',
-    async run(A) {
-      await A.go('cajon');
-      await A.wait(1500);
-      await A.tap('#cjCards [data-k="S"]');
-      await A.wait(3200);
-      await A.tap('#cjCards [data-k="B"]', { quick: true });
-      await A.wait(3000);
-      await A.back();
-    } },
   { area: 'ueben', t: 'Improvisieren und E-Gitarre', d: 13000, s: true,
     x: 'Ein großes Griffbrett zeigt zur laufenden Begleitung die passenden Töne, Skalen und Läufe zum Nachspielen. Für die E-Gitarre gibt es moderne Spielweisen und Effekte mit Einstellungen.',
     async run(A) {
@@ -659,27 +656,52 @@ const SCENES = [
         await A.back();
       }
     } },
-  { area: 'ueben', t: 'Rhythmus und Singen', d: 9000, s: true,
-    x: 'Rhythmus mit Silben sprechen und nachklopfen. Vom Blatt singen mit Solmisation und Handzeichen, das Mikrofon prüft die Töne.',
-    async run(A) {
-      await A.go('rhythm');
-      await A.wait(2600);
-      await A.back();
-      await A.go('sing');
-      await A.wait(1200);
-      await A.tap('#sgHear');
-      await A.wait(2600);
-      await A.back();
-    } },
   { area: 'ueben', t: 'Quiz und Gehörtraining', d: 6500,
     x: 'Griffbilder erkennen, Akkorde nach Gehör bestimmen oder selbst aufs Griffbrett zeichnen. In drei Stufen, auch mit den Akkorden des eigenen Lieds.',
     async run(A) {
       await A.go('quiz');
-      await A.wait(1800);
-      await A.tap(null, { el: () => A.qa('#prAns button')[1] });
-      await A.wait(2600);
+      await A.wait(4400);   // no answer tap: the show can't know the right one and a red answer looks wrong
       await A.back();
-      A.scroll('#viewPractice', -2000);
+    } },
+
+  { area: 'ueben', t: 'Vom Blatt singen', d: 7500, s: true,
+    x: 'Auch für Sänger: Melodien mit Solmisation und Handzeichen lesen, die App spielt den Grundton und prüft über das Mikrofon die Töne. Dazu Gehörtraining.',
+    async run(A) {
+      await A.tap('#prInst [data-inst="voice"]');
+      await A.wait(1200);
+      await A.go('sing');
+      await A.wait(1200);
+      await A.tap('#sgHear');
+      await A.wait(3000);
+      await A.back();
+      await A.tap('#prInst [data-inst="guitar"]', { quick: true });
+    } },
+
+  { area: 'rhythmus', t: 'Rhythmus lernen', d: 7000, s: true,
+    x: 'Rhythmen aus kleinen Bausteinen: Silben sprechen, klatschen und auf dem Bildschirm nachklopfen. Die App klopft vor und zeigt, wie genau du warst.',
+    async run(A) {
+      await A.tab('rhythm');
+      await A.wait(1300);
+      await A.go('rhythm');
+      await A.wait(1200);
+      await A.tap('#rhMode [data-m="blocks"]');
+      await A.wait(1200);
+      await A.tap('#rhStart');
+      await A.wait(4500);
+      await A.tap('#rhStart', { quick: true });
+      await A.wait(300);
+      await A.back();
+    } },
+  { area: 'rhythmus', t: 'Cajon in 3D', d: 8500, s: true,
+    x: 'Eine drehbare Cajon mit animierten Händen zeigt jeden Schlag. 17 Grooves mit Lernweg, das Mikrofon hört beim Üben zu.',
+    async run(A) {
+      await A.go('cajon');
+      await A.wait(1500);
+      await A.tap('#cjCards [data-k="S"]');
+      await A.wait(3200);
+      await A.tap('#cjCards [data-k="B"]', { quick: true });
+      await A.wait(3000);
+      await A.back();
     } },
 
   { area: 'ende', t: 'Probier es aus', d: 9000,
@@ -792,7 +814,7 @@ function makeA(token) {
       return true;
     },
     async tab(v) { const b = A.q(`.tabs [data-view="${v}"]`); if (b && b.getAttribute('aria-selected') !== 'true') { await A.tap(null, { el: () => b }); await A.wait(500); } },
-    async go(k) { await A.tap(`#prList [data-go="${k}"]`); await A.wait(400); },
+    async go(k) { await A.tap(null, { el: () => A.qa(`#prList [data-go="${k}"]`).find((e) => !e.classList.contains('pr-off')) }); await A.wait(400); },
     async back() { const b = A.qa('#viewPractice [data-back]').find((e) => A.visible(e)); if (b) { await A.tap(null, { el: () => b, quick: true }); await A.wait(500); } },
     scroll(s, dy) { const e = A.q(s); if (!e) return; const sc = scrollParent(e); sc.scrollBy({ top: dy, behavior: 'smooth' }); },
     tone: (f, c, g, h) => { try { W().__DEMO.tone(f, c, g, h); } catch (e) {} },
