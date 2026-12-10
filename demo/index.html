@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Musikwerkzeug: die App in Aktion</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stimmgerät, Metronom, Griffe, Klavier, Liederbuch und Üben in einer App. Werbefrei, ohne Konto, läuft offline. Hier läuft die echte App als Vorführung.">
+<meta property="og:title" content="Musikwerkzeug: die App in Aktion">
+<meta property="og:description" content="Stimmgerät, Metronom, Griffe, Klavier, Liederbuch und Üben in einer App. Werbefrei, ohne Konto, läuft offline.">
+<meta property="og:image" content="../icons/icon-512.png">
+<meta name="theme-color" content="#f6f6f4">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>
+:root {
+  --bg: #f6f6f4; --fg: #111; --muted: #5f5f5b; --soft: #e9e9e5; --card: #fff; --line: #e2e2dd;
+  --accent: #17707c; --accent-soft: rgba(23,112,124,.12); --ok: #16a34a;
+  --fn-t: #1f8a5b; --fn-s: #2f6fd0; --fn-d: #d2691e;
+  --shadow: 0 1px 4px rgba(0,0,0,.08); --shadow-lg: 0 18px 50px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06);
+  --dh: 640px;            /* device height, set by the script */
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.45; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+a { color: inherit; }
+svg.i { width: 20px; height: 20px; flex: none; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+/* header */
+.top { display: flex; align-items: center; gap: 10px; padding: 14px 0; }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 750; font-size: 17px; letter-spacing: -.01em; text-decoration: none; }
+.brand svg { width: 30px; height: 30px; color: #1c4f57; }
+.top .sp { flex: 1; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; font-weight: 650; font-size: 15px; text-decoration: none; background: var(--soft); transition: transform .15s, background .15s; }
+.btn:active { transform: scale(.97); }
+.btn.dark { background: var(--fg); color: #fff; }
+.btn.accent { background: var(--accent); color: #fff; }
+
+/* hero */
+.hero { padding: 18px 0 8px; max-width: 760px; }
+.hero h1 { font-size: clamp(28px, 5.2vw, 46px); line-height: 1.08; letter-spacing: -.025em; font-weight: 800; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero p { margin-top: 12px; font-size: clamp(16px, 2.2vw, 19px); color: var(--muted); max-width: 640px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.facts span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-size: 13.5px; font-weight: 600; }
+.facts span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+/* the show: device + caption panel */
+.show { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 40px; align-items: center; padding: 26px 0 40px; scroll-margin-top: 8px; }
+.device { position: relative; width: calc(var(--dh) * 390 / 844 + 20px); padding: 10px; border-radius: calc(var(--dh) * .065 + 10px); background: #fff; box-shadow: var(--shadow-lg); outline: 1px solid rgba(0,0,0,.06); }
+.screen { position: relative; width: calc(var(--dh) * 390 / 844); height: var(--dh); border-radius: calc(var(--dh) * .065); overflow: hidden; background: var(--bg); isolation: isolate; }
+.screen iframe { position: absolute; left: 0; top: 0; width: 390px; height: 844px; border: 0; transform-origin: 0 0; background: var(--bg); color-scheme: light; }
+.finger { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(17,17,17,.18); border: 2px solid rgba(255,255,255,.9); box-shadow: 0 2px 10px rgba(0,0,0,.18); pointer-events: none; opacity: 0; z-index: 3; transition: transform .55s cubic-bezier(.45,.05,.25,1), opacity .25s; }
+.finger.on { opacity: 1; }
+.finger.down { animation: press .32s ease-out; }
+.finger i { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; }
+.finger.down i { animation: ripple .6s ease-out; }
+@keyframes press { 40% { scale: .78; } 100% { scale: 1; } }
+@keyframes ripple { 0% { opacity: .9; scale: .6; } 100% { opacity: 0; scale: 2.2; } }
+
+.cover { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; text-align: center; padding: 24px; background: rgba(246,246,244,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: opacity .35s; }
+.cover[hidden] { display: none; }
+.cover .play { width: 86px; height: 86px; border-radius: 50%; background: var(--fg); color: #fff; display: grid; place-items: center; margin: 0 auto 14px; box-shadow: 0 10px 30px rgba(0,0,0,.22); transition: transform .15s; }
+.cover .play:active { transform: scale(.95); }
+.cover .play svg { width: 34px; height: 34px; margin-left: 5px; }
+.cover b { display: block; font-size: 20px; letter-spacing: -.01em; }
+.cover small { display: block; color: var(--muted); margin-top: 4px; font-size: 14px; }
+.cover p.warn { max-width: 260px; margin: 0 auto; font-size: 15px; }
+
+.paused { position: absolute; left: 50%; bottom: 14px; z-index: 4; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 999px; background: rgba(17,17,17,.88); color: #fff; font-size: 13.5px; font-weight: 600; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+.paused[hidden] { display: none; }
+.paused button { background: #fff; color: var(--fg); border-radius: 999px; padding: 6px 12px; font-weight: 700; }
+
+.panel { min-width: 0; }
+.chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 13px; letter-spacing: .02em; }
+.cap { min-height: 210px; margin-top: 14px; }
+.cap h2 { font-size: clamp(24px, 3.4vw, 36px); line-height: 1.12; letter-spacing: -.02em; font-weight: 800; }
+.cap p { margin-top: 12px; font-size: clamp(16px, 1.9vw, 19px); color: #33332f; max-width: 34em; }
+.cap .sound { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 13.5px; font-weight: 650; color: var(--accent); }
+.cap .sound[hidden] { display: none; }
+.cap .sound svg { width: 17px; height: 17px; }
+.cap.swap h2, .cap.swap p, .cap.swap .sound { animation: rise .45s ease-out both; }
+.cap.swap p { animation-delay: .06s; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+.bar { height: 4px; border-radius: 4px; background: var(--soft); overflow: hidden; margin: 22px 0 14px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width .25s linear; }
+.ctl { display: flex; align-items: center; gap: 8px; }
+.ctl .r { width: 46px; height: 46px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; }
+.ctl .r:disabled { opacity: .4; cursor: default; }
+.ctl .main { width: 58px; height: 58px; background: var(--fg); color: #fff; }
+.ctl .sp { flex: 1; }
+.ctl .time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ctl .r[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+
+.chapters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.chapters button { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-size: 14px; font-weight: 650; }
+.chapters button svg { width: 17px; height: 17px; }
+.chapters button.cur { background: var(--accent); color: #fff; }
+.chapters button.done { color: var(--muted); }
+
+/* feature overview */
+.sec { padding: 30px 0 10px; }
+.sec h2 { font-size: clamp(24px, 3.4vw, 34px); letter-spacing: -.02em; font-weight: 800; line-height: 1.1; }
+.sec > p { color: var(--muted); margin-top: 8px; font-size: 17px; max-width: 640px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 20px; }
+.card { background: var(--card); border-radius: 22px; padding: 20px 20px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.card h3 { display: flex; align-items: center; gap: 10px; font-size: 19px; letter-spacing: -.01em; }
+.card h3 span.ic { width: 38px; height: 38px; border-radius: 12px; background: var(--soft); display: grid; place-items: center; }
+.card ul { list-style: none; margin: 12px 0 10px; display: grid; gap: 7px; flex: 1; }
+.card li { position: relative; padding-left: 18px; font-size: 15px; color: #33332f; }
+.card li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.card .go { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 8px 0; color: var(--accent); font-weight: 700; font-size: 14.5px; }
+.card .go svg { width: 16px; height: 16px; }
+
+.install { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 18px; }
+.install div { background: var(--card); border-radius: 22px; padding: 18px 20px; box-shadow: var(--shadow); }
+.install b { display: block; margin-bottom: 4px; }
+.install p { color: #33332f; font-size: 15px; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+footer { padding: 40px 0 34px; color: var(--muted); font-size: 13.5px; }
+footer p + p { margin-top: 6px; }
+
+/* phones and narrow windows: device on top, caption below */
+@media (max-width: 819px) {
+  .wrap { padding: 0 16px; }
+  .show { grid-template-columns: 1fr; gap: 12px; justify-items: center; padding: 10px 0 22px; }
+  .panel { width: 100%; max-width: 520px; }
+  .cap { min-height: 150px; margin-top: 8px; }
+  .cap h2 { font-size: 22px; }
+  .cap p { margin-top: 6px; font-size: 15.5px; line-height: 1.4; }
+  .cap .sound { margin-top: 6px; }
+  .chip { padding: 4px 10px; font-size: 12.5px; }
+  .ctl .r { width: 44px; height: 44px; }
+  .ctl .main { width: 52px; height: 52px; }
+  .show { scroll-margin-top: 0; }
+  .chapters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 14px -16px 0; padding: 2px 16px 6px; }
+  .chapters::-webkit-scrollbar { display: none; }
+  .chapters button { flex: none; }
+  .bar { margin: 10px 0 10px; }
+  .chapters { margin-top: 10px; }
+}
+/* presenting: full screen, nothing but the show */
+:root.full body { overflow: hidden; }
+:root.full .top, :root.full .hero, :root.full .after { display: none; }
+:root.full .show { min-height: 100vh; min-height: 100svh; padding: 16px 0; }
+@media (prefers-reduced-motion: reduce) { .finger { transition-duration: .01s; } .cap.swap h2, .cap.swap p { animation: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ds" viewBox="4 9 54 55"><path fill="currentColor" fill-rule="evenodd" d="M31 12v27c0 7.5-5 13-12 13S7 46.5 7 39s5-13 12-13c2.3 0 4.4.6 6 1.8V14zm-6 27a6 6 0 1 0-12 0 6 6 0 0 0 12 0"/><path fill="currentColor" d="m55 30-4.4 4.5c-1.6-1.5-3.5-2.3-5.5-2.3-2.3 0-3.8.8-3.8 2.2 0 1.5 1.8 2 5.4 2.9 5.2 1.3 9.3 3 9.3 7.6 0 5.1-4.5 8.1-10.7 8.1-4.6 0-8.7-1.7-11.3-4.8l4.6-4.5c1.9 2.1 4.1 3.1 6.8 3.1 2.5 0 4-.8 4-2.2 0-1.5-1.8-2-5.6-3-5.1-1.2-9-2.9-9-7.5 0-4.8 4.3-8.1 10.4-8.1 4 0 7.6 1.4 9.8 4"/><rect x="9" y="56" width="46" height="5" rx="2.5" fill="#df692c"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2c.6-.4.6-1.3 0-1.7L8.6 3.9C7.9 3.5 7 4 7 4.8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+  <symbol id="i-fork" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v6a4 4 0 0 0 8 0V3M12 13v8"/></symbol>
+  <symbol id="i-metro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9.5 3h5l4 18h-13z"/><path d="M12 15l5-8"/></symbol>
+  <symbol id="i-chord" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16M10 4v16M15 4v16M20 4v16M3 8h18M3 13h18"/><circle cx="10" cy="10.5" r="1.6" fill="currentColor"/><circle cx="15" cy="15.5" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-piano" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 20v-6M12 20v-6M16 20v-6"/><path d="M7 4v10h2V4M15 4v10h2V4" fill="currentColor"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></symbol>
+  <symbol id="i-practice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../"><svg aria-hidden="true"><use href="#i-ds"/></svg>Musikwerkzeug</a>
+    <span class="sp"></span>
+    <a class="btn" href="../">App öffnen</a>
+  </header>
+
+  <section class="hero">
+    <h1>Stimmen, Takt halten, Akkorde lernen, Lieder spielen. <em>In einer App.</em></h1>
+    <p>Musikwerkzeug ist Stimmgerät, Metronom, Grifftabelle, Klavier, Liederbuch und Übungsraum zugleich. Für Gitarre, Bass, Klavier, Streicher und Bläser.</p>
+    <div class="facts"><span>Werbefrei</span><span>Kein Konto, kein Tracking</span><span>Läuft offline</span><span>Android, iPhone, iPad und PC</span></div>
+  </section>
+
+  <section class="show" id="show" aria-label="Vorführung">
+    <div class="device">
+      <div class="screen" id="screen">
+        <iframe id="app" title="Musikwerkzeug in der Vorführung" allow="autoplay; microphone"></iframe>
+        <div class="finger" id="finger" aria-hidden="true"><i></i></div>
+        <div class="cover" id="cover">
+          <div>
+            <button class="play" id="coverPlay" type="button" aria-label="Vorführung starten"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+            <b id="coverTitle">Vorführung starten</b>
+            <small id="coverSub">mit Ton · etwa 4 Minuten</small>
+          </div>
+        </div>
+        <div class="paused" id="paused" hidden><span>Pause: probier es selbst aus</span><button type="button" id="resume">Weiter</button></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <span class="chip" id="chip">Vorführung</span>
+      <div class="cap" id="cap" aria-live="polite">
+        <h2 id="capT">Die echte App, live vorgeführt</h2>
+        <p id="capX">Drück auf Start: Die App zeigt nacheinander alle Bereiche und spielt dabei ihre echten Klänge. Du kannst jederzeit anhalten, springen oder selbst auf dem Bildschirm tippen.</p>
+        <span class="sound" id="capS" hidden><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Ton an</span></span>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+      <div class="ctl">
+        <button class="r" id="bPrev" type="button" aria-label="Vorheriger Schritt"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <button class="r main" id="bPlay" type="button" aria-label="Start"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
+        <button class="r" id="bNext" type="button" aria-label="Nächster Schritt"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+        <span class="sp"></span>
+        <span class="time" id="time"></span>
+        <button class="r" id="bMute" type="button" aria-pressed="false" aria-label="Ton aus"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg></button>
+        <button class="r" id="bFull" type="button" aria-label="Vollbild"><svg class="i" aria-hidden="true"><use href="#i-full"/></svg></button>
+      </div>
+      <nav class="chapters" id="chapters" aria-label="Bereiche"></nav>
+    </div>
+  </section>
+
+  <div class="after">
+    <section class="sec" id="funktionen">
+      <h2>Alle Funktionen auf einen Blick</h2>
+      <p>Geordnet nach den Bereichen der App. Jeder Bereich lässt sich oben direkt in der Vorführung ansehen.</p>
+      <div class="grid" id="cards"></div>
+    </section>
+
+    <section class="sec" id="installieren">
+      <h2>So kommt die App aufs Handy</h2>
+      <p>Musikwerkzeug läuft im Browser und lässt sich wie eine App installieren. Nach dem ersten Öffnen geht alles auch ohne Internet, die Klänge sind mit drin.</p>
+      <div class="install">
+        <div><b>Android (Chrome)</b><p>App öffnen, dann Menü › „App installieren“ oder „Zum Startbildschirm hinzufügen“.</p></div>
+        <div><b>iPhone und iPad (Safari)</b><p>App öffnen, dann Teilen › „Zum Home-Bildschirm“.</p></div>
+        <div><b>Computer</b><p>Läuft in Chrome, Edge, Firefox und Safari. In Chrome und Edge lässt sie sich über die Adressleiste installieren.</p></div>
+      </div>
+      <div class="cta"><a class="btn dark" href="../">Musikwerkzeug öffnen</a><button class="btn" type="button" id="again"><svg class="i" aria-hidden="true"><use href="#i-again"/></svg>Vorführung von vorn</button></div>
+    </section>
+
+    <footer>
+      <p>© DSolutions · Musikwerkzeug</p>
+      <p>Die Lieder in der Vorführung sind gemeinfrei, die Akkorde eigene Sätze. Instrumentenklänge: freie Aufnahmen (CC0), Quellen in der App unter sounds/.</p>
+    </footer>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ==========================================================================
+   Musikwerkzeug presentation. The real app runs in the iframe in demo mode
+   (index.html?demo): its storage lives in memory, seeded from DEMO_SEED below,
+   so the visitor's own songs and settings are never touched. The script plays
+   scenes: a finger moves to a control, taps it, and the caption says what the
+   app can do. Taps inside the app by the visitor pause the show.
+   ========================================================================== */
+
+// ---- songs for the songbook: public domain texts and tunes, own chord settings ----
+const SONGS = [
+`{title: Großer Gott, wir loben dich}
+{lyricist: Ignaz Franz (1719–1790), nach dem Te Deum}
+{composer: Katholisches Gesangbuch Wien 1774}
+{key: G}
+{time: 4/4}
+{tempo: 90}
+{copyright: Gemeinfrei: Text 1771, Melodie 1774. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+[G]Großer Gott, wir [D]loben [G]dich;
+Herr, wir [Em]preisen [C]deine [G]Stär[D]ke.
+[G]Vor dir neigt die [D]Erde [G]sich
+und be[Em]wundert [C]deine [G]Wer[D]ke.
+[D]Wie du [G]warst vor [C]aller [G]Zeit,
+[C]so bleibst [G]du in [D]Ewig[G]keit.
+{end_of_verse}
+
+{start_of_verse: Strophe 2}
+[G]Alles, was dich [D]preisen [G]kann,
+Cheru[Em]bim und [C]Sera[G]phi[D]nen,
+[G]stimmen dir ein [D]Loblied [G]an;
+alle [Em]Engel, [C]die dir [G]die[D]nen,
+[D]rufen [G]dir stets [C]ohne [G]Ruh:
+[C]„Heilig, [G]heilig, [D]heilig!“ [G]zu.
+{end_of_verse}
+
+{start_of_verse: Strophe 3}
+[G]Heilig, Herr Gott [D]Zeba[G]oth!
+Heilig, [Em]Herr der [C]Himmels[G]hee[D]re!
+[G]Starker Helfer [D]in der [G]Not!
+Himmel, [Em]Erde, [C]Luft und [G]Mee[D]re
+[D]sind er[G]füllt von [C]deinem [G]Ruhm;
+[C]alles [G]ist dein [D]Eigen[G]tum.
+{end_of_verse}`,
+`{title: Lobe den Herren}
+{lyricist: Joachim Neander (1650–1680)}
+{composer: Stralsund 1665}
+{key: G}
+{time: 3/4}
+{copyright: Gemeinfrei: Text 1680, Melodie 1665. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+[G]Lobe den [Em]Herren, den [Am]mächtigen [D]König der [G]Ehren,
+[G]meine ge[Em]liebete [Am]Seele, das [D]ist mein Be[G]gehren.
+[G]Kommet zu[C]hauf, [D]Psalter und [G]Harfe, wacht [D]auf,
+[C]lasset den [G]Lobgesang [D]hören! [G]
+{end_of_verse}`,
+`{title: Nun danket alle Gott}
+{lyricist: Martin Rinckart (1586–1649)}
+{composer: Johann Crüger (1598–1662)}
+{key: F}
+{time: 4/4}
+{copyright: Gemeinfrei: Text 1636, Melodie 1647. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+[F]Nun danket [C]alle [F]Gott
+mit [Bb]Herzen, [C]Mund und [F]Händen,
+der [F]große [C]Dinge [F]tut
+an [Bb]uns und [C]allen [F]Enden,
+der [Dm]uns von [Am]Mutter[Dm]leib
+und [Bb]Kindes[F]beinen [C]an
+un[F]zählig [Bb]viel zu[F]gut
+bis [Bb]hier[F]her [C]hat ge[F]tan.
+{end_of_verse}`,
+`{title: Der Mond ist aufgegangen}
+{lyricist: Matthias Claudius (1740–1815)}
+{composer: Johann Abraham Peter Schulz (1747–1800)}
+{key: G}
+{time: 4/4}
+{copyright: Gemeinfrei: Text 1779, Melodie 1790. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+Der [G]Mond ist [D]aufge[G]gangen,
+die [C]goldnen [G]Sternlein [D]prangen
+am [G]Himmel [D]hell und [G]klar;
+der [G]Wald steht [D]schwarz und [G]schweiget,
+und [C]aus den [G]Wiesen [D]steiget
+der [G]weiße [C]Nebel [D]wunder[G]bar.
+{end_of_verse}`,
+`{title: Kein schöner Land}
+{lyricist: Anton Wilhelm von Zuccalmaglio (1803–1869)}
+{composer: nach einer Volksweise}
+{key: D}
+{time: 3/4}
+{copyright: Gemeinfrei: Text und Weise 1840. Akkorde: eigener Satz.}
+
+{start_of_verse: Strophe 1}
+Kein [D]schöner Land in [A7]dieser [D]Zeit
+als [D]hier das unsre [A7]weit und [D]breit,
+wo [D]wir uns [G]finden [D]wohl unter [A7]Linden
+zur [D]Abends[G]zeit, [D]Abends[A7]zeit. [D]
+{end_of_verse}`,
+`{title: Amazing Grace}
+{lyricist: John Newton (1725–1807)}
+{composer: Volksweise „New Britain“ (1829)}
+{key: G}
+{time: 3/4}
+{copyright: Gemeinfrei: Text 1779, Melodie 1829. Akkorde: eigener Satz.}
+
+{start_of_verse: Verse 1}
+A[G]mazing grace, how [G7]sweet the [C]sound
+that [G]saved a wretch like [D]me.
+I [G]once was lost, but [G7]now am [C]found,
+was [G]blind, but [D]now I [G]see.
+{end_of_verse}`
+];
+const SEED = {
+  'app.offlineSeen': '1', 'metro.fanSeen': '1', 'app.strumMoved': '1', 'app.awake': '0',
+  'songbook.songs': { songs: SONGS.map((src, i) => ({ id: 'demo-' + i, src, t: 0 })) },
+  'songbook.lists': { fav: ['demo-0', 'demo-1'], lists: [{ id: 'demo-sonntag', name: 'Sonntag', ids: ['demo-0', 'demo-2', 'demo-1'] }], cur: 'all' },
+};
+window.DEMO_SEED = SEED;   // read by the app's demo mode while it starts
+
+// ---- areas: chapters of the show and cards of the overview ----
+const AREAS = [
+  { id: 'start', name: 'Start', icon: 'i-flag' },
+  { id: 'stimmen', name: 'Stimmen', icon: 'i-fork', list: [
+    'Erkennt die Saite selbst und misst auf etwa 1 Cent genau, auch leise und ausklingende Töne',
+    'Gitarre, Bass mit 4 oder 5 Saiten, Streicher von Geige bis Gambe, Holz- und Blechbläser',
+    'Transponierende Bläser zeigen den gegriffenen Ton, Schalter „klingend“ zeigt den klingenden',
+    'Kopfplatte mit Wirbeln: Zielton, erkannte Saite, Häkchen für gestimmte Saiten',
+    'Referenztöne zum Anhören, Streicher und Bläser als echte Aufnahmen, auch als Dauerton',
+    'Stimmungen wie Drop D, DADGAD und Open G, Kammerton frei von 415 bis 466 Hz',
+    'Anzeige als Welle oder als Verlauf der letzten Sekunden' ] },
+  { id: 'metronom', name: 'Metronom', icon: 'i-metro', list: [
+    'Tempo per Drehregler, Tap-Tempo oder Plus und Minus, übliche Song-Tempi rasten ein',
+    'Taktarten von 2/4 bis 12/8, Betonung der 1, Unterteilung mit eigener Lautstärke',
+    'Begleitung mit Aufnahmen eines echten Schlagzeugs: Rock, Shuffle, Swing, Bossa Nova, Latin, Walzer, Ballade, Pop, Funk, Disco, Reggae, Worship, Blues und mehr',
+    'Klicks Holz, Weich, Glocke und Digital, Lautlos-Taste',
+    'Sichtbarer Klick als Rahmen oder Blinken, auf Wunsch nur auf der 1',
+    'Setlisten mit Titel, Tempo und Taktart' ] },
+  { id: 'griffe', name: 'Griffe', icon: 'i-chord', list: [
+    '12 Grundtöne und 14 Akkordarten, offene Griffe und Barré mit Fingersatz',
+    'Quintenzirkel-Rad: Farben zeigen Tonika, Subdominante und Dominante',
+    '„Passt als Nächstes“ schlägt den nächsten Akkord mit seiner Stufe vor',
+    'Spielbares Griffbild: Saite antippen spielt sie, Wischen schlägt an',
+    'Kapo-Ansicht und Akkorde mit anderem Basston wie D/F#',
+    'Für jedes Lied eine eigene Griff-Liste' ] },
+  { id: 'klavier', name: 'Klavier', icon: 'i-piano', list: [
+    'Spielbare Tastatur über fünf Oktaven mit echten Klavieraufnahmen, mehrere Finger zugleich',
+    'Der gewählte Akkord ist markiert, eine Hand zeigt den Fingersatz',
+    'Umkehrungen und „Auto“: die Lage mit den kürzesten Wegen zum nächsten Akkord',
+    'Bass für die linke Hand, Notennamen, Halten wie mit dem Pedal',
+    'Rückmeldung, wenn der Akkord richtig gegriffen ist',
+    'Große Tastatur im Querformat, MIDI-Keyboard anschließbar' ] },
+  { id: 'lieder', name: 'Lieder', icon: 'i-book', list: [
+    'Liederbuch im offenen ChordPro-Format: importieren, auch als ZIP, oder selbst anlegen',
+    'Transponieren, Kapodaster mit Vorschlag für die einfachsten Griffe, Schriftgröße',
+    'Automatisch scrollen im eigenen Tempo, Bluetooth-Seitenwender',
+    'Akkord antippen zeigt den Griff und spielt ihn',
+    'Modulieren mitten im Lied: einen Halbton oder Ganzton höher',
+    'Favoriten und eigene Listen, Liedtexte per Link und QR-Code zum Mitsingen teilen' ] },
+  { id: 'ueben', name: 'Üben', icon: 'i-practice', list: [
+    'Anschlag: 24 Schlag- und Zupfmuster, Klavier-Begleitmuster, Mitspielen mit dem Bewegungssensor',
+    'Mitspielen: Akkordfolgen mit Schlagzeug, die App hört über das Mikrofon zu',
+    'Auswendig spielen: nur noch Akkordnamen, kein Griffbild',
+    'Untermalung und Übergänge für Gebet und Altar Call, in allen Tonarten, mit Pad',
+    'Rhythmus mit Silben, Cajon in 3D mit animierten Händen, Vom Blatt singen mit Handzeichen',
+    'Akkord-Quiz, Gehörtraining und Akkord zeichnen' ] },
+  { id: 'ende', name: 'Los geht’s', icon: 'i-star' },
+];
+
+// ---- the scenes ----
+// area, t (title), x (text), s (true: plays sound), d (planned length in ms), run(A)
+const SCENES = [
+  { area: 'start', t: 'Musikwerkzeug', d: 6500,
+    x: 'Stimmgerät, Metronom, Griffe, Klavier, Liederbuch und Üben in einer App. Werbefrei, ohne Konto, und nach dem ersten Öffnen läuft alles offline.',
+    async run(A) { await A.wait(6500); } },
+
+  { area: 'stimmen', t: 'Stimmen mit dem Mikrofon', d: 8000,
+    x: 'Saite anschlagen: Die App erkennt selbst, welche Saite es ist, und zeigt auf etwa 1 Cent genau, ob sie zu tief oder zu hoch ist.',
+    async run(A) {
+      await A.tab('tuner');
+      if (A.visible('#gate')) await A.tap('#gateBtn');
+      await A.wait(700);
+      A.tone(82.41, -32, 3200, 1600);       // low E, too flat, tuned up slowly
+      await A.wait(7300);
+    } },
+  { area: 'stimmen', t: 'Häkchen für jede Saite', d: 9000,
+    x: 'Die Kopfplatte zeigt jeden Wirbel mit seinem Zielton. Die erkannte Saite leuchtet, gestimmte Saiten bekommen ein Häkchen.',
+    async run(A) {
+      A.tone(110, 26, 2600, 1300);          // A string, too sharp
+      await A.wait(4600);
+      A.tone(146.83, -18, 2200, 1200);      // D string
+      await A.wait(4400);
+    } },
+  { area: 'stimmen', t: 'Referenzton zum Anhören', d: 6500, s: true,
+    x: 'Lieber nach Gehör? Wirbel antippen spielt den Zielton, auf Wunsch als Dauerton. Stimmungen wie Drop D oder DADGAD und der Kammerton lassen sich frei wählen.',
+    async run(A) {
+      A.silence();
+      await A.tap('#refs .peg.R:nth-of-type(4)', { el: () => A.pegs()[3] });
+      await A.wait(2400);
+      await A.tap(null, { el: () => A.pegs()[4] });
+      await A.wait(2600);
+    } },
+  { area: 'stimmen', t: 'Streicher und Bläser', d: 9000, s: true,
+    x: 'Auch für Geige, Bratsche, Cello, Kontrabass und 18 Blasinstrumente. Die Referenztöne sind echte Aufnahmen, transponierende Bläser zeigen den gegriffenen Ton.',
+    async run(A) {
+      await A.tap('#inst [data-grp="str"]');
+      await A.wait(1200);
+      const p = A.pegs();
+      for (const i of [0, 1, 2, 3]) { if (p[i]) { await A.tap(null, { el: () => A.pegs()[i], quick: true }); await A.wait(1500); } }
+      await A.wait(600);
+      await A.tap('#inst [data-grp="guitar"]', { quick: true });
+    } },
+
+  { area: 'metronom', t: 'Metronom', d: 8500, s: true,
+    x: 'Tempo per Drehregler, Tap-Taste oder Plus und Minus. Übliche Song-Tempi rasten ein, Taktarten gehen von 2/4 bis 12/8.',
+    async run(A) {
+      await A.tab('metro');
+      await A.wait(500);
+      await A.tap('#playBtn');
+      await A.wait(2600);
+      for (let i = 0; i < 4; i++) { await A.tap('#bpmPlus', { quick: i > 0 }); await A.wait(250); }
+      await A.wait(2600);
+    } },
+  { area: 'metronom', t: 'Mit echtem Schlagzeug', d: 13500, s: true,
+    x: 'Statt Klick spielt eine Begleitung aus Aufnahmen eines echten Schlagzeugs: Rock, Swing, Bossa Nova, Funk, Reggae, Worship, Blues und mehr.',
+    async run(A) {
+      await A.tap('#fanCore');
+      await A.wait(600);
+      await A.tap('.fan-petal[data-g="groove"]');
+      await A.wait(700);
+      await A.tap('#grooves [data-g="bossa"]');
+      await A.wait(800);
+      if (A.q('#fanCore') && A.q('#fanCore').getAttribute('aria-expanded') === 'true') await A.tap('#fanCore', { quick: true });
+      await A.wait(5200);
+      await A.tap('#fanCore', { quick: true });
+      await A.wait(500);
+      await A.tap('.fan-petal[data-g="groove"]', { quick: true });
+      await A.wait(500);
+      await A.tap('#grooves [data-g="worship"]', { quick: true });
+      await A.wait(600);
+      if (A.q('#fanCore') && A.q('#fanCore').getAttribute('aria-expanded') === 'true') await A.tap('#fanCore', { quick: true });
+      await A.wait(4200);
+    } },
+  { area: 'metronom', t: 'Sehen statt hören', d: 5000,
+    x: 'Der Klick lässt sich auch als Rahmen oder Blinken anzeigen, zum Beispiel für Schlagzeug mit Kopfhörer. Dazu Setlisten mit Titel, Tempo und Taktart.',
+    async run(A) {
+      await A.wait(1500);
+      await A.tap('#playBtn');
+      await A.wait(3500);
+    } },
+
+  { area: 'griffe', t: 'Griffe auf dem Quintenzirkel', d: 9000, s: true,
+    x: 'Das Rad zeigt, welche Akkorde zusammenpassen: Tonika grün, Subdominante blau, Dominante orange. Antippen wählt den Griff, Drehen geht auch.',
+    async run(A) {
+      await A.tab('chords');
+      await A.wait(1200);
+      await A.tap(null, { el: () => A.wedge('G'), pointer: true });
+      await A.wait(800);
+      await A.tap('#chStrum');
+      await A.wait(2200);
+      await A.tap(null, { el: () => A.wedge('D'), pointer: true });
+      await A.wait(800);
+      await A.tap('#chStrum', { quick: true });
+      await A.wait(2600);
+    } },
+  { area: 'griffe', t: 'Hören, wie es klingt', d: 8500, s: true,
+    x: 'Akkord anschlagen, Töne einzeln hören oder im Schlagmuster. Das Griffbild ist spielbar, dazu Kapo-Ansicht und Akkorde mit anderem Basston wie D/F#.',
+    async run(A) {
+      await A.tap('#chArp');
+      await A.wait(2800);
+      await A.tap(null, { el: () => A.wedge('E', 'min'), pointer: true });
+      await A.wait(700);
+      await A.tap('#chStrum', { quick: true });
+      await A.wait(2200);
+      await A.tap(null, { el: () => A.wedge('C'), pointer: true });
+      await A.wait(700);
+      await A.tap('#chStrum', { quick: true });
+      await A.wait(1800);
+    } },
+
+  { area: 'klavier', t: 'Klavier', d: 8500, s: true,
+    x: 'Eine spielbare Tastatur mit echten Klavieraufnahmen. Der Akkord aus „Griffe“ ist auf den Tasten markiert, die Hand zeigt den Fingersatz.',
+    async run(A) {
+      await A.tab('piano');
+      await A.wait(1200);
+      await A.tap('#pnStrike');
+      await A.wait(2600);
+      await A.tap('#pnArp');
+      await A.wait(3800);
+    } },
+  { area: 'klavier', t: 'Umkehrungen mit kurzen Wegen', d: 9000, s: true,
+    x: 'Von Akkord zu Akkord wählt „Auto“ die Lage mit den kürzesten Wegen. Bass für die linke Hand, Notennamen und Halten wie mit dem Pedal gibt es auch.',
+    async run(A) {
+      await A.tap('#pnTNames');
+      await A.wait(900);
+      for (let i = 0; i < 3; i++) {
+        await A.tap('#pnHopL', { quick: i > 0 });
+        await A.wait(500);
+        await A.tap('#pnStrike', { quick: true });
+        await A.wait(1700);
+      }
+      await A.tap('#pnTNames', { quick: true });
+    } },
+
+  { area: 'lieder', t: 'Dein Liederbuch', d: 6500,
+    x: 'Lieder im offenen ChordPro-Format: selbst anlegen oder importieren, auch viele auf einmal. Mit Favoriten und eigenen Listen wie „Sonntag“.',
+    async run(A) {
+      await A.tab('songs');
+      await A.wait(1600);
+      await A.tap(null, { el: () => A.byText('#viewSongs button, #viewSongs .sb-chip', 'Sonntag') });
+      await A.wait(1800);
+      await A.tap(null, { el: () => A.byText('#viewSongs button, #viewSongs .sb-chip', 'Alle'), quick: true });
+      await A.wait(800);
+      await A.tap(null, { el: () => A.byText('.sb-item', 'Großer Gott') });
+      await A.wait(600);
+    } },
+  { area: 'lieder', t: 'Transponieren und Kapo', d: 7500,
+    x: 'Akkorde stehen über dem Text. Ein Tipp transponiert das ganze Lied, der Kapodaster schlägt die einfachsten Griffe vor.',
+    async run(A) {
+      await A.wait(1500);
+      await A.tap('#sbTrUp'); await A.wait(900);
+      await A.tap('#sbTrUp', { quick: true }); await A.wait(1800);
+      await A.tap('#sbTrDown', { quick: true }); await A.wait(700);
+      await A.tap('#sbTrDown', { quick: true }); await A.wait(1600);
+    } },
+  { area: 'lieder', t: 'Akkord antippen', d: 5500, s: true,
+    x: 'Wer einen Griff nicht kennt, tippt auf den Akkord: Das Griffbild erscheint und klingt.',
+    async run(A) {
+      await A.tap(null, { el: () => A.qa('#viewSongs button.sb-ch')[4] || A.q('#viewSongs button.sb-ch') });
+      await A.wait(3400);
+      await A.tap('#sbPop .sb-pop-x', { quick: true });
+      await A.wait(800);
+    } },
+  { area: 'lieder', t: 'Läuft von selbst', d: 8000,
+    x: 'Automatisch scrollen im eigenen Tempo, ein Finger hält an. Modulieren mitten im Lied mit +½ oder +1, und Liedtexte per Link oder QR-Code zum Mitsingen teilen.',
+    async run(A) {
+      await A.tap('#sbGo');
+      await A.wait(6200);
+      await A.tap('#sbGo', { quick: true });
+      await A.wait(700);
+      await A.tap('#sbBack', { quick: true });
+    } },
+
+  { area: 'ueben', t: 'Üben', d: 5000,
+    x: 'Ein eigener Bereich zum Üben: spielen, Rhythmus lernen, Cajon, Singen vom Blatt, Quiz und Gehörtraining. Für Gitarre und Klavier.',
+    async run(A) {
+      await A.tab('practice');
+      await A.wait(1500);
+      A.scroll('#viewPractice', 260); await A.wait(1500);
+      A.scroll('#viewPractice', -400); await A.wait(1200);
+    } },
+  { area: 'ueben', t: 'Mitspielen', d: 12000, s: true,
+    x: 'Eine Akkordfolge läuft mit Schlagzeug und Klavier. Mit Mikrofon hört die App zu und zeigt bei jedem Akkord, ob er gepasst hat.',
+    async run(A) {
+      await A.go('play');
+      await A.wait(900);
+      if (A.pressed('#prTListen')) await A.tap('#prTListen');
+      if (!A.pressed('#prTPiano')) await A.tap('#prTPiano', { quick: true });
+      await A.tap('#prStart');
+      await A.wait(9800);
+      await A.tap('#prStart', { quick: true });
+      await A.wait(400);
+      await A.back();
+    } },
+  { area: 'ueben', t: 'Untermalung für Gebet', d: 10000, s: true,
+    x: 'Leise Begleitung für Gebet und Altar Call, in allen Tonarten und mit warmem Pad. Dazu Übergänge zum Tonartwechsel und alles als Bild zum Mitnehmen.',
+    async run(A) {
+      await A.go('pray');
+      await A.wait(1000);
+      await A.tap('#pyStart');
+      await A.wait(8000);
+      await A.tap('#pyStart', { quick: true });
+      await A.wait(300);
+      await A.back();
+    } },
+  { area: 'ueben', t: 'Cajon in 3D', d: 8500, s: true,
+    x: 'Eine drehbare Cajon mit animierten Händen zeigt jeden Schlag. 17 Grooves mit Lernweg, das Mikrofon hört beim Üben zu.',
+    async run(A) {
+      await A.go('cajon');
+      await A.wait(1500);
+      await A.tap('#cjCards [data-k="S"]');
+      await A.wait(3200);
+      await A.tap('#cjCards [data-k="B"]', { quick: true });
+      await A.wait(3000);
+      await A.back();
+    } },
+  { area: 'ueben', t: 'Rhythmus und Singen', d: 9000, s: true,
+    x: 'Rhythmus mit Silben sprechen und nachklopfen. Vom Blatt singen mit Solmisation und Handzeichen, das Mikrofon prüft die Töne.',
+    async run(A) {
+      await A.go('rhythm');
+      await A.wait(2600);
+      await A.back();
+      await A.go('sing');
+      await A.wait(1200);
+      await A.tap('#sgHear');
+      await A.wait(2600);
+      await A.back();
+    } },
+  { area: 'ueben', t: 'Quiz und Gehörtraining', d: 6500,
+    x: 'Griffbilder erkennen, Akkorde nach Gehör bestimmen oder selbst aufs Griffbrett zeichnen. In drei Stufen, auch mit den Akkorden des eigenen Lieds.',
+    async run(A) {
+      await A.go('quiz');
+      await A.wait(1800);
+      await A.tap(null, { el: () => A.qa('#prAns button')[1] });
+      await A.wait(2600);
+      await A.back();
+      A.scroll('#viewPractice', -2000);
+    } },
+
+  { area: 'ende', t: 'Probier es aus', d: 9000,
+    x: 'Musikwerkzeug läuft im Browser und lässt sich auf Android, iPhone und iPad wie eine App installieren. Ohne Werbung, ohne Konto, auch offline.',
+    async run(A) { await A.tab('tuner'); await A.wait(9000); } },
+];
+
+// ---- page elements ----
+const $ = (id) => document.getElementById(id);
+const frame = $('app'), screen = $('screen'), finger = $('finger');
+const state = { idx: -1, playing: false, paused: false, token: 0, started: false, ready: false, muted: false, elapsed: 0 };
+const STOP = { stop: true };
+const W = () => frame.contentWindow, Dd = () => frame.contentDocument;
+let scale = 1;
+
+// ---- layout: fit the phone into the window ----
+function fit() {
+  const narrow = innerWidth < 820, full = document.documentElement.classList.contains('full');
+  let h;
+  if (narrow) h = Math.min(innerHeight - 350, (innerWidth - 52) * 844 / 390, 760);   // phone, caption and controls together on one screen
+  else h = Math.min(innerHeight - (full ? 40 : 56), 800);
+  h = Math.max(380, Math.round(h));
+  document.documentElement.style.setProperty('--dh', h + 'px');
+  scale = h / 844;
+  frame.style.transform = `scale(${scale})`;
+}
+addEventListener('resize', fit); fit();
+
+// ---- chapter buttons and feature cards ----
+function buildNav() {
+  const nav = $('chapters'), cards = $('cards');
+  for (const a of AREAS) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.a = a.id;
+    b.innerHTML = `<svg aria-hidden="true"><use href="#${a.icon}"/></svg>${a.name}`;
+    b.addEventListener('click', () => jump(SCENES.findIndex((s) => s.area === a.id), true));
+    nav.append(b);
+    if (!a.list) continue;
+    const c = document.createElement('article'); c.className = 'card'; c.id = 'f-' + a.id;
+    c.innerHTML = `<h3><span class="ic"><svg class="i" aria-hidden="true"><use href="#${a.icon}"/></svg></span>${a.name}</h3><ul>${a.list.map((l) => `<li>${l}</li>`).join('')}</ul><button class="go" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>In der Vorführung ansehen</button>`;
+    c.querySelector('.go').addEventListener('click', () => { jump(SCENES.findIndex((s) => s.area === a.id), true); });
+    cards.append(c);
+  }
+}
+buildNav();
+
+// ---- captions ----
+function caption(i) {
+  const s = SCENES[i], a = AREAS.find((x) => x.id === s.area);
+  const inArea = SCENES.filter((x) => x.area === s.area), k = inArea.indexOf(s) + 1;
+  $('chip').textContent = a.name + (inArea.length > 1 ? ` · ${k} von ${inArea.length}` : '');
+  const cap = $('cap'); cap.classList.remove('swap'); void cap.offsetWidth; cap.classList.add('swap');
+  $('capT').textContent = s.t; $('capX').textContent = s.x; $('capS').hidden = !s.s;
+  for (const b of $('chapters').children) {
+    const ai = AREAS.findIndex((x) => x.id === b.dataset.a), cur = AREAS.findIndex((x) => x.id === s.area);
+    b.classList.toggle('cur', ai === cur); b.classList.toggle('done', ai < cur);
+    if (ai === cur && innerWidth < 820) { const nav = $('chapters'); nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }
+  }
+  if (location.hash.slice(1) !== s.area && s.area !== 'start') history.replaceState(null, '', '#' + s.area);
+}
+const TOTAL = SCENES.reduce((n, s) => n + s.d, 0);
+function progress() {
+  const before = SCENES.slice(0, Math.max(0, state.idx)).reduce((n, s) => n + s.d, 0);
+  const cur = state.idx >= 0 ? Math.min(state.elapsed, SCENES[state.idx].d) : 0;
+  $('barFill').style.width = ((before + cur) / TOTAL * 100).toFixed(2) + '%';
+  const sec = Math.round((TOTAL - before - cur) / 1000);
+  $('time').textContent = state.started ? `noch ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : `${Math.round(TOTAL / 60000)} Min`;
+}
+
+// ---- the finger ----
+function fingerTo(x, y) { finger.style.transform = `translate(${x}px, ${y}px)`; finger.classList.add('on'); }
+function fingerPress() { finger.classList.remove('down'); void finger.offsetWidth; finger.classList.add('down'); }
+function fingerHide() { finger.classList.remove('on'); }
+
+// ---- the toolbox scenes use ----
+function makeA(token) {
+  const alive = () => { if (token !== state.token) throw STOP; };
+  const A = {
+    q: (s) => Dd() && Dd().querySelector(s),
+    qa: (s) => Dd() ? [...Dd().querySelectorAll(s)] : [],
+    visible(s) { const e = typeof s === 'string' ? A.q(s) : s; if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[hidden]'); },
+    pressed: (s) => { const e = A.q(s); return !!e && (e.getAttribute('aria-pressed') === 'true' || e.getAttribute('aria-checked') === 'true'); },
+    byText: (sel, t) => A.qa(sel).find((e) => A.visible(e) && e.textContent.trim().startsWith(t)),
+    pegs: () => A.qa('#refs .peg').filter((e) => A.visible(e)).sort((a, b) => (a.classList.contains('R') - b.classList.contains('R')) || (b.getBoundingClientRect().top - a.getBoundingClientRect().top)),
+    wedge(name, ring) {   // a chord on the circle of fifths, by its label
+      return A.qa('#chWheel .wh-w').find((g) => (!ring || g.dataset.ring === ring) && (g.getAttribute('aria-label') || '').startsWith(name + (ring === 'min' ? '-Moll' : '-Dur')));
+    },
+    async wait(ms) {
+      let left = ms;
+      while (left > 0) {
+        alive();
+        const step = Math.min(left, 100);
+        await new Promise((r) => setTimeout(r, step));
+        alive();
+        if (!state.paused) { left -= step; state.elapsed += step; progress(); }
+      }
+    },
+    async tap(sel, o = {}) {
+      alive();
+      let el = o.el ? o.el() : A.q(sel);
+      if (!el) { console.warn('Vorführung: nicht gefunden', sel); return false; }
+      const r0 = el.getBoundingClientRect(), vh = W().innerHeight;
+      if (r0.top < 60 || r0.bottom > vh - 90) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); await A.wait(650); el = o.el ? o.el() || el : el; }   // the app's demo mode keeps this scroll inside the app
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      fingerTo(x * scale, y * scale);
+      await A.wait(o.quick ? 380 : 650);
+      fingerPress();
+      fire(el, x, y, o.pointer);
+      await A.wait(120);
+      return true;
+    },
+    async tab(v) { const b = A.q(`.tabs [data-view="${v}"]`); if (b && b.getAttribute('aria-selected') !== 'true') { await A.tap(null, { el: () => b }); await A.wait(500); } },
+    async go(k) { await A.tap(`#prList [data-go="${k}"]`); await A.wait(400); },
+    async back() { const b = A.qa('#viewPractice [data-back]').find((e) => A.visible(e)); if (b) { await A.tap(null, { el: () => b, quick: true }); await A.wait(500); } },
+    scroll(s, dy) { const e = A.q(s); if (!e) return; const sc = scrollParent(e); sc.scrollBy({ top: dy, behavior: 'smooth' }); },
+    tone: (f, c, g, h) => { try { W().__DEMO.tone(f, c, g, h); } catch (e) {} },
+    silence: () => { try { W().__DEMO.silence(); } catch (e) {} },
+  };
+  return A;
+}
+function scrollParent(e) {
+  for (let n = e; n && n !== Dd().body; n = n.parentElement) { const st = W().getComputedStyle(n); if (/(auto|scroll)/.test(st.overflowY) && n.scrollHeight > n.clientHeight) return n; }
+  return Dd().scrollingElement || Dd().documentElement;
+}
+// a tap as the app sees it: pointer and mouse events, then click
+function fire(el, x, y, pointer) {
+  const w = W(), o = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, screenX: x, screenY: y, button: 0, buttons: 1, pointerId: 77, pointerType: 'touch', isPrimary: true, view: w };
+  w.__demoTap = true;
+  try {
+    if (pointer) {
+      el.dispatchEvent(new w.PointerEvent('pointerdown', o));
+      o.buttons = 0;
+      el.dispatchEvent(new w.PointerEvent('pointerup', o));
+      el.dispatchEvent(new w.MouseEvent('click', o));
+    } else el.click();
+  } catch (e) { console.warn(e); }
+  w.__demoTap = false;
+}
+
+// ---- running ----
+async function playFrom(i) {
+  const token = ++state.token;
+  state.playing = true; state.paused = false; state.started = true;
+  setPlayIcon(); $('cover').hidden = true; $('paused').hidden = true;
+  for (let k = Math.max(0, i); k < SCENES.length; k++) {
+    if (token !== state.token) return;
+    state.idx = k; state.elapsed = 0; caption(k); progress();
+    try { await SCENES[k].run(makeA(token)); }
+    catch (e) { if (e === STOP) return; console.warn('Vorführung', e); }
+    fingerHide();
+  }
+  if (token !== state.token) return;
+  state.playing = false; setPlayIcon(); fingerHide();
+  $('coverTitle').textContent = 'Nochmal ansehen'; $('coverSub').textContent = 'oder unten alle Funktionen lesen';
+  $('coverPlay').innerHTML = '<svg aria-hidden="true" style="margin:0"><use href="#i-again"/></svg>';
+  $('cover').hidden = false; state.idx = -1;
+}
+function setPlayIcon() {
+  const on = state.playing && !state.paused;
+  $('bPlay').innerHTML = `<svg class="i" aria-hidden="true"><use href="#${on ? 'i-pause' : 'i-play'}"/></svg>`;
+  $('bPlay').setAttribute('aria-label', on ? 'Pause' : 'Weiter');
+}
+function pause(byVisitor) {
+  if (!state.playing) return;
+  state.paused = true; setPlayIcon(); fingerHide();
+  $('paused').hidden = !byVisitor;
+}
+function resume() { state.paused = false; $('paused').hidden = true; setPlayIcon(); }
+
+// fresh app state for a jump: reload the app with the seed, wait until it is ready
+function reloadApp() {
+  return new Promise((res) => {
+    state.ready = false;
+    frame.addEventListener('load', function on() { frame.removeEventListener('load', on); setTimeout(() => { appReady(); res(); }, 450); });
+    frame.src = '../index.html?demo=1&r=' + Date.now();
+  });
+}
+async function jump(i, fromUser) {
+  if (i < 0) i = 0;
+  if (i >= SCENES.length) i = SCENES.length - 1;
+  if (!state.ready) return;
+  state.token++;                       // stops the running scene at its next step
+  fingerHide();
+  const sameFlow = state.started && i === state.idx + 1 && !state.paused;
+  if (!sameFlow) await reloadApp();
+  if (fromUser) toShow();
+  if (!state.ready) return;
+  playFrom(i);
+}
+
+function toShow() {   // bring the phone and the caption fully into view
+  const r = $('show').getBoundingClientRect();
+  if (r.top < -4 || r.bottom > innerHeight + 4) scrollTo({ top: scrollY + r.top + (innerWidth < 820 ? 0 : (r.height - innerHeight) / 2), behavior: 'smooth' });
+}
+
+// ---- the app inside ----
+function appReady() {
+  const w = W();
+  if (!w || !w.__DEMO) {   // an old cached app without demo mode: never run the show on real data
+    state.ready = false;
+    $('cover').hidden = false;
+    $('cover').innerHTML = '<p class="warn"><b>Bitte die App aktualisieren</b><br><br>Die Vorführung braucht die neueste Version. Öffne Musikwerkzeug einmal und tippe auf „Neue Version – tippen“, dann diese Seite neu laden.</p>';
+    return;
+  }
+  state.ready = true;
+  if (state.muted) w.__DEMO.setVolume(0);
+  // the visitor touches the app: pause and let them try
+  const d = Dd();
+  const own = (e) => { if (e.isTrusted && !w.__demoTap && state.playing && !state.paused) pause(true); };
+  d.addEventListener('pointerdown', own, true);
+  d.addEventListener('keydown', own, true);
+  d.addEventListener('wheel', own, { capture: true, passive: true });
+}
+frame.addEventListener('load', function first() { frame.removeEventListener('load', first); setTimeout(appReady, 300); });
+frame.src = '../index.html?demo=1';
+
+// ---- controls ----
+$('coverPlay').addEventListener('click', () => {
+  const h = location.hash.slice(1), at = SCENES.findIndex((s) => s.area === h);
+  if (state.idx === -1 && state.started) { jump(0, true); return; }
+  if (!state.ready) return;
+  toShow();
+  playFrom(at > 0 ? at : 0);
+});
+$('bPlay').addEventListener('click', () => {
+  if (!state.started || !state.playing) { $('coverPlay').click(); return; }
+  if (state.paused) resume(); else pause(false);
+});
+$('resume').addEventListener('click', resume);
+$('bNext').addEventListener('click', () => jump((state.idx < 0 ? 0 : state.idx + 1), true));
+$('bPrev').addEventListener('click', () => jump(Math.max(0, state.idx - (state.elapsed < 1500 ? 1 : 0)), true));
+$('again').addEventListener('click', () => jump(0, true));
+$('bMute').addEventListener('click', () => {
+  state.muted = !state.muted;
+  $('bMute').setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+  $('bMute').setAttribute('aria-label', state.muted ? 'Ton an' : 'Ton aus');
+  $('bMute').innerHTML = `<svg class="i" aria-hidden="true"><use href="#${state.muted ? 'i-mute' : 'i-sound'}"/></svg>`;
+  try { W().__DEMO.setVolume(state.muted ? 0 : 1); } catch (e) {}
+});
+$('bFull').addEventListener('click', async () => {
+  const root = document.documentElement;
+  if (document.fullscreenElement) { await document.exitFullscreen().catch(() => {}); return; }
+  if (root.requestFullscreen) await root.requestFullscreen().catch(() => {});
+  else root.classList.toggle('full');
+  fit();
+});
+document.addEventListener('fullscreenchange', () => { document.documentElement.classList.toggle('full', !!document.fullscreenElement); fit(); });
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest && e.target.closest('input, textarea')) return;
+  if (e.key === ' ') { e.preventDefault(); $('bPlay').click(); }
+  else if (e.key === 'ArrowRight') $('bNext').click();
+  else if (e.key === 'ArrowLeft') $('bPrev').click();
+});
+// a link to one area (…/demo/#lieder) starts there
+(function () {
+  const a = AREAS.find((x) => x.id === location.hash.slice(1));
+  if (a && a.id !== 'start') { $('coverTitle').textContent = 'Vorführung: ' + a.name; }
+})();
+progress();
+</script>
+</body>
+</html>
