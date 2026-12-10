@@ -2425,6 +2425,85 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   .rh-pad { grid-row: 1 / span 2; min-height: 80px; max-height: 150px; }
 }
 .rh-share[hidden] { display: none; }
+/* ---- Üben › Cajon ---- */
+#viewPractice:has(#prCajon:not([hidden])) { max-width: 1100px; }
+.cj-mode { width: 100%; }
+.cj-mode button { font-size: 15px; padding: 10px 2px; }
+.cj-wrap { width: 100%; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.cj-stage { position: relative; width: 100%; height: clamp(250px, 42vh, 440px); border-radius: 22px; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 18%, var(--card) 0%, color-mix(in srgb, var(--fg) 6%, var(--card)) 100%); box-shadow: var(--shadow); }
+#cjCv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#cjCv:active { cursor: grabbing; }
+.cj-views { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 3px; border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 82%, transparent); box-shadow: var(--shadow); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.cj-views button { padding: 7px 10px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.cj-views button[aria-checked="true"] { background: color-mix(in srgb, var(--fg) 9%, var(--card)); color: var(--fg); }
+.cj-phase { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-size: 16px; font-weight: 800; color: var(--accent); pointer-events: none; }
+.cj-drag { position: absolute; left: 0; right: 0; bottom: 9px; text-align: center; font-size: 12px; color: var(--muted); pointer-events: none; }
+.cj-side { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.cj-strokes, .cj-grooves { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.cj-strokes[hidden], .cj-grooves[hidden] { display: none; }
+.cj-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cj-card { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); text-align: left; transition: transform .12s, box-shadow .2s; }
+.cj-card:active { transform: scale(.97); }
+.cj-card.cur { box-shadow: var(--shadow), inset 0 0 0 2px var(--fg); }
+.cj-card b { display: block; font-size: 16px; }
+.cj-card small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.3; color: var(--muted); }
+.cj-k { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-style: normal; font-size: 14px; font-weight: 800; line-height: 1; }
+.cj-k.kB { background: var(--fg); color: var(--bg); }
+.cj-k.kS { background: var(--accent); color: var(--accent-ink); }
+.cj-k.kg { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1.5px currentColor; font-weight: 700; }
+.cj-k.kF { background: var(--fg); color: var(--bg); border-radius: 8px; }
+.cj-k.rest { width: 6px; height: 6px; background: color-mix(in srgb, var(--fg) 18%, transparent); }
+.cj-how { padding: 14px 16px; border-radius: 18px; background: var(--soft); }
+.cj-how b { font-size: 16px; }
+.cj-how p { margin-top: 4px; font-size: 15px; line-height: 1.45; }
+.cj-again { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; }
+.cj-again svg { width: 20px; height: 20px; }
+.cj-list button.cur { box-shadow: var(--shadow), inset 0 0 0 2px var(--fg); }
+.cj-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cj-steps button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 2px; border-radius: 12px; background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.2; }
+.cj-steps button b { font-size: 16px; }
+.cj-steps button.cur { background: var(--card); color: var(--fg); box-shadow: var(--shadow), inset 0 0 0 2px var(--fg); }
+.cj-steps button.ok::after { content: ''; position: absolute; top: 6px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.cj-row { width: 100%; display: flex; gap: 4px; padding: 10px 8px 8px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+.cj-beat { flex: 1; display: flex; gap: 1px; padding: 0 2px; border-left: 1.5px solid color-mix(in srgb, var(--fg) 12%, transparent); }
+.cj-beat:first-child { border-left: 0; }
+.cj-cell { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 2px 0 4px; border-radius: 9px; transition: background .08s; }
+.cj-cell small { font-size: 11px; font-weight: 700; color: var(--muted); height: 13px; }
+.cj-cell .cj-k { width: 26px; height: 26px; font-size: 13px; }
+.cj-cell .cj-k.rest { width: 5px; height: 5px; margin: 10px 0; }
+.cj-cell em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--muted); height: 13px; }
+.cj-cell.off .cj-k:not(.rest) { opacity: .22; }
+.cj-cell.now { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.cj-cell.on { background: var(--accent-soft); }
+.cj-cell.on .cj-k:not(.rest) { transform: scale(1.12); }
+.cj-cell::after { content: ''; position: absolute; left: 50%; bottom: -3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: transparent; }
+.cj-cell.ok::after { background: var(--ok); }
+.cj-cell.early::after, .cj-cell.late::after { background: var(--warn); }
+.cj-cell.wrong::after, .cj-cell.miss::after { background: #d9534f; }
+.cj-row.dense { gap: 2px; padding: 10px 4px 8px; }
+.cj-row.dense .cj-beat { padding: 0 1px; }
+.cj-row.dense .cj-cell .cj-k { width: 19px; height: 19px; font-size: 11px; }
+.cj-row.dense .cj-cell small, .cj-row.dense .cj-cell em { font-size: 10px; }
+.cj-tip { font-size: 14px; line-height: 1.4; color: var(--muted); text-align: center; }
+.cj-cal { display: flex; justify-content: center; margin-top: -8px; }
+.cj-cal[hidden], .cj-pads[hidden] { display: none; }
+.cj-pads { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cj-pads button { height: 76px; border-radius: 20px; background: var(--soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: background .06s, transform .06s; }
+.cj-pads button b { font-size: 18px; } .cj-pads button small { font-size: 11px; color: var(--muted); }
+.cj-pads button.hit { background: color-mix(in srgb, var(--fg) 16%, var(--soft)); transform: scale(.98); }
+.cj-grooves .pr-ctl .pr-start { flex: 1; }
+.cj-togs { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 370px) { .cj-views button { padding: 6px 7px; font-size: 12px; } .cj-card { padding: 10px; } }
+.cj-wrap:has(.cj-grooves:not([hidden])) .cj-stage { height: clamp(230px, 36vh, 400px); }
+@media (max-height: 700px) { .cj-stage { height: clamp(220px, 34vh, 360px); } .cj-pads button { height: 62px; } }
+/* tablet and landscape phone: cajon left, practice right */
+@media (min-width: 760px) and (min-height: 600px), (orientation: landscape) and (max-height: 500px) {
+  .cj-wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 14px; }
+  .cj-stage, .cj-wrap:has(.cj-grooves:not([hidden])) .cj-stage { position: sticky; top: 8px; height: min(70vh, 640px); }
+}
+@media (orientation: landscape) and (max-height: 500px) { .cj-stage, .cj-wrap:has(.cj-grooves:not([hidden])) .cj-stage { height: calc(100vh - 120px); min-height: 220px; } .cj-drag { display: none; } }
 </style>
 </head>
 <body>
@@ -2494,6 +2573,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
     <symbol id="i-drum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <ellipse cx="12" cy="10" rx="8" ry="3"/><path d="M4 10v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="m9 6.5-4-4M15 6.5l4-4"/>
     </symbol>
+    <symbol id="i-cajon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h11a1.5 1.5 0 0 1 1.5 1.5v15a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3Z"/><path d="M5 8h14"/><circle cx="12" cy="13.5" r="2.6"/></symbol>
     <symbol id="i-grip" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></symbol>
     <symbol id="i-chord" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 4h14M7 4v16M10.3 4v16M13.7 4v16M17 4v16M5 9h14M5 14h14"/><circle cx="10.3" cy="11.5" r="1.9" fill="currentColor" stroke="none"/><circle cx="13.7" cy="6.5" r="1.9" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
@@ -2801,6 +2881,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
       <button class="pr-item" type="button" data-go="pray"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pray"/></svg></span><span><b>Untermalung &amp; Übergänge</b><small>Leise unter Gebet und Altar Call.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <h3 class="pr-sec">Lernen</h3>
       <button class="pr-item" type="button" data-go="rhythm"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-drum"/></svg></span><span><b>Rhythmus</b><small>Bausteine mit Silben: sprechen, klatschen, klopfen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="cajon"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-cajon"/></svg></span><span><b>Cajon</b><small>3D-Cajon mit Händen: Schläge und Grooves Schritt für Schritt.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="quiz"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><span><b>Akkord-Quiz</b><small>Griffbild sehen, benennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="ear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-sound"/></svg></span><span><b>Gehörtraining</b><small>Akkorde hören und erkennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="draw"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pen"/></svg></span><span><b>Akkord zeichnen</b><small>Griff selbst setzen, die App prüft.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -2960,6 +3041,67 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
         <button class="st-tog" id="rhTDemo" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-sound"/></svg>Vorspielen</button>
         <button class="st-tog" id="rhTRamp" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-up"/></svg>Steigern</button>
         <button class="st-tog" id="rhTSyl" type="button" aria-label="Silben wechseln"><svg aria-hidden="true"><use href="#i-count"/></svg><span id="rhSylLbl">Gordon</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="pr-panel" id="prCajon" hidden>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Cajon</b><span></span></div>
+    <div class="segs cj-mode" id="cjMode" role="radiogroup" aria-label="Was üben">
+      <button type="button" role="radio" data-m="strokes">Schläge</button>
+      <button type="button" role="radio" data-m="grooves">Grooves</button>
+    </div>
+    <div class="cj-wrap">
+      <div class="cj-stage" id="cjStage">
+        <canvas id="cjCv" role="img" aria-label="Cajon in 3D. Unten auf die Platte tippen spielt Bass, oben an der Kante Slap. Daneben ziehen dreht das Cajon."></canvas>
+        <div class="cj-views" id="cjViews" role="radiogroup" aria-label="Ansicht">
+          <button type="button" role="radio" data-v="front">Vorne</button>
+          <button type="button" role="radio" data-v="angle">Schräg</button>
+          <button type="button" role="radio" data-v="side">Seite</button>
+          <button type="button" role="radio" data-v="player">Spieler</button>
+        </div>
+        <p class="cj-phase" id="cjPhase"></p>
+        <p class="cj-drag" aria-hidden="true">Ziehen dreht · Platte antippen spielt</p>
+      </div>
+      <div class="cj-side">
+        <div class="cj-strokes" id="cjStrokes">
+          <div class="cj-cards" id="cjCards"></div>
+          <div class="cj-how" id="cjHow"></div>
+          <button class="pillbtn cj-again" id="cjAgain" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Nochmal zeigen</span></button>
+          <details class="rh-tips cj-tips">
+            <summary>So sitzt du am Cajon</summary>
+            <div>
+              <p><b>Sitzen.</b> Vorn auf die Kante des Deckels, Füße flach auf dem Boden, Knie etwas auseinander. Die Spielfläche zeigt nach vorn, zwischen deinen Beinen.</p>
+              <p><b>Haltung.</b> Oberkörper leicht nach vorn, Schultern locker. Die Arme hängen über die Platte, die Hände fallen von oben auf sie.</p>
+              <p><b>Lockerheit.</b> Jeder Schlag federt sofort zurück, wie von einer heißen Herdplatte. Wer die Hand liegen lässt, dämpft den Ton.</p>
+              <p><b>Ansicht Spieler.</b> So siehst du deine Hände von oben, wenn du auf dem Cajon sitzt.</p>
+            </div>
+          </details>
+        </div>
+        <div class="cj-grooves" id="cjGrooves" hidden>
+          <div class="pr-seq" id="cjLvls" aria-label="Stufe"></div>
+          <div class="pr-seq cj-list" id="cjList" aria-label="Grooves"></div>
+          <div class="cj-steps" id="cjSteps" aria-label="Lernweg"></div>
+          <div class="cj-row" id="cjRow" aria-label="Groove: B Bass, S Slap, g Ghost, F Faust; darunter die Hand"></div>
+          <p class="cj-tip" id="cjTip"></p>
+          <p class="pr-status" id="cjStatus" role="status"></p>
+          <div class="cj-cal" id="cjCal" hidden><button type="button" class="pr-link" id="cjCalBtn">Neu einmessen</button></div>
+          <div class="cj-pads" id="cjPads" hidden>
+            <button type="button" data-k="B"><b>Bass</b><small>F</small></button>
+            <button type="button" data-k="S"><b>Slap</b><small>J</small></button>
+          </div>
+          <div class="pr-ctl">
+            <button class="icon-btn" id="cjSlower" type="button" aria-label="Langsamer">−</button>
+            <span class="pr-bpm"><b id="cjBpm">80</b><small>BPM</small></span>
+            <button class="icon-btn" id="cjFaster" type="button" aria-label="Schneller">+</button>
+            <button class="pillbtn pr-start" id="cjStart" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Start</span></button>
+          </div>
+          <div class="st-togs cj-togs">
+            <button class="st-tog" id="cjTPlay" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-drum"/></svg>Mitspielen</button>
+            <button class="st-tog" id="cjTGuide" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-sound"/></svg>Vorspielen</button>
+            <button class="st-tog" id="cjTClick" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-count"/></svg>Klick</button>
+            <button class="st-tog" id="cjTMic" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mic"/></svg>Echtes Cajon</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -9386,6 +9528,7 @@ function prListen() {
 // ---- screens ----
 let prScreen = 'home';
 var RH_OK = false;   // var: the Rhythmus part runs further down
+var CJ_OK = false;   // same for Cajon
 function prShow(s) {
   prScreen = s;
   $('prHome').hidden = s !== 'home'; $('prPlay').hidden = s !== 'play'; $('prDrill').hidden = s !== 'drill'; $('prDraw').hidden = s !== 'draw';
@@ -9393,12 +9536,14 @@ function prShow(s) {
   if (s !== 'pray') pyStop(); else pyOpen();
   $('prRhythm').hidden = s !== 'rhythm';
   if (s !== 'rhythm') { if (RH_OK) rhStop(); } else if (RH_OK) rhOpen();
+  $('prCajon').hidden = s !== 'cajon';
+  if (s !== 'cajon') { if (CJ_OK) { cjStop(); if (CJM.on) cjMicOff(); } } else if (CJ_OK) cjOpen();
   if (s !== 'drill') Q.cur = null;
   if (s !== 'play') prStop();
   if (s === 'play') prPlayRender();
 }
 function prEnter() { prShow(prScreen); prSyncInst(); }
-function prLeave() { prStop(); pyStop(); if (RH_OK) rhStop(); if (PN_READY) pnSilence(); }
+function prLeave() { prStop(); pyStop(); if (RH_OK) rhStop(); if (CJ_OK) { cjStop(); if (CJM.on) cjMicOff(); } if (PN_READY) pnSilence(); }
 function prSyncInst() {
   for (const b of $('prInst').children) b.setAttribute('aria-checked', b.dataset.inst === PR.inst ? 'true' : 'false');
   const pn = PR.inst === 'piano';
@@ -11387,6 +11532,741 @@ async function rhExport() {
 }
 $('rhShare').addEventListener('click', rhExport);
 RH_OK = true;
+
+// ===================== Üben › Cajon =====================
+// A cajon drawn in 3D (own small renderer on a canvas: perspective box, wood grain as projected lines),
+// hands as real pictures (Fluent Emoji 3D, MIT) that swing in, strike and spring back in time with
+// the recorded cajon (VCSL, CC0). Strokes to learn, grooves in five levels, a learning path per groove,
+// playing along by tapping the cajon on screen or on a real cajon through the microphone.
+const CJ_IMG_SRC = { hand: 'data:image/webp;base64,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', fist: 'data:image/webp;base64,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' };
+const CJ_IMG = {};
+for (const k in CJ_IMG_SRC) { const im = new Image(); im.onload = () => cjDirty(); im.src = CJ_IMG_SRC[k]; CJ_IMG[k] = im; }
+// x, y: where the stroke lands on the front plate (cm from the middle and from the floor), right hand on the
+// player's right. lift: how far the hand swings out (cm). anchor: the point of the picture that touches.
+const CJ_ST = {
+  B: { n: 'Bass', img: 'hand', x: 4.5, y: 30, lift: 11, anchor: [0.5, 0.33], snd: 'bass', vel: 1,
+    where: 'Mitte der Spielfläche, eine Handbreit unter der Kante.',
+    how: 'Ganze Hand flach und locker, Finger zusammen. Aus dem Arm fallen lassen, mit der Handfläche treffen und sofort zurückfedern. Dann klingt es tief und rund.' },
+  S: { n: 'Slap', img: 'hand', x: 9, y: 44, lift: 8, anchor: [0.5, 0.8], snd: 'slap', vel: 1,
+    where: 'Oben an der Kante, nah an der Ecke.',
+    how: 'Die Handfläche bleibt über der Kante, nur die lockeren Finger klatschen auf die Platte. Aus dem Handgelenk peitschen, nicht drücken. Das ist der helle Snare-Schlag.' },
+  g: { n: 'Ghost', img: 'hand', x: 8, y: 42, lift: 2.5, anchor: [0.52, 0.86], snd: 'ghost', vel: 1,
+    where: 'Oben, wo auch der Slap landet.',
+    how: 'Nur die Fingerspitzen, ganz leise. Ghostnotes halten den Fluss zwischen den lauten Schlägen; man spürt sie mehr, als man sie hört.' },
+  F: { n: 'Faust', img: 'fist', x: 3.5, y: 27, lift: 12, anchor: [0.5, 0.5], snd: 'tone', vel: 1,
+    where: 'Mitte, etwas tiefer als der Bass.',
+    how: 'Lockere Faust, mit den unteren Fingergliedern treffen und gleich wieder weg. Ein satter, trockener Bass für Betonungen und Schlüsse.' },
+};
+const CJ_LVLS = ['Erste Schläge', 'Grundgrooves', 'Sechzehntel', 'Stile', 'Triolen'];
+// s: one character per step ('-' rest), g: steps per beat, beats per bar, bpm: target tempo, h: hands (else alternating)
+const CJ_GR = [
+  { id: 'q1', l: 0, n: 'Bass im Puls', g: 2, beats: 4, s: 'B-B-B-B-', h: 'R-L-R-L-', bpm: 80, tip: 'Vier gleiche Bässe, Hände im Wechsel. Locker bleiben, jeder Schlag federt zurück.' },
+  { id: 'q2', l: 0, n: 'Bass und Slap', g: 2, beats: 4, s: 'B-S-B-S-', h: 'R-L-R-L-', bpm: 80, tip: 'Der Grundschlag: Bass auf 1 und 3, Slap auf 2 und 4. Rechts unten, links oben.' },
+  { id: 'q3', l: 0, n: 'Achtel im Wechsel', g: 2, beats: 4, s: 'BSBSBSBS', bpm: 80, tip: 'Rechts Bass, links Slap, gleichmäßig wie ein Uhrwerk. Erst langsam, dann schneller.' },
+  { id: 'q4', l: 0, n: 'Mit der Faust', g: 2, beats: 4, s: 'F-S-B-S-', h: 'R-L-R-L-', bpm: 76, tip: 'Die Faust auf der 1 betont den Taktanfang, danach wie gewohnt.' },
+  { id: 'pop', l: 1, n: 'Pop-Rock', g: 2, beats: 4, s: 'BgSgBgSg', bpm: 96, tip: 'Der Groove für fast jedes Lied. Ghostnotes leise dazwischen, Bass und Slap tragen.' },
+  { id: 'pop2', l: 1, n: 'Pop mit Doppelbass', g: 2, beats: 4, s: 'BgSgBBSg', bpm: 92, tip: 'Auf 3 und 3+ zwei Bässe, das schiebt nach vorn. Die linke Hand spielt den zweiten Bass.' },
+  { id: 'rock', l: 1, n: 'Rock-Variation', g: 2, beats: 4, s: 'BgSBgBSg', bpm: 100, tip: 'Der Bass auf 2+ zieht zur 3. Kräftig spielen, Ghostnotes trotzdem leise.' },
+  { id: 'ball', l: 1, n: 'Worship-Ballade', g: 4, beats: 4, s: 'B--gS--gB-BgS--g', bpm: 68, tip: 'Ruhig und weit. Viel Platz lassen, Slap nicht zu hart, damit der Gesang vorn bleibt.' },
+  { id: 'six', l: 2, n: 'Sechzehntel-Pop', g: 4, beats: 4, s: 'BgggSgggBgggSggg', bpm: 84, tip: 'Durchgehende Sechzehntel, rechts und links im Wechsel. Akzente laut, alles andere flüstern.' },
+  { id: 'funk', l: 2, n: 'Funk', g: 4, beats: 4, s: 'Bg-gS-gB-gB-Sg-g', bpm: 92, tip: 'Die Lücken sind der Groove. Hände laufen weiter in Sechzehnteln, auch wenn sie nicht treffen.' },
+  { id: 'ghost', l: 2, n: 'Ghost-Groove', g: 4, beats: 4, s: 'BgggSgBgggBgSggg', bpm: 88, tip: 'Der Bass auf 2a und 3+ springt zwischen die Ghostnotes. Langsam anfangen.' },
+  { id: 'reg', l: 3, n: 'Reggae', g: 2, beats: 4, s: 'gSgSBSgS', bpm: 76, tip: 'Slaps auf den Offbeats, der Bass fällt erst auf die 3 (One Drop). Entspannt hinter dem Schlag bleiben.' },
+  { id: 'bossa', l: 3, n: 'Bossa Nova', g: 4, beats: 4, s: 'B-gSg-BgB-SggSBg', bpm: 110, tip: 'Bass punktiert (1, 2+, 3, 4+), Slaps auf den Clave-Stellen. Weich und leise spielen.' },
+  { id: 'rumba', l: 3, n: 'Rumba', g: 4, beats: 4, s: 'B-gSg-S-B-gSg-S-', bpm: 104, tip: 'Latin-Gefühl: der Slap auf 1a und 2+ treibt. Bass rund und kurz.' },
+  { id: 'shuf', l: 4, n: 'Shuffle', g: 3, beats: 4, s: 'B-gS-gB-gS-g', bpm: 92, tip: 'Triolen: Schlag, Pause, Ghost. Das gibt den Shuffle-Schwung, „lang-kurz“.' },
+  { id: 'six8', l: 4, n: '6/8-Ballade', g: 3, beats: 2, s: 'BggSgg', bpm: 52, tip: 'Zwei Schläge pro Takt, je drei Achtel. Bass auf 1, Slap auf 4. Wiegend spielen.' },
+  { id: 'blues', l: 4, n: '12/8-Blues', g: 3, beats: 4, s: 'BggSggBgBSgg', bpm: 60, tip: 'Langsamer Blues: Bass auf 1 und 3, ein Extra-Bass auf der letzten Triole vor der 3.' },
+];
+const CJ_STEPS = [
+  { n: 'Nur Bass', ks: 'BF', slow: true },
+  { n: 'Bass + Slap', ks: 'BFS', slow: true },
+  { n: 'Alles, langsam', ks: 'BFSg', slow: true },
+  { n: 'Im Tempo', ks: 'BFSg', slow: false },
+];
+const CJ_VIEWS = {
+  front: { yaw: 0, pitch: 8, dist: 160, ty: 31, tz: 8 },
+  angle: { yaw: 34, pitch: 20, dist: 160, ty: 31, tz: 8 },
+  side: { yaw: 90, pitch: 6, dist: 160, ty: 29, tz: 12 },
+  player: { yaw: 180, pitch: 66, dist: 135, ty: 34, tz: 12 },   // from above and behind, as the player sees it
+};
+const CJ = loadSaved('cajon.prefs', { mode: 'strokes', view: 'angle', lvl: 1, gr: 'pop', step: 0, bpm: 0, play: false, guide: true, click: false, sel: 'B', done: {}, cal: {} });
+if (!['strokes', 'grooves'].includes(CJ.mode)) CJ.mode = 'strokes';
+if (!CJ_VIEWS[CJ.view]) CJ.view = 'angle';
+if (!CJ_GR.some((g) => g.id === CJ.gr)) CJ.gr = 'pop';
+if (!CJ_ST[CJ.sel]) CJ.sel = 'B';
+CJ.lvl = Math.max(0, Math.min(CJ_LVLS.length - 1, Math.round(CJ.lvl) || 0));
+CJ.step = Math.max(0, Math.min(CJ_STEPS.length - 1, Math.round(CJ.step) || 0));
+for (const k of ['play', 'guide', 'click']) CJ[k] = CJ[k] === true || CJ[k] === 'true' || (k === 'guide' && CJ[k] !== false && CJ[k] !== 'false');
+function cjSave() { try { localStorage.setItem('cajon.prefs', JSON.stringify(CJ)); } catch (e) {} }
+const cjCur = () => CJ_GR.find((g) => g.id === CJ.gr) || CJ_GR[0];
+function cjHand(G, i) {
+  if (G.h && G.h[i] && G.h[i] !== '-') return G.h[i];
+  return G.g === 3 ? (i % 2 ? 'L' : 'R') : ((i % G.g) % 2 ? 'L' : 'R');
+}
+const cjOn = (k) => CJ.mode !== 'grooves' || CJ_STEPS[CJ.step].ks.includes(k);
+function cjBpmFor(G, step) { return CJ_STEPS[step].slow ? Math.max(48, Math.round(G.bpm * 0.7 / 2) * 2) : G.bpm; }
+function cjLat() { return ctx ? Math.min(0.25, (ctx.outputLatency || ctx.baseLatency || 0.02)) : 0; }
+
+// ---- sound: recorded cajon (VCSL, CC0) ----
+const CJ_SND = { bass: [1, 2], slap: [1, 2], ghost: [1, 2], tone: [1] };
+const CJ_LEVEL = { bass: 0.95, slap: 1.05, ghost: 1.5, tone: 1.05 };
+const cjBufs = {}, cjTake = {};
+let cjLoadP = null;
+function cjLoad() {
+  if (cjLoadP) return cjLoadP;
+  let dc = null;
+  try { const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (OC) dc = new OC(1, 1, 44100); } catch (e) {}
+  const decode = (ab) => new Promise((res, rej) => {
+    const c = dc || audioContext(); if (!c) { rej(new Error('no audio')); return; }
+    const pr = c.decodeAudioData(ab, res, rej); if (pr && pr.then) pr.then(res, rej);
+  });
+  const jobs = [];
+  for (const k in CJ_SND) for (const n of CJ_SND[k]) jobs.push((async () => {
+    const r = await fetch('sounds/cajon-' + k + '-' + n + '.mp3'); if (!r.ok) throw new Error('missing ' + k);
+    const b = await decode(await r.arrayBuffer());
+    const d = b.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
+    let on = 0; while (on < d.length && Math.abs(d[on]) < pk * 0.03) on++;
+    (cjBufs[k] || (cjBufs[k] = [])).push({ b, off: Math.max(0, on - Math.round(b.sampleRate * 0.001)) / b.sampleRate });
+  })());
+  cjLoadP = Promise.all(jobs).catch(() => { cjLoadP = null; });
+  return cjLoadP;
+}
+function cjSound(k, t, vel = 1) {
+  const st = CJ_ST[k]; if (!st || !audioContext()) return;
+  const L = cjBufs[st.snd];
+  if (!L || !L.length) { drumHit(k === 'S' || k === 'g' ? 'rim' : 'kick', t, (k === 'g' ? 0.3 : 0.9) * vel); return; }
+  const s = L[(cjTake[st.snd] = ((cjTake[st.snd] || 0) + 1)) % L.length];
+  const src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = s.b; g.gain.value = CJ_LEVEL[st.snd] * vel;
+  src.connect(g); g.connect(drumBus());
+  src.start(t, s.off); src.stop(t + s.b.duration); pending.push({ o: src, t });
+}
+function cjClick(t, acc) {
+  const s = CLICK_SRC[M.sound] ? M.sound : 'wood';
+  const src = ctx.createBufferSource(); src.buffer = clickBuf(s, acc ? 'accent' : 'beat');
+  const g = ctx.createGain(); g.gain.value = (s === 'bell' ? 0.1 : 0.16) * (acc ? 0.9 : 0.6);
+  src.connect(g); out(g, 0); play(src, t, src.buffer.duration);
+}
+
+// ---- 3D ----
+const CJR = { cv: null, c: null, w: 0, h: 0, dpr: 1, dirty: true, raf: 0, cam: Object.assign({}, CJ_VIEWS[CJ.view]), tgt: null, drag: null, col: {}, ripples: [], ev: [], until: 0, proj: null };
+const v3 = {
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+};
+const CJ_FACES = [   // origin, U, V (cm), normal, wood, grain direction (true = along V)
+  { k: 'front', o: [-15, 0, 15], u: [30, 0, 0], v: [0, 48, 0], n: [0, 0, 1], wood: 'tapa', gv: true },
+  { k: 'back', o: [15, 0, -15], u: [-30, 0, 0], v: [0, 48, 0], n: [0, 0, -1], wood: 'body', gv: true },
+  { k: 'left', o: [-15, 0, -15], u: [0, 0, 30], v: [0, 48, 0], n: [-1, 0, 0], wood: 'body', gv: true },
+  { k: 'right', o: [15, 0, 15], u: [0, 0, -30], v: [0, 48, 0], n: [1, 0, 0], wood: 'body', gv: true },
+  { k: 'top', o: [-15, 48, 15], u: [30, 0, 0], v: [0, 0, -30], n: [0, 1, 0], wood: 'body', gv: false },
+];
+const CJ_WOOD = { tapa: ['#8a4f2c', 'rgba(40,16,4,.30)'], body: ['#d3a56c', 'rgba(110,62,24,.22)'] };
+(function cjGrain() {   // wavy grain lines per face, fixed seed so the wood never flickers
+  let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (const f of CJ_FACES) {
+    f.grain = [];
+    const n = f.wood === 'tapa' ? 30 : 22;
+    for (let i = 0; i < n; i++) {
+      const a = 0.003 + rnd() * 0.012, fr = 0.6 + rnd() * 1.8, ph = rnd() * 6.3, base = (i + rnd() * 0.8) / n, pts = [];
+      for (let j = 0; j <= 16; j++) { const t = j / 16; pts.push([base + a * Math.sin(t * fr * 6.283 + ph) + a * 0.5 * Math.sin(t * 9.1 + ph * 2), t]); }
+      f.grain.push({ pts, w: 0.5 + rnd() * 1.1 });
+    }
+  }
+})();
+const CJ_SCREWS = [[-12.8, 45.6], [12.8, 45.6], [-13.4, 34], [13.4, 34], [-13.4, 22], [13.4, 22], [-13.4, 10], [13.4, 10], [-12.8, 2.4], [12.8, 2.4]];
+function cjDirty() { CJR.dirty = true; cjLoop(); }
+function cjLoop() { if (!CJR.raf && CJR.cv && !$('prCajon').hidden) CJR.raf = requestAnimationFrame(cjFrame); }
+function cjColors() {
+  const cs = getComputedStyle($('prCajon'));
+  for (const k of ['fg', 'muted', 'card', 'accent', 'soft', 'ok']) CJR.col[k] = cs.getPropertyValue('--' + k).trim() || '#888';
+  CJR.dark = matchMedia('(prefers-color-scheme: dark)').matches && !document.documentElement.dataset.theme || /dark/.test(document.documentElement.dataset.theme || '');
+}
+function cjResize() {
+  const cv = CJR.cv; if (!cv) return;
+  const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
+  if (!r.width || !r.height) return;
+  CJR.w = r.width; CJR.h = r.height; CJR.dpr = dpr;
+  const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  cjDirty();
+}
+function cjCamera() {
+  const c = CJR.cam, yw = c.yaw * Math.PI / 180, pt = c.pitch * Math.PI / 180, W = CJR.w, H = CJR.h;
+  const T = [0, c.ty, c.tz];
+  const C = [T[0] + c.dist * Math.sin(yw) * Math.cos(pt), T[1] + c.dist * Math.sin(pt), T[2] + c.dist * Math.cos(yw) * Math.cos(pt)];
+  const f = v3.norm(v3.sub(T, C)), r = v3.norm([-f[2], 0, f[0]]), u = v3.cross(r, f);
+  const F = c.dist * Math.min(W / 72, H / 86), cx = W / 2, cy = H / 2;
+  const p = (P) => { const d = v3.sub(P, C), z = Math.max(1, v3.dot(d, f)); return [cx + F * v3.dot(d, r) / z, cy - F * v3.dot(d, u) / z, z]; };
+  return { C, f, r, u, F, cx, cy, p };
+}
+function cjFacePt(f, a, b) { return [f.o[0] + f.u[0] * a + f.v[0] * b, f.o[1] + f.u[1] * a + f.v[1] * b, f.o[2] + f.u[2] * a + f.v[2] * b]; }
+function cjPoly(c, pts) { c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); }
+function cjCircle3(cam, ctr, ax, ay, r, n = 28) {   // a circle on a plane spanned by ax, ay
+  const pts = [];
+  for (let i = 0; i < n; i++) { const a = i / n * 6.2832, ca = Math.cos(a) * r, sa = Math.sin(a) * r; pts.push(cam.p([ctr[0] + ax[0] * ca + ay[0] * sa, ctr[1] + ax[1] * ca + ay[1] * sa, ctr[2] + ax[2] * ca + ay[2] * sa])); }
+  return pts;
+}
+function cjRayBox(o, d) {   // does the segment o → o + d pass through the cajon?
+  let t0 = 0, t1 = 1;
+  const mn = [-15, 0, -15], mx = [15, 48, 15];
+  for (let i = 0; i < 3; i++) {
+    if (Math.abs(d[i]) < 1e-9) { if (o[i] < mn[i] || o[i] > mx[i]) return false; continue; }
+    let a = (mn[i] - o[i]) / d[i], b = (mx[i] - o[i]) / d[i]; if (a > b) [a, b] = [b, a];
+    t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return false;
+  }
+  return t1 > 0.001 && t0 < 0.999;
+}
+const cjEase = (x) => x * x * (3 - 2 * x);
+// where each hand is at time t: from the strokes around it (played groove or single strokes)
+function cjEventsNear(now) {
+  if (!CJS.on) return CJR.ev;
+  const G = CJS.G, sd = CJS.sd, L = G.s.length, out = [];
+  const j0 = Math.max(0, Math.floor((now - 1.2 - CJS.t0) / sd)), j1 = Math.floor((now + 1.2 - CJS.t0) / sd);
+  for (let j = j0; j <= j1; j++) {
+    const i = j % L, k = G.s[i];
+    if (k === '-' || !cjOn(k)) continue;
+    out.push({ t: CJS.t0 + j * sd, k, h: cjHand(G, i) });
+  }
+  return out;
+}
+function cjHandAt(hand, now, evs) {
+  const sg = hand === 'R' ? -1 : 1;
+  const rest = { x: sg * 8, y: 38, k: 'B' };
+  let p = null, n = null;
+  for (const e of evs) { if (e.h !== hand) continue; if (e.t <= now) p = e; else { n = e; break; } }
+  const from = p ? { x: sg * CJ_ST[p.k].x, y: CJ_ST[p.k].y, k: p.k } : rest;
+  const to = n ? { x: sg * CJ_ST[n.k].x, y: CJ_ST[n.k].y, k: n.k } : from;
+  const gap = n ? n.t - (p ? p.t : now - 0.8) : 1;
+  let u = 0;
+  if (n) { const mw = Math.min(0.42, gap * 0.85); u = cjEase(Math.max(0, Math.min(1, 1 - (n.t - now) / mw))); }
+  const x = from.x + (to.x - from.x) * u, y = from.y + (to.y - from.y) * u;
+  const kk = u > 0.5 ? to.k : from.k, A = CJ_ST[from.k].anchor, B = CJ_ST[to.k].anchor;
+  const hold = n ? CJ_ST[n.k].lift * Math.max(0.3, Math.min(1, gap / 0.42)) : 5;
+  let h = hold;
+  if (p) { const reb = n ? Math.min(0.15, gap * 0.4) : 0.2, r = (now - p.t) / reb; if (r < 1) h = hold * (1 - (1 - r) * (1 - r)); }
+  if (n) { const app = Math.min(0.22, gap * 0.55), s = (n.t - now) / app; if (s < 1) h = Math.min(h, hold * s * s); }
+  if (!p && !n) h = 5;
+  const sq = p && now - p.t < 0.07 ? 0.94 + 0.06 * (now - p.t) / 0.07 : 1;
+  return { x, y, h, k: kk, img: CJ_ST[kk].img, anchor: [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u], sq, mirror: hand === 'L', hit: p && now - p.t < 0.25 ? p : null };
+}
+function cjFrame() {
+  CJR.raf = 0;
+  if (!CJR.cv || $('prCajon').hidden) return;
+  const now = ctx ? ctx.currentTime - cjLat() : performance.now() / 1000;
+  let anim = CJS.on || CJR.drag || now < CJR.until || CJR.ripples.length > 0;
+  if (CJR.tgt) {   // glide to a chosen view
+    const c = CJR.cam, t = CJR.tgt; let done = true;
+    for (const k of ['yaw', 'pitch', 'dist', 'ty', 'tz']) {
+      let d = t[k] - c[k]; if (k === 'yaw') d = ((d + 540) % 360) - 180;
+      if (Math.abs(d) > 0.05) { c[k] += d * 0.16; done = false; } else c[k] = k === 'yaw' ? t[k] : t[k];
+    }
+    if (done) CJR.tgt = null; anim = true;
+  }
+  if (CJR.dirty || anim) { cjDraw(now); CJR.dirty = false; }
+  if (CJS.on) cjPlayFrame(now);
+  if (CJM.on) cjMicFrame();
+  if (anim || CJM.on) CJR.raf = requestAnimationFrame(cjFrame);
+}
+function cjDraw(now) {
+  const c = CJR.c, W = CJR.w, H = CJR.h, cam = cjCamera(); CJR.proj = cam;
+  c.setTransform(CJR.dpr, 0, 0, CJR.dpr, 0, 0); c.clearRect(0, 0, W, H);
+  // floor shadow
+  const sh = [[-17, 0, 17], [17, 0, 17], [17, 0, -17], [-17, 0, -17]].map(cam.p);
+  c.save(); c.filter = 'blur(' + Math.round(Math.max(4, cam.F / cam.C[1] * 3)) + 'px)'; c.fillStyle = CJR.dark ? 'rgba(0,0,0,.45)' : 'rgba(40,30,20,.16)'; cjPoly(c, sh); c.fill(); c.restore();
+  const L = v3.norm([-0.45, 0.85, 0.55]);
+  const vis = CJ_FACES.filter((f) => v3.dot(f.n, v3.sub(cam.C, cjFacePt(f, 0.5, 0.5))) > 0);
+  vis.sort((a, b) => cam.p(cjFacePt(b, 0.5, 0.5))[2] - cam.p(cjFacePt(a, 0.5, 0.5))[2]);
+  let front = null;
+  for (const f of vis) {
+    const q = [cjFacePt(f, 0, 0), cjFacePt(f, 1, 0), cjFacePt(f, 1, 1), cjFacePt(f, 0, 1)].map(cam.p);
+    const [base, gcol] = CJ_WOOD[f.wood];
+    c.save(); cjPoly(c, q); c.fillStyle = base; c.fill(); c.clip();
+    c.strokeStyle = gcol;
+    for (const g of f.grain) {   // grain lines in perspective
+      c.lineWidth = g.w; c.beginPath();
+      g.pts.forEach((pt, i) => { const P = cam.p(f.gv ? cjFacePt(f, pt[0], pt[1]) : cjFacePt(f, pt[1], pt[0])); i ? c.lineTo(P[0], P[1]) : c.moveTo(P[0], P[1]); });
+      c.stroke();
+    }
+    if (f.k !== 'top') {   // darker toward the floor, light from above
+      const a = cam.p(cjFacePt(f, 0.5, 0)), b = cam.p(cjFacePt(f, 0.5, 1)), gr = c.createLinearGradient(a[0], a[1], b[0], b[1]);
+      gr.addColorStop(0, 'rgba(0,0,0,.22)'); gr.addColorStop(0.5, 'rgba(0,0,0,.04)'); gr.addColorStop(1, 'rgba(255,255,255,.05)');
+      c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    }
+    const lit = Math.max(0, v3.dot(f.n, L)), dk = 0.42 * (1 - lit);
+    if (dk > 0.01) { c.fillStyle = `rgba(20,10,0,${dk.toFixed(3)})`; c.fillRect(0, 0, W, H); }
+    // the front plate is a separate board: its edge shows on the sides and on top
+    if (f.k === 'left' || f.k === 'right') { const e = f.k === 'left' ? [[29.2 / 30, 0], [1, 0], [1, 1], [29.2 / 30, 1]] : [[0, 0], [0.8 / 30, 0], [0.8 / 30, 1], [0, 1]]; cjPoly(c, e.map((x) => cam.p(cjFacePt(f, x[0], x[1])))); c.fillStyle = 'rgba(70,35,15,.75)'; c.fill(); }
+    if (f.k === 'top') { cjPoly(c, [[0, 0], [1, 0], [1, 0.8 / 30], [0, 0.8 / 30]].map((x) => cam.p(cjFacePt(f, x[0], x[1])))); c.fillStyle = 'rgba(70,35,15,.75)'; c.fill(); }
+    c.restore();
+    c.lineJoin = 'round'; c.strokeStyle = 'rgba(40,20,5,.45)'; c.lineWidth = 1.1; cjPoly(c, q); c.stroke();
+    if (f.k === 'back') { const hole = cjCircle3(cam, [0, 30, -15.01], [1, 0, 0], [0, 1, 0], 6.2); cjPoly(c, hole); c.fillStyle = '#1d120a'; c.fill(); c.strokeStyle = 'rgba(255,230,190,.25)'; c.lineWidth = 1.2; c.stroke(); }
+    if (f.k === 'front') front = f;
+  }
+  if (front) cjDrawFront(c, cam, now);
+  // hands: real pictures facing the viewer, with the direction "down the plate" as their down
+  const evs = cjEventsNear(now);
+  for (const hand of ['R', 'L']) {
+    const s = cjHandAt(hand, now, evs), im = CJ_IMG[s.img];
+    if (!im || !im.complete || !im.naturalWidth) continue;
+    const Wp = [s.x, s.y, 15.6 + s.h], p = cam.p(Wp), top = CJR.cam.pitch > 50, dn = cam.p(top ? [s.x, s.y, 21.6 + s.h] : [s.x, s.y - 6, 15.6 + s.h]);   // seen from above: fingers point away
+    let dx = dn[0] - p[0], dy = dn[1] - p[1]; if (Math.hypot(dx, dy) < 2) { dx = 0; dy = 1; }
+    const size = cam.F * 18.5 / p[2] * s.sq * (s.img === 'fist' ? 0.72 : 1), th = Math.atan2(-dx, dy);
+    const hidden = !top && cjRayBox(cam.C, v3.sub(Wp, cam.C));
+    c.save(); c.globalAlpha = hidden ? 0.35 : 1;
+    c.translate(p[0], p[1]); c.rotate(th); if (s.mirror) c.scale(-1, 1);
+    c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 6 + s.h; c.shadowOffsetY = 2 + s.h * 0.3;
+    c.drawImage(im, -s.anchor[0] * size, -s.anchor[1] * size, size, size);
+    c.restore();
+  }
+}
+function cjDrawFront(c, cam, now) {
+  const zf = 15.02, onP = (x, y) => cam.p([x, y, zf]);
+  // screws
+  for (const [x, y] of CJ_SCREWS) {
+    const pts = cjCircle3(cam, [x, y, zf], [1, 0, 0], [0, 1, 0], 0.5, 12);
+    cjPoly(c, pts); c.fillStyle = '#2b2520'; c.fill();
+    const hl = onP(x - 0.15, y + 0.15); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(hl[0] - 0.6, hl[1] - 0.6, 1.2, 1.2);
+  }
+  // playing zones
+  const showZ = CJ.mode === 'strokes' || CJ.play || !CJS.on;
+  if (showZ) {
+    const sel = CJ.mode === 'strokes' ? CJ.sel : '';
+    const z = (k) => (sel === k ? 1 : sel ? 0.35 : 0.6);
+    c.save(); c.setLineDash([4, 4]); c.lineWidth = 1.4;
+    c.strokeStyle = `rgba(255,236,200,${0.7 * z('B')})`; cjPoly(c, cjCircle3(cam, [0, 30, zf], [1, 0, 0], [0, 1, 0], 8)); c.stroke();
+    if (sel === 'F') { c.strokeStyle = 'rgba(255,236,200,.85)'; cjPoly(c, cjCircle3(cam, [0, 27, zf], [1, 0, 0], [0, 1, 0], 5.5)); c.stroke(); }
+    const za = Math.max(z('S'), z('g'));
+    c.strokeStyle = `rgba(255,236,200,${0.7 * za})`;
+    for (const sg of [-1, 1]) { cjPoly(c, [[sg * 4, 47.2], [sg * 14.2, 47.2], [sg * 14.2, 40], [sg * 4, 40]].map((q) => onP(q[0], q[1]))); c.stroke(); }
+    c.restore();
+    if (cam.F / cam.C[2] > 0) {}
+    const lbl = (txt, x, y, a) => { const p = onP(x, y); c.fillStyle = `rgba(255,240,215,${a})`; c.font = `700 ${Math.max(10, Math.min(14, cam.F * 2.2 / p[2]))}px system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, p[0], p[1]); };
+    if (v3.dot([0, 0, 1], v3.norm(v3.sub(cam.C, [0, 30, 15]))) > 0.35) {
+      lbl('Bass', 0, 19.5, 0.85 * z('B'));
+      lbl(sel === 'g' ? 'Ghost' : 'Slap', 0, 43.6, 0.85 * za);
+    }
+  }
+  // contact shadows of the hands and ripples where they land
+  const evs = cjEventsNear(now);
+  for (const hand of ['R', 'L']) {
+    const s = cjHandAt(hand, now, evs), a = Math.max(0, 0.32 * (1 - s.h / 12));
+    if (a < 0.02) continue;
+    const ay = s.k === 'S' || s.k === 'g' ? s.y + 1.5 : s.y - 2;
+    cjPoly(c, cjCircle3(cam, [s.x, ay, zf], [1, 0, 0], [0, 1, 0], 3.5 + s.h * 0.35, 18)); c.fillStyle = `rgba(20,8,0,${a.toFixed(3)})`; c.fill();
+  }
+  const nowR = performance.now();
+  CJR.ripples = CJR.ripples.filter((r) => nowR - r.t0 < 420);
+  for (const r of CJR.ripples) {
+    const age = (nowR - r.t0) / 420; if (age < 0) continue;
+    const rad = r.r0 + (r.r1 - r.r0) * (1 - (1 - age) * (1 - age));
+    cjPoly(c, cjCircle3(cam, [r.x, r.y, zf], [1, 0, 0], [0, 1, 0], rad, 30));
+    c.strokeStyle = r.you ? `rgba(255,255,255,${(0.9 * (1 - age)).toFixed(3)})` : `rgba(255,214,150,${(0.85 * (1 - age)).toFixed(3)})`; c.lineWidth = r.k === 'g' ? 1.2 : 2.4; c.stroke();
+  }
+}
+function cjRipple(k, hand, delayMs, you, x, y) {
+  const st = CJ_ST[k], sg = hand === 'R' ? -1 : 1;
+  CJR.ripples.push({ k, x: x != null ? x : sg * st.x, y: y != null ? y : (k === 'S' || k === 'g' ? st.y + 1 : st.y - 2), r0: 1, r1: k === 'g' ? 4 : k === 'S' ? 6.5 : 10, t0: performance.now() + delayMs, you });
+  cjLoop();
+}
+// screen point → spot on the front plate (or null)
+function cjPick(px, py) {
+  const cam = CJR.proj; if (!cam) return null;
+  if (v3.dot([0, 0, 1], v3.sub(cam.C, [0, 24, 15])) <= 0) return null;
+  const x = (px - cam.cx) / cam.F, y = -(py - cam.cy) / cam.F;
+  const d = [cam.f[0] + cam.r[0] * x + cam.u[0] * y, cam.f[1] + cam.r[1] * x + cam.u[1] * y, cam.f[2] + cam.r[2] * x + cam.u[2] * y];
+  if (Math.abs(d[2]) < 1e-6) return null;
+  const t = (15 - cam.C[2]) / d[2]; if (t <= 0) return null;
+  const X = cam.C[0] + d[0] * t, Y = cam.C[1] + d[1] * t;
+  if (X < -16 || X > 16 || Y < -1 || Y > 49) return null;
+  return { x: X, y: Y, k: Y >= 38.5 ? 'S' : 'B' };
+}
+function cjView(v) {
+  CJ.view = v; cjSave();
+  CJR.tgt = Object.assign({}, CJ_VIEWS[v]);
+  for (const b of $('cjViews').children) b.setAttribute('aria-checked', b.dataset.v === v ? 'true' : 'false');
+  cjLoop();
+}
+
+// ---- single strokes (Schläge, free playing) ----
+function cjStrike(k, hand, t) {   // a stroke at audio time t: sound, hand, ripple
+  if (!audioContext()) return;
+  cjSound(k, t);
+  CJR.ev.push({ t: t, k, h: hand }); CJR.ev.sort((a, b) => a.t - b.t);
+  const now = ctx.currentTime; CJR.ev = CJR.ev.filter((e) => e.t > now - 3);
+  CJR.until = Math.max(CJR.until, t + 0.6);
+  cjRipple(k, hand, Math.max(0, (t - now + cjLat()) * 1000), false);
+}
+let cjDemoT = [];
+async function cjDemo(k) {   // four strokes, hands in turn, with time to see the swing
+  if (!audioContext()) return;
+  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  await Promise.race([cjLoad(), new Promise((r) => setTimeout(r, 800))]);
+  cjStop(); CJR.ev = [];
+  const t0 = ctx.currentTime + 0.5, gap = 60 / 72;
+  for (let i = 0; i < 4; i++) cjStrike(k, i % 2 ? 'L' : 'R', t0 + i * gap);
+  cjLoop();
+}
+
+// ---- grooves: play, count in, judge ----
+const CJS = { on: false, G: null, sd: 0.25, t0: 0, next: 0, j: 0, timer: 0, taps: [], judged: -1, marks: {}, good: 0, stat: { ok: 0, n: 0 }, hiKey: '' };
+async function cjStart() {
+  if (CJS.on || !audioContext()) return;
+  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  cjLoad(); stopTone(); metroStop(); if (RH_OK) rhStop();
+  const G = cjCur();
+  Object.assign(CJS, { on: true, G, sd: 60 / CJ.bpm / G.g, taps: [], judged: -1, marks: {}, good: 0, stat: { ok: 0, n: 0 } });
+  const barLen = G.s.length * CJS.sd, beat = G.g * CJS.sd;
+  const tc = ctx.currentTime + 0.25;
+  for (let b = 0; b < G.beats; b++) cjClick(tc + b * beat, b === 0);   // one bar to count in
+  CJS.count = tc; CJS.t0 = tc + barLen; CJS.next = CJS.t0; CJS.j = 0;
+  CJR.ev = [];
+  cjTick(); CJS.timer = setInterval(cjTick, 25);
+  const s = $('cjStart'); s.classList.add('on'); s.querySelector('span').textContent = 'Stopp'; s.querySelector('use').setAttribute('href', '#i-stop');
+  $('cjStatus').textContent = CJ.play ? (CJM.on ? 'Spiel auf deinem Cajon mit.' : 'Tipp unten Bass, oben Slap: auf dem Cajon oder den Flächen.') : '';
+  cjRowMarks();
+  lockScreen(); cjLoop();
+}
+function cjStop() {
+  for (const t of cjDemoT) clearTimeout(t); cjDemoT = [];
+  if (!CJS.on) return;
+  CJS.on = false; clearInterval(CJS.timer);
+  for (const x of pending) if (ctx && x.t > ctx.currentTime) { try { x.o.stop(); } catch (e) {} }
+  pending.length = 0;
+  const s = $('cjStart'); s.classList.remove('on'); s.querySelector('span').textContent = 'Start'; s.querySelector('use').setAttribute('href', '#i-play');
+  $('cjPhase').textContent = ''; cjRowHi(-1);
+  if (CJS.stat.n) $('cjStatus').textContent = `Insgesamt ${CJS.stat.ok} von ${CJS.stat.n} genau (${Math.round(CJS.stat.ok / CJS.stat.n * 100)} %)`;
+  CJR.ev = []; cjDirty();
+}
+function cjRestart() { if (CJS.on) { cjStop(); cjStart(); } }
+function cjTick() {
+  if (!CJS.on) return;
+  const G = CJS.G, L = G.s.length, sd = CJS.sd;
+  while (CJS.next < ctx.currentTime + 0.15) {
+    const t = CJS.next, i = CJS.j % L, k = G.s[i];
+    if (k !== '-' && cjOn(k) && CJ.guide && !CJM.on) cjSound(k, t, CJ.play ? 0.55 : 1);
+    if (CJ.click && i % G.g === 0) cjClick(t, i === 0);
+    CJS.j++; CJS.next = CJS.t0 + CJS.j * sd;
+  }
+}
+function cjPlayFrame(now) {
+  const G = CJS.G, L = G.s.length, sd = CJS.sd;
+  if (now < CJS.t0) {
+    const b = Math.floor((now - CJS.count) / (G.g * sd));
+    $('cjPhase').textContent = b >= 0 ? 'Einzählen  ' + (b + 1) : '';
+    cjRowHi(-1); return;
+  }
+  const j = Math.floor((now - CJS.t0) / sd), i = j % L, bar = Math.floor(j / L);
+  const ph = CJ.mode === 'grooves' ? `Schritt ${CJ.step + 1} · ${CJ_STEPS[CJ.step].n}` : '';
+  if ($('cjPhase').textContent !== ph) $('cjPhase').textContent = ph;
+  cjRowHi(G.s[i] !== '-' && cjOn(G.s[i]) ? i : -1, i);
+  for (const r of CJS.taps) if (!r.shown && r.t <= now) r.shown = true;
+  // judge each bar shortly after it ends
+  if (CJ.play) for (let b = CJS.judged + 1; b < bar; b++) cjJudge(b);
+  for (const e of CJR.ev) if (e.you && !e.rip && e.t <= now + cjLat()) e.rip = true;
+}
+function cjExpected(b) {
+  const G = CJS.G, L = G.s.length, sd = CJS.sd, ex = [];
+  for (let i = 0; i < L; i++) {
+    const k = G.s[i]; if (k === '-' || !cjOn(k)) continue;
+    ex.push({ i, k: k === 'S' ? 'S' : k === 'g' ? 'g' : 'B', t: CJS.t0 + (b * L + i) * sd });
+  }
+  return ex;
+}
+function cjInput(k, x, y, hand) {   // a stroke from the screen, keys or the microphone
+  if (!audioContext()) return;
+  if (ctx.state !== 'running') ctx.resume();
+  const src = x === 'mic' ? 'mic' : 'tap';
+  if (src !== 'mic') {
+    cjSound(k === '?' ? 'B' : k, ctx.currentTime);
+    if (!CJS.on) { cjStrike0(k, x, y, hand); return; }
+    cjRipple(k === '?' ? 'B' : k, x != null && x !== 'mic' ? (x < 0 ? 'R' : 'L') : (k === 'S' ? 'L' : 'R'), 0, true, typeof x === 'number' ? x : null, typeof y === 'number' ? y : null);
+  } else if (!CJS.on) { cjStrike0(k === '?' ? 'B' : k, null, null, null, true); return; }
+  else cjRipple(k === '?' ? 'B' : k, k === 'S' ? 'L' : 'R', 0, true);
+  if (!CJ.play) return;
+  const t = src === 'mic' ? y : ctx.currentTime - cjLat() - 0.012;
+  CJS.taps.push({ t, k });
+}
+function cjStrike0(k, x, y, hand, silent) {   // free playing while stopped: the nearer hand plays
+  const h = hand || (typeof x === 'number' ? (x < 0 ? 'R' : 'L') : (k === 'S' ? 'L' : 'R'));
+  const t = ctx.currentTime;
+  CJR.ev.push({ t: t - 0.001, k, h }); CJR.ev = CJR.ev.filter((e) => e.t > t - 3);
+  CJR.until = Math.max(CJR.until, t + 0.6);
+  cjRipple(k, h, 0, true, typeof x === 'number' ? x : null, typeof y === 'number' ? y : null);
+  if (silent) return;
+}
+function cjJudge(b) {
+  CJS.judged = b;
+  const ex = cjExpected(b), G = CJS.G, sd = CJS.sd, L = G.s.length;
+  const b0 = CJS.t0 + b * L * sd - sd * 0.5, b1 = b0 + L * sd;
+  const taps = CJS.taps.filter((x) => x.t >= b0 && x.t < b1);
+  if (!taps.length) { CJS.marks = {}; cjRowMarks(); $('cjStatus').textContent = CJM.on ? 'Ich höre nichts. Näher ans Handy oder neu einmessen.' : 'Mitspielen: unten tippen für Bass, oben für Slap.'; CJS.good = 0; return; }
+  const used = new Set(), marks = {}, c = { ok: 0, early: 0, late: 0, wrong: 0, miss: 0 };
+  const win = Math.min(0.14, sd * 0.5), good = Math.max(0.04, Math.min(0.065, sd * 0.3));
+  const must = ex.filter((e) => e.k !== 'g');
+  for (const e of must) {
+    let best = -1, bd = Infinity;
+    taps.forEach((x, n) => { if (used.has(n)) return; const d = Math.abs(x.t - e.t); if (d < bd && d <= win) { bd = d; best = n; } });
+    if (best < 0) { marks[e.i] = 'miss'; c.miss++; continue; }
+    used.add(best);
+    const x = taps[best], d = x.t - e.t;
+    if (x.k !== '?' && x.k !== e.k && !(x.k === 'g' && e.k === 'S')) { marks[e.i] = 'wrong'; c.wrong++; continue; }
+    const r = Math.abs(d) <= good ? 'ok' : d < 0 ? 'early' : 'late';
+    marks[e.i] = r; c[r]++;
+  }
+  let extra = 0;
+  taps.forEach((x, n) => { if (used.has(n)) return; if (ex.some((e) => e.k === 'g' && Math.abs(x.t - e.t) < win)) return; extra++; });
+  CJS.marks = marks; cjRowMarks();
+  const n = must.length; CJS.stat.ok += c.ok; CJS.stat.n += n;
+  const parts = [];
+  if (c.early) parts.push(`${c.early} zu früh`); if (c.late) parts.push(`${c.late} zu spät`);
+  if (c.wrong) parts.push(`${c.wrong} falscher Schlag`); if (c.miss) parts.push(`${c.miss} fehlt`); if (extra) parts.push(`${extra} zu viel`);
+  $('cjStatus').textContent = !parts.length ? `Alles genau, ${n} von ${n}!` : `${c.ok} von ${n} genau, ` + parts.join(', ');
+  const fine = !c.miss && !c.wrong && extra <= 1 && c.ok >= n * 0.8;
+  CJS.good = fine ? CJS.good + 1 : 0;
+  if (CJ.mode === 'grooves' && CJS.good >= 2) {
+    CJS.good = -99;   // once per run
+    const G2 = cjCur(), was = CJ.done[G2.id] || 0;
+    if (CJ.step + 1 > was) { CJ.done[G2.id] = CJ.step + 1; cjSave(); cjStepsRender(); cjListRender(); }
+    if (CJ.step < CJ_STEPS.length - 1) toast(`Schritt ${CJ.step + 1} sitzt!`, 'Weiter', () => cjStepSet(CJ.step + 1, true));
+    else toast(`${G2.n} sitzt im Tempo!`);
+  }
+}
+
+// ---- notation row ----
+function cjRowHtml(G) {
+  const cnt = G.g === 4 ? ['', 'e', '+', 'e'] : G.g === 2 ? ['', '+'] : ['', '·', '·'];
+  let s = '';
+  for (let b = 0; b < G.beats; b++) {
+    s += '<span class="cj-beat">';
+    for (let q = 0; q < G.g; q++) {
+      const i = b * G.g + q, k = G.s[i], on = k !== '-' && cjOn(k);
+      s += `<span class="cj-cell${on ? '' : ' off'}" data-i="${i}"><small>${q === 0 ? b + 1 : cnt[q]}</small>`
+        + (k === '-' ? '<i class="cj-k rest"></i>' : `<i class="cj-k k${k === 'g' ? 'g' : k}">${k === 'g' ? 'g' : k}</i>`)
+        + `<em>${k === '-' ? '' : cjHand(G, i)}</em></span>`;
+    }
+    s += '</span>';
+  }
+  return s;
+}
+function cjRowRender() { const G = cjCur(); const r = $('cjRow'); r.innerHTML = cjRowHtml(G); r.classList.toggle('dense', G.s.length > 12); CJS.hiKey = ''; cjRowMarks(); }
+function cjRowHi(i, pos) {
+  const key = i + ':' + (pos == null ? -1 : pos); if (CJS.hiKey === key) return; CJS.hiKey = key;
+  for (const e of $('cjRow').querySelectorAll('.cj-cell')) { const n = +e.dataset.i; e.classList.toggle('on', n === i); e.classList.toggle('now', n === pos); }
+}
+function cjRowMarks() {
+  for (const e of $('cjRow').querySelectorAll('.cj-cell')) { e.classList.remove('ok', 'early', 'late', 'wrong', 'miss'); const m = CJS.marks[e.dataset.i]; if (m) e.classList.add(m); }
+}
+
+// ---- screens ----
+function cjModeSet(m) {
+  if (m !== CJ.mode) cjStop();
+  CJ.mode = m; cjSave();
+  for (const b of $('cjMode').children) b.setAttribute('aria-checked', b.dataset.m === m ? 'true' : 'false');
+  $('cjStrokes').hidden = m !== 'strokes'; $('cjGrooves').hidden = m !== 'grooves';
+  if (m === 'strokes') cjStrokesRender(); else { cjLvlsRender(); cjListRender(); cjStepsRender(); cjRowRender(); cjTogsSync(); $('cjTip').textContent = cjCur().tip; }
+  cjDirty();
+}
+function cjStrokesRender() {
+  $('cjCards').innerHTML = Object.keys(CJ_ST).map((k) => `<button type="button" class="cj-card${k === CJ.sel ? ' cur' : ''}" data-k="${k}" aria-pressed="${k === CJ.sel}"><i class="cj-k k${k}">${k}</i><span><b>${CJ_ST[k].n}</b><small>${CJ_ST[k].where}</small></span></button>`).join('');
+  const st = CJ_ST[CJ.sel];
+  $('cjHow').innerHTML = `<b>${st.n}</b><p>${st.how}</p>`;
+}
+function cjLvlsRender() {
+  $('cjLvls').innerHTML = CJ_LVLS.map((n, i) => {
+    const all = CJ_GR.filter((g) => g.l === i), done = all.length && all.every((g) => (CJ.done[g.id] || 0) >= 4);
+    return `<button type="button" data-l="${i}" class="${i === CJ.lvl ? 'cur' : ''}${done ? ' ok' : ''}" aria-pressed="${i === CJ.lvl}">${i + 1} ${n}</button>`;
+  }).join('');
+  const c = $('cjLvls').querySelector('.cur'); if (c) c.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+function cjListRender() {
+  $('cjList').innerHTML = CJ_GR.filter((g) => g.l === CJ.lvl).map((g) => `<button type="button" data-g="${g.id}" class="${g.id === CJ.gr ? 'cur' : ''}${(CJ.done[g.id] || 0) >= 4 ? ' ok' : ''}" aria-pressed="${g.id === CJ.gr}">${g.n}</button>`).join('');
+}
+function cjStepsRender() {
+  const G = cjCur(), d = CJ.done[G.id] || 0;
+  $('cjSteps').innerHTML = CJ_STEPS.map((s, i) => `<button type="button" data-s="${i}" class="${i === CJ.step ? 'cur' : ''}${i < d ? ' ok' : ''}" aria-pressed="${i === CJ.step}"><b>${i + 1}</b><span>${s.n}</span></button>`).join('');
+  $('cjBpm').textContent = CJ.bpm;
+}
+function cjGrooveSet(id) {
+  CJ.gr = id; const G = cjCur(); CJ.step = Math.min(CJ.done[id] || 0, CJ_STEPS.length - 1); CJ.bpm = cjBpmFor(G, CJ.step); cjSave();
+  cjListRender(); cjStepsRender(); cjRowRender(); $('cjTip').textContent = G.tip; $('cjStatus').textContent = '';
+  cjRestart(); cjDirty();
+}
+function cjStepSet(i, go) {
+  CJ.step = i; CJ.bpm = cjBpmFor(cjCur(), i); cjSave(); cjStepsRender(); cjRowRender();
+  if (CJS.on) cjRestart(); else if (go) cjStart();
+}
+function cjTempo(d) { CJ.bpm = Math.max(40, Math.min(200, CJ.bpm + d)); $('cjBpm').textContent = CJ.bpm; cjSave(); cjRestart(); }
+function cjTogsSync() {
+  $('cjTPlay').setAttribute('aria-pressed', CJ.play ? 'true' : 'false');
+  $('cjTGuide').setAttribute('aria-pressed', CJ.guide && !CJM.on ? 'true' : 'false');
+  $('cjTClick').setAttribute('aria-pressed', CJ.click ? 'true' : 'false');
+  $('cjTMic').setAttribute('aria-pressed', CJM.on ? 'true' : 'false');
+  $('cjPads').hidden = !CJ.play || CJM.on;
+}
+function cjOpen() {
+  if (!CJR.cv) {
+    CJR.cv = $('cjCv'); CJR.c = CJR.cv.getContext('2d');
+    if (window.ResizeObserver) new ResizeObserver(cjResize).observe(CJR.cv); else addEventListener('resize', cjResize);
+  }
+  cjColors();
+  if (!CJ.bpm) CJ.bpm = cjBpmFor(cjCur(), CJ.step);
+  for (const b of $('cjViews').children) b.setAttribute('aria-checked', b.dataset.v === CJ.view ? 'true' : 'false');
+  cjModeSet(CJ.mode); cjResize(); cjLoad();
+}
+$('cjMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) cjModeSet(b.dataset.m); });
+$('cjViews').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) cjView(b.dataset.v); });
+$('cjCards').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; CJ.sel = b.dataset.k; cjSave(); cjStrokesRender(); cjDemo(CJ.sel); cjDirty(); });
+$('cjAgain').addEventListener('click', () => cjDemo(CJ.sel));
+$('cjLvls').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; CJ.lvl = +b.dataset.l; cjSave(); cjLvlsRender(); const g = CJ_GR.find((x) => x.l === CJ.lvl); if (g) cjGrooveSet(g.id); });
+$('cjList').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) cjGrooveSet(b.dataset.g); });
+$('cjSteps').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) cjStepSet(+b.dataset.s, false); });
+$('cjStart').addEventListener('click', () => (CJS.on ? cjStop() : cjStart()));
+$('cjSlower').addEventListener('click', () => cjTempo(-4));
+$('cjFaster').addEventListener('click', () => cjTempo(4));
+$('cjTPlay').addEventListener('click', () => { CJ.play = !CJ.play; if (!CJ.play && CJM.on) cjMicOff(); cjSave(); cjTogsSync(); CJS.marks = {}; cjRowMarks(); $('cjStatus').textContent = CJ.play ? 'Tipp unten Bass, oben Slap: auf dem Cajon oder den Flächen.' : ''; cjDirty(); });
+$('cjTGuide').addEventListener('click', () => { if (CJM.on) { toast('Mit Mikrofon spielt die App nur den Klick, sonst hört sie sich selbst.'); return; } CJ.guide = !CJ.guide; cjSave(); cjTogsSync(); });
+$('cjTClick').addEventListener('click', () => { CJ.click = !CJ.click; cjSave(); cjTogsSync(); });
+$('cjTMic').addEventListener('click', () => (CJM.on ? cjMicOff() : cjMicOn()));
+for (const b of $('cjPads').children) b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 90); cjInput(b.dataset.k); });
+// the canvas: tap the plate to play it, drag beside it to turn the cajon
+(function () {
+  const cv = $('cjCv');
+  cv.addEventListener('pointerdown', (e) => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, hit = cjPick(x, y);
+    if (hit) { e.preventDefault(); cjInput(hit.k, hit.x, hit.y); return; }
+    CJR.drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    cjLoop();
+  });
+  cv.addEventListener('pointermove', (e) => {
+    const d = CJR.drag; if (!d || d.id !== e.pointerId) return;
+    const c = CJR.cam; CJR.tgt = null;
+    c.yaw = (c.yaw - (e.clientX - d.x) * 0.45 + 360) % 360;
+    c.pitch = Math.max(-4, Math.min(84, c.pitch + (e.clientY - d.y) * 0.35));
+    d.x = e.clientX; d.y = e.clientY;
+    if (CJ.view) { CJ.view = ''; for (const b of $('cjViews').children) b.setAttribute('aria-checked', 'false'); }
+    cjDirty();
+  });
+  const end = (e) => { if (CJR.drag && CJR.drag.id === e.pointerId) { CJR.drag = null; } };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+})();
+document.addEventListener('keydown', (e) => {
+  if (e.repeat || $('prCajon').hidden || view !== 'practice' || (e.target.closest && e.target.closest('input, textarea'))) return;
+  const k = { f: 'B', F: 'B', ArrowLeft: 'B', j: 'S', J: 'S', ArrowRight: 'S' }[e.key];
+  if (k) { e.preventDefault(); cjInput(k); }
+});
+
+// ---- microphone: a real cajon (bass and slap told apart by how bright the hit is) ----
+const CJM = { on: false, stream: null, own: false, an: null, buf: null, last: 0, floor: 0.01, pend: null, lastOn: 0, cal: null, calN: { B: [], S: [] } };
+function cjFft(re, im) {   // in place, length a power of two
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const ar = re[i + k + len / 2] * cr - im[i + k + len / 2] * ci, ai = re[i + k + len / 2] * ci + im[i + k + len / 2] * cr;
+        re[i + k + len / 2] = re[i + k] - ar; im[i + k + len / 2] = im[i + k] - ai; re[i + k] += ar; im[i + k] += ai;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+}
+function cjFeature(seg, sr) {   // log ratio of bright (1.2–6 kHz) to low (50–250 Hz) energy in the first 40 ms
+  const n = 2048, re = new Float32Array(n), im = new Float32Array(n), m = Math.min(n, seg.length);
+  for (let i = 0; i < m; i++) re[i] = seg[i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / m));
+  cjFft(re, im);
+  let lo = 1e-9, hi = 1e-9; const bw = sr / n;
+  for (let k = 1; k < n / 2; k++) { const f = k * bw, p = re[k] * re[k] + im[k] * im[k]; if (f >= 50 && f <= 250) lo += p; else if (f >= 1200 && f <= 6000) hi += p; }
+  return Math.log10(hi / lo);
+}
+async function cjMicOn() {
+  if (!audioContext() || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Das Mikrofon geht nur über eine sichere (https) Adresse.'); return; }
+  try {
+    if (ctx.state !== 'running') await ctx.resume();
+    let st = (typeof stream !== 'undefined' && stream && stream.active) ? stream : null;
+    if (!st) { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false }); CJM.own = true; } else CJM.own = false;
+    CJM.stream = st; CJM.an = ctx.createAnalyser(); CJM.an.fftSize = 8192; CJM.an.smoothingTimeConstant = 0;
+    ctx.createMediaStreamSource(st).connect(CJM.an);
+    CJM.buf = new Float32Array(CJM.an.fftSize); CJM.last = ctx.currentTime; CJM.on = true; CJM.pend = null;
+  } catch (e) { toast('Ohne Mikrofon geht das nicht. Du kannst es in den Browser-Einstellungen erlauben.'); return; }
+  CJ.play = true; cjSave(); cjTogsSync();
+  const cal = CJ.cal && Number.isFinite(CJ.cal.B) && Number.isFinite(CJ.cal.S) && Number.isFinite(CJ.cal.pk) ? CJ.cal : null;
+  if (cal) { CJM.cal = cal; $('cjStatus').textContent = 'Mikrofon an. Kopfhörer für den Klick sind am besten.'; $('cjCal').hidden = false; }
+  else cjCalStart();
+  cjLoop();
+}
+function cjMicOff() {
+  CJM.on = false; CJM.calStage = null;
+  if (CJM.own && CJM.stream) for (const t of CJM.stream.getTracks()) t.stop();
+  CJM.stream = null; CJM.an = null; $('cjCal').hidden = true; cjTogsSync();
+}
+function cjCalStart() {
+  cjStop();
+  CJM.calStage = 'B'; CJM.calN = { B: [], S: [] }; CJM.cal = null;
+  $('cjCal').hidden = false;
+  $('cjStatus').textContent = 'Einmessen: spiel 4 Bässe in der Mitte, mit Pausen.';
+}
+function cjCalAdd(f, pk) {
+  const L = CJM.calN[CJM.calStage]; L.push({ f, pk });
+  if (CJM.calStage === 'B') {
+    $('cjStatus').textContent = L.length < 4 ? `Bass ${L.length} von 4 …` : 'Jetzt 4 Slaps oben an der Kante.';
+    if (L.length >= 4) CJM.calStage = 'S';
+  } else {
+    $('cjStatus').textContent = L.length < 4 ? `Slap ${L.length} von 4 …` : '';
+    if (L.length >= 4) {
+      const mean = (a) => a.reduce((s, x) => s + x.f, 0) / a.length, B = mean(CJM.calN.B), S = mean(CJM.calN.S);
+      const pk = Math.min(...CJM.calN.B.map((x) => x.pk), ...CJM.calN.S.map((x) => x.pk));
+      CJM.calStage = null;
+      if (S - B < 0.25) { $('cjStatus').textContent = 'Bass und Slap klingen für das Mikrofon zu ähnlich. Ich werte nur das Timing.'; CJM.cal = { B, S: B + 10, pk, same: true }; }
+      else { CJM.cal = { B, S, pk }; $('cjStatus').textContent = 'Eingemessen. Jetzt Start tippen und mitspielen.'; }
+      CJ.cal = CJM.cal; cjSave();
+    }
+  }
+}
+function cjMicFrame() {
+  const an = CJM.an; if (!an) return;
+  const sr = ctx.sampleRate, buf = CJM.buf, N = buf.length, end = ctx.currentTime;
+  an.getFloatTimeDomainData(buf);
+  const fresh = Math.min(N, Math.round((end - CJM.last) * sr)); CJM.last = end;
+  // a waiting hit: classify once 40 ms after its start are in
+  if (CJM.pend && end - CJM.pend.t >= 0.045) {
+    const st = N - Math.round((end - CJM.pend.t) * sr);
+    if (st >= 0) {
+      const seg = buf.subarray(st, Math.min(N, st + Math.round(0.04 * sr)));
+      let pk = 0; for (let i = 0; i < seg.length; i++) pk = Math.max(pk, Math.abs(seg[i]));
+      const f = cjFeature(seg, sr);
+      if (CJM.calStage) cjCalAdd(f, pk);
+      else if (CJM.cal && pk >= CJM.cal.pk * 0.25) {
+        const c = CJM.cal, mid = (c.B + c.S) / 2, sure = Math.abs(f - mid) > (c.S - c.B) * 0.15;
+        const k = c.same || !sure ? '?' : f > mid ? 'S' : 'B';
+        cjInput(k, 'mic', CJM.pend.t - cjLat() - 0.02);
+      }
+    }
+    CJM.pend = null;
+  }
+  if (CJM.pend) return;
+  let rms = 0, env = CJM.env || 0;
+  const thr = Math.max(0.03, CJM.floor * 5, CJM.cal && !CJM.calStage ? CJM.cal.pk * 0.2 : 0), dec = Math.exp(-1 / (0.03 * sr)), D = Math.round(0.005 * sr);
+  for (let i = N - fresh; i < N; i++) {
+    const a = Math.abs(buf[i]); rms += a * a;
+    // a new hit rises well above what is still ringing from the last one
+    if (a > thr && a > env * 2.2 && !CJM.pend) {
+      const t = end - (N - i) / sr;
+      if (t - CJM.lastOn > 0.07) { CJM.lastOn = t; CJM.pend = { t: t - 0.002 }; }
+    }
+    env = Math.max(Math.abs(buf[Math.max(0, i - D)]), env * dec);   // what rang 5 ms ago
+  }
+  CJM.env = env;
+  const fr = Math.sqrt(rms / Math.max(1, fresh));   // background level: falls fast, rises slowly (ringing hits don't count)
+  CJM.floor = fr < CJM.floor ? CJM.floor * 0.8 + fr * 0.2 : CJM.floor * 0.995 + fr * 0.005;
+}
+$('cjCalBtn').addEventListener('click', cjCalStart);
+CJ_OK = true;
 PR_READY = true;
 
 /* ================================================================ */

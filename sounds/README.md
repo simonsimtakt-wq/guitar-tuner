@@ -21,3 +21,11 @@ Bearbeitung: Mono, Anfang auf den Anschlag geschnitten, tiefe Töne 5,5 s, hohe 
 Quelle: [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), Lizenz **CC0 1.0** (gemeinfrei). Verwendet: Viola Section und Cello Section (sustain vibrato), Solo Contrabass (sustain ohne Vibrato), Flute (sustain ohne Vibrato), Oboe, Clarinet (sustain long), Bassoon, Trumpet, F Horn, Tenor Trombone, Tuba (jeweils gehaltene Töne).
 
 Bearbeitung wie bei der Geige: Tonhöhe jeder Aufnahme gemessen und exakt auf den Halbton bei A = 440 Hz umgestimmt, 4,2 Sekunden ab dem Einsatz, Mono, gleiche Lautheit, sanfter Ausklang. Die App spielt die nächstgelegene Aufnahme der Instrumentenfamilie (höchstens fünf Halbtöne verschoben; Gambe nutzt Cello und Bratsche, Blockflöten die Querflöte, Flügelhorn die Trompete, Tenorhorn und Euphonium die Posaune). Saxophone haben noch keine Aufnahme und klingen synthetisch.
+
+## Cajon
+
+`cajon-bass-1.mp3`, `cajon-bass-2.mp3` (Bass), `cajon-slap-1.mp3`, `cajon-slap-2.mp3` (Slap an der Kante), `cajon-ghost-1.mp3`, `cajon-ghost-2.mp3` (leise Ghostnotes), `cajon-tone-1.mp3` (trockener Bass, für die Faust): Klänge für Üben › Cajon.
+
+Quelle: [Versilian Community Sample Library (VCSL)](https://github.com/sgossner/VCSL), Idiophones/Struck Idiophones/Cajon (`Cajon_hit3_f` = Bass, `Cajon_hit1_fff` = Slap, `Cajon_hit1_mp` = Ghost, `Cajon_hit2_f` = Faust, je zwei Takes). Versilian Studios, Lizenz **CC0 1.0** (gemeinfrei).
+
+Bearbeitung: Mono, gekürzt (0,5 bis 0,9 s) mit kurzem Ausklang, Lautstärke wie aufgenommen. Die Hände in der Animation sind Fluent Emoji 3D von Microsoft (MIT-Lizenz), als Bild in index.html.

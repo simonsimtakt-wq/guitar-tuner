@@ -39,3 +39,9 @@ I can be reached at: s_chriscollins@hotmail.com.
 
 Thank you!
 -~Chris
+
+3) cajon-*.mp3 (Cajon):
+   "Versilian Community Sample Library" (VCSL) von Versilian Studios, Cajon.
+   Quelle: https://github.com/sgossner/VCSL
+   Lizenz: CC0 1.0 (gemeinfrei), https://creativecommons.org/publicdomain/zero/1.0/
+   Bearbeitung: Mono, gekürzt, als MP3 gespeichert.
