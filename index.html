@@ -2262,6 +2262,24 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--
 .sb-share small { font-size: 12.5px; font-weight: 500; color: var(--muted); }
 .sb-share:active { transform: scale(.99); }
 #sbShareSheet .sheet { gap: 14px; }
+.sb-shsel { border-radius: 14px; background: var(--card); box-shadow: var(--shadow); padding: 0 12px; }
+.sb-shsel summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 46px; font-size: 15px; font-weight: 700; cursor: pointer; list-style: none; }
+.sb-shsel summary::-webkit-details-marker { display: none; }
+.sb-shsel summary::after { content: "Ändern"; font-size: 13px; font-weight: 700; color: var(--accent); }
+.sb-shsel[open] summary::after { content: "Fertig"; }
+.sb-shsel[open] { padding-bottom: 12px; }
+.sb-shsel .sb-search { margin: 10px 0 6px; }
+.sb-shlist { display: flex; flex-direction: column; }
+.sb-shlist button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 2px; text-align: left; font-size: 15px; border-top: 1px solid var(--soft); }
+.sb-shlist button:first-child { border-top: 0; }
+.sb-shlist button i { flex: none; width: 22px; height: 22px; border-radius: 7px; box-shadow: inset 0 0 0 2px var(--tick); display: grid; place-items: center; }
+.sb-shlist button[aria-checked="true"] i { background: var(--accent); box-shadow: none; color: var(--accent-ink); }
+.sb-shlist button[aria-checked="true"] i::after { content: "✓"; font-style: normal; font-size: 14px; font-weight: 800; }
+.sb-shlist button.add i::after { content: "+"; font-style: normal; font-size: 17px; font-weight: 700; color: var(--accent); }
+.sb-shlist button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-shlist button small { flex: none; font-size: 12px; color: var(--muted); }
+.sb-shlist p { font-size: 13px; color: var(--muted); padding: 4px 2px; }
+#sbShareSheet .sb-shbtns button:disabled, #sbGoLive:disabled { opacity: .4; }
 .sb-shsub { margin-top: -8px; font-size: 13px; color: var(--muted); }
 .sb-qr { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 12px 12px; border-radius: 18px; background: #fff; color: #161616; box-shadow: var(--shadow); }
 .sb-qr canvas { display: block; max-width: 100%; }
@@ -3716,6 +3734,11 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sbShareTitle">
     <div class="sheet-title"><b id="sbShareTitle">Zum Mitsingen teilen</b><button class="icon-btn" id="sbShareClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <p class="sb-shsub" id="sbShareSub"></p>
+    <details class="sb-shsel" id="sbShSel"><summary id="sbShSelSum">Lieder auswählen</summary>
+      <div class="sb-shlist" id="sbShList" role="group" aria-label="Lieder zum Teilen"></div>
+      <input class="sb-search" id="sbShFind" type="search" placeholder="Weitere Lieder suchen und dazunehmen" autocomplete="off" aria-label="Weitere Lieder suchen">
+      <div class="sb-shlist" id="sbShFound" role="group" aria-label="Gefundene Lieder"></div>
+    </details>
     <div class="sb-qr" id="sbQr">
       <canvas id="sbQrCanvas" role="img" aria-label="QR-Code mit dem Link"></canvas>
       <p id="sbQrCap"></p>
@@ -3729,6 +3752,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
       <button class="sb-btn" id="sbShareCopy" type="button">Link kopieren</button>
       <button class="sb-btn" id="sbSharePrev" type="button">Vorschau</button>
     </div>
+    <div class="sb-shgrp"><label for="sbShName">Überschrift auf den Handys</label><input id="sbShName" type="text" maxlength="40" autocomplete="off" placeholder="z. B. Taufe"></div>
     <div class="sb-shgrp"><label id="sbShDaysL">Gültig für</label><div class="sb-pick" id="sbShDays" role="radiogroup" aria-labelledby="sbShDaysL"></div></div>
     <div class="sb-shgrp"><label for="sbShLic">CCLI-Lizenznummer eurer Gemeinde (steht unter jedem Lied)</label><input id="sbShLic" type="text" inputmode="numeric" maxlength="12" placeholder="z. B. 1234567" autocomplete="off"></div>
     <p class="sb-shnote">Nur der Text, ohne Akkorde. Die Lieder stecken im Link selbst, nichts liegt auf einem Server. Nach Ablauf zeigt die Seite nichts mehr an. Das ist eine Hürde, kein Schutz: Geschützte Lieder bitte nur im Rahmen eurer Lizenz teilen.</p>
@@ -16496,9 +16520,9 @@ function sbRenderList() {
     lv.addEventListener('click', sbLiveOpen);
     box.appendChild(lv);
   }
-  if ((cur === 'fav' || own || tag) && !q && groups[0][1].length) {
+  if (((cur === 'fav' || own || tag) && groups[0][1].length || cur === 'all' && all.length) && !q) {
     const sh = document.createElement('button'); sh.type = 'button'; sh.className = 'sb-share';
-    sh.innerHTML = '<svg aria-hidden="true"><use href="#i-share"/></svg><span>Liedtexte zum Mitsingen teilen<small>Link oder QR-Code, nur der Text</small></span>';
+    sh.innerHTML = '<svg aria-hidden="true"><use href="#i-share"/></svg><span>Liedtexte zum Mitsingen teilen<small>' + (cur === 'all' ? 'Lieder auswählen, als Link oder QR-Code' : 'Link oder QR-Code, nur der Text') + '</small></span>';
     sh.addEventListener('click', sbShareList);
     box.appendChild(sh);
   }
@@ -17189,13 +17213,14 @@ function sbShUntil(ms) {
 }
 function sbShareOpen(name, ids) {
   if (!window.MWSING || !MWSING.canPack()) { toast('Dieser Browser kann keine Mitsing-Links erzeugen'); return; }
-  const songs = [], skipped = [];
-  for (const id of ids) { const s = sbSingSong(id); if (s) songs.push(s); else { const g = sbGet(id); if (g) skipped.push(g.P.meta.title || 'Ohne Titel'); } }
-  if (!songs.length) { toast('Keine Liedtexte zum Teilen'); return; }
   if (!SB_SH.lic) {   // SongSelect files carry the church's licence number
     for (const id of ids) { const g = sbGet(id), m = g && /\{\s*(?:meta\s*:?\s*)?ccli_license\s*[:\s]\s*(\d{3,9})\s*\}/i.exec(g.rec.src); if (m) { SB_SH.lic = m[1]; break; } }
   }
-  sbSh = { name, songs, skipped, ids: ids.slice(), parts: [], part: 0, url: '' };
+  sbSh = { name, order: ids.slice(), sel: new Set(ids), cache: new Map(), songs: [], skipped: [], ids: [], parts: [], part: 0, url: '' };
+  sbShPick();
+  $('sbShName').value = name; $('sbShFind').value = ''; $('sbShFound').textContent = '';
+  $('sbShSel').open = !ids.length;
+  sbShRenderSel();
   $('sbGoLive').hidden = !MWSING.live.ok();
   $('sbShareTitle').textContent = `„${name}“ zum Mitsingen`;
   $('sbShLic').value = SB_SH.lic;
@@ -17211,11 +17236,62 @@ function sbShareOpen(name, ids) {
   sbShBuild();
 }
 function sbShSave() { try { localStorage.setItem('songbook.share', JSON.stringify(SB_SH)); } catch (e) {} }
+// which songs go into the link: the list's songs (tick off) plus any found by search, in that order
+function sbShPick() {
+  const S = sbSh; S.songs = []; S.skipped = []; S.ids = [];
+  for (const id of S.order) {
+    if (!S.sel.has(id)) continue;
+    if (!S.cache.has(id)) S.cache.set(id, sbSingSong(id));
+    const s = S.cache.get(id);
+    if (s) { S.songs.push(s); S.ids.push(id); } else { const g = sbGet(id); if (g) S.skipped.push(g.P.meta.title || 'Ohne Titel'); }
+  }
+}
+function sbShRenderSel() {
+  const S = sbSh; if (!S) return;
+  const title = new Map(sbList().map((x) => [x.id, x.title]));
+  $('sbShSelSum').textContent = `Lieder: ${S.sel.size} von ${S.order.length} ausgewählt`;
+  const box = $('sbShList'); box.textContent = '';
+  for (const id of S.order) {
+    if (!title.has(id)) continue;
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', S.sel.has(id) ? 'true' : 'false');
+    const t = document.createElement('span'); t.textContent = title.get(id);
+    b.append(document.createElement('i'), t);
+    b.addEventListener('click', () => { if (S.sel.has(id)) S.sel.delete(id); else S.sel.add(id); sbShChanged(); });
+    box.appendChild(b);
+  }
+  if (!S.order.length) { const p = document.createElement('p'); p.textContent = 'Noch keine Lieder. Such unten nach Liedern und tippe sie an.'; box.appendChild(p); }
+  sbShFindRender();
+}
+function sbShFindRender() {
+  const S = sbSh, q = $('sbShFind').value.trim().toLowerCase(), box = $('sbShFound'); box.textContent = '';
+  if (!S || !q) return;
+  const hits = sbList().filter((x) => !S.order.includes(x.id) && (x.title + ' ' + x.artist).toLowerCase().includes(q)).sort((a, b) => a.title.localeCompare(b.title, 'de')).slice(0, 30);
+  for (const x of hits) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'add';
+    const t = document.createElement('span'); t.textContent = x.title;
+    b.append(document.createElement('i'), t);
+    b.setAttribute('aria-label', x.title + ' dazunehmen');
+    b.addEventListener('click', () => { S.order.push(x.id); S.sel.add(x.id); sbShChanged(); });
+    box.appendChild(b);
+  }
+  if (!hits.length) { const p = document.createElement('p'); p.textContent = 'Kein weiteres Lied gefunden.'; box.appendChild(p); }
+}
+let sbShTimer = 0;
+function sbShChanged() { sbShPick(); sbShRenderSel(); clearTimeout(sbShTimer); sbShTimer = setTimeout(sbShBuild, 250); }
 let sbShRun = 0;
 async function sbShBuild() {
   const run = ++sbShRun, S = sbSh; if (!S) return;
   const exp = Date.now() + SB_SH.days * 864e5, base = location.origin + location.pathname;
   const pack = (songs, name) => MWSING.pack({ name, exp, lic: SB_SH.lic, songs }, base);
+  const none = !S.songs.length;
+  for (const id of ['sbShareLink', 'sbShareBig', 'sbShareImg', 'sbShareCopy', 'sbSharePrev', 'sbGoLive']) $(id).disabled = none;
+  $('sbShareTitle').textContent = `„${S.name}“ zum Mitsingen`;
+  if (none) {
+    S.parts = []; S.url = ''; $('sbQrCanvas').hidden = true; $('sbQrParts').hidden = true;
+    $('sbShareSub').textContent = 'Nur Text, ohne Akkorde';
+    $('sbQrCap').textContent = S.skipped.length ? `Ohne Text, kann nicht geteilt werden: ${S.skipped.join(', ')}. Wähle andere Lieder aus.` : 'Wähle oben mindestens ein Lied aus.';
+    return;
+  }
   $('sbShareSub').textContent = `${S.songs.length} ${S.songs.length === 1 ? 'Lied' : 'Lieder'}, nur Text · lesbar bis ${sbShUntil(Math.ceil(exp / 36e5) * 36e5)}` + (S.skipped.length ? ` · ohne Text, nicht dabei: ${S.skipped.join(', ')}` : '');
   $('sbQrCap').textContent = 'QR-Code wird erstellt …';
   try {
@@ -17323,7 +17399,8 @@ function sbShareList() {
   const cur = SB.lists.cur, all = new Set(sbAll().map((r) => r.id));
   if (cur === 'fav') { const t = new Map(sbList().map((s) => [s.id, s.title])); sbShareOpen('Favoriten', SB.lists.fav.filter((id) => all.has(id)).sort((a, b) => (t.get(a) || '').localeCompare(t.get(b) || '', 'de'))); return; }
   if (/^tag:/.test(cur)) { const tag = cur.slice(4); sbShareOpen(tag, sbList().filter((s) => s.tags.includes(tag)).sort((a, b) => a.title.localeCompare(b.title, 'de')).map((s) => s.id)); return; }
-  const L = SB.lists.lists.find((x) => x.id === cur); if (L) sbShareOpen(L.name, L.ids.filter((id) => all.has(id)));
+  const L = SB.lists.lists.find((x) => x.id === cur); if (L) { sbShareOpen(L.name, L.ids.filter((id) => all.has(id))); return; }
+  sbShareOpen('Lieder', []);   // "Alle": pick the songs in the sheet
 }
 $('sbShareClose').addEventListener('click', () => { $('sbShareSheet').hidden = true; sbShRun++; });
 $('sbShareSheet').addEventListener('click', (e) => { if (e.target === $('sbShareSheet')) { $('sbShareSheet').hidden = true; sbShRun++; } });
@@ -17336,6 +17413,8 @@ $('sbQrBigClose').addEventListener('click', () => { $('sbQrBig').hidden = true; 
 $('sbQrBig').addEventListener('click', (e) => { if (e.target === $('sbQrBig') || e.target === $('sbQrBigCanvas')) $('sbQrBig').hidden = true; });
 $('sbQrPrev').addEventListener('click', () => sbShStep(-1)); $('sbQrNext').addEventListener('click', () => sbShStep(1));
 $('sbQrBigPrev').addEventListener('click', () => sbShStep(-1)); $('sbQrBigNext').addEventListener('click', () => sbShStep(1));
+$('sbShFind').addEventListener('input', sbShFindRender);
+$('sbShName').addEventListener('change', () => { if (!sbSh) return; const v = $('sbShName').value.replace(/\s+/g, ' ').trim().slice(0, 40); sbSh.name = v || 'Lieder'; $('sbShName').value = sbSh.name; sbShBuild(); });
 $('sbShLic').addEventListener('change', () => { const v = $('sbShLic').value.replace(/[^\d]/g, '').slice(0, 12); $('sbShLic').value = v; if (v !== SB_SH.lic) { SB_SH.lic = v; sbShSave(); sbShBuild(); } });
 $('sbMSing').addEventListener('click', () => { const V = sbView(SB.st.cur); if (V) sbShareOpen(V.P.meta.title || 'Lied', [SB.st.cur]); });
 /* ---------- Gemeinsam singen (live, Stufe 2): you lead, every phone follows ----------
