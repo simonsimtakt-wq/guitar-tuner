@@ -1,7 +1,7 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v129';
+const VERSION = 'app-v129-rc2';
 
 // The whole app shell. Every path here must exist, or install fails.
 // (CSS, JS and images are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
@@ -157,10 +157,27 @@ self.addEventListener('install', (event) => {
   );
 });
 
+async function removeOldCache(name) {
+  if (name.startsWith(PREFIX)) {
+    if (name !== CACHE) await caches.delete(name);
+    return;
+  }
+  // Older releases used generic names shared by all projects on this origin.
+  if (LITE || !/^app-v\d+$/.test(name) || Number(name.slice(5)) > 128) return;
+  const scope = self.registration.scope;
+  const cache = await caches.open(name);
+  const manifest = await cache.match(new URL('manifest.webmanifest', scope).href);
+  if (!manifest) return;
+  const metadata = await manifest.json().catch(() => null);
+  if (metadata?.name !== 'Musikwerkzeug') return;
+  const requests = await cache.keys();
+  if (requests.every(request => request.url.startsWith(scope))) await caches.delete(name);
+}
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.allSettled(keys.map(removeOldCache)))
       .then(() => self.clients.claim())         // first load is controlled straight away
   );
 });
