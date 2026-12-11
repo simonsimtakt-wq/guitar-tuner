@@ -91,7 +91,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 
 ## Lokal starten
 
-Die App ist eine einzelne Datei ohne Build-Schritt. Weil Mikrofon und Service Worker eine sichere Adresse brauchen, über `localhost` starten:
+Die App läuft ohne Build-Schritt. Lege index.html und music.js im selben Verzeichnis ab. Weil Mikrofon und Service Worker eine sichere Adresse brauchen, über `localhost` starten:
 
 ```bash
 python3 -m http.server 8000
@@ -102,7 +102,8 @@ python3 -m http.server 8000
 
 | Datei | Inhalt |
 |---|---|
-| `index.html` | Die ganze App: Oberfläche, Styles, Tonerkennung (YIN), Klangerzeugung (Web Audio) |
+| `music.js` | Tonarten, Kapo, Stimmumfang und Akkordanalyse |
+| `index.html` | Oberfläche, Styles, Tonerkennung (YIN), Klangerzeugung (Web Audio) |
 | `sw.js` | Service Worker für den Offline-Betrieb |
 | `manifest.webmanifest` | App-Name, Farben und Icons für die Installation |
 | `sounds/` | Schlagzeug-Aufnahmen für die Begleitung (Quellen und Lizenzen in `sounds/LIZENZ.txt`) |
@@ -113,3 +114,13 @@ python3 -m http.server 8000
 ---
 
 © DSolutions
+
+## Neu in v131
+
+- In den Einstellungen unter „Mein Start“ den Einstieg wählen. Das Wegweiserprofil und die Startwahl sind Teil der Sicherung.
+- „Üben“ bietet Tagespläne für 15 Minuten mit lokalem Fortschritt. Bei Gitarre lässt sich die Akkorderkennung für C, G, D, Am und Em ausprobieren. Die Erkennung ist experimentell.
+- Im Lied unter „Mehr“ die Tonart für die eigene Stimme ermitteln. Dafür den tiefsten und höchsten Ton der Stimme und der aktuellen Melodie angeben.
+- Unter „Begleitung“ mit „Mix“ Klavier, Bassstimme des Klaviers und Rhythmus getrennt regeln. Rhythmus separat einschalten.
+- Die Live-Leitung sendet nach Verbindungsabbrüchen den letzten ausstehenden Stand erneut.
+
+Automatische Prüfungen laufen mit `node --test tests/reliability.test.cjs`.

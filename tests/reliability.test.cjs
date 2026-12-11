@@ -73,6 +73,11 @@ test('backup rejects malformed songs and rolls back a partial restore', () => {
   const ctx = editor('metro.state');
   assert.equal(ctx.validBackupEntry('songbook.songs', '{"songs":[{}]}'), false);
   assert.equal(ctx.validBackupEntry('songbook.songs', '{"songs":[]}'), true);
+  assert.ok(ctx.validBackupEntry('app.startMode', 'home'));
+  assert.ok(!ctx.validBackupEntry('app.startMode', 'unknown'));
+  assert.ok(ctx.validBackupEntry('guide', '{"inst":"guitar"}'));
+  assert.ok(!ctx.validBackupEntry('guide', '{"seen":1}'));
+  assert.ok(!ctx.validBackupEntry('songbook.mix', '{"bass":110}'));
   const stored = new Map(ctx.data);
   assert.equal(ctx.saveEntries([['app.view','songs'], ['songbook.songs','{"songs":[{"id":"a","src":"test"}]}'], ['metro.state','{}']]), false);
   assert.deepEqual(ctx.data, stored);
@@ -134,4 +139,126 @@ test('full cache covers all recordings, is distinct from lite and preserves unre
   assert.equal(await app.checkOffline(), true);
   files.pop();
   assert.equal(await app.checkOffline(), false);
+});
+
+test('live reconnect forwards the latest section and the missing song list to the guest', async () => {
+  const guest = {};
+  const session = { room: 'local', exp: Date.now() + 60000, i: 0, b: 0 };
+  const ctx = {
+    SBL: session, sbLiveQ: Promise.resolve(), navigator: { onLine: false },
+    sbLiveNet(value) { ctx.connected = value; }, sbLiveSave() {}, sbLiveData: () => ['Test'],
+    setTimeout() {}, clearTimeout() {}, addEventListener(event, handler) { ctx[event] = handler; },
+    MWSING: { live: {
+      fresh: async () => ({}), sealSongs: async (_, songs) => JSON.stringify(songs),
+      async write(room, token, update) {
+        if (!ctx.navigator.onLine) throw Error('offline');
+        Object.assign(guest, update);
+      }
+    } }
+  };
+  vm.runInNewContext(section('let liveRetryTimer;', 'async function sbLiveStart'), ctx);
+  await ctx.sbLiveWrite(true);
+  session.b = 3;
+  await ctx.sbLiveWrite();
+  assert.equal(ctx.connected, false);
+  assert.deepEqual(guest, {});
+  ctx.navigator.onLine = true;
+  ctx.online();
+  await ctx.sbLiveQ;
+  assert.equal(ctx.connected, true);
+  assert.match(guest.pos, /^0\.3\./);
+  assert.equal(guest.songs, '["Test"]');
+  assert.ok(!session.pending);
+});
+
+const music = {};
+vm.runInNewContext(fs.readFileSync('music.js', 'utf8') +
+  'let prHist = []; ' + section('function prJudge(', '// ---- Mitspielen') +
+  section('/* <yin> */', '/* </yin> */') +
+  section('const SB_LETTER', 'const SB_FS') +
+  section('const SB_SUFFIX', 'const sbIsGerman'), music);
+
+test('all keys and capo combinations keep sounding chords and slash bass in sync', () => {
+  const names = 'C C# D Eb E F F# G Ab A Bb H'.split(' ');
+  for (let root = 0; root < 12; root++) {
+    const chord = music.sbChord(names[root] + 'm/G', true);
+    for (let capo = 0; capo < 12; capo++) {
+      for (let tr = -6; tr <= 6; tr++) {
+        const pitch = music.songPitch(2, capo, tr);
+        const shape = music.sbChord(music.sbChordText(chord, pitch.shape, names), true);
+        assert.equal((shape.root + capo) % 12, (root + 14 + tr) % 12);
+        assert.equal((shape.bass + capo) % 12, (21 + tr) % 12);
+        assert.equal(shape.type, 'min');
+      }
+    }
+  }
+  assert.equal(music.sbChord('B', false).root, 11);
+  assert.equal(music.sbChord('B', true).root, 10);
+});
+
+test('singing range and reference tones with vibrato', () => {
+  assert.equal(music.vocalShift(52, 70, 55, 73), -3);
+  assert.equal(music.vocalShift(52, 70, 47, 68), null);
+  assert.equal(music.vocalShift(52, 70, 54, 68), 0);
+  for (const rate of [44100, 48000]) {
+    const work = new Float32Array(4096);
+    for (const hz of [110, 220, 440]) {
+      const samples = Float32Array.from({ length: 4096 }, (_, i) =>
+        0.4 * Math.sin(2 * Math.PI * hz * i / rate));
+      const result = music.detectVoice(samples, rate, work);
+      assert.ok(Math.abs(result.freq - hz) < 1);
+    }
+    const voice = music.voiceNew();
+    for (let t = 0; t <= 900; t += 20) music.voiceStep(voice, 69 + 0.45 * Math.sin(t * Math.PI / 100), t);
+    assert.ok(voice.settled && Math.abs(voice.line - 69) < 0.05);
+  }
+});
+
+test('five open chords in synthetic guitar spectra', () => {
+  for (const [root, type, notes] of [
+    [0, 'maj', [48,52,55,60,64]], [7, 'maj', [43,47,50,55,59,67]],
+    [2, 'maj', [50,57,62,66]], [9, 'min', [45,52,57,60,64]], [4, 'min', [40,47,52,55,59,64]]
+  ]) {
+    for (const fs of [44100, 48000]) {
+      const db = new Float32Array(4096).fill(-110);
+      for (const note of notes) {
+        const frequency = 440 * 2 ** ((note - 69) / 12);
+        for (let h = 1; h <= 5; h++) {
+          const index = Math.round(frequency * h * 2 * db.length / fs);
+          db[index] = Math.max(db[index], -15 - h * 8);
+        }
+      }
+      const result = music.prdAnalyse(db, fs, 440);
+      const best = music.prdRank(result, ['maj','min'])[0];
+      assert.deepEqual([best.root, best.type], [root, type]);
+      let chord;
+      for (let age = 0; age <= 350; age += 70)
+        chord = music.prJudge({ ...result, loud: true, age }, 4);
+      assert.deepEqual([chord?.root, chord?.type], [root, type]);
+    }
+  }
+});
+
+test('mix scales the three parts independently without shifting beats', () => {
+  const events = [];
+  const mix = { piano: 100, bass: 100, drums: 100 };
+  const ctx = { mix, PN_READY: true, SBA: { snd: 'piano', drum: true, meter: { n: 4, grp: 1 } },
+    pnNote: (...args) => events.push(args), drumHit: (...args) => events.push(args) };
+  vm.runInNewContext(section('function sbaPlay(', 'function sbaName('), ctx);
+  function bar() {
+    events.length = 0;
+    for (let b = 0; b < 4; b++) ctx.sbaPlay({ v: { up: [60,64,67], lo: 36 } }, 2 + b / 2, .5, b, b === 0);
+    return events.slice();
+  }
+  const full = bar();
+  assert.deepEqual(full.filter(e => e[0] === 'kick').map(e => e[1]), [2,3]);
+  assert.equal(full.filter(e => e[0] === 36).length, 2);
+  assert.equal(full.filter(e => e[0] === 60).length, 4);
+  for (const [part, id] of [['piano',60], ['bass',36], ['drums','kick']]) {
+    mix[part] = 50;
+    assert.equal(bar().find(e => e[0] === id)[2], full.find(e => e[0] === id)[2] / 2);
+    mix[part] = 0;
+    assert.ok(!bar().some(e => e[0] === id));
+  }
+  assert.equal(bar().length, 0);
 });

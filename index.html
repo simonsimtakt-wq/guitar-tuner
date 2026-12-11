@@ -3014,6 +3014,34 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 @supports (-webkit-touch-callout: none) {
   input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea, select { font-size: max(16px, 1em); }
 }
+
+.mw-tools .sheet { display: flex; flex-direction: column; gap: 14px; }
+.mw-tools .sheet > * { flex-shrink: 0; }
+.mw-tools label { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.mw-tools select { color: var(--fg); background: var(--soft); border: 0; border-radius: 12px; font: inherit; padding: 10px; min-width: 0; flex: 1; }
+.mw-tools output { font-variant-numeric: tabular-nums; }
+.mw-tools input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.mw-tools input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--accent); }
+.mw-tools .mix-name { width: 78px; }
+.mw-tools .mix-level { min-width: 46px; text-align: right; }
+.mw-tools .lesson { display: flex; gap: 8px; align-items: center; }
+.lesson .bk-btn { flex: 1; min-height: 46px; justify-content: space-between; }
+.lesson label { padding: 8px; }
+#chordResult { font-size: 30px; text-align: center; padding: 10px; }
+#coachProgress { width: 100%; accent-color: var(--accent); }
+#coachLessons { display: grid; gap: 8px; }
+#sbMixer { min-height: 44px; flex: none; }
+@media (max-width: 380px) {
+  .sb-acc-r1 { gap: 5px; }
+  .sb-acc-next { padding: 0 8px; }
+  #sbSongPane.acc .sb-scroll { padding-bottom: 240px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .sb-acc { flex-direction: column; gap: 4px; }
+  .sb-acc-r1, .sb-acc-r2 { width: 100%; flex: none; flex-wrap: wrap; justify-content: center; }
+  .sb-acc-x { display: grid; }
+  #sbSongPane.acc .sb-scroll { padding-bottom: 150px; }
+}
 </style>
 </head>
 <body>
@@ -3382,6 +3410,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
         <button type="button" class="sb-acc-play" id="sbAccPlay" aria-label="Begleitung starten"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
         <div class="sb-acc-now" aria-live="polite"><b id="sbAccNow"></b><small id="sbAccHint"></small></div>
         <button type="button" class="sb-acc-next" id="sbAccNext" aria-label="Nächster Akkord">Weiter<svg aria-hidden="true"><use href="#i-next"/></svg></button>
+        <button class="sb-mbtn" id="sbMixer" type="button">Mix</button>
         <button type="button" class="sb-acc-x" id="sbAccClose" aria-label="Begleitung schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
       <div class="sb-acc-r2">
@@ -3408,6 +3437,8 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       <button type="button" role="radio" data-inst="voice" aria-checked="false">Singen &amp; Gehör</button>
     </div>
     <div class="pr-list" id="prList">
+      <button class="pr-item" type="button" data-go="coach"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-list"/></svg></span><span><b>15 Minuten üben</b><small id="coachHint">Tagesplan mit Übungen zum Abhaken</small></span></button>
+      <button class="pr-item" type="button" data-go="detect"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-mic"/></svg></span><span><b>Akkord erkennen</b><small>Spiele einen Dur- oder Mollgriff auf der Gitarre</small></span></button>
       <h3 class="pr-sec">Spielen</h3>
       <button class="pr-item" type="button" data-go="strum"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-strum"/></svg></span><span><b id="prStrumT">Anschlag</b><small id="prStrumS">Schlag- und Zupfmuster.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="play"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span><b>Mitspielen</b><small>Mit Schlagzeug, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -3884,6 +3915,43 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   <div class="sb-pop-v"></div>
   <div class="sb-pop-a"><button class="sb-pop-p" type="button"><svg aria-hidden="true"><use href="#i-sound"/></svg>Hören</button><button class="sb-pop-n" type="button">Anderer Griff</button><button class="sb-pop-g" type="button">In Griffe</button></div>
 </div>
+<div class="sheet-bg mw-tools" id="coachSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="coachTitle">
+    <div class="sheet-title"><b id="coachTitle">15 Minuten üben</b><button type="button" class="icon-btn" id="coachClose" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <p id="coachSummary"></p>
+    <progress id="coachProgress" max="15" value="0"></progress>
+    <div id="coachLessons"></div>
+    <p class="hint-sm">Tippe eine Übung an. Hake sie danach hier ab. Dein Fortschritt bleibt für heute gespeichert.</p>
+  </div>
+</div>
+<div class="sheet-bg mw-tools" id="detectSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detectTitle">
+    <div class="sheet-title"><b id="detectTitle">Akkord erkennen</b><button type="button" class="icon-btn" id="detectClose" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <p class="hint-sm">Spiele alle Saiten des Griffs zusammen an. Probiere C, G, D, Am und Em. Dämpfe die Saiten zwischen den Wechseln.</p>
+    <output id="chordResult" aria-live="polite">–</output>
+    <p id="chordFeedback" class="hint-sm">Erkennung für Dur und Moll · Testversion</p>
+    <button class="gd-done" type="button" id="chordListen">Mikrofon starten</button>
+  </div>
+</div>
+<div class="sheet-bg mw-tools" id="rangeSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rangeTitle">
+    <div class="sheet-title"><b id="rangeTitle">Tonart für meine Stimme</b><button type="button" class="icon-btn" id="rangeClose" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <p class="hint-sm">Wähle die tiefsten und höchsten Töne, die du bequem singst. C4 ist das mittlere C.</p>
+    <label>Meine Stimme <select aria-label="Tiefster Gesangston" id="voiceLow"></select> bis <select aria-label="Höchster Gesangston" id="voiceHigh"></select></label>
+    <p class="hint-sm">Trage den Melodieumfang in der aktuellen klingenden Tonart ein. Die Akkorde allein verraten ihn nicht.</p>
+    <label>Melodie <select aria-label="Tiefster Melodieton" id="melodyLow"></select> bis <select aria-label="Höchster Melodieton" id="melodyHigh"></select></label>
+    <output id="rangeResult" aria-live="polite"></output>
+    <button class="gd-done" id="rangeApply" type="button" hidden>Tonart übernehmen</button>
+  </div>
+</div>
+<div class="sheet-bg mw-tools" id="mixSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mixTitle">
+    <div class="sheet-title"><b id="mixTitle">Begleitung mischen</b><button type="button" class="icon-btn" id="mixClose" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div id="mixLevels"></div>
+    <p class="hint-sm">Der Bass ist die linke Hand des Klaviers. Die Regler wirken ab dem nächsten Anschlag.</p>
+    <button class="bk-btn" id="mixReset" type="button">Alle auf 100 %</button>
+  </div>
+</div>
 <div class="sheet-bg" id="sbCapoSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Kapodaster">
     <div class="sheet-title"><b>Kapodaster</b><button class="icon-btn" id="sbCapoClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -3911,6 +3979,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <div class="sheet-title"><b>Lied</b><button class="icon-btn" id="sbMoreClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="rows">
       <button class="row" id="sbMList" type="button"><svg aria-hidden="true"><use href="#i-list"/></svg><span>Zu Liste hinzufügen<small id="sbMListSub">Favoriten oder eigene Liste</small></span></button>
+      <button class="row" id="rangeOpen" type="button"><svg aria-hidden="true"><use href="#i-mic"/></svg><span>Tonart für meine Stimme<small>Singlage und Melodie vergleichen</small></span></button>
       <button class="row" id="sbMGriffe" type="button"><svg aria-hidden="true"><use href="#i-chord"/></svg><span>In Griffe üben<small>Die Akkorde kommen als Lied in Griffe, Klavier und Anschlag</small></span></button>
       <button class="row" id="sbMEdit" type="button"><svg aria-hidden="true"><use href="#i-pen"/></svg><span>Bearbeiten<small>Text und Akkorde im ChordPro-Format</small></span></button>
       <button class="row" id="sbMExport" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Teilen oder speichern<small>Als ChordPro-Datei (.cho)</small></span></button>
@@ -6399,6 +6468,7 @@ function liveStart() {
 })();
 })();
 </script>
+<script src="./music.js"></script>
 <script>
 (() => {
 'use strict';
@@ -9890,11 +9960,18 @@ function saveEntries(entries) {
 function validBackupEntry(key, value) {
   if (typeof value !== 'string') return false;
   if (key === 'app.startMode') return ['last', 'home'].includes(value);
-  if (!key.startsWith('songbook.') && key !== 'guide') return true;
+  if (!key.startsWith('songbook.') && key !== 'guide' && !key.startsWith('practice.coach.') && key !== 'practice.voiceRange') return true;
   const data = JSON.parse(value);
   const ids = (a) => Array.isArray(a) && a.every(id => typeof id === 'string');
   if (key === 'songbook.hidden') return ids(data);
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  if (key === 'guide') return (!('seen' in data) || ids(data.seen)) &&
+    ['inst', 'goal'].every(k => !(k in data) || typeof data[k] === 'string');
+  if (key === 'songbook.mix') return ['piano','bass','drums'].every(k =>
+    !(k in data) || (Number.isFinite(data[k]) && data[k] >= 0 && data[k] <= 100));
+  if (key.startsWith('practice.coach.')) return typeof data.day === 'string' && ids(data.done);
+  if (key === 'practice.voiceRange') return ['voiceLow','voiceHigh'].every(k =>
+    Number.isInteger(data[k]) && data[k] >= 24 && data[k] <= 96) && data.voiceLow <= data.voiceHigh;
   if (key === 'songbook.songs') return Array.isArray(data.songs) && data.songs.every(song =>
     song && typeof song.id === 'string' && typeof song.src === 'string');
   if (key === 'songbook.lists') return ids(data.fav) && Array.isArray(data.lists) &&
@@ -12138,96 +12215,6 @@ pnRender(false);
    ================================================================ */
 var PR_READY = false;   // var: showView/frame may ask before this part has run
 // ---- chord hearing: dB spectrum → note salience → chroma → best chord ----
-const PRD_TYPES = { maj: [0, 4, 7], min: [0, 3, 7], '7': [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], sus2: [0, 2, 7], sus4: [0, 5, 7], dim: [0, 3, 6], aug: [0, 4, 8], '6': [0, 4, 7, 9], add9: [0, 2, 4, 7], '9': [0, 2, 4, 7, 10], '7sus4': [0, 5, 7, 10], m7b5: [0, 3, 6, 10] };
-let prdMag = null, prdWh = null;
-// spectrum (dB, as AnalyserNode gives it) → { chroma[12] (sum 1), bass pc | -1, energy }
-function prdAnalyse(db, fs, a4) {
-  const n = db.length, hz = fs / (2 * n);
-  if (!prdMag || prdMag.length !== n) { prdMag = new Float32Array(n); prdWh = new Float32Array(n); }
-  const lo = Math.floor(60 / hz), hi = Math.min(n - 2, Math.ceil(2600 / hz));
-  let e = 0, mx = 0;
-  for (let i = lo; i <= hi; i++) { const m = Math.pow(10, db[i] / 20); prdMag[i] = m; e += m * m; if (m > mx) mx = m; }
-  const floor = mx * 0.006;   // 44 dB below the loudest partial: room noise, not strings
-  // whitening: each bin against the mean of its third of an octave, so the guitar's body and the
-  // microphone's tilt do not decide which strings count
-  for (let i = lo; i <= hi; i++) {
-    const w = Math.max(3, Math.round(i * 0.06));
-    let s = 0, c = 0;
-    for (let j = Math.max(lo, i - w); j <= Math.min(hi, i + w); j++) { s += prdMag[j]; c++; }
-    const r = prdMag[i] / (s / c + 1e-9);
-    // only clear peaks count; a peak's level (compressed) keeps loud strings ahead of faint ones
-    prdWh[i] = r > 1.6 && prdMag[i] > floor && prdMag[i] >= prdMag[i - 1] && prdMag[i] >= prdMag[i + 1] ? (r - 1.6) * Math.pow(prdMag[i], 0.25) : 0;
-  }
-  const peakAt = (f) => {   // strongest peak within ±35 cents of f
-    const c = f / hz, d = Math.max(1.5, c * 0.0204);
-    let b = 0; for (let i = Math.max(lo, Math.floor(c - d)); i <= Math.min(hi, Math.ceil(c + d)); i++) if (prdWh[i] > b) b = prdWh[i];
-    return b;
-  };
-  // note salience E2 … E5 from its first harmonics; without its fundamental a note counts half
-  const sal = new Float32Array(37); let top = 0;
-  for (let k = 0; k < 37; k++) {
-    const f0 = a4 * Math.pow(2, (40 + k - 69) / 12);
-    let s = 0;
-    for (let h = 1; h <= 6; h++) { const p = peakAt(f0 * h); s += p * Math.pow(0.8, h - 1); if (h === 1 && p === 0) s *= 0.5; }
-    sal[k] = s; if (s > top) top = s;
-  }
-  const chroma = new Float32Array(12); let bass = -1, notes = 0;
-  if (top <= 0) return { chroma, bass, energy: e, notes };
-  // a note that is only a lower note's overtone (fifth or third above its octave) loses weight
-  for (let k = 0; k < 37; k++) {
-    let s = sal[k]; if (s < top * 0.12) continue;
-    for (const st of [19, 24, 28]) { const j = k - st; if (j >= 0 && sal[j] > s * 0.9) s *= 0.55; }
-    chroma[(40 + k) % 12] += s;
-    if (bass < 0 && sal[k] > top * 0.35) bass = (40 + k) % 12;
-  }
-  // independent notes: clearly there (own fundamental) and not an overtone of a lower one.
-  // A single string counts 1, a strummed chord 2 or more
-  const keep = [];
-  for (let k = 0; k < 37; k++) {
-    if (sal[k] < top * 0.4 || !peakAt(a4 * Math.pow(2, (40 + k - 69) / 12))) continue;
-    if (keep.some((j) => [12, 19, 24, 28, 31, 34, 36].includes(k - j))) continue;
-    keep.push(k);
-  }
-  notes = keep.length;
-  let sum = 0; for (let i = 0; i < 12; i++) sum += chroma[i];
-  for (let i = 0; i < 12; i++) chroma[i] /= sum || 1;
-  return { chroma, bass, energy: e, notes };
-}
-// how well a chroma fits root+type: cosine with a template (root strongest), small bonus for the bass
-function prdScore(chroma, bass, root, type) {
-  const iv = PRD_TYPES[type] || PRD_TYPES.maj;
-  const t = new Float32Array(12);
-  iv.forEach((x, i) => { t[(root + x) % 12] = i === 0 ? 1 : (i < 3 ? 0.85 : 0.7); });
-  let d = 0, a = 0, b = 0;
-  for (let i = 0; i < 12; i++) { d += chroma[i] * t[i]; a += chroma[i] * chroma[i]; b += t[i] * t[i]; }
-  return d / Math.sqrt(a * b + 1e-12) + (bass === root ? 0.06 : 0);
-}
-// ranked guesses among the chords one strums first (major, minor, 7, m7)
-function prdRank(an, types) {
-  const out = [];
-  for (const ty of types || ['maj', 'min', '7', 'm7']) for (let r = 0; r < 12; r++) {
-    const iv = PRD_TYPES[ty];
-    // a four-note chord only when its extra note is really there (the 7th harmonic of a string sounds like a 7th)
-    if (iv.length > 3 && an.chroma[(r + iv[3]) % 12] < 0.09) continue;
-    out.push({ root: r, type: ty, s: prdScore(an.chroma, an.bass, r, ty) - (iv.length > 3 ? 0.07 : 0) });
-  }
-  return out.sort((x, y) => y.s - x.s);
-}
-// does the sound fit the chord one should play? Lenient for learners: a 7 or add9 also counts as
-// its plain triad, so a missing extra note is no "wrong"
-const PRD_BASE = { '7': 'maj', maj7: 'maj', '6': 'maj', add9: 'maj', '9': 'maj', m7: 'min', m7b5: 'dim', '7sus4': 'sus4' };
-function prdFits(an, root, type) {
-  const own = Math.max(prdScore(an.chroma, an.bass, root, type), PRD_BASE[type] ? prdScore(an.chroma, an.bass, root, PRD_BASE[type]) : 0);
-  let other = 0;
-  const mine = new Set((PRD_TYPES[type] || PRD_TYPES.maj).map((x) => (root + x) % 12));
-  for (const ty of ['maj', 'min']) for (let r = 0; r < 12; r++) {
-    if (r === root && (ty === type || ty === PRD_BASE[type])) continue;
-    if (PRD_TYPES[ty].every((x) => mine.has((r + x) % 12))) continue;   // C maj7 holds E minor: that is no rival
-    const s = prdScore(an.chroma, an.bass, r, ty); if (s > other) other = s;
-  }
-  return { ok: own >= 0.62 && own >= other - 0.02, own, other };
-}
-
 const PR = { inst: 'guitar', bpm: 80, listen: true, drums: true, piano: false, bars: 1, song: 'b:camp', tunerHint: true, qLevel: 'easy', eLevel: 'dm', dLevel: 'easy', memo: false, wait: false, ramp: false, best: {}, mastery: {}, songBest: {} };
 loadSaved('practice.prefs', PR);
 if (PR.inst !== 'guitar' && PR.inst !== 'piano') PR.inst = 'guitar';
@@ -12352,7 +12339,7 @@ function prShow(s) {
 var PRF = 'guitar';   // filter in Üben: guitar | piano | voice
 try { const f = localStorage.getItem('practice.filter'); if (f === 'guitar' || f === 'piano' || f === 'voice') PRF = f; } catch (e) {}
 // which list an entry belongs to: g Gitarre, p Klavier, v Singen & Gehör, r Rhythmus (new entries: Gitarre and Klavier)
-const PR_GRP = { strum: 'gp', play: 'gp', memo: 'gp', pray: 'gp', impro: 'g', egit: 'g', quiz: 'gp', ear: 'gpv', draw: 'gp', sing: 'v', rhythm: 'r', cajon: 'r', metro: 'r' };
+const PR_GRP = { coach: 'gpv', detect: 'g', strum: 'gp', play: 'gp', memo: 'gp', pray: 'gp', impro: 'g', egit: 'g', quiz: 'gp', ear: 'gpv', draw: 'gp', sing: 'v', rhythm: 'r', cajon: 'r', metro: 'r' };
 const PR_RSCR = ['rhythm', 'cajon'];   // screens that belong to Rhythmus
 function prGrpOf(go) { return PR_GRP[go] || 'gp'; }
 function prFilter() {
@@ -12412,6 +12399,8 @@ $('prInst').addEventListener('click', (e) => { const b = e.target.closest('butto
 $('prList').addEventListener('click', (e) => {
   const b = e.target.closest('[data-go]'); if (!b) return;
   const go = b.dataset.go;
+  if (go === 'coach') { showCoach(); return; }
+  if (go === 'detect') { $('detectSheet').hidden = false; return; }
   if (go === 'metro') { goView('metro'); return; }
   if (go === 'quiz' || go === 'ear') { prShow('drill'); prDrillOpen(go); }
   else if (go === 'draw') { prShow('draw'); prDrawOpen(); }
@@ -17023,7 +17012,7 @@ function sbView(id) {
   let key = P.meta.key ? sbChord(P.meta.key.replace(/\s*(dur|major)$/i, '').replace(/\s*(moll|minor)$/i, 'm'), P.german) : null;
   if (!key) { const f = P.chordNames.map((n) => sbChord(n, P.german)).find(Boolean); if (f) key = { root: f.root, type: f.type === 'min' || f.type === 'm7' ? 'min' : 'maj', guessed: true }; }
   const minor = key ? key.type === 'min' || key.type === 'm7' : false;
-  return { ...g, fc, capo, tr: pf.tr || 0, key: key ? { root: key.root, min: minor, guessed: !!key.guessed } : null, sound: fc + (pf.tr || 0), shape: fc + (pf.tr || 0) - capo };
+  return { ...g, ...songPitch(fc, capo, pf.tr || 0), key: key ? { root: key.root, min: minor, guessed: !!key.guessed } : null };
 }
 function sbNames(root, min) {   // spelling that fits the key
   if (root === null) return CH_NOTE;
@@ -17031,11 +17020,6 @@ function sbNames(root, min) {   // spelling that fits the key
   const sharp = min ? [4, 11, 6, 1, 8].includes(root) : [7, 2, 9, 4, 11].includes(root);
   return flat ? SB_FLAT : sharp ? SB_SHARP : CH_NOTE;
 }
-function sbChordText(c, shift, names) {
-  const r = (c.root + shift + 120) % 12;
-  return names[r] + c.suf + (c.bass !== null ? '/' + names[(c.bass + shift + 120) % 12] : '');
-}
-
 /* ---------- API for other parts of the app ---------- */
 function sbList() {
   try {
@@ -17175,7 +17159,7 @@ function sbRenderSong() {
   $('sbKeyLbl').textContent = V.tr ? `Tonart (${V.tr > 0 ? '+' : ''}${V.tr})` : 'Tonart';
   $('sbCapoVal').textContent = V.capo ? `Kapo ${V.capo}` : 'Kein Kapo';
   $('sbCapoLbl').textContent = V.capo && V.key ? `Griffe wie ${names[shapeKey]}${V.key.min ? 'm' : ''}` : 'Kapodaster';
-  $('sbTools').hidden = !P.chordNames.length;
+  $('sbTools').hidden = $('rangeOpen').hidden = !P.chordNames.length;
   // time and tempo of the song stand once, in the metronome button (it starts the metronome with them)
   const meta = [m.time && `${m.time}-Takt`, m.tempo && `${m.tempo} BPM`].filter(Boolean);
   const mb = $('sbMetroBtn');
@@ -18036,16 +18020,52 @@ function sbLiveData() {
   return { name: SBL.name, exp: SBL.exp, lic: SB_SH.lic, songs: sbLiveSongs.map(({ t, info, ccli, x }) => ({ t, info, ccli, x })) };
 }
 function sbLiveNet(ok) { sbLiveOk = ok; if (!$('sbLiveSheet').hidden) sbLiveHead(); }
-// writes go one after another, always with a fresh sign-in token
-function sbLiveWrite(obj, method) {
-  const room = SBL.room;
-  sbLiveQ = sbLiveQ.then(async () => {
-    if (!SBL || SBL.room !== room) return;
-    SBL.s = await MWSING.live.fresh(SBL.s); sbLiveSave();
-    await MWSING.live.write(room, SBL.s, obj, method);
-    sbLiveNet(true);
-  }).catch(() => { sbLiveNet(false); });
-  return sbLiveQ;
+// Keep only the newest position and any unsent list change, also across reloads.
+let liveRetryTimer;
+function sbLiveWrite(songsChanged = false) {
+  const session = SBL;
+  if (!session || session.exp <= Date.now()) return Promise.resolve(false);
+  session.pending = true;
+  if (songsChanged) session.pendingSongs = true;
+  sbLiveSave();
+  clearTimeout(liveRetryTimer);
+  const position = session.i + '.' + session.b + '.' + Date.now();
+  const task = async () => {
+    if (job !== sbLiveQ || session !== SBL || !session.pending || session.exp <= Date.now()) return false;
+    const update = { pos: position };
+    try {
+      if (session.pendingSongs) update.songs = await MWSING.live.sealSongs(session.key, sbLiveData());
+      if (session !== SBL) return false;
+      session.s = await MWSING.live.fresh(session.s);
+      if (job !== sbLiveQ || session !== SBL || session.exp <= Date.now()) return false;
+      await MWSING.live.write(session.room, session.s, update);
+      if (session !== SBL) return false;
+      if (sbLiveQ === job) {
+        delete session.pending;
+        delete session.pendingSongs;
+        sbLiveSave();
+        sbLiveNet(true);
+      }
+      return true;
+    } catch (error) {
+      if (session === SBL && sbLiveQ === job) {
+        sbLiveNet(false);
+        liveRetryTimer = setTimeout(retryLive, 10000);
+      }
+      return false;
+    }
+  };
+  const job = sbLiveQ.then(task);
+  sbLiveQ = job;
+  return job;
+}
+function retryLive() {
+  if (SBL?.pending && navigator.onLine !== false) sbLiveWrite();
+}
+addEventListener('online', retryLive);
+if (SBL?.pending) {
+  sbLiveOk = false;
+  queueMicrotask(retryLive);
 }
 async function sbLiveStart(name, ids) {
   if (SBL) { sbLiveOpen(); toast('Es läuft schon eine Sitzung. Beende sie für eine neue.'); return; }
@@ -18071,7 +18091,7 @@ function sbLiveHead() {
   const end = new Date(SBL.exp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   const sub = $('sbLiveSub'); sub.textContent = '';
   const dot = document.createElement('i'); dot.className = 'sb-livedot' + (sbLiveOk ? '' : ' off'); sub.appendChild(dot);
-  sub.append(sbLiveOk ? `${sbLiveSongs.length} ${sbLiveSongs.length === 1 ? 'Lied' : 'Lieder'} · Tippe einen Teil an, alle Handys springen mit · endet ${end} Uhr` : 'Keine Verbindung. Deine Schritte gehen raus, sobald das Netz wieder da ist.');
+  sub.append(sbLiveOk ? `${sbLiveSongs.length} ${sbLiveSongs.length === 1 ? 'Lied' : 'Lieder'} · Tippe einen Teil an, alle Handys springen mit · endet ${end} Uhr` : 'Übertragung ausstehend. Die aktuelle Position wird erneut gesendet.');
 }
 function sbLiveRender() {
   if (!SBL) return;
@@ -18102,7 +18122,7 @@ function sbLiveRender() {
 function sbLiveGo(i, b) {
   if (!SBL) return;
   SBL.i = i; SBL.b = b; sbLiveSave(); sbLiveRender();
-  sbLiveWrite({ pos: `${i}.${b}.${Date.now()}` });
+  sbLiveWrite();
 }
 function sbLiveStep(d) {
   if (!SBL || !sbLiveSongs.length) return;
@@ -18111,7 +18131,6 @@ function sbLiveStep(d) {
   else if (b < 0) { if (i > 0) { i--; b = Math.max(0, sbLiveSongs[i].blocks.length - 1); } else b = 0; }
   sbLiveGo(i, b);
 }
-async function sbLiveSongsPush() { sbLiveWrite({ songs: await MWSING.live.sealSongs(SBL.key, sbLiveData()) }); }
 function sbLivePickRender() {
   const q = $('sbLivePickQ').value.trim().toLowerCase(), box = $('sbLivePickItems'); box.textContent = '';
   const list = sbList().filter((s) => !q || (s.title + ' ' + s.artist).toLowerCase().includes(q)).sort((a, b) => a.title.localeCompare(b.title, 'de'));
@@ -18120,7 +18139,11 @@ function sbLivePickRender() {
     b.addEventListener('click', async () => {
       if (!sbSingSong(s.id)) { toast('Dieses Lied hat keinen Text'); return; }
       SBL.ids.push(s.id); sbLiveSave(); $('sbLivePick').hidden = true;
-      await sbLiveSongsPush(); sbLiveRender(); toast(`„${s.title}“ ist jetzt bei allen dabei`);
+      const session = SBL;
+      sbLiveData();
+      sbLiveRender();
+      const sent = await sbLiveWrite(true);
+      if (session === SBL) toast(sent ? `„${s.title}“ übertragen` : 'Lied lokal ergänzt. Übertragung steht aus.');
     });
     box.appendChild(b);
   }
@@ -18129,6 +18152,7 @@ function sbLivePickRender() {
 async function sbLiveEnd() {
   if (!SBL) return;
   if (Date.now() > sbLiveEndArm) { sbLiveEndArm = Date.now() + 4000; $('sbLiveEnd').textContent = 'Wirklich beenden? Nochmal tippen'; setTimeout(() => { if (Date.now() >= sbLiveEndArm) $('sbLiveEnd').textContent = 'Sitzung beenden'; }, 4100); return; }
+  clearTimeout(liveRetryTimer);
   const old = SBL; SBL = null; sbLiveSave(); $('sbLiveSheet').hidden = true; sbRenderList();
   try { const s = await MWSING.live.fresh(old.s); await MWSING.live.remove(old.room, s); toast('Sitzung beendet. Die Texte sind bei allen weg.'); }
   catch (e) { toast('Beendet. Der Dienst war nicht erreichbar, die Texte verschwinden spätestens nach 12 Stunden.'); }
@@ -18283,22 +18307,23 @@ function sbaPlay(it, t, U, b, first) {
   const beat = b % M.grp === 0;
   if (SBA.snd !== 'pad' && PN_READY) {
     const pv = SBA.snd === 'both' ? 0.75 : 1;
-    const chord = (vel) => v.up.forEach((m, k) => pnNote(m, t + k * 0.006 + J(), Math.min(0.9, vel * pv * (k === v.up.length - 1 ? 1.1 : 1)), U * M.grp * 0.95));
-    if (strong || first) { pnNote(v.lo, t + J(), 0.36 * pv, bar); if (M.n === 3 || M.comp) pnNote(v.lo + 12, t + 0.01, 0.2 * pv, bar); }
+    const chord = (vel) => mix.piano && v.up.forEach((m, k) => pnNote(m, t + k * 0.006 + J(), Math.min(0.9, vel * pv * mix.piano / 100 * (k === v.up.length - 1 ? 1.1 : 1)), U * M.grp * 0.95));
+    if (mix.bass && (strong || first)) { pnNote(v.lo, t + J(), 0.36 * pv * mix.bass / 100, bar); if (M.n === 3 || M.comp) pnNote(v.lo + 12, t + 0.01, 0.2 * pv * mix.bass / 100, bar); }
     if (M.comp) { if (beat) chord(b === 0 || first ? 0.27 : 0.2); else if (b % 3 === 1) {} }
     else if (M.n === 3) { if (b > 0 || first) chord(b === 0 ? 0.25 : 0.2); }
     else if (M.n === 2) { if (b === 1 || first) chord(0.22); }
     else chord(b === 0 || first ? 0.26 : 0.18);
   }
-  if (SBA.drum) {
+  if (SBA.drum && mix.drums) {
+    const hit = (name, time, velocity) => drumHit(name, time, velocity * mix.drums / 100);
     if (M.comp) {
-      if (b === 0) drumHit('kick', t, 0.5);
-      if (b === 3 && M.n === 6 || b === 6) drumHit('rim', t, 0.35);
-      drumHit('shaker', t, b % 3 === 0 ? 0.6 : 0.35);
+      if (b === 0) hit('kick', t, 0.5);
+      if (b === 3 && M.n === 6 || b === 6) hit('rim', t, 0.35);
+      hit('shaker', t, b % 3 === 0 ? 0.6 : 0.35);
     } else {
-      if (b === 0 || (M.n === 4 && b === 2)) drumHit('kick', t, b === 0 ? 0.55 : 0.42);
-      if ((M.n === 4 && (b === 1 || b === 3)) || (M.n === 3 && b > 0) || (M.n === 2 && b === 1)) drumHit('rim', t, 0.32);
-      drumHit('shaker', t, 0.5); drumHit('shaker', t + U / 2, 0.3);
+      if (b === 0 || (M.n === 4 && b === 2)) hit('kick', t, b === 0 ? 0.55 : 0.42);
+      if ((M.n === 4 && (b === 1 || b === 3)) || (M.n === 3 && b > 0) || (M.n === 2 && b === 1)) hit('rim', t, 0.32);
+      hit('shaker', t, 0.5); hit('shaker', t + U / 2, 0.3);
     }
   }
 }
@@ -18389,6 +18414,7 @@ $('sbAccSlow').addEventListener('click', () => sbaTempo(-4));
 if (SB_READY && SB && SB.st.cur && !$('sbSongPane').hidden) { const V0 = sbView(SB.st.cur); if (V0) sbaRendered(V0); }
 $('sbAccFast').addEventListener('click', () => sbaTempo(4));
 document.addEventListener('keydown', (e) => {
+  if (document.querySelector('.sheet-bg:not([hidden])')) return;
   if (!SBA.on || view !== 'songs' || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   if ([' ', 'ArrowRight', 'ArrowDown', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); sbaNext(); }
@@ -18454,7 +18480,7 @@ $('sbPop').querySelector('.sb-pop-x').addEventListener('click', sbPopClose);
 addEventListener('keydown', (e) => {
   if (view !== 'songs' || e.ctrlKey || e.metaKey || e.altKey || $('sbSongPane').hidden) return;
   const t = e.target; if (t.closest && t.closest('input, textarea, select')) return;
-  if (!$('sbEditSheet').hidden || !$('sbMoreSheet').hidden || !$('sbCapoSheet').hidden || !$('sbListSheet').hidden) return;
+  if (e.defaultPrevented || document.querySelector('.sheet-bg:not([hidden])')) return;
   const sc = $('sbScroll'), page = sc.clientHeight * 0.85;
   if (e.key === 'PageDown' || e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); sc.scrollBy({ top: e.key === 'ArrowDown' ? 60 : page, behavior: 'smooth' }); }
   else if (e.key === 'PageUp' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); sc.scrollBy({ top: e.key === 'ArrowUp' ? -60 : -page, behavior: 'smooth' }); }
@@ -18846,6 +18872,166 @@ $('ovClose').addEventListener('click', () => { $('ovSheet').hidden = true; if (!
 $('gdOpen').addEventListener('click', () => gdOpen(startAtHome() ? 'home' : undefined));
 $('gdSettings').addEventListener('click', () => { $('themeSheet').hidden = true; gdOpen(1); });
 $('ovSettings').addEventListener('click', () => { $('themeSheet').hidden = true; ovOpen(); });
+for (const sheet of document.querySelectorAll('.mw-tools')) {
+  const close = sheet.querySelector('[id$="Close"]');
+  close.addEventListener('click', () => { sheet.hidden = true; });
+  sheet.addEventListener('click', event => { if (event.target === sheet) close.click(); });
+}
+
+// A day is counted in the musician's local time, including after a restart.
+function showCoach() {
+  const key = 'practice.coach.' + PRF;
+  const day = new Date().toLocaleDateString('de-DE');
+  const plan = loadSaved(key, { day, done: [] });
+  if (plan.day !== day) { plan.day = day; plan.done = []; }
+  const lessons = PRF === 'voice'
+    ? [['pr:ear', 3], ['pr:sing', 5], ['pr:rhythm', 3], ['songs', 4]]
+    : [[PRF === 'piano' ? 'piano' : 'tuner', 2], ['pr:play', 3], ['pr:strum', 3], ['pr:ear', 3], ['songs', 4]];
+  const list = $('coachLessons');
+  list.replaceChildren();
+  function progress() {
+    const minutes = lessons.reduce((sum, [id, length]) => sum + (plan.done.includes(id) ? length : 0), 0);
+    $('coachProgress').value = minutes;
+    $('coachSummary').textContent = minutes === 15 ? 'Tagesplan geschafft!' : 'Heute erledigt · ' + minutes + ' von 15 Minuten';
+  }
+  for (const [id, length] of lessons) {
+    const item = gdFind(id);
+    const row = document.createElement('div');
+    row.className = 'lesson';
+    row.innerHTML = `<button type="button" class="bk-btn"><span>${gdEsc(item.t)}</span><small>${length} Min.</small></button>
+      <label><input type="checkbox" aria-label="${gdEsc(item.t)} erledigt"></label>`;
+    const check = row.querySelector('input');
+    check.checked = plan.done.includes(id);
+    check.onchange = () => {
+      plan.done = lessons.filter((_, i) => list.children[i].querySelector('input').checked).map(([name]) => name);
+      saveEntries([[key, JSON.stringify(plan)]]);
+      progress();
+    };
+    row.querySelector('button').onclick = () => {
+      $('coachSheet').hidden = true;
+      gdGo(item);
+    };
+    list.appendChild(row);
+  }
+  progress();
+  $('coachSheet').hidden = false;
+}
+
+let detectTimer = 0, detectGeneration = 0;
+function endDetection() {
+  detectGeneration++;
+  clearInterval(detectTimer);
+  detectTimer = 0;
+  prHist = [];
+  $('chordListen').textContent = 'Erkennung starten';
+  $('chordListen').disabled = false;
+  $('chordResult').textContent = '–';
+  $('chordFeedback').textContent = 'Erkennung für Dur und Moll · Testversion';
+}
+$('detectClose').addEventListener('click', endDetection);
+$('chordListen').onclick = async () => {
+  if (detectTimer) { endDetection(); return; }
+  const generation = ++detectGeneration;
+  $('chordListen').disabled = true;
+  const active = await prMic();
+  if (generation !== detectGeneration) return;
+  $('chordListen').disabled = false;
+  if (!active) { prMicFail($('chordFeedback')); return; }
+  stopTone(); metroStop(); chStopSound();
+  prHist = [];
+  prEnv = 0;
+  $('chordListen').textContent = 'Erkennung anhalten';
+  $('chordFeedback').textContent = 'Jetzt anschlagen';
+  let last = '', previous = '', heard = 0;
+  detectTimer = setInterval(() => {
+    if (!running || !analyser || $('detectSheet').hidden || view !== 'practice') { endDetection(); return; }
+    const chord = prJudge(prListen(), 4);
+    if (!chord) {
+      if (performance.now() - heard > 1500) $('chordResult').textContent = '–';
+      return;
+    }
+    heard = performance.now();
+    const label = prLabel(chord);
+    if (last !== label) { previous = last; last = label; }
+    $('chordResult').textContent = prLong(chord);
+    $('chordFeedback').textContent = previous ? previous + ' → ' + last : 'Jetzt den Griff wechseln';
+  }, 70);
+};
+
+const voiceLimits = loadSaved('practice.voiceRange', { voiceLow: 0, voiceHigh: 0 });
+const rangeFields = ['voiceLow', 'voiceHigh', 'melodyLow', 'melodyHigh'];
+function updateRange() {
+  const values = rangeFields.map(id => Number($(id).value));
+  const result = $('rangeResult'), apply = $('rangeApply');
+  apply.hidden = true;
+  result.textContent = 'Für einen Vorschlag alle vier Töne wählen.';
+  const [low, high, bottom, top] = values;
+  if (low && high && low <= high) {
+    voiceLimits.voiceLow = low;
+    voiceLimits.voiceHigh = high;
+    saveEntries([['practice.voiceRange', JSON.stringify(voiceLimits)]]);
+  }
+  if (!values.every(Boolean)) return;
+  if (low > high || bottom > top) { result.textContent = 'Bitte tiefsten und höchsten Ton prüfen.'; return; }
+  const shift = vocalShift(...values);
+  if (shift === null) { result.textContent = 'Der Melodieumfang ist größer als dein Stimmumfang.'; return; }
+  if (!shift) { result.textContent = 'Die Melodie passt bereits in deine Singlage.'; return; }
+  const song = sbView(SB.st.cur);
+  const root = song.key && (song.key.root + song.sound + shift + 120) % 12;
+  const target = song.key ? sbNames(root, song.key.min)[root] + (song.key.min ? '-Moll' : '-Dur') + ' · ' : '';
+  const count = Math.abs(shift);
+  result.textContent = target + count + (count === 1 ? ' Halbton' : ' Halbtöne') + (shift > 0 ? ' höher' : ' tiefer');
+  if (count > 6) result.textContent += '. Die Akkorde zeigen die Tonart. Die Oktave wählst du beim Singen.';
+  if (count % 12 === 0) return;
+  apply.hidden = false;
+  apply.onclick = () => {
+    $('rangeSheet').hidden = true;
+    sbTranspose(shift);
+  };
+}
+$('rangeOpen').onclick = () => {
+  $('sbMoreSheet').hidden = true;
+  for (const id of rangeFields) {
+    const select = $(id);
+    select.replaceChildren(new Option('–', ''));
+    for (let midi = 24; midi <= 96; midi++) {
+      select.add(new Option(CH_NOTE[midi % 12] + (Math.floor(midi / 12) - 1), String(midi)));
+    }
+    select.value = String(voiceLimits[id] || '');
+    select.onchange = updateRange;
+  }
+  updateRange();
+  $('rangeSheet').hidden = false;
+};
+
+const mix = loadSaved('songbook.mix', { piano: 100, bass: 100, drums: 100 });
+function showMix() {
+  const list = $('mixLevels');
+  list.replaceChildren();
+  for (const [key, name] of Object.entries({ piano: 'Klavier', bass: 'Bass', drums: 'Rhythmus' })) {
+    const label = document.createElement('label');
+    label.innerHTML = `<span class="mix-name">${name}</span><input type="range" min="0" max="100" step="5" aria-label="${name}"><output class="mix-level"></output>`;
+    const input = label.querySelector('input'), output = label.querySelector('output');
+    input.value = mix[key];
+    input.disabled = key === 'drums' ? !SBA.drum : SBA.snd === 'pad';
+    output.value = input.disabled ? 'Aus' : input.value + ' %';
+    input.oninput = () => {
+      mix[key] = Number(input.value);
+      output.value = input.value + ' %';
+    };
+    input.onchange = () => saveEntries([['songbook.mix', JSON.stringify(mix)]]);
+    list.appendChild(label);
+  }
+  $('mixSheet').hidden = false;
+}
+for (const key of Object.keys(mix)) mix[key] = Math.max(0, Math.min(100, mix[key]));
+$('sbMixer').onclick = showMix;
+$('mixReset').onclick = () => {
+  for (const key of Object.keys(mix)) mix[key] = 100;
+  saveEntries([['songbook.mix', JSON.stringify(mix)]]);
+  showMix();
+};
+
 // first start: the guide; people who used the app before get one quiet note instead
 (function gdFirst() {
   if (document.documentElement.classList.contains('sing')) return;
