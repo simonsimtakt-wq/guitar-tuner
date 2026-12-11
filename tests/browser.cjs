@@ -1,0 +1,137 @@
+// Run from the repository root with Playwright and Chrome. Only localhost is used.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const clients = new Set();
+let room = null;
+const send = response => response.write('event: put\ndata: ' + JSON.stringify({path:'/', data:room}) + '\n\n');
+const server = http.createServer(async (req,res) => {
+  const path = new URL(req.url,'http://localhost').pathname.slice(1) || 'index.html';
+  if (path === 'v1/accounts:signUp') return res.end(JSON.stringify({localId:'local',idToken:'local',expiresIn:3600}));
+  if (path.startsWith('r/')) {
+    if (req.method === 'GET') {
+      res.writeHead(200, {'Content-Type':'text/event-stream'});
+      clients.add(res);
+      res.on('close', () => clients.delete(res));
+      return send(res);
+    }
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    room = req.method === 'DELETE' ? null : {...room, ...JSON.parse(body)};
+    clients.forEach(send);
+    return res.end('null');
+  }
+  if (!/^(index.html|music.js|practice.js|band.js|manifest.webmanifest|(?:icons|sounds)\/[\w.-]+)$/.test(path) || !fs.existsSync(path)) {
+    res.writeHead(404); res.end(); return;
+  }
+  res.setHeader('content-type',path.endsWith('.js')?'application/javascript':path.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream');
+  res.end(fs.readFileSync(path));
+});
+server.listen(0,'127.0.0.1',async () => {
+  const url = 'http://127.0.0.1:' + server.address().port;
+  const errors = [];
+  let browser;
+  try {
+    browser = await chromium.launch({ channel:'chrome', headless:true });
+    async function client() {
+      const p = await browser.newPage({serviceWorkers:'block', viewport:{width:375,height:667}});
+      await p.route('**/*', route => new URL(route.request().url()).origin === url ? route.continue() : route.abort());
+      p.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+      p.setDefaultTimeout(5000);
+      await p.addInitScript(() => {
+        localStorage.setItem('live.cfg',JSON.stringify({apiKey:'local',db:location.origin,auth:location.origin,token:location.origin}));
+        // Feed Web Audio through a stream, exercising the real analyser and recognition logic.
+        navigator.mediaDevices.getUserMedia = async () => {
+          const ac = new AudioContext();
+          await ac.resume();
+          const dest = ac.createMediaStreamDestination();
+          let sources = [];
+          window.playNotes = notes => {
+            sources.forEach(s => s.stop());
+            sources = notes.map(m => {
+              const osc = ac.createOscillator(), gain = ac.createGain();
+              osc.setPeriodicWave(ac.createPeriodicWave(new Float32Array(7),Float32Array.from([0,1,.48,.3,.2,.1,.06])));
+              osc.frequency.value = 440 * 2 ** ((m-69)/12);
+              gain.gain.value = 0.1;
+              osc.connect(gain); gain.connect(dest); osc.start();
+              return osc;
+            });
+          };
+          window.fakeStream = dest.stream;
+          return dest.stream;
+        };
+      });
+      return p;
+    }
+    const p = await client();
+    await p.goto(url);
+    await p.click('#gdBody [data-inst=guitar]');
+    await p.click('#gdBody [data-goal=church]');
+    await p.click('#gdClose');
+    await p.click('[data-view=practice]');
+    await p.click('#prList [data-go=coach]');
+    await p.locator('#coachLessons input').first().check();
+    await p.reload();
+    await p.click('#prList [data-go=coach]');
+    assert.match(await p.innerText('#coachWeek'), /2 Min/);
+    await p.click('#coachClose');
+    console.log('Coach resumed');
+    await p.click('#prList [data-go=detect]');
+    await p.selectOption('#chordMode','round');
+    await p.click('#chordListen');
+    await p.waitForFunction(()=>window.playNotes);
+    for(const [i, notes] of [[48,52,55,60,64],[43,47,50,55,59,67],[50,57,62,66],[45,52,57,60,64],[40,47,52,55,59,64]].entries()) {
+      const t = Date.now();
+      await p.evaluate(n => window.playNotes(n), notes);
+      await p.waitForFunction(i => document.querySelector('#chordFeedback').textContent.includes(i===4?'Geschafft':(i+1)+' von 5'), i);
+      console.log('Chord', i+1, Date.now()-t,'ms');
+      await p.evaluate(()=>window.playNotes([]));
+      await p.waitForTimeout(800);
+    }
+    await p.click('#detectClose');
+    await p.click('[data-view=songs]');
+    await p.locator('#sbItems .sb-item').filter({hasText:'Alle Jahre wieder'}).first().click();
+    await p.click('#sbMore');
+    await p.click('#rangeOpen');
+    await p.click('#rangeMic');
+    await p.waitForFunction(()=>document.querySelector('#rangeMic').textContent.includes('übernehmen'));
+    for (const note of [57,72]) {
+      await p.evaluate(n=>window.playNotes([n]),note);
+      await p.waitForTimeout(1450);
+      await p.evaluate(()=>window.playNotes([]));
+      await p.waitForTimeout(400);
+    }
+    await p.click('#rangeMic');
+    assert.equal(await p.inputValue('#voiceLow'),'57');
+    assert.equal(await p.inputValue('#voiceHigh'),'72');
+    assert.equal(await p.evaluate(()=>window.fakeStream.active),false);
+    await p.selectOption('#melodyLow','60');
+    await p.selectOption('#melodyHigh','74');
+    assert.match(await p.innerText('#rangeResult'), /C-Dur/);
+    await p.click('#rangeClose');
+    console.log('Range A3–C5, target C');
+    await p.click('#sbAccBtn'); await p.click('#sbMixer');
+    await p.selectOption('#mixStyle','pulse');
+    assert.equal(await p.locator('#mixLevels input').count(),4);
+    await p.click('#mixClose'); await p.click('#sbAccClose');
+    await p.click('#sbMore'); await p.click('#sbMSing'); await p.click('#sbGoLive');
+    await p.waitForSelector('#sbLiveSheet');
+    const guest = await client();
+    const link = await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('live.session'));return location.origin+'/#live/'+s.room+'.'+s.key;});
+    await guest.goto(link);
+    await guest.waitForSelector('.sg-blk.now[data-b="0"]');
+    await p.context().setOffline(true);
+    await p.click('#sbLiveNext');
+    await p.waitForFunction(()=>document.querySelector('#sbLiveSub').textContent.includes('Offline'));
+    assert.match(room.pos,/^0\.0\./);
+    await p.context().setOffline(false);
+    await guest.waitForSelector('.sg-blk.now[data-b="1"]');
+    await p.click('#sbLiveEnd'); await p.click('#sbLiveEnd');
+    await guest.getByText('Die Sitzung ist beendet').waitFor();
+    assert.equal(room,null);
+    console.log('Live reconnect and session end');
+    assert.deepEqual(errors,[]);
+  } catch(e) { console.error(e); process.exitCode = 1; }
+  finally { await browser?.close(); server.close(); }
+});

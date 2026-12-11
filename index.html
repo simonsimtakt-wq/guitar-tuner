@@ -3026,6 +3026,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 .mw-tools .mix-level { min-width: 46px; text-align: right; }
 .mw-tools .lesson { display: flex; gap: 8px; align-items: center; }
 .lesson .bk-btn { flex: 1; min-height: 46px; justify-content: space-between; }
+.lesson .next-lesson { box-shadow: inset 0 0 0 2px var(--accent); }
 .lesson label { padding: 8px; }
 #chordResult { font-size: 30px; text-align: center; padding: 10px; }
 #coachProgress { width: 100%; accent-color: var(--accent); }
@@ -3918,16 +3919,19 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 <div class="sheet-bg mw-tools" id="coachSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="coachTitle">
     <div class="sheet-title"><b id="coachTitle">15 Minuten üben</b><button type="button" class="icon-btn" id="coachClose" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <p id="coachSummary"></p>
+    <strong id="coachGoal"></strong>
+    <p id="coachSummary" aria-live="polite"></p>
     <progress id="coachProgress" max="15" value="0"></progress>
     <div id="coachLessons"></div>
-    <p class="hint-sm">Tippe eine Übung an. Hake sie danach hier ab. Dein Fortschritt bleibt für heute gespeichert.</p>
+    <p id="coachWeek" class="hint-sm"></p>
+    <p class="hint-sm">Hake fertige Übungen ab. Die Minuten sind Planzeiten. Nach zwei und fünf vollständigen Tagen in den letzten vier Wochen ändert sich dein Übungsziel.</p>
   </div>
 </div>
 <div class="sheet-bg mw-tools" id="detectSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detectTitle">
     <div class="sheet-title"><b id="detectTitle">Akkord erkennen</b><button type="button" class="icon-btn" id="detectClose" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <p class="hint-sm">Spiele alle Saiten des Griffs zusammen an. Probiere C, G, D, Am und Em. Dämpfe die Saiten zwischen den Wechseln.</p>
+    <label>Übung <select id="chordMode"><option value="free">Frei spielen</option><option value="round">C → G → D → Am → Em</option></select></label>
     <output id="chordResult" aria-live="polite">–</output>
     <p id="chordFeedback" class="hint-sm">Erkennung für Dur und Moll · Testversion</p>
     <button class="gd-done" type="button" id="chordListen">Mikrofon starten</button>
@@ -3937,6 +3941,8 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rangeTitle">
     <div class="sheet-title"><b id="rangeTitle">Tonart für meine Stimme</b><button type="button" class="icon-btn" id="rangeClose" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <p class="hint-sm">Wähle die tiefsten und höchsten Töne, die du bequem singst. C4 ist das mittlere C.</p>
+    <button class="bk-btn" id="rangeMic" type="button">Stimmumfang messen</button>
+    <p class="hint-sm" id="rangeHint">Singe den tiefen und hohen Ton mit einer Pause jeweils etwa zwei Sekunden. Übernimm nur Töne, die du bequem erreichst.</p>
     <label>Meine Stimme <select aria-label="Tiefster Gesangston" id="voiceLow"></select> bis <select aria-label="Höchster Gesangston" id="voiceHigh"></select></label>
     <p class="hint-sm">Trage den Melodieumfang in der aktuellen klingenden Tonart ein. Die Akkorde allein verraten ihn nicht.</p>
     <label>Melodie <select aria-label="Tiefster Melodieton" id="melodyLow"></select> bis <select aria-label="Höchster Melodieton" id="melodyHigh"></select></label>
@@ -3947,8 +3953,9 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 <div class="sheet-bg mw-tools" id="mixSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mixTitle">
     <div class="sheet-title"><b id="mixTitle">Begleitung mischen</b><button type="button" class="icon-btn" id="mixClose" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <label>Spielweise <select id="mixStyle"><option value="normal">Standard</option><option value="quiet">Ruhig</option><option value="pulse">Pulsierend</option></select></label>
     <div id="mixLevels"></div>
-    <p class="hint-sm">Der Bass ist die linke Hand des Klaviers. Die Regler wirken ab dem nächsten Anschlag.</p>
+    <p class="hint-sm">Die Spielweise steuert das Klavier. Der Bass ist seine linke Hand. Aktiviere Rhythmus in der Begleitung für Schlagzeug.</p>
     <button class="bk-btn" id="mixReset" type="button">Alle auf 100 %</button>
   </div>
 </div>
@@ -6469,6 +6476,8 @@ function liveStart() {
 })();
 </script>
 <script src="./music.js"></script>
+<script src="./practice.js"></script>
+<script src="./band.js"></script>
 <script>
 (() => {
 'use strict';
@@ -9967,9 +9976,11 @@ function validBackupEntry(key, value) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
   if (key === 'guide') return (!('seen' in data) || ids(data.seen)) &&
     ['inst', 'goal'].every(k => !(k in data) || typeof data[k] === 'string');
-  if (key === 'songbook.mix') return ['piano','bass','drums'].every(k =>
+  if (key === 'songbook.mix') return (!('style' in data) || ['normal','quiet','pulse'].includes(data.style)) &&
+    ['piano','bass','drums','pad'].every(k =>
     !(k in data) || (Number.isFinite(data[k]) && data[k] >= 0 && data[k] <= 100));
-  if (key.startsWith('practice.coach.')) return typeof data.day === 'string' && ids(data.done);
+  if (key.startsWith('practice.coach.')) return typeof data.day === 'string' && ids(data.done) &&
+    (!('history' in data) || Practice.validHistory(data.history));
   if (key === 'practice.voiceRange') return ['voiceLow','voiceHigh'].every(k =>
     Number.isInteger(data[k]) && data[k] >= 24 && data[k] <= 96) && data.voiceLow <= data.voiceHigh;
   if (key === 'songbook.songs') return Array.isArray(data.songs) && data.songs.every(song =>
@@ -12296,9 +12307,9 @@ function prMicFail(el) {
   el.className = 'pr-status warn';
 }
 // one look at the sound: null while quiet
-function prListen() {
-  if (!prDb || prDb.length !== analyser.frequencyBinCount) prDb = new Float32Array(analyser.frequencyBinCount);
-  analyser.getFloatFrequencyData(prDb);
+function prListen(input = analyser) {
+  if (!prDb || prDb.length !== input.frequencyBinCount) prDb = new Float32Array(input.frequencyBinCount);
+  input.getFloatFrequencyData(prDb);
   const an = prdAnalyse(prDb, ctx.sampleRate, A4);
   const loud = an.energy > Math.max(prFloor * 8, 2e-6);
   if (!loud) prFloor += (an.energy - prFloor) * 0.05;
@@ -12306,7 +12317,7 @@ function prListen() {
   // a new strum: the level jumps. Chords are judged in the first second after it, while all strings ring
   const now = performance.now();
   if (loud && an.energy > prEnv * 3) prOnset = now;
-  prEnv = Math.max(an.energy, prEnv * 0.85);
+  prEnv = loud ? Math.max(an.energy, prEnv * 0.85) : 0;
   an.age = now - prOnset;
   return an;
 }
@@ -12411,8 +12422,15 @@ $('prList').addEventListener('click', (e) => {
 for (const b of document.querySelectorAll('#viewPractice [data-back]')) b.addEventListener('click', () => prShow('home'));
 
 // a chord counts once the same one is heard several times in a row (a strum rings ~ a second)
-function prJudge(an, need) {
-  prHist.push(an.loud && an.notes >= 3 && an.age > 90 && an.age < 1400 ? prdRank(an, ['maj', 'min'])[0] : null);
+function prJudge(an, need, openChords = false) {
+  let choice = null;
+  if (an.loud && an.notes >= 2 && an.age > 90 && an.age < 1400) {
+    const [best, second] = prdRank(an, ['maj', 'min']);
+    // Low open strings can share harmonics. Require clear evidence for the entire triad.
+    if (an.notes >= 3 || (openChords && best.s > 0.9 && best.s - second.s > 0.05 &&
+        PRD_TYPES[best.type].every(interval => an.chroma[(best.root + interval) % 12] > 0.08))) choice = best;
+  }
+  prHist.push(choice);
   if (prHist.length > need) prHist.shift();
   if (prHist.length < need || prHist.some((h) => !h)) return null;
   const a = prHist[0];
@@ -18027,6 +18045,7 @@ function sbLiveWrite(songsChanged = false) {
   if (!session || session.exp <= Date.now()) return Promise.resolve(false);
   session.pending = true;
   if (songsChanged) session.pendingSongs = true;
+  sbLiveNet(sbLiveOk);
   sbLiveSave();
   clearTimeout(liveRetryTimer);
   const position = session.i + '.' + session.b + '.' + Date.now();
@@ -18062,7 +18081,11 @@ function sbLiveWrite(songsChanged = false) {
 function retryLive() {
   if (SBL?.pending && navigator.onLine !== false) sbLiveWrite();
 }
-addEventListener('online', retryLive);
+addEventListener('offline', () => { if (SBL) sbLiveNet(false); });
+addEventListener('online', () => {
+  if (SBL && !SBL.pending) sbLiveWrite();
+  else retryLive();
+});
 if (SBL?.pending) {
   sbLiveOk = false;
   queueMicrotask(retryLive);
@@ -18091,7 +18114,8 @@ function sbLiveHead() {
   const end = new Date(SBL.exp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   const sub = $('sbLiveSub'); sub.textContent = '';
   const dot = document.createElement('i'); dot.className = 'sb-livedot' + (sbLiveOk ? '' : ' off'); sub.appendChild(dot);
-  sub.append(sbLiveOk ? `${sbLiveSongs.length} ${sbLiveSongs.length === 1 ? 'Lied' : 'Lieder'} · Tippe einen Teil an, alle Handys springen mit · endet ${end} Uhr` : 'Übertragung ausstehend. Die aktuelle Position wird erneut gesendet.');
+  sub.setAttribute('role', 'status');
+  sub.append(!navigator.onLine ? 'Offline · Der letzte Stand wird nach der Verbindung übertragen.' : SBL.pending && sbLiveOk ? 'Übertragung läuft …' : sbLiveOk ? `${sbLiveSongs.length} ${sbLiveSongs.length === 1 ? 'Lied' : 'Lieder'} · Tippe einen Teil an, alle Handys springen mit · endet ${end} Uhr` : 'Übertragung ausstehend. Die aktuelle Position wird erneut gesendet.');
 }
 function sbLiveRender() {
   if (!SBL) return;
@@ -18267,7 +18291,10 @@ function sbaStop() {
   SBA.shown = -1; sbaSync();
 }
 function sbaPad() {
-  if (!SBA.padE || SBA.padE.ac !== ctx) SBA.padE = padEngine(ctx, master());
+  if (!SBA.padE || SBA.padE.ac !== ctx) {
+    SBA.padE = padEngine(ctx, master());
+    SBA.padE.bus.gain.value = mix.pad / 100;
+  }
   return SBA.padE;
 }
 function sbaTick() {
@@ -18302,30 +18329,7 @@ function sbaTick() {
 }
 // one step of the pattern: bass on the strong beats, soft chords on the others; a light kit if wanted
 function sbaPlay(it, t, U, b, first) {
-  const M = SBA.meter, v = it.v, bar = U * M.n, J = () => (Math.random() - 0.5) * 0.008;
-  const strong = b === 0 || (M.n === 4 && b === 2) || (M.comp && M.n >= 12 && b === 6);
-  const beat = b % M.grp === 0;
-  if (SBA.snd !== 'pad' && PN_READY) {
-    const pv = SBA.snd === 'both' ? 0.75 : 1;
-    const chord = (vel) => mix.piano && v.up.forEach((m, k) => pnNote(m, t + k * 0.006 + J(), Math.min(0.9, vel * pv * mix.piano / 100 * (k === v.up.length - 1 ? 1.1 : 1)), U * M.grp * 0.95));
-    if (mix.bass && (strong || first)) { pnNote(v.lo, t + J(), 0.36 * pv * mix.bass / 100, bar); if (M.n === 3 || M.comp) pnNote(v.lo + 12, t + 0.01, 0.2 * pv * mix.bass / 100, bar); }
-    if (M.comp) { if (beat) chord(b === 0 || first ? 0.27 : 0.2); else if (b % 3 === 1) {} }
-    else if (M.n === 3) { if (b > 0 || first) chord(b === 0 ? 0.25 : 0.2); }
-    else if (M.n === 2) { if (b === 1 || first) chord(0.22); }
-    else chord(b === 0 || first ? 0.26 : 0.18);
-  }
-  if (SBA.drum && mix.drums) {
-    const hit = (name, time, velocity) => drumHit(name, time, velocity * mix.drums / 100);
-    if (M.comp) {
-      if (b === 0) hit('kick', t, 0.5);
-      if (b === 3 && M.n === 6 || b === 6) hit('rim', t, 0.35);
-      hit('shaker', t, b % 3 === 0 ? 0.6 : 0.35);
-    } else {
-      if (b === 0 || (M.n === 4 && b === 2)) hit('kick', t, b === 0 ? 0.55 : 0.42);
-      if ((M.n === 4 && (b === 1 || b === 3)) || (M.n === 3 && b > 0) || (M.n === 2 && b === 1)) hit('rim', t, 0.32);
-      hit('shaker', t, 0.5); hit('shaker', t + U / 2, 0.3);
-    }
-  }
+  playBandStep({ SBA, mix, PN_READY, pnNote, drumHit }, it, t, U, b, first);
 }
 function sbaName(it) { return it ? it.el.textContent : ''; }
 function sbaMark(i) {
@@ -18724,7 +18728,7 @@ function gdWhere(it) {
 // open the spot of an entry
 function gdGo(it) {
   if (!it) return;
-  if (!GD.seen.includes(it.id)) { GD.seen.push(it.id); gdSave(); }
+  if (it.id !== 'practice' && !GD.seen.includes(it.id)) { GD.seen.push(it.id); gdSave(); }
   $('gdSheet').hidden = true; $('ovSheet').hidden = true;
   if (it.v && it.v !== 'tuner' && gdMicWait) { gdMicWait = false; micAsked = false; }
   gdMic();
@@ -18748,7 +18752,12 @@ function gdGo(it) {
 }
 // the instrument answer also sets up the app: tuner instrument, Üben for guitar or piano
 function gdApplyInst(k) {
-  if (k === 'piano' || k === 'guitar') { PR.inst = k; prSave(); prSyncInst(); }
+  if (['guitar','piano','voice'].includes(k)) {
+    PRF = k;
+    if (k !== 'voice') { PR.inst = k; prSave(); }
+    try { localStorage.setItem('practice.filter', k); } catch (e) {}
+    prSyncInst();
+  }
   if (k === 'guitar' || k === 'bass' || k === 'str' || k === 'wind' || k === 'voice') {
     const b = $('inst').querySelector(`[data-grp="${k}"]`);
     if (b && b.getAttribute('aria-checked') !== 'true') { const m = micAsked; b.click(); micAsked = m; }
@@ -18773,11 +18782,16 @@ syncStartMode();
 function lastSong() {
   let id = sbLoad().st.cur;
   try { id = localStorage.getItem('app.lastSong') || id; } catch (e) {}
-  return id && sbAll().some(song => song.id === id) ? sbGet(id) : null;
+  if (!id) return null;
+  if (SB.songs.some(song => song.id === id)) return sbGet(id);
+  const pack = SB.pack.find(song => song.id === id);
+  if (!pack || SB.hidden.includes(id)) return null;
+  if (SB.songs.some(song => sbTKey(sbGet(song.id).P.meta.title) === pack.tk)) return null;
+  return sbGet(id);
 }
 function renderHome(body) {
   const ids = GD_PATHS[GD.inst]?.[GD.goal] || ['tuner', 'metro', 'songs', 'practice'];
-  const actions = ids.slice(0, 4).map(id => {
+  const actions = ids.map(id => {
     const item = id === 'practice' ? { t: 'Üben', ic: gdAreaIcon(id) } : gdFind(id);
     if (!item) return '';
     return `<button class="gd-tile" type="button" data-id="${gdEsc(id)}">${gdIc(item.ic)}<span>${gdEsc(item.t)}</span></button>`;
@@ -18788,7 +18802,7 @@ function renderHome(body) {
     <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen</button>
     <button class="gd-link muted" type="button" data-gd="restart">Instrument und Ziel ändern</button></div>`;
 }
-let gdStep = 1;
+let gdStep = 1, gdReturnHome = false;
 function gdDots(n) { return `<div class="gd-dots" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</div>`; }
 function gdRender() {
   const body = $('gdBody'), T = $('gdTitle');
@@ -18822,6 +18836,7 @@ function gdRender() {
 }
 function gdOpen(step) {
   if (toastEl) toastEl.remove();
+  gdReturnHome = false;
   gdStep = step || (GD.inst && GD.goal ? 3 : 1);
   gdRender(); $('ovSheet').hidden = true; $('gdSheet').hidden = false;
 }
@@ -18833,7 +18848,7 @@ $('gdClose').addEventListener('click', gdClose);
 $('gdBody').addEventListener('click', (e) => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.inst) { GD.inst = t.dataset.inst; gdSave(); gdApplyInst(GD.inst); gdStep = 2; gdRender(); return; }
-  if (t.dataset.goal) { GD.goal = t.dataset.goal; GD.done = 1; gdSave(); gdStep = 3; gdRender(); return; }
+  if (t.dataset.goal) { GD.goal = t.dataset.goal; GD.done = 1; gdSave(); gdStep = gdReturnHome ? 'home' : 3; gdRender(); return; }
   if (t.dataset.id === 'practice') { gdGo({ id: 'practice', v: 'practice' }); return; }
   if (t.dataset.id) { GD.done = 1; gdSave(); gdGo(gdFind(t.dataset.id)); return; }
   const a = t.dataset.gd;
@@ -18846,7 +18861,7 @@ $('gdBody').addEventListener('click', (e) => {
   }
   if (a === 'skip') { gdClose(); toast('Der Kompass oben links zeigt jederzeit, wo was ist'); }
   else if (a === 'back') { gdStep = 1; gdRender(); }
-  else if (a === 'restart') { GD.goal = ''; gdStep = 1; gdRender(); }
+  else if (a === 'restart') { gdReturnHome = gdStep === 'home'; GD.goal = ''; gdStep = 1; gdRender(); }
   else if (a === 'all') { GD.done = 1; gdSave(); ovOpen(); }
   else if (a === 'go') { const f = $('gdBody').querySelector('.gd-step'); if (f) f.click(); else gdClose(); }
 });
@@ -18881,18 +18896,24 @@ for (const sheet of document.querySelectorAll('.mw-tools')) {
 // A day is counted in the musician's local time, including after a restart.
 function showCoach() {
   const key = 'practice.coach.' + PRF;
-  const day = new Date().toLocaleDateString('de-DE');
-  const plan = loadSaved(key, { day, done: [] });
-  if (plan.day !== day) { plan.day = day; plan.done = []; }
-  const lessons = PRF === 'voice'
-    ? [['pr:ear', 3], ['pr:sing', 5], ['pr:rhythm', 3], ['songs', 4]]
-    : [[PRF === 'piano' ? 'piano' : 'tuner', 2], ['pr:play', 3], ['pr:strum', 3], ['pr:ear', 3], ['songs', 4]];
+  const saved = loadSaved(key, { day: '', done: [], history: [] });
+  const plan = Practice.coach(PRF, saved, new Date());
+  const { lessons } = plan;
   const list = $('coachLessons');
   list.replaceChildren();
+  $('coachGoal').textContent = ['Grundlagen', 'Wechsel', 'Zusammenspiel'][plan.stage] + ' · ' + plan.goal;
   function progress() {
-    const minutes = lessons.reduce((sum, [id, length]) => sum + (plan.done.includes(id) ? length : 0), 0);
+    const minutes = plan.record(plan.done).history.at(-1).minutes;
     $('coachProgress').value = minutes;
     $('coachSummary').textContent = minutes === 15 ? 'Tagesplan geschafft!' : 'Heute erledigt · ' + minutes + ' von 15 Minuten';
+    $('coachWeek').textContent = 'Letzte 7 Tage · ' + (plan.previousMinutes + minutes) + ' Min. an ' +
+      (plan.previousDays + Number(minutes > 0)) + ' von 7 Tagen';
+    let next = true;
+    for (const row of list.children) {
+      const active = next && !row.querySelector('input').checked;
+      row.querySelector('button').classList.toggle('next-lesson', active);
+      if (active) next = false;
+    }
   }
   for (const [id, length] of lessons) {
     const item = gdFind(id);
@@ -18903,8 +18924,10 @@ function showCoach() {
     const check = row.querySelector('input');
     check.checked = plan.done.includes(id);
     check.onchange = () => {
-      plan.done = lessons.filter((_, i) => list.children[i].querySelector('input').checked).map(([name]) => name);
-      saveEntries([[key, JSON.stringify(plan)]]);
+      if (plan.day !== new Date().toLocaleDateString('de-DE')) { showCoach(); return; }
+      const done = lessons.filter((_, i) => list.children[i].querySelector('input').checked).map(([name]) => name);
+      if (!saveEntries([[key, JSON.stringify(plan.record(done))]])) { check.checked = !check.checked; return; }
+      plan.done = done;
       progress();
     };
     row.querySelector('button').onclick = () => {
@@ -18917,45 +18940,140 @@ function showCoach() {
   $('coachSheet').hidden = false;
 }
 
-let detectTimer = 0, detectGeneration = 0;
+// Borrow a running tuner input or own a short-lived microphone for this dialog.
+let toolMic = null;
+function releaseToolMic() {
+  const session = toolMic;
+  toolMic = null;
+  if (!session) return;
+  clearInterval(session.timer);
+  session.source?.disconnect();
+  session.owned?.getTracks().forEach(track => track.stop());
+  session.button.disabled = false;
+  session.button.textContent = session.label;
+}
+async function listenTool(button, sheet, status, interval, onFrame, stop) {
+  releaseToolMic();
+  const session = toolMic = { button, label: button.textContent };
+  button.disabled = true;
+  try {
+    stopTone(); metroStop(); chStopSound(); sbaStop();
+    const ac = audioContext();
+    if (!ac) throw Error();
+    await ac.resume();
+    if (session !== toolMic) return;
+    let input = running && stream?.active && analyser;
+    if (!input) {
+      const owned = await navigator.mediaDevices.getUserMedia({ audio: {
+        echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      if (session !== toolMic) { owned.getTracks().forEach(track => track.stop()); return; }
+      session.owned = owned;
+      input = ac.createAnalyser();
+      input.fftSize = 8192; input.smoothingTimeConstant = 0;
+      session.source = ac.createMediaStreamSource(owned);
+      session.source.connect(input);
+    }
+    button.disabled = false;
+    button.textContent = 'Messung beenden';
+    session.timer = setInterval(() => {
+      if (sheet.hidden || !(session.owned || stream)?.active) { stop(); return; }
+      onFrame(input, performance.now());
+    }, interval);
+  } catch (e) {
+    if (session !== toolMic) return;
+    releaseToolMic();
+    status.textContent = 'Mikrofon nicht verfügbar. Bitte die Berechtigung und das Eingabegerät prüfen.';
+  }
+}
+addEventListener('pagehide', releaseToolMic);
+document.addEventListener('visibilitychange', () => { if (document.hidden && toolMic) endRange(); });
 function endDetection() {
-  detectGeneration++;
-  clearInterval(detectTimer);
-  detectTimer = 0;
+  releaseToolMic();
   prHist = [];
-  $('chordListen').textContent = 'Erkennung starten';
-  $('chordListen').disabled = false;
+}
+$('detectClose').addEventListener('click', () => {
+  endDetection();
   $('chordResult').textContent = '–';
   $('chordFeedback').textContent = 'Erkennung für Dur und Moll · Testversion';
-}
-$('detectClose').addEventListener('click', endDetection);
-$('chordListen').onclick = async () => {
-  if (detectTimer) { endDetection(); return; }
-  const generation = ++detectGeneration;
-  $('chordListen').disabled = true;
-  const active = await prMic();
-  if (generation !== detectGeneration) return;
-  $('chordListen').disabled = false;
-  if (!active) { prMicFail($('chordFeedback')); return; }
-  stopTone(); metroStop(); chStopSound();
-  prHist = [];
-  prEnv = 0;
-  $('chordListen').textContent = 'Erkennung anhalten';
-  $('chordFeedback').textContent = 'Jetzt anschlagen';
-  let last = '', previous = '', heard = 0;
-  detectTimer = setInterval(() => {
-    if (!running || !analyser || $('detectSheet').hidden || view !== 'practice') { endDetection(); return; }
-    const chord = prJudge(prListen(), 4);
+});
+$('chordMode').onchange = () => {
+  endDetection();
+  $('chordResult').textContent = '–';
+  $('chordFeedback').textContent = $('chordMode').value === 'round' ? 'Spiele zuerst C.' : 'Spiele einen Akkord.';
+};
+$('chordListen').onclick = () => {
+  if (toolMic) { endDetection(); return; }
+  prHist = []; prEnv = 0; prFloor = 1e-7;
+  const targets = $('chordMode').value === 'round' ? ['C','G','D','Am','Em'] : [];
+  const feedback = $('chordFeedback');
+  feedback.textContent = targets.length ? 'Spiele C.' : 'Jetzt anschlagen';
+  let last = '', heard = 0, index = 0, attempts = 0, onset = -Infinity;
+  $('chordResult').textContent = '–';
+  listenTool($('chordListen'), $('detectSheet'), feedback, 70, (input, now) => {
+    const chord = prJudge(prListen(input), 4, true);
     if (!chord) {
-      if (performance.now() - heard > 1500) $('chordResult').textContent = '–';
+      if (now - heard > 1500) $('chordResult').textContent = '–';
       return;
     }
-    heard = performance.now();
-    const label = prLabel(chord);
-    if (last !== label) { previous = last; last = label; }
+    heard = now;
+    if (onset === prOnset) return;
+    onset = prOnset;
+    const label = CH_NOTE[chord.root] + (chord.type === 'min' ? 'm' : '');
     $('chordResult').textContent = prLong(chord);
-    $('chordFeedback').textContent = previous ? previous + ' → ' + last : 'Jetzt den Griff wechseln';
-  }, 70);
+    if (targets.length) {
+      attempts++;
+      const hit = label === targets[index];
+      if (hit) index++;
+      if (index === targets.length) {
+        feedback.textContent = 'Geschafft! 5 Treffer bei ' + attempts + ' erkannten Anschlägen.';
+        endDetection();
+      } else feedback.textContent = index + ' von 5 · ' + (hit ? 'Weiter mit ' : 'Versuche noch einmal ') + targets[index];
+    } else {
+      feedback.textContent = last && last !== label ? last + ' → ' + label : 'Jetzt den Griff wechseln';
+      last = label;
+    }
+  }, endDetection);
+};
+
+const rangeHint = $('rangeHint'), initialRangeHint = rangeHint.textContent;
+const noteName = midi => CH_NOTE[midi % 12] + (Math.floor(midi / 12) - 1);
+function endRange() {
+  releaseToolMic();
+  $('rangeApply').disabled = false;
+}
+$('rangeClose').addEventListener('click', endRange);
+$('rangeMic').onclick = async () => {
+  if (toolMic) { toolMic.finish?.(); return; }
+  const capture = Practice.capture(), voice = voiceNew();
+  const signal = new Float32Array(8192), scratch = new Float32Array(8192);
+  let result;
+  const started = performance.now();
+  function finish() {
+    endRange();
+    if (!result || result.count < 2) {
+      rangeHint.textContent = 'Zwei verschiedene gehaltene Töne nötig. Die bisherige Eingabe bleibt erhalten.';
+      return;
+    }
+    $('voiceLow').value = String(result.low);
+    $('voiceHigh').value = String(result.high);
+    rangeHint.textContent = 'Gemessen von ' + noteName(result.low) + ' bis ' + noteName(result.high) + '. Bitte prüfe die Töne.';
+    updateRange();
+  }
+  $('rangeApply').disabled = true;
+  rangeHint.textContent = 'Singe jetzt die beiden Töne mit einer Pause dazwischen.';
+  await listenTool($('rangeMic'), $('rangeSheet'), rangeHint, 40, (input, now) => {
+    input.getFloatTimeDomainData(signal);
+    const r = detectVoice(signal, ctx.sampleRate, scratch, gateFor(floorRms));
+    const v = voiceStep(voice, r.freq ? 69 + 12 * Math.log2(r.freq / A4) : null, now);
+    result = capture(r.freq && v.settled ? v.line : null, now);
+    rangeHint.textContent = (result.note === null ? 'Singe einen Ton' : noteName(result.note)) +
+      (result.count ? ' · Erfasst ' + noteName(result.low) + ' bis ' + noteName(result.high) : ' · Ton halten');
+    if (now - started >= 30000) finish();
+  }, endRange);
+  if (toolMic?.button === $('rangeMic')) {
+    toolMic.finish = finish;
+    $('rangeMic').textContent = 'Messung übernehmen';
+  } else $('rangeApply').disabled = false;
 };
 
 const voiceLimits = loadSaved('practice.voiceRange', { voiceLow: 0, voiceHigh: 0 });
@@ -18995,28 +19113,40 @@ $('rangeOpen').onclick = () => {
     const select = $(id);
     select.replaceChildren(new Option('–', ''));
     for (let midi = 24; midi <= 96; midi++) {
-      select.add(new Option(CH_NOTE[midi % 12] + (Math.floor(midi / 12) - 1), String(midi)));
+      select.add(new Option(noteName(midi), String(midi)));
     }
     select.value = String(voiceLimits[id] || '');
     select.onchange = updateRange;
   }
   updateRange();
+  rangeHint.textContent = initialRangeHint;
   $('rangeSheet').hidden = false;
 };
 
-const mix = loadSaved('songbook.mix', { piano: 100, bass: 100, drums: 100 });
+const mix = loadSaved('songbook.mix', { piano: 100, bass: 100, drums: 100, pad: 100, style: 'normal' });
+const mixParts = { piano: 'Klavier', bass: 'Bass', drums: 'Rhythmus', pad: 'Pad' };
+function syncPadMix() {
+  if (SBA.padE) SBA.padE.bus.gain.setTargetAtTime(mix.pad / 100, SBA.padE.ac.currentTime, 0.025);
+}
+$('mixStyle').onchange = () => {
+  mix.style = $('mixStyle').value;
+  saveEntries([['songbook.mix', JSON.stringify(mix)]]);
+};
 function showMix() {
   const list = $('mixLevels');
   list.replaceChildren();
-  for (const [key, name] of Object.entries({ piano: 'Klavier', bass: 'Bass', drums: 'Rhythmus' })) {
+  $('mixStyle').value = mix.style;
+  $('mixStyle').disabled = SBA.snd === 'pad' && !SBA.drum;
+  for (const [key, name] of Object.entries(mixParts)) {
     const label = document.createElement('label');
     label.innerHTML = `<span class="mix-name">${name}</span><input type="range" min="0" max="100" step="5" aria-label="${name}"><output class="mix-level"></output>`;
     const input = label.querySelector('input'), output = label.querySelector('output');
     input.value = mix[key];
-    input.disabled = key === 'drums' ? !SBA.drum : SBA.snd === 'pad';
+    input.disabled = key === 'drums' ? !SBA.drum : key === 'pad' ? SBA.snd === 'piano' : SBA.snd === 'pad';
     output.value = input.disabled ? 'Aus' : input.value + ' %';
     input.oninput = () => {
       mix[key] = Number(input.value);
+      if (key === 'pad') syncPadMix();
       output.value = input.value + ' %';
     };
     input.onchange = () => saveEntries([['songbook.mix', JSON.stringify(mix)]]);
@@ -19024,10 +19154,11 @@ function showMix() {
   }
   $('mixSheet').hidden = false;
 }
-for (const key of Object.keys(mix)) mix[key] = Math.max(0, Math.min(100, mix[key]));
+for (const key of Object.keys(mixParts)) mix[key] = Math.max(0, Math.min(100, mix[key]));
 $('sbMixer').onclick = showMix;
 $('mixReset').onclick = () => {
-  for (const key of Object.keys(mix)) mix[key] = 100;
+  for (const key of Object.keys(mixParts)) mix[key] = 100;
+  syncPadMix();
   saveEntries([['songbook.mix', JSON.stringify(mix)]]);
   showMix();
 };
