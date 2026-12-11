@@ -829,6 +829,9 @@ body:has(.sheet-bg:not([hidden])) .fan { visibility: hidden; }
 .toast { position: fixed; z-index: 40; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 92px); transform: translate(-50%, 12px); opacity: 0; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: 13px; font-weight: 600; box-shadow: var(--shadow); transition: transform .25s ease-out, opacity .2s; width: max-content; max-width: calc(100vw - 24px); text-align: center; }
 .toast button { flex: none; min-height: 32px; padding: 0 12px; margin: -4px -8px -4px 0; border-radius: 999px; background: color-mix(in srgb, var(--bg) 18%, transparent); color: inherit; font-weight: 700; }
 .toast.on { transform: translate(-50%, 0); opacity: 1; }
+/* Paket B: at most about two lines wide, so a hint finds room beside the controls; taps on its text go through */
+.toast { max-width: min(calc(100vw - 24px), 460px); pointer-events: none; }
+.toast button { pointer-events: auto; }
 body:has(.sheet-bg:not([hidden])) .toast { bottom: auto; top: calc(env(safe-area-inset-top) + 12px); }
 /* strumming trainer ("Anschlag") */
 #viewStrum { gap: 12px; overflow-y: auto; scrollbar-width: none; }
@@ -1485,6 +1488,13 @@ button.sb-ch:active { background: var(--soft); }
   .tabs { margin-left: 4px; margin-right: 4px; width: calc(100% - 8px); padding: 3px 0; }
   .tabs button { font-size: 9.5px; letter-spacing: -.04em; padding: 6px 2px 5px; }
 }
+/* Paket B: below 300 px (a small phone with enlarged text) seven long words no longer fit side by side: the words get
+   smaller instead of the bar running off the screen */
+@media (max-width: 300px) {
+  .tabs { margin-left: 2px; margin-right: 2px; width: calc(100% - 4px); }
+  .tabs button { min-width: 0; font-size: 8.5px; letter-spacing: -.05em; padding: 6px 1px 5px; }
+  .tabs button svg { width: 20px; height: 20px; }
+}
 /* landscape phones: one slim bar (icon beside the word) for every area */
 @media (orientation: landscape) and (max-height: 500px) {
   .tabs { margin-top: 2px; margin-bottom: calc(env(safe-area-inset-bottom) + 4px); padding: 3px; max-width: 680px; }
@@ -1994,6 +2004,8 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
 .sb-mod #sbMod1, .sb-mod #sbMod2 { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 46px; line-height: 1; }
 .sb-mod button small { font-size: 11px; font-weight: 700; color: var(--muted); }
 .sb-mod #sbModBack { order: -1; }   /* the way back stands apart from the „ab hier“ buttons */
+/* Paket B: the column clips its corners (overflow: hidden), so the focus ring sits inside the key */
+.sb-mod button:focus-visible { outline-offset: -3px; }
 .sb-mod-cap { display: block; padding: 5px 2px 3px; font-size: 10px; font-weight: 700; line-height: 1.1; text-align: center; color: var(--muted); background: var(--soft); text-transform: uppercase; letter-spacing: .02em; }
 /* the last lines can scroll up clear of the floating buttons (mod column + play button) */
 #sbSongPane .sb-scroll { padding-bottom: 230px; }
@@ -8136,39 +8148,69 @@ function toast(msg, action, fn) {
     b.addEventListener('click', () => { hide(); fn(); }); t.appendChild(b);
   }
   document.body.appendChild(t); toastPlace(t); requestAnimationFrame(() => { if (t.isConnected) toastPlace(t); t.classList.add('on'); });
+  toastMo.disconnect(); toastMo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
   timer = setTimeout(hide, action ? 6000 : 4200);
 }
-// Paket B: a hint never lies over what you tap next. From its usual place it moves up (or under the header) until it
-// covers no fixed control (play, Start, the modulation keys, the tab bar); things in a scrolling list count less, they can be scrolled.
+// a dialog closing or a new area showing (any [hidden] switching) moves the hint again; checked once per frame at most
+let toastMoRaf = 0;
+const toastMo = new MutationObserver(() => {
+  if (!toastEl || !toastEl.isConnected) { toastMo.disconnect(); return; }
+  if (!toastMoRaf) toastMoRaf = requestAnimationFrame(() => { toastMoRaf = 0; if (toastEl && toastEl.isConnected) toastPlace(toastEl); });
+});
+// Paket B: a hint never lies over what you tap next. From its usual place it moves up (or under the header), and on wide
+// screens also to the left or right, to the spot where it covers the least of the fixed controls (play, Start, the
+// modulation keys, the tab bar). What counts is how much of a control is covered: a small key under the hint is lost,
+// a sliver of the dial or the circle of fifths is not. Things in a scrolling list count less, they can be scrolled.
+// Taps on the text go through to what lies beneath (.toast has pointer-events: none), only its button takes them.
 addEventListener('resize', () => { if (toastEl && toastEl.isConnected) toastPlace(toastEl); });
-const TOAST_SEL = 'button, input, select, textarea, a[href], [role="slider"], [role="button"], [tabindex="0"]';
+const TOAST_SEL = 'button, input, select, textarea, a[href], [role="slider"], [role="button"], [role="tab"], [tabindex="0"]';
 function toastPlace(t) {
-  t.style.bottom = ''; t.style.top = '';
-  const vh = innerHeight, r0 = t.getBoundingClientRect(), h = r0.height, x0 = r0.left, x1 = r0.right;
+  t.style.bottom = ''; t.style.top = ''; t.style.left = ''; t.style.maxWidth = '';
+  const vw = document.documentElement.clientWidth, vh = innerHeight, r0 = t.getBoundingClientRect(), h = r0.height, w = r0.width;
   const head = document.querySelector('.apphead');
   const minTop = Math.max(8, head && head.getClientRects().length ? Math.min(head.getBoundingClientRect().bottom, 72) : 8);
   t.style.visibility = 'hidden';
   const obs = [];
   for (const el of document.querySelectorAll(TOAST_SEL)) {
-    if (t.contains(el)) continue;
-    const rs = el.getClientRects(); if (!rs.length) continue;
+    if (t.contains(el) || !el.getClientRects().length) continue;
     const r = el.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2 || r.right <= x0 || r.left >= x1 || r.bottom <= minTop || r.top >= vh) continue;
-    const cx = r.left + r.width / 2, cy = Math.min(Math.max(r.top + r.height / 2, 0), vh - 1);
-    const top = document.elementFromPoint(Math.min(Math.max(cx, x0 + 1), x1 - 1), cy);
+    if (r.width < 2 || r.height < 2 || r.right <= 0 || r.left >= vw || r.bottom <= minTop || r.top >= vh) continue;
+    const cx = Math.min(Math.max(r.left + r.width / 2, 1), vw - 1), cy = Math.min(Math.max(r.top + r.height / 2, 1), vh - 1);
+    const top = document.elementFromPoint(cx, cy);
     if (!top || !(el === top || el.contains(top) || top.contains(el))) continue;   // hidden behind something else
-    let w = 10;
+    let k = 10;
     for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
       const o = getComputedStyle(a).overflowY;
-      if ((o === 'auto' || o === 'scroll') && a.scrollHeight > a.clientHeight + 4) { w = 1; break; }
+      if ((o === 'auto' || o === 'scroll') && a.scrollHeight > a.clientHeight + 4) { k = 1; break; }
     }
-    obs.push([r.top, r.bottom, w]);
+    obs.push([r.left, r.top, r.right, r.bottom, k / (r.width * r.height)]);
   }
   t.style.visibility = '';
-  const cost = (y) => obs.reduce((a, o) => a + (o[1] > y + 2 && o[0] < y + h - 2 ? o[2] : 0), 0);
-  let best = r0.top, bc = cost(r0.top);
-  if (bc) for (let y = r0.top - 8; y >= minTop; y -= 8) { const c = cost(y); if (c < bc) { bc = c; best = y; if (!c) break; } }
-  if (best !== r0.top) { t.style.bottom = 'auto'; t.style.top = Math.round(best) + 'px'; }
+  const search = (w, h) => {
+    const cost = (x, y) => obs.reduce((a, o) => {
+      const ix = Math.min(o[2], x + w) - Math.max(o[0], x), iy = Math.min(o[3], y + h) - Math.max(o[1], y);
+      return ix > 2 && iy > 2 ? a + ix * iy * o[4] : a;
+    }, 0);
+    const x0 = (vw - w) / 2, y0 = r0.bottom - h, xs = [x0];
+    if (vw >= 560 && w < vw - 40) xs.push(12, vw - 12 - w);   // wide screens: also at the left or right edge
+    let best = { c: cost(x0, y0), x: x0, y: y0, w, h };
+    if (best.c > .05) {
+      for (let y = y0; y >= minTop; y -= 8) for (const x of xs) {
+        const c = cost(x, y) + (y0 - y) / 4000 + Math.abs(x - x0) / 8000;   // nearer the usual place wins a tie
+        if (c < best.c - .02) best = { c, x, y, w, h };
+      }
+    }
+    return best;
+  };
+  let best = search(w, h);
+  // two columns side by side (phone in landscape, tablet): a narrower hint may fit into one of them
+  if (best.c > .3 && vw >= 560 && w > vw / 2 - 24) {
+    t.style.maxWidth = Math.round(vw / 2 - 24) + 'px';
+    const r1 = t.getBoundingClientRect(), nb = search(r1.width, r1.height);
+    if (nb.c < best.c - .1) best = nb; else t.style.maxWidth = '';
+  }
+  if (best.y !== r0.top) { t.style.bottom = 'auto'; t.style.top = Math.round(best.y) + 'px'; }
+  if (Math.abs(best.x - (vw - best.w) / 2) > 1) t.style.left = Math.round(best.x + best.w / 2) + 'px';
 }
 function offlineToast() {
   try { if (localStorage.getItem('app.offlineSeen')) return; localStorage.setItem('app.offlineSeen', '1'); } catch (e) { return; }

@@ -79,7 +79,8 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 
 ### Allgemein
 - 8 Farbschemata, heller und dunkler Modus
-- Schwebende untere Leiste, die Markierung federt unter den aktiven Bereich; Reihenfolge in den Einstellungen änderbar, einzelne Bereiche lassen sich dort aus- und wieder einblenden
+- Schwebende untere Leiste, die Markierung federt unter den aktiven Bereich; Reihenfolge in den Einstellungen änderbar, einzelne Bereiche lassen sich dort aus- und wieder einblenden. Jeder Bereich ist auf dem Handy etwa 44 × 44 Punkte groß zum Antippen; auf sehr schmalen Bildschirmen wird die Schrift kleiner, statt dass die Leiste über den Rand läuft
+- Hinweise (unten, mit „Rückgängig“) suchen sich eine Stelle, an der sie möglichst keine Taste verdecken (Modulationstasten, Start, Leiste), auf breiten Bildschirmen auch links oder rechts. Tippen auf den Hinweistext geht zu dem durch, was darunter liegt; nur „Rückgängig“ fängt den Tipp. Schließt sich ein Fenster oder wechselt der Bereich, rückt der Hinweis neu
 - Alle Einstellungen bleiben auf dem Gerät gespeichert, es gibt kein Konto und kein Tracking
 
 ## Installieren
