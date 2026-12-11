@@ -69,6 +69,8 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Lieder im offenen [ChordPro-Format](https://www.chordpro.org/): Text mit Akkorden darüber. Unterstützt `{title}`, `{subtitle}`, `{artist}`, `{composer}`, `{lyricist}`, `{key}`, `{capo}`, `{tempo}`, `{time}`, `{copyright}`, Refrain/Strophe/Bridge (`{start_of_chorus}` … , `{chorus}` wiederholt), Kommentare, Tabulatur-Blöcke, mehrere Lieder pro Datei (`{new_song}`).
 - Import von .cho/.chopro/.chordpro/.pro/.crd/.txt; reiner Text mit Akkorden in der Zeile darüber wird umgewandelt. Deutsche Notation (H, B = B♭, Fis, Es, kleine Buchstaben = Moll) wird erkannt.
 - Transponieren, Kapodaster mit Vorschlag für die einfachsten Griffe, Schriftgröße, automatisches Scrollen (Finger hält an, Bluetooth-Seitenwender: Bild auf/ab, Leertaste), „Nur Text“.
+- Takt und Tempo des Liedes (`{time}`, `{tempo}`) stehen einmal im Metronomknopf über dem Text („4/4-Takt · 90 BPM“, bei nur einem Wert dieser, sonst „Metronom“); antippen startet das Metronom damit, nochmals antippen stoppt es.
+- Modulieren ab der Lesestelle (schwebende Tasten rechts unten, „ab hier“): „+½ Ton“ hebt um einen Halbton, „+1 Ton“ um einen Ganzton, mit Übergangsakkord; Rückgängig im Hinweis, „↺ Tonart“ zurück zur Ausgangstonart. Das Tonart-Feld oben transponiert dagegen das ganze Lied.
 - Akkord antippen zeigt den Griff und spielt ihn. „Üben“ legt die Akkorde als Lied in Griffe an (damit auch Klavier und Anschlag).
 - Eigene Lieder: anlegen, bearbeiten, löschen (mit Rückgängig), als .cho teilen/sichern. Gespeichert nur lokal (localStorage `songbook.songs`, `songbook.prefs`, `songbook.hidden`, `songbook.state`).
 - Für andere Bereiche: `sbList()`, `sbFindByChord(root, type)`, `sbOpen(id)` im Script.

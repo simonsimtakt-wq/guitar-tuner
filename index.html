@@ -1395,7 +1395,6 @@ button.st-cell:active { transform: scale(.94); }
 .sb-practice { flex: none; display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px 0 9px; margin-right: 12px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: 13px; font-weight: 700; }
 .sb-practice svg { width: 17px; height: 17px; }
 .sb-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 18px 120px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; user-select: text; -webkit-user-select: text; }
-.sb-meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
 .sb-body { line-height: 1.35; }
 .sb-line { padding-top: .1em; }
 .sb-line.t { padding-top: 0; }
@@ -1984,6 +1983,14 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
 .sb-mod button:active { background: var(--soft); }
 .sb-mod #sbModBack { font-size: 13px; font-weight: 700; color: var(--fg); background: var(--accent-soft); white-space: nowrap; }
 .sb-mod #sbModBack[hidden] { display: none; }
+/* Paket A: the buttons say what they do (+½ Ton / +1 Ton), "ab hier" sets them apart from the Tonart box that moves the whole song */
+.sb-mod #sbMod1, .sb-mod #sbMod2 { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 46px; line-height: 1; }
+.sb-mod button small { font-size: 11px; font-weight: 700; color: var(--muted); }
+.sb-mod #sbModBack { order: -1; }   /* the way back stands apart from the „ab hier“ buttons */
+.sb-mod-cap { display: block; padding: 5px 2px 3px; font-size: 10px; font-weight: 700; line-height: 1.1; text-align: center; color: var(--muted); background: var(--soft); text-transform: uppercase; letter-spacing: .02em; }
+/* the last lines can scroll up clear of the floating buttons (mod column + play button) */
+#sbSongPane .sb-scroll { padding-bottom: 230px; }
+#sbSongPane .sb-scroll:has(~ .sb-go-wrap .sb-mod[hidden]) { padding-bottom: 120px; }
 .sb-trans { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: .2em 0 .9em; padding: .45em .7em .45em .8em; border-radius: 14px; background: var(--accent-soft); max-width: 26em; }
 .sb-trans-l { display: flex; flex-direction: column; gap: .1em; min-width: 0; }
 .sb-trans-l small { font-size: .62em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
@@ -2000,7 +2007,10 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
   .sb-go-wrap { display: flex; }
   .sb-mod { flex-direction: row-reverse; width: auto; height: 46px; border-radius: 999px; order: -1; }
   .sb-mod button { height: 46px; min-width: 50px; padding: 0 8px; }
+  .sb-mod #sbMod1, .sb-mod #sbMod2 { height: 46px; flex-direction: row; gap: 3px; align-items: center; padding: 0 10px; }
   .sb-mod button + button { border-top: 0; border-right: 1px solid var(--soft); }
+  .sb-mod-cap { order: 9; display: flex; align-items: center; padding: 0 8px 0 12px; }
+  #sbSongPane .sb-scroll, #sbSongPane .sb-scroll:has(~ .sb-go-wrap .sb-mod[hidden]) { padding-bottom: 70px; }
 }
 
 /* ================= Design-Prüfung 4: Kontrast, Fokus, Responsive-Fixes, Touch-Targets ================= */
@@ -2319,7 +2329,6 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--
 }
 .sb-meta-row { display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 6px; }
 .sb-meta-row:has(> :not([hidden])) { display: flex; }
-.sb-meta-row .sb-meta { margin: 0; }
 .sb-mbtn {
   display: inline-flex; align-items: center; gap: 5px;
   min-height: 30px; padding: 4px 10px; border-radius: 999px;
@@ -3337,7 +3346,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       <button class="icon-btn" id="sbMore" type="button" aria-haspopup="dialog" aria-label="Mehr zum Lied"><svg aria-hidden="true"><use href="#i-dots"/></svg></button>
     </div>
     <div class="sb-tools" id="sbTools">
-      <div class="sb-step"><button type="button" id="sbTrDown" aria-label="Einen Halbton tiefer">−</button><span class="sb-mid"><small id="sbKeyLbl">Tonart</small><button type="button" id="sbKey" aria-label="Tonart, antippen setzt auf das Original zurück"></button></span><button type="button" id="sbTrUp" aria-label="Einen Halbton höher">+</button></div>
+      <div class="sb-step"><button type="button" id="sbTrDown" aria-label="Ganzes Lied einen Halbton tiefer">−</button><span class="sb-mid"><small id="sbKeyLbl">Tonart</small><button type="button" id="sbKey" aria-label="Tonart, antippen setzt auf das Original zurück"></button></span><button type="button" id="sbTrUp" aria-label="Ganzes Lied einen Halbton höher">+</button></div>
       <button type="button" class="sb-step sb-capo" id="sbCapo" aria-haspopup="dialog"><span class="sb-mid"><small id="sbCapoLbl">Kapodaster</small><b id="sbCapoVal"></b></span></button>
       <div class="sb-step sb-fs"><button type="button" id="sbFsDown" aria-label="Schrift kleiner">A<small>−</small></button><button type="button" id="sbFsUp" aria-label="Schrift größer">A<small>+</small></button></div>
     </div>
@@ -3346,7 +3355,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       <button class="sb-practice" id="sbPractice" type="button"><svg aria-hidden="true"><use href="#i-chord"/></svg>Üben</button>
     </div>
     <div class="sb-scroll" id="sbScroll">
-      <div class="sb-meta-row"><p class="sb-meta" id="sbMeta" hidden></p><button type="button" class="sb-mbtn" id="sbMetroBtn" hidden aria-pressed="false"><svg aria-hidden="true"><use href="#i-metro"/></svg><span>Metronom</span></button><button type="button" class="sb-mbtn" id="sbAccBtn" hidden aria-pressed="false"><svg aria-hidden="true"><use href="#i-piano"/></svg><span>Begleitung</span></button></div>
+      <div class="sb-meta-row"><button type="button" class="sb-mbtn" id="sbMetroBtn" hidden aria-pressed="false" aria-label="Metronom"><svg aria-hidden="true"><use href="#i-metro"/></svg><span>Metronom</span></button><button type="button" class="sb-mbtn" id="sbAccBtn" hidden aria-pressed="false"><svg aria-hidden="true"><use href="#i-piano"/></svg><span>Begleitung</span></button></div>
       <div class="sb-body" id="sbBody"></div>
     </div>
     <div class="sb-acc" id="sbAcc" hidden role="region" aria-label="Begleitung">
@@ -3364,7 +3373,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       </div>
     </div>
     <div class="sb-go-wrap">
-      <div class="sb-mod" id="sbMod" role="group" aria-label="Modulieren: Tonart beim Spielen anheben"><button type="button" id="sbModBack" hidden aria-label="Zurück zur Ausgangstonart"></button><button type="button" id="sbMod2" aria-label="Einen Ganzton höher modulieren">+1</button><button type="button" id="sbMod1" aria-label="Einen Halbton höher modulieren">+½</button></div>
+      <div class="sb-mod" id="sbMod" role="group" aria-label="Ab der Lesestelle modulieren"><span class="sb-mod-cap" aria-hidden="true">ab hier</span><button type="button" id="sbModBack" hidden aria-label="Modulation aufheben, zurück zur Ausgangstonart"></button><button type="button" id="sbMod2" aria-label="Ab der Lesestelle einen Ganzton höher modulieren">+1<small>Ton</small></button><button type="button" id="sbMod1" aria-label="Ab der Lesestelle einen Halbton höher modulieren">+½<small>Ton</small></button></div>
       <div class="sb-spd" id="sbSpd" hidden><button type="button" id="sbSpdDown" aria-label="Langsamer scrollen">−</button><b id="sbSpdVal"></b><button type="button" id="sbSpdUp" aria-label="Schneller scrollen">+</button></div>
       <button class="sb-go" id="sbGo" type="button" aria-pressed="false"></button>
     </div>
@@ -9443,8 +9452,7 @@ function restartBar() {     // "Auf 1": the next click is beat one, right now
 function renderPlay() {
   $('playBtn').querySelector('use').setAttribute('href', mOn ? '#i-stop' : '#i-play');
   $('playBtn').querySelector('span').textContent = mOn ? 'Stopp' : 'Start';
-  const mb = $('sbMetroBtn');
-  if (mb) mb.setAttribute('aria-pressed', mOn ? 'true' : 'false');
+  if ($('sbMetroBtn')) sbMetroSync();
 }
 
 function buildBeats() {
@@ -17002,13 +17010,14 @@ function sbRenderSong() {
   $('sbCapoVal').textContent = V.capo ? `Kapo ${V.capo}` : 'Kein Kapo';
   $('sbCapoLbl').textContent = V.capo && V.key ? `Griffe wie ${names[shapeKey]}${V.key.min ? 'm' : ''}` : 'Kapodaster';
   $('sbTools').hidden = !P.chordNames.length;
+  // time and tempo of the song stand once, in the metronome button (it starts the metronome with them)
   const meta = [m.time && `${m.time}-Takt`, m.tempo && `${m.tempo} BPM`].filter(Boolean);
-  $('sbMeta').textContent = meta.join(' · '); $('sbMeta').hidden = !meta.length;
   const mb = $('sbMetroBtn');
   if (mb) {
     mb.hidden = false;
     mb.querySelector('span').textContent = meta.join(' · ') || 'Metronom';
-    mb.setAttribute('aria-pressed', mOn ? 'true' : 'false');
+    mb.setAttribute('aria-label', meta.length ? `Metronom im Liedtempo: ${meta.join(', ')}` : 'Metronom');
+    sbMetroSync();
   }
   // the chords of the song: tap shows the grip
   const strip = $('sbChords'); strip.textContent = '';
@@ -17147,6 +17156,11 @@ function sbTransEl(V, total, d) {
   e.append(lab, g);
   return e;
 }
+function sbMetroSync() {   // pressed = the metronome runs; the icon turns into stop, so it reads without colour too
+  const mb = $('sbMetroBtn'); if (!mb) return;
+  mb.setAttribute('aria-pressed', mOn ? 'true' : 'false');
+  mb.querySelector('use').setAttribute('href', mOn ? '#i-stop' : '#i-metro');
+}
 function sbStepTxt(d) { return (d >= 2 ? Math.floor(d / 2) : '') + (d % 2 ? '½' : ''); }
 function sbModReadBlk() {   // the block at the reading line (a bit above the middle of the text)
   const sc = $('sbScroll'), r = sc.getBoundingClientRect(), y = r.top + r.height * 0.45;
@@ -17165,17 +17179,17 @@ function sbModulate(d) {
   const tr = $('sbBody').querySelectorAll('.sb-trans'), el = [...tr].find((x) => x.dataset.i == pts.length - 1) || tr[tr.length - 1];
   if (el) { el.classList.add('new'); const sc = $('sbScroll'), r = el.getBoundingClientRect(), sr = sc.getBoundingClientRect(); if (r.bottom > sr.bottom - 80 || r.top < sr.top) { sbScrollPos = Math.max(0, sc.scrollTop + r.top - sr.top - sr.height * 0.35); sc.scrollTop = sbScrollPos; } }
   const total = pts.reduce((a, x) => a + x.d, 0), kr = (V.key.root + V.sound + total + 120) % 12;
-  toast(`+${sbStepTxt(d)} Ton: weiter in ${sbNames(kr, V.key.min)[kr]}${V.key.min ? '-Moll' : '-Dur'}`, 'Rückgängig', () => { const p = sbModFor(SB.st.cur), l = p[p.length - 1]; if (!l) return; l.d -= d; if (l.d <= 0) p.pop(); sbRenderSong(); });
+  toast(`Ab hier +${sbStepTxt(d)} Ton: weiter in ${sbNames(kr, V.key.min)[kr]}${V.key.min ? '-Moll' : '-Dur'}`, 'Rückgängig', () => { const p = sbModFor(SB.st.cur), l = p[p.length - 1]; if (!l) return; l.d -= d; if (l.d <= 0) p.pop(); sbRenderSong(); });
 }
 function sbModReset() {
   const pts = sbModFor(SB.st.cur); if (!pts.length) return;
   const keep = pts.slice(); pts.length = 0; sbRenderSong();
-  toast('Zurück in der Ausgangstonart', 'Rückgängig', () => { const p = sbModFor(SB.st.cur); p.push(...keep); sbRenderSong(); });
+  toast('Modulation aufgehoben, wieder in der Ausgangstonart', 'Rückgängig', () => { const p = sbModFor(SB.st.cur); p.push(...keep); sbRenderSong(); });
 }
 function sbSyncMod(V, mods) {
   $('sbMod').hidden = !V.key || SB.st.plain;
   const b = $('sbModBack'); b.hidden = !mods.length;
-  if (V.key) { const kr = (V.key.root + V.sound + 120) % 12; b.textContent = '↺ ' + sbNames(kr, V.key.min)[kr] + (V.key.min ? 'm' : ''); }
+  if (V.key) { const kr = (V.key.root + V.sound + 120) % 12, kn = sbNames(kr, V.key.min)[kr]; b.textContent = '↺ ' + kn + (V.key.min ? 'm' : ''); b.setAttribute('aria-label', `Modulation aufheben, zurück nach ${kn}${V.key.min ? '-Moll' : '-Dur'}`); }
 }
 // difficulty of the shapes at a capo position: open chords count as easy
 const SB_EASY = CH_EASY;
@@ -18037,7 +18051,7 @@ async function sbaStart() {
   if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
   stopTone(); metroStop(); chStopSound(); prStop(); sbStop();
   try { if (PYS && PYS.on) pyStop(); } catch (e) {}
-  if ($('sbMetroBtn')) $('sbMetroBtn').setAttribute('aria-pressed', 'false');
+  if ($('sbMetroBtn')) sbMetroSync();
   const B = sbaBuild(); if (!B || !B.items.length) { toast('In diesem Lied stehen keine Akkorde'); return; }
   SBA.items = B.items; SBA.meter = B.meter;
   if (SBA.id !== SB.st.cur || !SBA.bpm) { SBA.bpm = Math.max(30, Math.min(220, parseInt(B.V.P.meta.tempo, 10) || 84)); SBA.id = SB.st.cur; }
@@ -18217,10 +18231,9 @@ $('sbSpdDown').addEventListener('click', () => { if (SB.st.speed > 0) SB.st.spee
 $('sbSpdUp').addEventListener('click', () => { if (SB.st.speed < SB_SPEED.length - 1) SB.st.speed++; sbSave('st'); sbSyncGo(); });
 $('sbPractice').addEventListener('click', sbToGriffe);
 $('sbMetroBtn').addEventListener('click', () => {
-  const b = $('sbMetroBtn');
   if (mOn) {
     metroStop();
-    b.setAttribute('aria-pressed', 'false');
+    sbMetroSync();
     return;
   }
   const V = sbView(SB.st.cur), m = V ? V.P.meta : {};
@@ -18232,7 +18245,7 @@ $('sbMetroBtn').addEventListener('click', () => {
   }
   changed(true);
   metroStart();
-  b.setAttribute('aria-pressed', mOn ? 'true' : 'false');
+  sbMetroSync();
 });
 $('sbMore').addEventListener('click', () => {
   const V = sbView(SB.st.cur); if (!V) return;
