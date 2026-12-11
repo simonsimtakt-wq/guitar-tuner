@@ -64,6 +64,38 @@ server.listen(0,'127.0.0.1',async () => {
       });
       return p;
     }
+    const home = await client();
+    await home.goto(url);
+    await home.evaluate(()=>{
+      localStorage.setItem('guide',JSON.stringify({done:1,inst:'guitar',goal:'church'}));
+      localStorage.setItem('app.startMode','home');
+      localStorage.setItem('app.lastSong','deleted');
+      localStorage.setItem('app.tabsHidden','["songs","piano"]');
+      localStorage.setItem('app.view','practice');
+    });
+    await home.reload();
+    await home.waitForSelector('#gdBody [data-id=songs]');
+    assert.equal(await home.locator('[data-gd=resume]').count(),0);
+    assert.equal(await home.locator('#gdBody .gd-tile').count(),4);
+    await home.click('#gdBody [data-id=songs]');
+    await home.waitForSelector('#sbListPane');
+    assert.equal(await home.isVisible('[data-view=songs]'),false);
+    await home.click('#gdOpen');
+    await home.click('#gdBody [data-gd=restart]');
+    await home.click('#gdBody [data-inst=voice]');
+    await home.click('#gdBody [data-goal=train]');
+    assert.equal(await home.innerText('#gdTitle'),'Mein Start');
+    await home.click('#gdBody [data-id="pr:coach"]');
+    assert.equal(await home.locator('#coachLessons input').count(),4);
+    await home.keyboard.press('Escape');
+    await home.reload();
+    await home.waitForSelector('#gdSheet');
+    await home.goBack();
+    await home.waitForSelector('#gdSheet',{state:'hidden'});
+    await home.goto(url+'/?demo');
+    assert.equal(await home.isVisible('#gdSheet'),false);
+    await home.close();
+    console.log('Home, deleted song, hidden tab, voice profile, back and demo OK');
     const p = await client();
     await p.goto(url);
     await p.click('#gdBody [data-inst=guitar]');
@@ -114,7 +146,30 @@ server.listen(0,'127.0.0.1',async () => {
     await p.click('#sbAccBtn'); await p.click('#sbMixer');
     await p.selectOption('#mixStyle','pulse');
     assert.equal(await p.locator('#mixLevels input').count(),4);
-    await p.click('#mixClose'); await p.click('#sbAccClose');
+    await p.click('#mixClose');
+    await p.click('#sbAccDrum');
+    const trace = await p.context().newCDPSession(p);
+    await trace.send('Performance.enable');
+    const metrics = async () => Object.fromEntries((await trace.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]));
+    await p.evaluate(()=>{
+      const step = window.playBandStep;
+      window.beats = [];
+      window.playBandStep = (...args) => {
+        window.beats.push(args[2]);
+        return step(...args);
+      };
+    });
+    await p.click('#sbAccPlay');
+    await p.waitForFunction(()=>window.beats.length>0);
+    const start = await metrics();
+    await p.waitForFunction(()=>window.beats.length>=8);
+    const end = await metrics();
+    const beats = await p.evaluate(()=>window.beats);
+    console.log('Audio step times',beats.map(x=>x.toFixed(3)), 'main thread busy %',
+      (100*(end.TaskDuration-start.TaskDuration)/(end.Timestamp-start.Timestamp)).toFixed(2));
+    for(let i=1;i<beats.length;i++) assert.ok(Math.abs(beats[i]-beats[i-1]-60/90)<0.001);
+    await p.click('#sbAccPlay');
+    await p.click('#sbAccClose');
     await p.click('#sbMore'); await p.click('#sbMSing'); await p.click('#sbGoLive');
     await p.waitForSelector('#sbLiveSheet');
     const guest = await client();
@@ -127,6 +182,12 @@ server.listen(0,'127.0.0.1',async () => {
     assert.match(room.pos,/^0\.0\./);
     await p.context().setOffline(false);
     await guest.waitForSelector('.sg-blk.now[data-b="1"]');
+    await guest.context().setOffline(true);
+    for(const response of clients) response.end();
+    await guest.waitForSelector('.sg-lstat[data-on="0"]');
+    await p.click('#sbLivePrev');
+    await guest.context().setOffline(false);
+    await guest.waitForSelector('.sg-blk.now[data-b="0"]');
     await p.click('#sbLiveEnd'); await p.click('#sbLiveEnd');
     await guest.getByText('Die Sitzung ist beendet').waitFor();
     assert.equal(room,null);

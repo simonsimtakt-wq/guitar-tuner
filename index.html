@@ -51,7 +51,7 @@
   D.setVolume = function (v) { D.vol = v; D.outs.forEach(function (g) { g.gain.value = v; }); };
   if (navigator.mediaDevices && AC) {
     navigator.mediaDevices.getUserMedia = function () {
-      if (!fake) { try { fake = new AC().createMediaStreamDestination().stream; } catch (e) { return Promise.reject(new DOMException('', 'NotFoundError')); } }
+      if (!fake || !fake.active) { try { fake = new AC().createMediaStreamDestination().stream; } catch (e) { return Promise.reject(new DOMException('', 'NotFoundError')); } }
       return Promise.resolve(fake);
     };
     var orig = AC.prototype.createMediaStreamSource;
@@ -18682,12 +18682,12 @@ const GD_GOAL = [
   { k: 'tools', t: 'Nur Werkzeuge', s: 'Stimmen, Metronom' },
 ];
 const GD_PATHS = {
-  guitar: { learn: ['tuner', 'chords', 'pr:strum', 'pr:play', 'pr:quiz'], church: ['tuner', 'songs', 'chords-capo', 'pr:strum', 'pr:pray'], train: ['pr:impro', 'pr:ear', 'pr:quiz', 'pr:draw', 'pr:rhythm'], tools: ['tuner', 'metro', 'chords'] },
-  piano: { learn: ['piano', 'piano-inv', 'pr:strum', 'pr:play', 'pr:quiz'], church: ['songs', 'piano', 'pr:strum', 'pr:pray'], train: ['pr:ear', 'pr:quiz', 'pr:draw', 'pr:rhythm'], tools: ['piano', 'metro', 'songs'] },
+  guitar: { learn: ['tuner', 'chords', 'pr:strum', 'pr:play', 'pr:quiz'], church: ['tuner', 'songs', 'chords-capo', 'pr:strum', 'pr:pray'], train: ['pr:coach', 'pr:impro', 'pr:ear', 'pr:quiz', 'pr:draw', 'pr:rhythm'], tools: ['tuner', 'metro', 'chords'] },
+  piano: { learn: ['piano', 'piano-inv', 'pr:strum', 'pr:play', 'pr:quiz'], church: ['songs', 'piano', 'pr:strum', 'pr:pray'], train: ['pr:coach', 'pr:ear', 'pr:quiz', 'pr:draw', 'pr:rhythm'], tools: ['piano', 'metro', 'songs'] },
   bass: { learn: ['tuner', 'metro', 'pr:rhythm', 'pr:ear'], church: ['tuner', 'songs', 'metro-fan', 'pr:play'], train: ['pr:rhythm', 'pr:ear', 'metro-fan'], tools: ['tuner', 'metro'] },
   str: { learn: ['tuner', 'tuner-drone', 'pr:sing', 'pr:ear'], church: ['tuner', 'songs', 'metro'], train: ['pr:ear', 'pr:sing', 'pr:rhythm'], tools: ['tuner', 'tuner-ref', 'metro'] },
   wind: { learn: ['tuner', 'pr:sing', 'pr:rhythm', 'pr:ear'], church: ['tuner', 'songs', 'metro'], train: ['pr:ear', 'pr:sing', 'pr:rhythm'], tools: ['tuner', 'tuner-ref', 'metro'] },
-  voice: { learn: ['pr:sing', 'pr:ear', 'pr:rhythm'], church: ['songs', 'songs-share', 'pr:sing'], train: ['pr:sing', 'pr:ear', 'pr:rhythm'], tools: ['metro', 'songs'] },
+  voice: { learn: ['pr:sing', 'pr:ear', 'pr:rhythm'], church: ['songs', 'songs-share', 'pr:sing'], train: ['pr:coach', 'pr:sing', 'pr:ear', 'pr:rhythm'], tools: ['metro', 'songs'] },
   cajon: { learn: ['pr:cajon', 'pr:rhythm', 'metro'], church: ['pr:cajon', 'songs', 'metro-fan'], train: ['pr:rhythm', 'pr:cajon', 'metro-tap'], tools: ['metro', 'metro-fan'] },
   none: { learn: ['pr:rhythm', 'pr:ear', 'pr:sing', 'chords'], church: ['songs', 'pr:sing', 'metro'], train: ['pr:rhythm', 'pr:ear', 'pr:sing'], tools: ['tuner', 'metro'] },
 };
@@ -18790,12 +18790,13 @@ function lastSong() {
   return sbGet(id);
 }
 function renderHome(body) {
-  const ids = GD_PATHS[GD.inst]?.[GD.goal] || ['tuner', 'metro', 'songs', 'practice'];
+  const profile = GD_PATHS[GD.inst]?.[GD.goal];
+  const ids = Array.isArray(profile) ? profile : ['tuner', 'metro', 'songs', 'practice'];
   const actions = ids.map(id => {
     const item = id === 'practice' ? { t: 'Üben', ic: gdAreaIcon(id) } : gdFind(id);
     if (!item) return '';
     return `<button class="gd-tile" type="button" data-id="${gdEsc(id)}">${gdIc(item.ic)}<span>${gdEsc(item.t)}</span></button>`;
-  });
+  }).filter(Boolean).slice(0, 4);
   const song = lastSong();
   const resume = song ? `<button type="button" class="gd-tile wide" data-gd="resume">${gdIc(gdAreaIcon('songs'))}<span>Lied fortsetzen<small>${gdEsc(song.P.meta.title || 'Ohne Titel')}</small></span></button>` : '';
   body.innerHTML = `<div class="gd-tiles">${resume}${actions.join('')}</div>
@@ -18985,7 +18986,7 @@ async function listenTool(button, sheet, status, interval, onFrame, stop) {
     status.textContent = 'Mikrofon nicht verfügbar. Bitte die Berechtigung und das Eingabegerät prüfen.';
   }
 }
-addEventListener('pagehide', releaseToolMic);
+addEventListener('pagehide', () => { if (toolMic) endRange(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && toolMic) endRange(); });
 function endDetection() {
   releaseToolMic();
@@ -19040,6 +19041,7 @@ const noteName = midi => CH_NOTE[midi % 12] + (Math.floor(midi / 12) - 1);
 function endRange() {
   releaseToolMic();
   $('rangeApply').disabled = false;
+  for (const id of rangeFields) $(id).disabled = false;
 }
 $('rangeClose').addEventListener('click', endRange);
 $('rangeMic').onclick = async () => {
@@ -19047,7 +19049,7 @@ $('rangeMic').onclick = async () => {
   const capture = Practice.capture(), voice = voiceNew();
   const signal = new Float32Array(8192), scratch = new Float32Array(8192);
   let result;
-  const started = performance.now();
+  let started;
   function finish() {
     endRange();
     if (!result || result.count < 2) {
@@ -19060,6 +19062,7 @@ $('rangeMic').onclick = async () => {
     updateRange();
   }
   $('rangeApply').disabled = true;
+  for (const id of rangeFields) $(id).disabled = true;
   rangeHint.textContent = 'Singe jetzt die beiden Töne mit einer Pause dazwischen.';
   await listenTool($('rangeMic'), $('rangeSheet'), rangeHint, 40, (input, now) => {
     input.getFloatTimeDomainData(signal);
@@ -19071,9 +19074,10 @@ $('rangeMic').onclick = async () => {
     if (now - started >= 30000) finish();
   }, endRange);
   if (toolMic?.button === $('rangeMic')) {
+    started = performance.now();
     toolMic.finish = finish;
     $('rangeMic').textContent = 'Messung übernehmen';
-  } else $('rangeApply').disabled = false;
+  } else if (!toolMic) endRange();
 };
 
 const voiceLimits = loadSaved('practice.voiceRange', { voiceLow: 0, voiceHigh: 0 });
@@ -19136,7 +19140,7 @@ function showMix() {
   const list = $('mixLevels');
   list.replaceChildren();
   $('mixStyle').value = mix.style;
-  $('mixStyle').disabled = SBA.snd === 'pad' && !SBA.drum;
+  $('mixStyle').disabled = SBA.snd === 'pad';
   for (const [key, name] of Object.entries(mixParts)) {
     const label = document.createElement('label');
     label.innerHTML = `<span class="mix-name">${name}</span><input type="range" min="0" max="100" step="5" aria-label="${name}"><output class="mix-level"></output>`;
@@ -19165,9 +19169,9 @@ $('mixReset').onclick = () => {
 
 // first start: the guide; people who used the app before get one quiet note instead
 (function gdFirst() {
-  if (document.documentElement.classList.contains('sing')) return;
+  if (window.__DEMO || document.documentElement.classList.contains('sing')) return;
   if (GD.done) {
-    if (!window.__DEMO && startAtHome()) {
+    if (startAtHome()) {
       gdMicWait = true;
       micAsked = true;
       gdOpen('home');

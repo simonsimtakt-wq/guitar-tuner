@@ -12,10 +12,12 @@ function playBandStep({ SBA, mix, PN_READY, pnNote, drumHit }, it, t, U, b, firs
     if (mix.style === 'quiet') {
       if (first || b === 0) chord(0.24);
     } else if (mix.style === 'pulse') {
-      if (beat) { chord(strong ? 0.26 : 0.18); if (b + M.grp <= M.n) {
-        v.up.forEach((m, k) => { if (mix.piano) pnNote(m, t + U * M.grp / 2 + k * 0.005, 0.13 * pv * mix.piano / 100, U * M.grp * 0.43); });
-      } }
-    } else if (M.comp) { if (beat) chord(b === 0 || first ? 0.27 : 0.2); else if (b % 3 === 1) {} }
+      if (beat && mix.piano) {
+        chord(strong ? 0.26 : 0.18);
+        const offbeat = t + U * M.grp / 2;
+        v.up.forEach((m, k) => pnNote(m, offbeat + k * 0.005, 0.13 * pv * mix.piano / 100, U * M.grp * 0.43));
+      }
+    } else if (M.comp) { if (beat) chord(b === 0 || first ? 0.27 : 0.2); }
     else if (M.n === 3) { if (b > 0 || first) chord(b === 0 ? 0.25 : 0.2); }
     else if (M.n === 2) { if (b === 1 || first) chord(0.22); }
     else chord(b === 0 || first ? 0.26 : 0.18);
