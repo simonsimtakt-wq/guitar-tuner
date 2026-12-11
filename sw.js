@@ -1,14 +1,14 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v131';
+const VERSION = 'app-v132';
 
 // The whole app shell. Every path here must exist, or install fails.
-// (Music helpers are in music.js, other JS and CSS are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
+// (Helpers are in music.js, practice.js and band.js, other JS and CSS are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
 const SHELL = [
   './',                          // = manifest start_url
   './index.html',
-  './music.js',
+  './music.js', './practice.js', './band.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -148,7 +148,7 @@ const NET_TIMEOUT_MS = 3000;
 const LITE = /[?&]lite=1\b/.test(self.location.search);
 const PREFIX = 'musikwerkzeug:' + encodeURIComponent(self.registration.scope) + ':';
 const CACHE = PREFIX + VERSION + (LITE ? ':lite' : ':full');
-const LITE_SHELL = ['./', './index.html', './music.js', './manifest.webmanifest', './icons/icon-192.png', './icons/favicon-32.png'];
+const LITE_SHELL = ['./', './index.html', './music.js', './practice.js', './band.js', './manifest.webmanifest', './icons/icon-192.png', './icons/favicon-32.png'];
 
 self.addEventListener('install', (event) => {
   // cache: 'reload' skips the browser's HTTP cache so the shell matches this VERSION.

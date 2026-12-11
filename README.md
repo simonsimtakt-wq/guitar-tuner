@@ -1,11 +1,11 @@
 # Musikwerkzeug
 
 Werbefreies Musikwerkzeug für Gitarre, Bass, Streicher und Bläser: Stimmgerät, Metronom, Grifftabelle und Schlagmuster-Trainer in einer App.
-Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App installieren. Nach dem ersten Öffnen funktioniert sie komplett offline (alles ist in der App enthalten, auch die Klänge); in den Einstellungen steht, ob der Offline-Modus bereit ist.
+Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App installieren. Sobald die Einstellungen die Offline-Bereitschaft anzeigen, funktionieren Übungswerkzeuge, Liederbuch und Klänge ohne Netz. Geräteübergreifende Live-Sitzungen setzen eine Internetverbindung und einen eingerichteten [Live-Dienst](live/EINRICHTUNG.md) voraus.
 
 **Live:** https://simonsimtakt-wq.github.io/guitar-tuner/
 
-**Vorführung:** https://simonsimtakt-wq.github.io/guitar-tuner/demo/ zeigt die echte App als ablaufende, klickbare Präsentation mit Texten und Klängen, dazu alle Funktionen nach Bereichen. Ein Bereich lässt sich direkt verlinken, z. B. `demo/#lieder`. Die App läuft dort im Demo-Modus (`index.html?demo`): Speicher nur im Arbeitsspeicher, kein Service Worker, simuliertes Mikrofon. Die Szenen stehen in `demo/index.html` (`SCENES`); fehlt ein Element nach einer Änderung der App, wird der Schritt übersprungen.
+**Vorführung:** https://simonsimtakt-wq.github.io/guitar-tuner/demo/ zeigt die echte App als ablaufende, klickbare Präsentation mit Texten und Klängen, dazu alle Funktionen nach Bereichen. Mit [Übungsweg](https://simonsimtakt-wq.github.io/guitar-tuner/demo/#weg) direkt in den 15-Minuten-Plan springen. Die App läuft dort im Demo-Modus (`index.html?demo`): Speicher nur im Arbeitsspeicher, kein Service Worker, simuliertes Mikrofon. Die Szenen stehen in `demo/index.html` (`SCENES`); fehlt ein Element nach einer Änderung der App, wird der Schritt übersprungen.
 
 ## Funktionen
 
@@ -91,7 +91,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 
 ## Lokal starten
 
-Die App läuft ohne Build-Schritt. Lege index.html und music.js im selben Verzeichnis ab. Weil Mikrofon und Service Worker eine sichere Adresse brauchen, über `localhost` starten:
+Die App läuft ohne Build-Schritt. Lege index.html, music.js, practice.js und band.js im selben Verzeichnis ab. Weil Mikrofon und Service Worker eine sichere Adresse brauchen, über `localhost` starten:
 
 ```bash
 python3 -m http.server 8000
@@ -102,6 +102,8 @@ python3 -m http.server 8000
 
 | Datei | Inhalt |
 |---|---|
+| `practice.js` | Tagesplan, lokale Übungstage und stabile Gesangstöne |
+| `band.js` | Begleitmuster und Lautstärken für Klavier, Bass und Schlagzeug |
 | `music.js` | Tonarten, Kapo, Stimmumfang und Akkordanalyse |
 | `index.html` | Oberfläche, Styles, Tonerkennung (YIN), Klangerzeugung (Web Audio) |
 | `sw.js` | Service Worker für den Offline-Betrieb |
@@ -124,3 +126,14 @@ python3 -m http.server 8000
 - Die Live-Leitung sendet nach Verbindungsabbrüchen den letzten ausstehenden Stand erneut.
 
 Automatische Prüfungen laufen mit `node --test tests/reliability.test.cjs`.
+
+## Neu in v132
+
+- „Gezielt üben“ führt bei Gitarre, Klavier und Stimme zum 15-Minuten-Plan. Abgehakte Planzeiten zählen getrennt je Instrument. Die Übersicht zeigt sieben Tage. Bis zu 28 Kalendertage bleiben lokal gespeichert.
+- „Tonart für meine Stimme“ kann den gesungenen Bereich am Mikrofon erfassen. Zwei bequeme Töne halten und die Messung übernehmen. Der Melodieumfang bleibt eine manuelle Angabe. Aus Akkorden allein lässt er sich nicht zuverlässig ableiten.
+- „Akkord erkennen“ bietet freies Spielen und die geführte Folge C, G, D, Am, Em. Eine kurze Pause erleichtert die Erkennung. Die Rückmeldung zählt erkannte Anschläge.
+- „Mix“ regelt zusätzlich die Fläche (Pad). Die Spielweisen „Ruhig“, „Standard“ und „Pulsierend“ verändern die Begleitung.
+
+### Tests im Browser
+
+Mit installiertem Chrome und dem optionalen Node-Paket Playwright laufen `node tests/browser.cjs` und `node tests/offline.cjs` im Projektordner. Die App selbst braucht keine Node-Pakete. Der erste Test verwendet erzeugte Audiosignale und zwei Browserprofile mit einem lokalen Live-Dienst. Mit `node tests/demo.cjs` lässt sich die Vorführung für alle drei Übungspläne mit verkürzten Pausen abspielen. Der Offline-Test benötigt den Git-Stand `673286b` als Ausgangspunkt und prüft ein unvollständiges Update, die erfolgreiche Aktualisierung, sieben Bildschirmgrößen sowie den Wechsel vom Gastzugang zur Vollversion.

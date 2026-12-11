@@ -173,6 +173,7 @@ footer p + p { margin-top: 6px; }
   <symbol id="i-practice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
   <symbol id="i-drum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/><path d="M8 10.6v8M16 10.6v8"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.2l2.8 2.8L16.5 9"/></symbol>
 </svg>
 
 <div class="wrap">
@@ -195,7 +196,7 @@ footer p + p { margin-top: 6px; }
         <div class="finger" id="finger" aria-hidden="true"><i></i></div>
         <div class="cover" id="cover">
           <div>
-            <button class="play" id="coverPlay" type="button" aria-label="Vorführung starten"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+            <button class="play" id="coverPlay" type="button" disabled aria-label="Vorführung starten"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
             <b id="coverTitle">Vorführung starten</b>
             <small id="coverSub">mit Ton · etwa 5 Minuten</small>
           </div>
@@ -424,6 +425,13 @@ const AREAS = [
     'Vom Blatt singen mit Solmisation und Handzeichen, das Mikrofon prüft die Töne',
     'Akkord-Quiz, Gehörtraining und Akkord zeichnen',
     'Liste nach Gitarre, Klavier oder Singen und Gehör gefiltert' ] },
+  { id: 'weg', name: 'Übungsweg', icon: 'i-check', list: [
+    '„15 Minuten üben“: ein Tagesplan aus kurzen Übungen, zusammen 15 Minuten',
+    'Gitarre: Stimmen, Mitspielen, Anschlag, Gehör und ein Lied',
+    'Klavier: Tastatur, Mitspielen, Begleitmuster, Gehör und ein Lied',
+    'Singen: Stimme prüfen, Gehörtraining, Vom Blatt singen, Rhythmus und ein Lied',
+    'Übung antippen öffnet sie, danach im Plan abhaken',
+    'Der Balken zählt die Minuten, der Stand bleibt für den Tag gespeichert' ] },
   { id: 'rhythmus', name: 'Rhythmus', icon: 'i-drum', list: [
     'Rhythmustrainer: 16tel-Bausteine mit Silben sprechen, klatschen und auf dem Bildschirm nachklopfen',
     'Stufen vom Viertel bis zur Synkope, Übersicht als Bild zum Ausdrucken',
@@ -680,6 +688,81 @@ const SCENES = [
       await A.tap('#prInst [data-inst="guitar"]', { quick: true });
     } },
 
+  // Übungsweg: the daily 15-minute plan. Only exercises without the microphone are opened here;
+  // Stimmgerät and Vom Blatt singen are only ticked off.
+  { area: 'weg', t: '15 Minuten am Tag', d: 7500,
+    x: 'Ganz oben in „Üben“ steht ein Tagesplan: kurze Übungen, zusammen 15 Minuten. Für Gitarre geht er vom Stimmen über Mitspielen und Anschlag bis zum eigenen Lied.',
+    async run(A) {
+      await A.tab('practice');
+      if (!A.pressed('#prInst [data-inst="guitar"]')) await A.tap('#prInst [data-inst="guitar"]', { quick: true });
+      await A.wait(1000);
+      await A.go('coach');
+      await A.wait(4800);
+    } },
+  { area: 'weg', t: 'Übung öffnen', d: 11000, s: true,
+    x: 'Ein Tipp auf eine Übung öffnet sie direkt, hier „Mitspielen“ mit Schlagzeug und Klavier. Danach geht es zurück zum Plan.',
+    async run(A) {
+      await A.tap(null, { el: () => A.lessonBtn('Mitspielen') });
+      await A.wait(900);
+      if (A.pressed('#prTListen')) await A.tap('#prTListen', { quick: true });   // no microphone in the show
+      if (!A.pressed('#prTPiano')) await A.tap('#prTPiano', { quick: true });
+      await A.tap('#prStart');
+      await A.wait(6000);
+      await A.tap('#prStart', { quick: true });
+      await A.wait(300);
+      await A.back();
+      await A.go('coach');
+      await A.wait(500);
+    } },
+  { area: 'weg', t: 'Abhaken und Fortschritt', d: 6500,
+    x: 'Erledigtes wird abgehakt, der Balken zählt die Minuten mit. Der Stand bleibt für den Tag gespeichert, auch wenn die App zwischendurch zu ist.',
+    async run(A) {
+      await A.tick('Stimmgerät');
+      await A.wait(900);
+      await A.tick('Mitspielen', true);
+      await A.wait(3200);
+      await A.tap('#coachClose', { quick: true });
+      await A.wait(400);
+    } },
+  { area: 'weg', t: 'Klavier: an den Tasten', d: 11000, s: true,
+    x: 'Mit „Klavier“ beginnt der Plan an der Tastatur. Danach folgen Mitspielen, Begleitmuster, Gehörtraining und ein Lied.',
+    async run(A) {
+      await A.tap('#prInst [data-inst="piano"]');
+      await A.wait(700);
+      await A.go('coach');
+      await A.wait(2400);
+      await A.tap(null, { el: () => A.lessonBtn('Klavier zum Spielen') });
+      await A.wait(1200);
+      await A.tap('#pnStrike');
+      await A.wait(2200);
+      await A.tab('practice');
+      await A.go('coach');
+      await A.tick('Klavier zum Spielen');
+      await A.wait(1500);
+      await A.tap('#coachClose', { quick: true });
+      await A.wait(300);
+    } },
+  { area: 'weg', t: 'Singen: hören, singen, Rhythmus', d: 12500, s: true,
+    x: 'Für Gesang prüfst du zuerst deine Stimme. Danach folgen Gehörtraining, Vom-Blatt-Singen, Rhythmus und ein Lied. Sind alle fünf Übungen abgehakt, ist der Tagesplan geschafft.',
+    async run(A) {
+      await A.tap('#prInst [data-inst="voice"]');
+      await A.wait(700);
+      await A.go('coach');
+      await A.wait(1800);
+      await A.tap(null, { el: () => A.lessonBtn('Gehörtraining') });
+      await A.wait(1200);
+      const hear = A.qa('#prQ button').find((e) => A.visible(e));
+      if (hear) await A.tap(null, { el: () => hear });
+      await A.wait(2200);
+      await A.back();
+      await A.go('coach');
+      for (const name of ['Stimme prüfen (Gesang)', 'Gehörtraining', 'Vom Blatt singen', 'Rhythmustrainer', 'Liederbuch']) { await A.tick(name, true); await A.wait(450); }
+      await A.wait(2200);
+      await A.tap('#coachClose', { quick: true });
+      await A.wait(300);
+      await A.tap('#prInst [data-inst="guitar"]', { quick: true });
+    } },
+
   { area: 'rhythmus', t: 'Rhythmus lernen', d: 7000, s: true,
     x: 'Rhythmen aus kleinen Bausteinen: Silben sprechen, klatschen und auf dem Bildschirm nachklopfen. Die App klopft vor und zeigt, wie genau du warst.',
     async run(A) {
@@ -820,6 +903,15 @@ function makeA(token) {
     async go(k) { await A.tap(null, { el: () => A.qa(`#prList [data-go="${k}"]`).find((e) => !e.classList.contains('pr-off')) }); await A.wait(400); },
     async back() { const b = A.qa('#viewPractice [data-back]').find((e) => A.visible(e)); if (b) { await A.tap(null, { el: () => b, quick: true }); await A.wait(500); } },
     scroll(s, dy) { const e = A.q(s); if (!e) return; const sc = scrollParent(e); sc.scrollBy({ top: dy, behavior: 'smooth' }); },
+    // the daily plan (15 Minuten üben): a lesson by its name, its open button, its check box
+    lesson: (name) => A.qa('#coachLessons .lesson').find((r) => { const s = r.querySelector('.bk-btn span'); return s && s.textContent.trim() === name; }),
+    lessonBtn: (name) => { const r = A.lesson(name); return r && r.querySelector('.bk-btn'); },
+    async tick(name, quick) {
+      const r = A.lesson(name), box = r && r.querySelector('input[type="checkbox"]');
+      if (!box) { console.warn('Vorführung: Übung nicht im Plan', name); return false; }
+      if (box.checked) return true;
+      return A.tap(null, { el: () => box, quick });
+    },
     tone: (f, c, g, h) => { try { W().__DEMO.tone(f, c, g, h); } catch (e) {} },
     silence: () => { try { W().__DEMO.silence(); } catch (e) {} },
   };
@@ -910,6 +1002,7 @@ function appReady() {
     return;
   }
   state.ready = true;
+  $('coverPlay').disabled = false;
   if (state.muted) w.__DEMO.setVolume(0);
   // the visitor touches the app: pause and let them try
   const d = Dd();

@@ -145,7 +145,7 @@ test('live reconnect forwards the latest section and the missing song list to th
   const guest = {};
   const session = { room: 'local', exp: Date.now() + 60000, i: 0, b: 0 };
   const ctx = {
-    SBL: session, sbLiveQ: Promise.resolve(), navigator: { onLine: false },
+    SBL: session, sbLiveOk: true, sbLiveQ: Promise.resolve(), navigator: { onLine: false },
     sbLiveNet(value) { ctx.connected = value; }, sbLiveSave() {}, sbLiveData: () => ['Test'],
     setTimeout() {}, clearTimeout() {}, addEventListener(event, handler) { ctx[event] = handler; },
     MWSING: { live: {
@@ -244,7 +244,7 @@ test('mix scales the three parts independently without shifting beats', () => {
   const mix = { piano: 100, bass: 100, drums: 100 };
   const ctx = { mix, PN_READY: true, SBA: { snd: 'piano', drum: true, meter: { n: 4, grp: 1 } },
     pnNote: (...args) => events.push(args), drumHit: (...args) => events.push(args) };
-  vm.runInNewContext(section('function sbaPlay(', 'function sbaName('), ctx);
+  vm.runInNewContext(fs.readFileSync('band.js', 'utf8') + section('function sbaPlay(', 'function sbaName('), ctx);
   function bar() {
     events.length = 0;
     for (let b = 0; b < 4; b++) ctx.sbaPlay({ v: { up: [60,64,67], lo: 36 } }, 2 + b / 2, .5, b, b === 0);
@@ -261,4 +261,74 @@ test('mix scales the three parts independently without shifting beats', () => {
     assert.ok(!bar().some(e => e[0] === id));
   }
   assert.equal(bar().length, 0);
+});
+
+const practice = vm.runInNewContext(fs.readFileSync('practice.js', 'utf8') + '\nPractice');
+test('15-minute plans retain progress across three days and trim old entries', () => {
+  for (const inst of ['guitar','piano','voice']) {
+    let saved = {};
+    for(let i=0; i<35; i++) {
+      const now = new Date(2027, 2, 26 + i, 12);
+      const plan = practice.coach(inst, saved, now);
+      assert.equal(plan.stage, i < 2 ? 0 : i < 5 ? 1 : 2);
+      assert.equal(plan.done.length, 0);
+      assert.equal(plan.previousMinutes, Math.min(6, i) * 15);
+      saved = plan.record(plan.lessons.map(([id]) => id));
+      assert.equal(saved.history.at(-1).minutes, 15);
+      assert.equal(saved.history.length, Math.min(i+1, 28));
+      const reopened = practice.coach(inst, saved, now);
+      assert.equal(reopened.done.length, plan.lessons.length);
+      assert.equal(reopened.record([]).history.length, saved.history.length);
+    }
+  }
+  assert.ok(!practice.validHistory([{date:'2027-01-01',minutes:200}]));
+});
+
+test('sustained voice capture rejects transients, dropouts and octave slips', () => {
+  const pitch = practice.capture();
+  for(let i=0; i<=600; i+=40) pitch(57+Math.sin(i)*0.15,i);
+  pitch(69,640);
+  pitch(null,680);
+  pitch(81,720);
+  let result;
+  for(let i=1000; i<=1600; i+=40) result=pitch(72,i);
+  assert.deepEqual([result.low,result.high,result.count],[57,72,2]);
+});
+
+test('a fifth alone cannot advance the chord exercise', () => {
+  const chroma = Array(12).fill(0);
+  chroma[4] = 0.6;
+  chroma[11] = 0.4;
+  for (let i=0; i<10; i++) assert.equal(music.prJudge({chroma,bass:4,notes:2,loud:true,age:200+i*70},4,true),null);
+});
+
+test('band dynamics preserve downbeats and silence muted parts in each arrangement', () => {
+  const band = vm.runInNewContext(fs.readFileSync('band.js','utf8')+'\nplayBandStep');
+  for(const [n,grp] of [[2,1],[3,1],[4,1],[6,3],[12,3]]) {
+    for(const style of ['normal','quiet','pulse']) {
+      const events = [], notes = [];
+      const config = {SBA:{meter:{n,grp,comp:grp===3},snd:'piano',drum:true},PN_READY:true,
+        mix:{style,piano:100,drums:100,bass:0}, pnNote:(...args)=>notes.push(args),drumHit:(...args)=>events.push(args)};
+      for(let b=0;b<n;b++) band(config,{v:{lo:36,up:[60,64,67]}},2+b/4,.25,b,b===0);
+      assert.equal(events[0][1],2);
+      assert.ok(notes.every(([m,t])=>m>=60 && t>=1.996 && t<2+n/4));
+      if(style==='quiet') assert.equal(notes.length,3);
+      if(style==='pulse') {
+        assert.equal(notes.length,6*n/grp);
+        assert.equal(notes[3][1], 2 + (grp===3 ? 0.5 : 0.125));
+      }
+    }
+  }
+});
+
+test('existing singing plan retains checked minutes until the next local day', () => {
+  const now = new Date(2027, 0, 3, 10);
+  const old = {day:now.toLocaleDateString('de-DE'),done:['pr:ear']};
+  const today = practice.coach('voice',old,now);
+  const saved = today.record(today.done);
+  assert.equal(saved.history[0].minutes,3);
+  assert.equal(practice.coach('voice',saved,now).lessons.length,4);
+  const tomorrow = practice.coach('voice',saved,new Date(2027,0,4));
+  assert.equal(tomorrow.lessons[0][0],'tuner-voice');
+  assert.equal(tomorrow.previousMinutes,3);
 });

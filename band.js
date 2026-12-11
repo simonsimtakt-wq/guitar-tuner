@@ -1,0 +1,40 @@
+'use strict';
+
+// t is an absolute Web Audio time. U is the duration of a meter unit in seconds.
+function playBandStep({ SBA, mix, PN_READY, pnNote, drumHit }, it, t, U, b, first) {
+  const M = SBA.meter, v = it.v, bar = U * M.n, J = () => (Math.random() - 0.5) * 0.008;
+  const strong = b === 0 || (M.n === 4 && b === 2) || (M.comp && M.n >= 12 && b === 6);
+  const beat = b % M.grp === 0;
+  if (SBA.snd !== 'pad' && PN_READY) {
+    const pv = SBA.snd === 'both' ? 0.75 : 1;
+    const chord = (vel) => mix.piano && v.up.forEach((m, k) => pnNote(m, t + k * 0.006 + J(), Math.min(0.9, vel * pv * mix.piano / 100 * (k === v.up.length - 1 ? 1.1 : 1)), U * M.grp * 0.95));
+    if (mix.bass && (strong || first)) { pnNote(v.lo, t + J(), 0.36 * pv * mix.bass / 100, bar); if (M.n === 3 || M.comp) pnNote(v.lo + 12, t + 0.01, 0.2 * pv * mix.bass / 100, bar); }
+    if (mix.style === 'quiet') {
+      if (first || b === 0) chord(0.24);
+    } else if (mix.style === 'pulse') {
+      if (beat && mix.piano) {
+        chord(strong ? 0.26 : 0.18);
+        // In compound meter use the last eighth of each group of three.
+        const offbeat = t + (M.comp ? 2 * U : U / 2);
+        v.up.forEach((m, k) => pnNote(m, offbeat + k * 0.005, 0.13 * pv * mix.piano / 100, U * M.grp * 0.43));
+      }
+    } else if (M.comp) { if (beat) chord(b === 0 || first ? 0.27 : 0.2); }
+    else if (M.n === 3) { if (b > 0 || first) chord(b === 0 ? 0.25 : 0.2); }
+    else if (M.n === 2) { if (b === 1 || first) chord(0.22); }
+    else chord(b === 0 || first ? 0.26 : 0.18);
+  }
+  if (SBA.drum && mix.drums) {
+    const hit = (name, time, velocity) => drumHit(name, time, velocity * mix.drums / 100);
+    if (mix.style === 'quiet') {
+      if (beat) hit(b === 0 ? 'kick' : 'shaker', t, 0.35);
+    } else if (M.comp) {
+      if (b === 0) hit('kick', t, 0.5);
+      if (b === 3 && M.n === 6 || b === 6) hit('rim', t, 0.35);
+      hit('shaker', t, b % 3 === 0 ? 0.6 : 0.35);
+    } else {
+      if (b === 0 || (M.n === 4 && b === 2)) hit('kick', t, b === 0 ? 0.55 : 0.42);
+      if ((M.n === 4 && (b === 1 || b === 3)) || (M.n === 3 && b > 0) || (M.n === 2 && b === 1)) hit('rim', t, 0.32);
+      hit('shaker', t, 0.5); hit('shaker', t + U / 2, 0.3);
+    }
+  }
+}
