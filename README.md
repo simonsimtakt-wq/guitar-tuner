@@ -69,6 +69,8 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 - Lieder im offenen [ChordPro-Format](https://www.chordpro.org/): Text mit Akkorden darüber. Unterstützt `{title}`, `{subtitle}`, `{artist}`, `{composer}`, `{lyricist}`, `{key}`, `{capo}`, `{tempo}`, `{time}`, `{copyright}`, Refrain/Strophe/Bridge (`{start_of_chorus}` … , `{chorus}` wiederholt), Kommentare, Tabulatur-Blöcke, mehrere Lieder pro Datei (`{new_song}`).
 - Import von .cho/.chopro/.chordpro/.pro/.crd/.txt; reiner Text mit Akkorden in der Zeile darüber wird umgewandelt. Deutsche Notation (H, B = B♭, Fis, Es, kleine Buchstaben = Moll) wird erkannt.
 - Transponieren, Kapodaster mit Vorschlag für die einfachsten Griffe, Schriftgröße, automatisches Scrollen (Finger hält an, Bluetooth-Seitenwender: Bild auf/ab, Leertaste), „Nur Text“.
+- Takt und Tempo des Liedes (`{time}`, `{tempo}`) stehen einmal im Metronomknopf über dem Text („4/4-Takt · 90 BPM“, bei nur einem Wert dieser, sonst „Metronom“); antippen startet das Metronom damit, nochmals antippen stoppt es.
+- Modulieren ab der Lesestelle (schwebende Tasten rechts unten, „ab hier“): „+½ Ton“ hebt um einen Halbton, „+1 Ton“ um einen Ganzton, mit Übergangsakkord; Rückgängig im Hinweis, „↺ Tonart“ zurück zur Ausgangstonart. Das Tonart-Feld oben transponiert dagegen das ganze Lied.
 - Akkord antippen zeigt den Griff und spielt ihn. „Üben“ legt die Akkorde als Lied in Griffe an (damit auch Klavier und Anschlag).
 - Eigene Lieder: anlegen, bearbeiten, löschen (mit Rückgängig), als .cho teilen/sichern. Gespeichert nur lokal (localStorage `songbook.songs`, `songbook.prefs`, `songbook.hidden`, `songbook.state`).
 - Für andere Bereiche: `sbList()`, `sbFindByChord(root, type)`, `sbOpen(id)` im Script.
@@ -76,8 +78,10 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 **Startpaket (gemeinfrei):** seit app-v106 (07.12.2026) vorerst leer. Die 50 gemeinfreien Lieder werden nicht mehr mitgeliefert, sondern liegen als ZIP mit ChordPro-Dateien außerhalb der App und lassen sich in „Lieder“ › Importieren wieder einspielen; Favoriten, Listen, Transposition/Kapo und Griffe-Listen von früheren Startpaket-Liedern gehen dabei wieder auf das importierte Lied über. Der Block `#sbPack` in `index.html` bleibt bestehen: Lieder, die dort wieder eingetragen werden, erscheinen als „Startpaket · gemeinfrei“. Nur Lieder aufnehmen, deren Text und Melodie gemeinfrei sind, mit Texter, Komponist und Status in `{lyricist}`, `{composer}`, `{copyright}` und eigenen Akkordsätzen. Keine urheberrechtlich geschützten Lieder ausliefern und keine fremden Akkord-Seiten auslesen.
 
 ### Allgemein
+- Unter „Einstellungen → Beim Öffnen“ startet „Mein Start“ mit passenden Werkzeugen für Instrument und Ziel. Über den Kompass lässt sich das letzte Lied wieder öffnen. „Zuletzt geöffnet“ bleibt die Voreinstellung.
 - 8 Farbschemata, heller und dunkler Modus
-- Schwebende untere Leiste, die Markierung federt unter den aktiven Bereich; Reihenfolge in den Einstellungen änderbar, einzelne Bereiche lassen sich dort aus- und wieder einblenden
+- Schwebende untere Leiste, die Markierung federt unter den aktiven Bereich; Reihenfolge in den Einstellungen änderbar, einzelne Bereiche lassen sich dort aus- und wieder einblenden. Jeder Bereich ist auf dem Handy etwa 44 × 44 Punkte groß zum Antippen; auf sehr schmalen Bildschirmen wird die Schrift kleiner, statt dass die Leiste über den Rand läuft
+- Hinweise (unten, mit „Rückgängig“) suchen sich eine Stelle, an der sie möglichst keine Taste verdecken (Modulationstasten, Start, Leiste), auf breiten Bildschirmen auch links oder rechts. Tippen auf den Hinweistext geht zu dem durch, was darunter liegt; nur „Rückgängig“ fängt den Tipp. Schließt sich ein Fenster oder wechselt der Bereich, rückt der Hinweis neu
 - Alle Einstellungen bleiben auf dem Gerät gespeichert, es gibt kein Konto und kein Tracking
 
 ## Installieren
@@ -87,7 +91,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 
 ## Lokal starten
 
-Die App ist eine einzelne Datei ohne Build-Schritt. Weil Mikrofon und Service Worker eine sichere Adresse brauchen, über `localhost` starten:
+Die App läuft ohne Build-Schritt. Lege index.html und music.js im selben Verzeichnis ab. Weil Mikrofon und Service Worker eine sichere Adresse brauchen, über `localhost` starten:
 
 ```bash
 python3 -m http.server 8000
@@ -98,7 +102,8 @@ python3 -m http.server 8000
 
 | Datei | Inhalt |
 |---|---|
-| `index.html` | Die ganze App: Oberfläche, Styles, Tonerkennung (YIN), Klangerzeugung (Web Audio) |
+| `music.js` | Tonarten, Kapo, Stimmumfang und Akkordanalyse |
+| `index.html` | Oberfläche, Styles, Tonerkennung (YIN), Klangerzeugung (Web Audio) |
 | `sw.js` | Service Worker für den Offline-Betrieb |
 | `manifest.webmanifest` | App-Name, Farben und Icons für die Installation |
 | `sounds/` | Schlagzeug-Aufnahmen für die Begleitung (Quellen und Lizenzen in `sounds/LIZENZ.txt`) |
@@ -109,3 +114,13 @@ python3 -m http.server 8000
 ---
 
 © DSolutions
+
+## Neu in v131
+
+- In den Einstellungen unter „Mein Start“ den Einstieg wählen. Das Wegweiserprofil und die Startwahl sind Teil der Sicherung.
+- „Üben“ bietet Tagespläne für 15 Minuten mit lokalem Fortschritt. Bei Gitarre lässt sich die Akkorderkennung für C, G, D, Am und Em ausprobieren. Die Erkennung ist experimentell.
+- Im Lied unter „Mehr“ die Tonart für die eigene Stimme ermitteln. Dafür den tiefsten und höchsten Ton der Stimme und der aktuellen Melodie angeben.
+- Unter „Begleitung“ mit „Mix“ Klavier, Bassstimme des Klaviers und Rhythmus getrennt regeln. Rhythmus separat einschalten.
+- Die Live-Leitung sendet nach Verbindungsabbrüchen den letzten ausstehenden Stand erneut.
+
+Automatische Prüfungen laufen mit `node --test tests/reliability.test.cjs`.

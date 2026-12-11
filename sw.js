@@ -1,13 +1,14 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v128';
+const VERSION = 'app-v131';
 
 // The whole app shell. Every path here must exist, or install fails.
-// (CSS, JS and images are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
+// (Music helpers are in music.js, other JS and CSS are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
 const SHELL = [
   './',                          // = manifest start_url
   './index.html',
+  './music.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -136,6 +137,8 @@ const SHELL = [
   './sounds/piano-89.mp3',
   './sounds/piano-93.mp3',
   './sounds/piano-97.mp3',
+  ...Array.from({ length: 23 }, (_, i) => `./sounds/egit-${40 + 2 * i}.mp3`),
+  ...Array.from({ length: 14 }, (_, i) => `./sounds/egit-m${40 + 2 * i}.mp3`),
 ];
 
 const NET_TIMEOUT_MS = 3000;
@@ -143,27 +146,60 @@ const NET_TIMEOUT_MS = 3000;
 // sw.js?lite=1: registered by a shared sing link (#mitsingen/…) on a phone that does not use the app.
 // It keeps only the page, so guests don't download the sounds; opening the app itself later installs the full shell.
 const LITE = /[?&]lite=1\b/.test(self.location.search);
-const LITE_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/favicon-32.png'];
+const PREFIX = 'musikwerkzeug:' + encodeURIComponent(self.registration.scope) + ':';
+const CACHE = PREFIX + VERSION + (LITE ? ':lite' : ':full');
+const LITE_SHELL = ['./', './index.html', './music.js', './manifest.webmanifest', './icons/icon-192.png', './icons/favicon-32.png'];
 
 self.addEventListener('install', (event) => {
   // cache: 'reload' skips the browser's HTTP cache so the shell matches this VERSION.
   // No skipWaiting here: an update waits until the person taps "update".
   event.waitUntil(
-    caches.open(VERSION).then((cache) => cache.addAll((LITE ? LITE_SHELL : SHELL).map((u) => new Request(u, { cache: 'reload' }))))
+    caches.open(CACHE).then((cache) => cache.addAll((LITE ? LITE_SHELL : SHELL).map((u) => new Request(u, { cache: 'reload' }))))
   );
 });
+
+async function removeOldCache(name) {
+  if (name.startsWith(PREFIX)) {
+    if (name !== CACHE) await caches.delete(name);
+    return;
+  }
+  // Older releases used generic names shared by all projects on this origin.
+  if (LITE || !/^app-v\d+$/.test(name) || Number(name.slice(5)) > 128) return;
+  const scope = self.registration.scope;
+  const cache = await caches.open(name);
+  const manifest = await cache.match(new URL('manifest.webmanifest', scope).href);
+  if (!manifest) return;
+  const metadata = await manifest.json().catch(() => null);
+  if (metadata?.name !== 'Musikwerkzeug') return;
+  const requests = await cache.keys();
+  if (requests.every(request => request.url.startsWith(scope))) await caches.delete(name);
+}
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.allSettled(keys.map(removeOldCache)))
       .then(() => self.clients.claim())         // first load is controlled straight away
   );
 });
 
 self.addEventListener('message', (event) => {
+  if (event.data === 'OFFLINE_STATUS' && event.ports[0]) {
+    event.waitUntil(checkOffline().then(ready => event.ports[0].postMessage(ready)));
+  }
   if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });
+
+async function checkOffline() {
+  if (LITE) return false;
+  const cache = await caches.open(CACHE);
+  const urls = new Set((await cache.keys()).map(request => request.url));
+  return SHELL.every(path => urls.has(new URL(path, self.registration.scope).href));
+}
+
+function matchCurrent(request, options) {
+  return caches.match(request, { ...options, cacheName: CACHE });
+}
 
 function fetchWithTimeout(request, ms) {
   return new Promise((resolve, reject) => {
@@ -183,28 +219,28 @@ self.addEventListener('fetch', (event) => {
   // The presentation demo/ is its own page (not the app): network first, a saved copy only when offline.
   if (req.mode === 'navigate' && /\/demo\/(index\.html)?$/.test(url.pathname)) {
     event.respondWith(fetchWithTimeout(req, NET_TIMEOUT_MS).then((res) => {
-      if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
+      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match('./index.html'))));
+    }).catch(() => matchCurrent(req, { ignoreSearch: true }).then((hit) => hit || matchCurrent('./index.html'))));
     return;
   }
   // Any navigation inside the app (any hash, any query): the cached page, immediately.
   if (req.mode === 'navigate') {
     event.respondWith(
-      caches.match('./index.html').then((hit) => hit ||
-        fetchWithTimeout(req, NET_TIMEOUT_MS).catch(() => caches.match('./')))
+      matchCurrent('./index.html').then((hit) => hit ||
+        fetchWithTimeout(req, NET_TIMEOUT_MS).catch(() => matchCurrent('./')))
     );
     return;
   }
 
   // Static assets: cache first, then network (with timeout), saving what comes back.
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => {
+    matchCurrent(req, { ignoreSearch: true }).then((hit) => {
       if (hit) return hit;
       return fetchWithTimeout(req, NET_TIMEOUT_MS).then((res) => {
         if (res && res.ok && res.type === 'basic') {
           const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put(req, copy));
+          caches.open(CACHE).then((c) => c.put(req, copy));
         }
         return res;
       });
