@@ -1479,12 +1479,19 @@ button.sb-ch:active { background: var(--soft); }
   .tabs button svg { width: 24px; height: 24px; }
 }
 @media (max-width: 340px) { .tabs button { font-size: 10px; letter-spacing: -.03em; } .tabs button svg { width: 22px; height: 22px; } }
+/* Paket B: every tab at least about 44 × 44. Short words share the room equally, long ones ("Metronom", "Rhythmus") keep their width */
+@media (max-width: 440px) { .tabs button { flex: 1 1 0; min-width: max-content; min-height: 44px; padding-left: 4px; padding-right: 4px; } }   /* 4 px keeps neighbouring words apart */
+@media (max-width: 340px) {
+  .tabs { margin-left: 4px; margin-right: 4px; width: calc(100% - 8px); padding: 3px 0; }
+  .tabs button { font-size: 9.5px; letter-spacing: -.04em; padding: 6px 2px 5px; }
+}
 /* landscape phones: one slim bar (icon beside the word) for every area */
 @media (orientation: landscape) and (max-height: 500px) {
   .tabs { margin-top: 2px; margin-bottom: calc(env(safe-area-inset-bottom) + 4px); padding: 3px; max-width: 680px; }
   .tabs::before { top: 3px; bottom: 3px; border-radius: 14px; }
   .tabs button { flex: 1 1 auto; flex-direction: row; justify-content: center; gap: 6px; padding: 5px 4px; font-size: 12px; }
   .tabs button svg { width: 20px; height: 20px; }
+  .tabs button { min-height: 44px; min-width: max-content; }   /* Paket B: 44 px high to tap, also in landscape */
 }
 /* G4: a song in landscape (music stand): no app header, title + key/capo/size in one low row, chords below, the rest is text */
 @media (orientation: landscape) and (max-height: 500px) {
@@ -8128,8 +8135,40 @@ function toast(msg, action, fn) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = action;
     b.addEventListener('click', () => { hide(); fn(); }); t.appendChild(b);
   }
-  document.body.appendChild(t); requestAnimationFrame(() => t.classList.add('on'));
+  document.body.appendChild(t); toastPlace(t); requestAnimationFrame(() => { if (t.isConnected) toastPlace(t); t.classList.add('on'); });
   timer = setTimeout(hide, action ? 6000 : 4200);
+}
+// Paket B: a hint never lies over what you tap next. From its usual place it moves up (or under the header) until it
+// covers no fixed control (play, Start, the modulation keys, the tab bar); things in a scrolling list count less, they can be scrolled.
+addEventListener('resize', () => { if (toastEl && toastEl.isConnected) toastPlace(toastEl); });
+const TOAST_SEL = 'button, input, select, textarea, a[href], [role="slider"], [role="button"], [tabindex="0"]';
+function toastPlace(t) {
+  t.style.bottom = ''; t.style.top = '';
+  const vh = innerHeight, r0 = t.getBoundingClientRect(), h = r0.height, x0 = r0.left, x1 = r0.right;
+  const head = document.querySelector('.apphead');
+  const minTop = Math.max(8, head && head.getClientRects().length ? Math.min(head.getBoundingClientRect().bottom, 72) : 8);
+  t.style.visibility = 'hidden';
+  const obs = [];
+  for (const el of document.querySelectorAll(TOAST_SEL)) {
+    if (t.contains(el)) continue;
+    const rs = el.getClientRects(); if (!rs.length) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || r.right <= x0 || r.left >= x1 || r.bottom <= minTop || r.top >= vh) continue;
+    const cx = r.left + r.width / 2, cy = Math.min(Math.max(r.top + r.height / 2, 0), vh - 1);
+    const top = document.elementFromPoint(Math.min(Math.max(cx, x0 + 1), x1 - 1), cy);
+    if (!top || !(el === top || el.contains(top) || top.contains(el))) continue;   // hidden behind something else
+    let w = 10;
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const o = getComputedStyle(a).overflowY;
+      if ((o === 'auto' || o === 'scroll') && a.scrollHeight > a.clientHeight + 4) { w = 1; break; }
+    }
+    obs.push([r.top, r.bottom, w]);
+  }
+  t.style.visibility = '';
+  const cost = (y) => obs.reduce((a, o) => a + (o[1] > y + 2 && o[0] < y + h - 2 ? o[2] : 0), 0);
+  let best = r0.top, bc = cost(r0.top);
+  if (bc) for (let y = r0.top - 8; y >= minTop; y -= 8) { const c = cost(y); if (c < bc) { bc = c; best = y; if (!c) break; } }
+  if (best !== r0.top) { t.style.bottom = 'auto'; t.style.top = Math.round(best) + 'px'; }
 }
 function offlineToast() {
   try { if (localStorage.getItem('app.offlineSeen')) return; localStorage.setItem('app.offlineSeen', '1'); } catch (e) { return; }
