@@ -8107,14 +8107,34 @@ try { const v = +localStorage.getItem('tuner.ref'); if (v) setReference(v, false
     const check = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
     setInterval(check, 60 * 60 * 1000);
-    // offline status: everything is cached once the worker is active
-    reg.active ? showOffline(true) : navigator.serviceWorker.ready.then(() => { showOffline(true); offlineToast(); });
-  }).catch(() => {});
+    const checkOffline = () => {
+      const active = reg.active;
+      if (!active) return;
+      const channel = new MessageChannel();
+      const timeout = setTimeout(() => {
+        channel.port1.close();
+        if (reg.active === active) showOffline(false);
+      }, 5000);
+      channel.port1.onmessage = event => {
+        clearTimeout(timeout);
+        channel.port1.close();
+        if (reg.active !== active) return;
+        showOffline(event.data === true);
+        if (event.data === true) offlineToast();
+      };
+      active.postMessage('OFFLINE_STATUS', [channel.port2]);
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', checkOffline);
+    navigator.serviceWorker.ready.then(checkOffline);
+    if (reg.installing) reg.installing.addEventListener('statechange', event => {
+      if (event.target.state === 'redundant' && !reg.active) showOffline(false);
+    });
+  }).catch(() => showOffline(false));
 })();
 function showOffline(ok) {
   const el = $('offState'); if (!el) return;
   el.classList.toggle('ok', ok);
-  el.querySelector('span').textContent = ok ? 'Bereit: Die App läuft auch ohne Internet (alle Bereiche, auch die Klänge).' : 'Nur online: Offline-Modus braucht HTTPS bzw. die installierte App.';
+  el.querySelector('span').textContent = ok ? 'Bereit: Die App läuft auch ohne Internet (alle Bereiche, auch die Klänge).' : 'Offline-Paket nicht bestätigt. Bitte Internetverbindung und Updates prüfen.';
 }
 // a short note at the bottom; with an action ("Rückgängig") it stays a little longer
 let toastEl = null;
@@ -9755,6 +9775,44 @@ applyTheme(theme);
 $('themeOpen').addEventListener('click', () => { $('themeSheet').hidden = false; });
 $('themeClose').addEventListener('click', () => { $('themeSheet').hidden = true; });
 $('themeSheet').addEventListener('click', (e) => { if (e.target === $('themeSheet')) $('themeSheet').hidden = true; });
+// Keep the previous values until every write has succeeded.
+function saveEntries(entries) {
+  const written = [];
+  try {
+    for (const [key, value] of entries) {
+      const previous = localStorage.getItem(key);
+      if (previous === value) continue;
+      localStorage.setItem(key, value);
+      written.push({ key, previous, value });
+    }
+    return true;
+  } catch (error) {
+    let restored = true;
+    for (const { key, previous, value } of written.reverse()) {
+      try {
+        if (localStorage.getItem(key) !== value) { restored = false; continue; }
+        if (previous === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, previous);
+      } catch (e) { restored = false; }
+    }
+    toast(restored ? 'Speichern fehlgeschlagen. Bitte Speicherplatz und Browserzugriff prüfen.'
+      : 'Daten nur teilweise wiederhergestellt. Bitte vor weiteren Änderungen prüfen.');
+    return false;
+  }
+}
+function validBackupEntry(key, value) {
+  if (typeof value !== 'string') return false;
+  if (!key.startsWith('songbook.')) return true;
+  const data = JSON.parse(value);
+  const ids = (a) => Array.isArray(a) && a.every(id => typeof id === 'string');
+  if (key === 'songbook.hidden') return ids(data);
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  if (key === 'songbook.songs') return Array.isArray(data.songs) && data.songs.every(song =>
+    song && typeof song.id === 'string' && typeof song.src === 'string');
+  if (key === 'songbook.lists') return ids(data.fav) && Array.isArray(data.lists) &&
+    data.lists.every(list => list && typeof list.id === 'string' && typeof list.name === 'string' && ids(list.ids));
+  return true;
+}
 (() => {
   const rx = /^(app|tuner|metro|chords|strum|piano|practice|pray|songbook)\./;
   const dl = (txt, name) => {
@@ -9770,7 +9828,8 @@ $('themeSheet').addEventListener('click', (e) => { if (e.target === $('themeShee
         const k = localStorage.key(i);
         if (k && rx.test(k)) keys[k] = localStorage.getItem(k);
       }
-    } catch (e) {}
+    } catch (e) { toast('Daten konnten nicht gelesen werden'); return; }
+    if (!Object.keys(keys).length) { toast('Keine Daten zum Sichern vorhanden'); return; }
     const d = new Date().toISOString().slice(0, 10);
     dl(JSON.stringify({ app: 'Musikwerkzeug', format: 'backup-v1', exportedAt: new Date().toISOString(), keys }, null, 2), `musikwerkzeug-backup-${d}.json`);
     toast('Sicherung gespeichert');
@@ -9782,14 +9841,15 @@ $('themeSheet').addEventListener('click', (e) => { if (e.target === $('themeShee
     if (!f) return;
     try {
       const obj = JSON.parse(await f.text());
-      if (!obj || obj.app !== 'Musikwerkzeug' || !obj.keys || typeof obj.keys !== 'object' || Array.isArray(obj.keys)) {
+      if (!obj || obj.app !== 'Musikwerkzeug' || obj.format !== 'backup-v1' || !obj.keys || typeof obj.keys !== 'object' || Array.isArray(obj.keys)) {
         toast('Keine gültige Sicherungsdatei'); return;
       }
-      let n = 0;
-      for (const [k, v] of Object.entries(obj.keys)) {
-        if (rx.test(k) && typeof v === 'string') { localStorage.setItem(k, v); n++; }
+      const entries = Object.entries(obj.keys).filter(([key]) => rx.test(key));
+      if (!entries.length) { toast('Sicherung enthält keine Einstellungen'); return; }
+      if (!entries.every(([key, value]) => validBackupEntry(key, value))) {
+        toast('Ungültige Daten in der Sicherung'); return;
       }
-      if (!n) { toast('Sicherung enthält keine Einstellungen'); return; }
+      if (!saveEntries(entries)) return;
       toast('Backup geladen – App startet neu');
       setTimeout(() => location.reload(), 650);
     } catch (err) {
@@ -16815,13 +16875,30 @@ function sbLoad() {
   return SB;
 }
 function sbSave(what) {
-  try {
-    if (!what || what === 'songs') localStorage.setItem('songbook.songs', JSON.stringify({ songs: SB.songs }));
-    if (!what || what === 'prefs') localStorage.setItem('songbook.prefs', JSON.stringify(SB.prefs));
-    if (!what || what === 'hidden') localStorage.setItem('songbook.hidden', JSON.stringify(SB.hidden));
-    if (!what || what === 'st') localStorage.setItem('songbook.state', JSON.stringify(SB.st));
-    if (!what || what === 'lists') localStorage.setItem('songbook.lists', JSON.stringify(SB.lists));
-  } catch (e) { toast('Speicher voll: Lied konnte nicht gesichert werden'); }
+  const fields = what ? [what] : ['songs', 'prefs', 'hidden', 'st', 'lists'];
+  return saveEntries(fields.map(field => {
+    const key = field === 'st' ? 'state' : field;
+    const value = field === 'songs' ? { songs: SB.songs } : SB[field];
+    return ['songbook.' + key, JSON.stringify(value)];
+  }));
+}
+function sbSnapshot() {
+  return JSON.stringify({ songs: SB.songs, hidden: SB.hidden, lists: SB.lists, cur: SB.st.cur });
+}
+function sbRestoreSnapshot(snapshot) {
+  const { songs, hidden, lists, cur } = JSON.parse(snapshot);
+  Object.assign(SB, { songs, hidden, lists });
+  SB.st.cur = cur;
+}
+function sbCommitChange(before) {
+  if (sbSave()) return true;
+  sbRestoreSnapshot(before);
+  return false;
+}
+function sbUndoChange(before) {
+  const current = sbSnapshot();
+  sbRestoreSnapshot(before);
+  if (sbCommitChange(current)) sbShow();
 }
 const sbCache = new Map();
 function sbGet(id) {
@@ -17327,17 +17404,18 @@ function sbSaveEdit() {
   const text = $('sbEditText').value;
   if (!text.trim()) { toast('Das Lied ist leer'); return; }
   const g = sbEditId && sbGet(sbEditId);
-  const snap = JSON.stringify({ songs: SB.songs, hidden: SB.hidden });
+  const snap = sbSnapshot();
   let id;
   if (g && g.rec.pd) {   // an edited starter song becomes an own song, the original is put aside
     id = sbStore(text, null);
     if (!SB.hidden.includes(g.rec.id)) SB.hidden.push(g.rec.id);
-    sbListsRename(g.rec.id, id);
+    sbListsRename(g.rec.id, id, false);
   } else id = sbStore(text, g ? sbEditId : null);
-  sbSave();
+  SB.st.cur = id;
+  if (!sbCommitChange(snap)) return;
   $('sbEditSheet').hidden = true;
-  SB.st.cur = id; sbSave('st'); sbShow();
-  toast(g ? (g.rec.pd ? 'Als eigenes Lied gespeichert' : 'Gespeichert') : 'Lied angelegt', 'Rückgängig', () => { const s = JSON.parse(snap); SB.songs = s.songs; SB.hidden = s.hidden; sbSave(); SB.st.cur = g ? sbEditId : ''; sbShow(); });
+  sbShow();
+  toast(g ? (g.rec.pd ? 'Als eigenes Lied gespeichert' : 'Gespeichert') : 'Lied angelegt', 'Rückgängig', () => sbUndoChange(snap));
 }
 function sbDecode(buf) {
   let t = new TextDecoder('utf-8').decode(buf);
@@ -17458,11 +17536,11 @@ function sbToGriffe() {
 const SB_LHEAD_RE = /^#\s*musikwerkzeug-listen:\s*(\{.*\})[ \t]*\n?/mg;
 let sbListFor = '', sbLEditId = '';
 function sbIsFav(id) { return SB.lists.fav.includes(id); }
-function sbListsRename(from, to) {
+function sbListsRename(from, to, persist = true) {
   if (!from || !to || from === to) return;
   const sw = (a) => a.map((x) => x === from ? to : x);
   SB.lists.fav = sw(SB.lists.fav); for (const L of SB.lists.lists) L.ids = sw(L.ids);
-  sbSave('lists');
+  if (persist) sbSave('lists');
 }
 function sbSetList(cur) { SB.lists.cur = cur; sbSave('lists'); $('sbItems').scrollTop = 0; sbRenderList(); }
 function sbRenderLists(all) {
@@ -18262,10 +18340,12 @@ $('sbMExport').addEventListener('click', () => { $('sbMoreSheet').hidden = true;
 $('sbMPlain').addEventListener('click', () => { SB.st.plain = !SB.st.plain; sbSave('st'); $('sbMPlain').setAttribute('aria-pressed', SB.st.plain ? 'true' : 'false'); sbRenderSong(); });
 $('sbMDel').addEventListener('click', () => {
   const id = SB.st.cur, g = sbGet(id); if (!g) return;
-  const snap = JSON.stringify({ songs: SB.songs, hidden: SB.hidden }), title = g.P.meta.title || 'Lied';
+  const snap = sbSnapshot(), title = g.P.meta.title || 'Lied';
   if (g.rec.pd) SB.hidden.push(id); else SB.songs = SB.songs.filter((x) => x.id !== id);
-  sbSave(); $('sbMoreSheet').hidden = true; sbStop(); SB.st.cur = ''; sbSave('st'); sbShow();
-  toast(`„${title}“ ${g.rec.pd ? 'ausgeblendet' : 'gelöscht'}`, 'Rückgängig', () => { const s = JSON.parse(snap); SB.songs = s.songs; SB.hidden = s.hidden; sbSave(); SB.st.cur = id; sbSave('st'); sbShow(); });
+  SB.st.cur = '';
+  if (!sbCommitChange(snap)) return;
+  $('sbMoreSheet').hidden = true; sbStop(); sbShow();
+  toast(`„${title}“ ${g.rec.pd ? 'ausgeblendet' : 'gelöscht'}`, 'Rückgängig', () => sbUndoChange(snap));
 });
 $('sbEditClose').addEventListener('click', () => { $('sbEditSheet').hidden = true; });
 $('sbEditSave').addEventListener('click', sbSaveEdit);
