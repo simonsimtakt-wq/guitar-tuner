@@ -3863,6 +3863,12 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <div class="group"><label>Hilfe</label><div class="bk-row"><button type="button" class="bk-btn" id="gdSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-compass"/></svg>Wegweiser</button><button type="button" class="bk-btn" id="ovSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg>Wo finde ich was?</button></div></div>
     <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="group"><label>Kammerton</label><div class="refctl" data-refctl></div></div>
+    <div class="group"><label>Beim Öffnen</label>
+      <div class="segs" id="startMode" role="radiogroup" aria-label="Beim Öffnen">
+        <button type="button" role="radio" data-mode="last">Zuletzt geöffnet</button>
+        <button type="button" role="radio" data-mode="home">Mein Start</button>
+      </div>
+    </div>
     <div class="group"><label>Bildschirm</label><div class="segs" id="awakeSeg" role="radiogroup" aria-label="Bildschirm anlassen"><button type="button" role="radio" data-awake="1">Immer an</button><button type="button" role="radio" data-awake="0">Normal abdunkeln</button></div><p class="tip" style="margin-top:6px">Solange die App offen ist, bleibt das Display an, damit du in Ruhe alle Saiten stimmen kannst.</p></div>
     <div class="group"><label>Offline</label><p class="offline" id="offState"><i></i><span>Wird geprüft…</span></p></div>
     <div class="group"><label>Untere Leiste</label><div class="rows" id="tabOrder" aria-label="Reihenfolge der unteren Leiste"></div></div>
@@ -9883,7 +9889,8 @@ function saveEntries(entries) {
 }
 function validBackupEntry(key, value) {
   if (typeof value !== 'string') return false;
-  if (!key.startsWith('songbook.')) return true;
+  if (key === 'app.startMode') return ['last', 'home'].includes(value);
+  if (!key.startsWith('songbook.') && key !== 'guide') return true;
   const data = JSON.parse(value);
   const ids = (a) => Array.isArray(a) && a.every(id => typeof id === 'string');
   if (key === 'songbook.hidden') return ids(data);
@@ -9895,7 +9902,7 @@ function validBackupEntry(key, value) {
   return true;
 }
 (() => {
-  const rx = /^(app|tuner|metro|chords|strum|piano|practice|pray|songbook)\./;
+  const rx = /^(?:guide$|(?:app|tuner|metro|chords|strum|piano|practice|pray|songbook)\.)/;
   const dl = (txt, name) => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
@@ -17157,6 +17164,7 @@ var SB_LFOOT = SB_LFOOT || document.querySelector('.sb-lfoot');
 function sbRenderSong() {
   const V = sbView(SB.st.cur); if (!V) return;
   const { P } = V, m = P.meta;
+  try { localStorage.setItem('app.lastSong', SB.st.cur); } catch (e) {}
   $('sbTitle').textContent = m.title || 'Ohne Titel';
   sbSyncFav();
   $('sbSub').textContent = [m.subtitle, m.artist || [m.lyricist, m.composer].filter((x, i, a) => x && a.indexOf(x) === i).join(' / ')].filter(Boolean).join(' · ');
@@ -18691,7 +18699,9 @@ function gdWhere(it) {
 function gdGo(it) {
   if (!it) return;
   if (!GD.seen.includes(it.id)) { GD.seen.push(it.id); gdSave(); }
-  $('gdSheet').hidden = true; $('ovSheet').hidden = true; gdMic();
+  $('gdSheet').hidden = true; $('ovSheet').hidden = true;
+  if (it.v && it.v !== 'tuner' && gdMicWait) { gdMicWait = false; micAsked = false; }
+  gdMic();
   if (it.set) { $('themeSheet').hidden = false; return; }
   if (it.act) it.act();
   if (it.v !== view) navTab(it.v);
@@ -18719,10 +18729,48 @@ function gdApplyInst(k) {
   }
 }
 // ---- the guide (3 short steps) ----
+function startAtHome() {
+  try { return localStorage.getItem('app.startMode') === 'home'; } catch (e) { return false; }
+}
+function syncStartMode() {
+  const selected = startAtHome() ? 'home' : 'last';
+  for (const button of $('startMode').children) {
+    button.setAttribute('aria-checked', String(button.dataset.mode === selected));
+  }
+}
+$('startMode').addEventListener('click', event => {
+  const button = event.target.closest('[data-mode]');
+  if (button && saveEntries([['app.startMode', button.dataset.mode]])) syncStartMode();
+});
+syncStartMode();
+
+function lastSong() {
+  let id = sbLoad().st.cur;
+  try { id = localStorage.getItem('app.lastSong') || id; } catch (e) {}
+  return id && sbAll().some(song => song.id === id) ? sbGet(id) : null;
+}
+function renderHome(body) {
+  const ids = GD_PATHS[GD.inst]?.[GD.goal] || ['tuner', 'metro', 'songs', 'practice'];
+  const actions = ids.slice(0, 4).map(id => {
+    const item = id === 'practice' ? { t: 'Üben', ic: gdAreaIcon(id) } : gdFind(id);
+    if (!item) return '';
+    return `<button class="gd-tile" type="button" data-id="${gdEsc(id)}">${gdIc(item.ic)}<span>${gdEsc(item.t)}</span></button>`;
+  });
+  const song = lastSong();
+  const resume = song ? `<button type="button" class="gd-tile wide" data-gd="resume">${gdIc(gdAreaIcon('songs'))}<span>Lied fortsetzen<small>${gdEsc(song.P.meta.title || 'Ohne Titel')}</small></span></button>` : '';
+  body.innerHTML = `<div class="gd-tiles">${resume}${actions.join('')}</div>
+    <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen</button>
+    <button class="gd-link muted" type="button" data-gd="restart">Instrument und Ziel ändern</button></div>`;
+}
 let gdStep = 1;
 function gdDots(n) { return `<div class="gd-dots" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</div>`; }
 function gdRender() {
   const body = $('gdBody'), T = $('gdTitle');
+  if (gdStep === 'home') {
+    T.textContent = 'Mein Start';
+    renderHome(body);
+    return;
+  }
   if (gdStep === 1) {
     T.textContent = GD.done ? 'Wegweiser' : 'Willkommen';
     body.innerHTML = `<div class="gd-sheet" style="display:flex;flex-direction:column;gap:14px">${gdDots(1)}
@@ -18760,8 +18808,16 @@ $('gdBody').addEventListener('click', (e) => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.inst) { GD.inst = t.dataset.inst; gdSave(); gdApplyInst(GD.inst); gdStep = 2; gdRender(); return; }
   if (t.dataset.goal) { GD.goal = t.dataset.goal; GD.done = 1; gdSave(); gdStep = 3; gdRender(); return; }
+  if (t.dataset.id === 'practice') { gdGo({ id: 'practice', v: 'practice' }); return; }
   if (t.dataset.id) { GD.done = 1; gdSave(); gdGo(gdFind(t.dataset.id)); return; }
   const a = t.dataset.gd;
+  if (a === 'resume') {
+    const song = lastSong();
+    if (gdMicWait) { gdMicWait = false; micAsked = false; }
+    gdClose();
+    if (!song || !sbOpen(song.rec.id)) gdGo(gdFind('songs'));
+    return;
+  }
   if (a === 'skip') { gdClose(); toast('Der Kompass oben links zeigt jederzeit, wo was ist'); }
   else if (a === 'back') { gdStep = 1; gdRender(); }
   else if (a === 'restart') { GD.goal = ''; gdStep = 1; gdRender(); }
@@ -18787,15 +18843,22 @@ function ovOpen() { if (toastEl) toastEl.remove(); $('ovSearch').value = ''; ovR
 $('ovSearch').addEventListener('input', ovRender);
 $('ovList').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) gdGo(gdFind(b.dataset.id)); });
 $('ovClose').addEventListener('click', () => { $('ovSheet').hidden = true; if (!GD.done) { GD.done = 1; gdSave(); } gdMic(); });
-$('gdOpen').addEventListener('click', () => gdOpen());
+$('gdOpen').addEventListener('click', () => gdOpen(startAtHome() ? 'home' : undefined));
 $('gdSettings').addEventListener('click', () => { $('themeSheet').hidden = true; gdOpen(1); });
 $('ovSettings').addEventListener('click', () => { $('themeSheet').hidden = true; ovOpen(); });
 // first start: the guide; people who used the app before get one quiet note instead
 (function gdFirst() {
-  if (GD.done) return;
+  if (document.documentElement.classList.contains('sing')) return;
+  if (GD.done) {
+    if (!window.__DEMO && startAtHome()) {
+      gdMicWait = true;
+      micAsked = true;
+      gdOpen('home');
+    }
+    return;
+  }
   let used = false;
   try { used = !!(localStorage.getItem('app.view') || localStorage.getItem('app.offlineSeen') || localStorage.getItem('tuner.inst')); } catch (e) { return; }
-  if (document.documentElement.classList.contains('sing')) return;   // a shared song link opens the sing view
   if (used) { GD.done = 1; gdSave(); setTimeout(() => toast('Neu: Wegweiser, alle Funktionen auf einen Blick', 'Ansehen', () => ovOpen()), 1500); return; }
   gdMicWait = true; micAsked = true;   // no microphone question under the welcome card
   gdOpen(1);
