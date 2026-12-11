@@ -18687,7 +18687,7 @@ const GD_PATHS = {
   bass: { learn: ['tuner', 'metro', 'pr:rhythm', 'pr:ear'], church: ['tuner', 'songs', 'metro-fan', 'pr:play'], train: ['pr:rhythm', 'pr:ear', 'metro-fan'], tools: ['tuner', 'metro'] },
   str: { learn: ['tuner', 'tuner-drone', 'pr:sing', 'pr:ear'], church: ['tuner', 'songs', 'metro'], train: ['pr:ear', 'pr:sing', 'pr:rhythm'], tools: ['tuner', 'tuner-ref', 'metro'] },
   wind: { learn: ['tuner', 'pr:sing', 'pr:rhythm', 'pr:ear'], church: ['tuner', 'songs', 'metro'], train: ['pr:ear', 'pr:sing', 'pr:rhythm'], tools: ['tuner', 'tuner-ref', 'metro'] },
-  voice: { learn: ['pr:sing', 'pr:ear', 'pr:rhythm'], church: ['songs', 'songs-share', 'pr:sing'], train: ['pr:coach', 'pr:sing', 'pr:ear', 'pr:rhythm'], tools: ['metro', 'songs'] },
+  voice: { learn: ['tuner-voice', 'pr:ear', 'pr:sing', 'songs'], church: ['songs', 'songs-share', 'pr:sing'], train: ['pr:coach', 'pr:sing', 'pr:ear', 'pr:rhythm'], tools: ['metro', 'songs'] },
   cajon: { learn: ['pr:cajon', 'pr:rhythm', 'metro'], church: ['pr:cajon', 'songs', 'metro-fan'], train: ['pr:rhythm', 'pr:cajon', 'metro-tap'], tools: ['metro', 'metro-fan'] },
   none: { learn: ['pr:rhythm', 'pr:ear', 'pr:sing', 'chords'], church: ['songs', 'pr:sing', 'metro'], train: ['pr:rhythm', 'pr:ear', 'pr:sing'], tools: ['tuner', 'metro'] },
 };
@@ -18897,7 +18897,7 @@ for (const sheet of document.querySelectorAll('.mw-tools')) {
 // A day is counted in the musician's local time, including after a restart.
 function showCoach() {
   const key = 'practice.coach.' + PRF;
-  const saved = loadSaved(key, { day: '', done: [], history: [] });
+  const saved = loadSaved(key, { day: '', done: [], history: [], legacy: false });
   const plan = Practice.coach(PRF, saved, new Date());
   const { lessons } = plan;
   const list = $('coachLessons');
@@ -18918,6 +18918,14 @@ function showCoach() {
   }
   for (const [id, length] of lessons) {
     const item = gdFind(id);
+    if (!item) {
+      list.replaceChildren();
+      $('coachGoal').textContent = 'Eine Übung fehlt. Bitte die App aktualisieren.';
+      $('coachSummary').textContent = $('coachWeek').textContent = '';
+      $('coachProgress').value = 0;
+      $('coachSheet').hidden = false;
+      return;
+    }
     const row = document.createElement('div');
     row.className = 'lesson';
     row.innerHTML = `<button type="button" class="bk-btn"><span>${gdEsc(item.t)}</span><small>${length} Min.</small></button>

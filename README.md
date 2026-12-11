@@ -5,7 +5,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 
 **Live:** https://simonsimtakt-wq.github.io/guitar-tuner/
 
-**Vorführung:** https://simonsimtakt-wq.github.io/guitar-tuner/demo/ zeigt die echte App als ablaufende, klickbare Präsentation mit Texten und Klängen, dazu alle Funktionen nach Bereichen. Ein Bereich lässt sich direkt verlinken, z. B. `demo/#lieder`. Die App läuft dort im Demo-Modus (`index.html?demo`): Speicher nur im Arbeitsspeicher, kein Service Worker, simuliertes Mikrofon. Die Szenen stehen in `demo/index.html` (`SCENES`); fehlt ein Element nach einer Änderung der App, wird der Schritt übersprungen.
+**Vorführung:** https://simonsimtakt-wq.github.io/guitar-tuner/demo/ zeigt die echte App als ablaufende, klickbare Präsentation mit Texten und Klängen, dazu alle Funktionen nach Bereichen. Mit [Übungsweg](https://simonsimtakt-wq.github.io/guitar-tuner/demo/#weg) direkt in den 15-Minuten-Plan springen. Die App läuft dort im Demo-Modus (`index.html?demo`): Speicher nur im Arbeitsspeicher, kein Service Worker, simuliertes Mikrofon. Die Szenen stehen in `demo/index.html` (`SCENES`); fehlt ein Element nach einer Änderung der App, wird der Schritt übersprungen.
 
 ## Funktionen
 
@@ -136,4 +136,4 @@ Automatische Prüfungen laufen mit `node --test tests/reliability.test.cjs`.
 
 ### Tests im Browser
 
-Mit installiertem Chrome und dem optionalen Node-Paket Playwright laufen `node tests/browser.cjs` und `node tests/offline.cjs` im Projektordner. Die App selbst braucht keine Node-Pakete. Der erste Test verwendet erzeugte Audiosignale und zwei Browserprofile mit einem lokalen Live-Dienst. Der zweite benötigt den Git-Stand `673286b` als Ausgangspunkt und prüft ein unvollständiges Update, die erfolgreiche Aktualisierung, sieben Bildschirmgrößen sowie den Wechsel vom Gastzugang zur Vollversion.
+Mit installiertem Chrome und dem optionalen Node-Paket Playwright laufen `node tests/browser.cjs` und `node tests/offline.cjs` im Projektordner. Die App selbst braucht keine Node-Pakete. Der erste Test verwendet erzeugte Audiosignale und zwei Browserprofile mit einem lokalen Live-Dienst. Mit `node tests/demo.cjs` lässt sich die Vorführung für alle drei Übungspläne mit verkürzten Pausen abspielen. Der Offline-Test benötigt den Git-Stand `673286b` als Ausgangspunkt und prüft ein unvollständiges Update, die erfolgreiche Aktualisierung, sieben Bildschirmgrößen sowie den Wechsel vom Gastzugang zur Vollversion.

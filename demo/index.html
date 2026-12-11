@@ -196,7 +196,7 @@ footer p + p { margin-top: 6px; }
         <div class="finger" id="finger" aria-hidden="true"><i></i></div>
         <div class="cover" id="cover">
           <div>
-            <button class="play" id="coverPlay" type="button" aria-label="Vorführung starten"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+            <button class="play" id="coverPlay" type="button" disabled aria-label="Vorführung starten"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
             <b id="coverTitle">Vorführung starten</b>
             <small id="coverSub">mit Ton · etwa 5 Minuten</small>
           </div>
@@ -429,7 +429,7 @@ const AREAS = [
     '„15 Minuten üben“: ein Tagesplan aus kurzen Übungen, zusammen 15 Minuten',
     'Gitarre: Stimmen, Mitspielen, Anschlag, Gehör und ein Lied',
     'Klavier: Tastatur, Mitspielen, Begleitmuster, Gehör und ein Lied',
-    'Singen: Gehörtraining, Vom Blatt singen, Rhythmus und ein Lied',
+    'Singen: Stimme prüfen, Gehörtraining, Vom Blatt singen, Rhythmus und ein Lied',
     'Übung antippen öffnet sie, danach im Plan abhaken',
     'Der Balken zählt die Minuten, der Stand bleibt für den Tag gespeichert' ] },
   { id: 'rhythmus', name: 'Rhythmus', icon: 'i-drum', list: [
@@ -743,7 +743,7 @@ const SCENES = [
       await A.wait(300);
     } },
   { area: 'weg', t: 'Singen: hören, singen, Rhythmus', d: 12500, s: true,
-    x: 'Für Sängerinnen und Sänger: Gehörtraining, Vom Blatt singen, Rhythmus und ein Lied. Ist alles abgehakt, ist der Tagesplan geschafft.',
+    x: 'Für Gesang prüfst du zuerst deine Stimme. Danach folgen Gehörtraining, Vom-Blatt-Singen, Rhythmus und ein Lied. Sind alle fünf Übungen abgehakt, ist der Tagesplan geschafft.',
     async run(A) {
       await A.tap('#prInst [data-inst="voice"]');
       await A.wait(700);
@@ -756,7 +756,7 @@ const SCENES = [
       await A.wait(2200);
       await A.back();
       await A.go('coach');
-      for (const name of ['Gehörtraining', 'Vom Blatt singen', 'Rhythmustrainer', 'Liederbuch']) { await A.tick(name, true); await A.wait(450); }
+      for (const name of ['Stimme prüfen (Gesang)', 'Gehörtraining', 'Vom Blatt singen', 'Rhythmustrainer', 'Liederbuch']) { await A.tick(name, true); await A.wait(450); }
       await A.wait(2200);
       await A.tap('#coachClose', { quick: true });
       await A.wait(300);
@@ -1002,6 +1002,7 @@ function appReady() {
     return;
   }
   state.ready = true;
+  $('coverPlay').disabled = false;
   if (state.muted) w.__DEMO.setVolume(0);
   // the visitor touches the app: pause and let them try
   const d = Dd();

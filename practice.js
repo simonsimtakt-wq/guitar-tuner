@@ -10,18 +10,24 @@ const Practice = (() => {
       entry && /^\d{4}-\d{2}-\d{2}$/.test(entry.date) && Number.isInteger(entry.minutes) &&
       entry.minutes >= 0 && entry.minutes <= 15);
   }
-  function lessonsFor(inst, stage) {
-    if (inst === 'voice') return [['pr:ear', 3], ['pr:sing', 5], ['pr:rhythm', 3], ['songs', 4]];
+  function lessonsFor(inst, stage, legacy) {
+    if (inst === 'voice') {
+      if (legacy || stage === 2) return [['pr:ear', 3], ['pr:sing', 5], ['pr:rhythm', 3], ['songs', 4]];
+      return [['tuner-voice', 2], ['pr:ear', 2], ['pr:sing', 5], ['pr:rhythm', 2], ['songs', 4]];
+    }
     const guitar = inst === 'guitar';
-    return [[guitar ? 'tuner' : 'piano', 2], ['pr:play', 3],
-      [stage === 1 ? (guitar ? 'pr:detect' : 'pr:quiz') : 'pr:strum', 3], ['pr:ear', 3], ['songs', 4]];
+    if (stage === 1) return [[guitar ? 'chords' : 'piano-inv', 2], ['pr:play', 3],
+      [guitar ? 'pr:detect' : 'pr:quiz', 3], ['pr:ear', 3], ['songs', 4]];
+    return [[guitar ? 'tuner' : 'piano', 2], ['pr:play', 3], ['pr:strum', 3], ['pr:ear', 3], ['songs', 4]];
   }
   function coach(inst, saved, now) {
     const date = dateKey(now), day = now.toLocaleDateString('de-DE');
     const history = validHistory(saved.history) ? saved.history.filter(e => e.date >= dateKey(now, -27) && e.date < date) : [];
     const completed = history.filter(e => e.minutes === 15).length;
     const stage = completed < 2 ? 0 : completed < 5 ? 1 : 2;
-    const lessons = lessonsFor(inst, stage);
+    // Keep an in-progress v131 singing plan and its original durations until midnight.
+    const legacy = saved.day === day && (saved.legacy === true || !saved.history?.length);
+    const lessons = lessonsFor(inst, stage, legacy);
     const done = saved.day === day && Array.isArray(saved.done) ? saved.done : [];
     const guidance = inst === 'voice'
       ? ['Halte einen bequemen Ton und singe ihn nach.', 'Übe kleine Tonsprünge langsam und mit Pausen.', 'Singe eine ganze Strophe im gleichmäßigen Puls.']
@@ -29,7 +35,7 @@ const Practice = (() => {
     function record(ids) {
       const selected = lessons.filter(([id]) => ids.includes(id));
       const minutes = selected.reduce((sum, [, length]) => sum + length, 0);
-      return {day, done: selected.map(([id]) => id), history: [...history, { date, minutes }]};
+      return {day, legacy, done: selected.map(([id]) => id), history: [...history, { date, minutes }]};
     }
     const week = history.filter(e => e.date >= dateKey(now, -6));
     return { day, lessons, done, record, stage, goal: guidance[stage],
