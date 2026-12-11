@@ -313,7 +313,10 @@ test('band dynamics preserve downbeats and silence muted parts in each arrangeme
       assert.equal(events[0][1],2);
       assert.ok(notes.every(([m,t])=>m>=60 && t>=1.996 && t<2+n/4));
       if(style==='quiet') assert.equal(notes.length,3);
-      if(style==='pulse') assert.equal(notes.length,6*n/grp);
+      if(style==='pulse') {
+        assert.equal(notes.length,6*n/grp);
+        assert.equal(notes[3][1], 2 + (grp===3 ? 0.5 : 0.125));
+      }
     }
   }
 });

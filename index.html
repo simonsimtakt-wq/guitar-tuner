@@ -4049,7 +4049,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 <div class="sheet-bg" id="sbLiveSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sbLiveTitle">
     <div class="sheet-title"><b id="sbLiveTitle">Gemeinsam singen</b><button class="icon-btn" id="sbLiveClose" type="button" aria-label="Schließen, die Sitzung läuft weiter"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <p class="sb-shsub" id="sbLiveSub"></p>
+    <p class="sb-shsub" id="sbLiveSub" role="status"></p>
     <div class="sb-livebar"><button class="sb-btn" id="sbLiveQr" type="button">QR-Code zeigen</button><button class="sb-btn" id="sbLiveShare" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg>Link</button><button class="sb-btn" id="sbLiveAdd" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>Lied</button></div>
     <nav class="sb-livechips" id="sbLiveChips" aria-label="Lieder der Sitzung"></nav>
     <div class="sb-liveblocks" id="sbLiveBlocks" role="group" aria-label="Teile des Lieds, antippen zeigt sie allen"></div>
@@ -18083,7 +18083,7 @@ function retryLive() {
 }
 addEventListener('offline', () => { if (SBL) sbLiveNet(false); });
 addEventListener('online', () => {
-  if (SBL && !SBL.pending) sbLiveWrite();
+  if (SBL && !SBL.pending) sbLiveNet(true);
   else retryLive();
 });
 if (SBL?.pending) {
@@ -18112,10 +18112,14 @@ function sbLiveOpen() {
 function sbLiveHead() {
   $('sbLiveTitle').textContent = 'Live: ' + SBL.name;
   const end = new Date(SBL.exp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-  const sub = $('sbLiveSub'); sub.textContent = '';
-  const dot = document.createElement('i'); dot.className = 'sb-livedot' + (sbLiveOk ? '' : ' off'); sub.appendChild(dot);
-  sub.setAttribute('role', 'status');
-  sub.append(!navigator.onLine ? 'Offline · Der letzte Stand wird nach der Verbindung übertragen.' : SBL.pending && sbLiveOk ? 'Übertragung läuft …' : sbLiveOk ? `${sbLiveSongs.length} ${sbLiveSongs.length === 1 ? 'Lied' : 'Lieder'} · Tippe einen Teil an, alle Handys springen mit · endet ${end} Uhr` : 'Übertragung ausstehend. Die aktuelle Position wird erneut gesendet.');
+  const sub = $('sbLiveSub');
+  const message = !navigator.onLine ? 'Offline · Änderungen werden nach der Verbindung übertragen.'
+    : !sbLiveOk ? 'Übertragung ausstehend. Die aktuelle Position wird erneut gesendet.'
+    : `${sbLiveSongs.length} ${sbLiveSongs.length === 1 ? 'Lied' : 'Lieder'} · Tippe einen Teil an, alle Handys springen mit · endet ${end} Uhr`;
+  if (sub.textContent === message) return;
+  const dot = document.createElement('i');
+  dot.className = 'sb-livedot' + (sbLiveOk && navigator.onLine ? '' : ' off');
+  sub.replaceChildren(dot, message);
 }
 function sbLiveRender() {
   if (!SBL) return;
@@ -18682,7 +18686,7 @@ const GD_GOAL = [
   { k: 'tools', t: 'Nur Werkzeuge', s: 'Stimmen, Metronom' },
 ];
 const GD_PATHS = {
-  guitar: { learn: ['tuner', 'chords', 'pr:strum', 'pr:play', 'pr:quiz'], church: ['tuner', 'songs', 'chords-capo', 'pr:strum', 'pr:pray'], train: ['pr:coach', 'pr:impro', 'pr:ear', 'pr:quiz', 'pr:draw', 'pr:rhythm'], tools: ['tuner', 'metro', 'chords'] },
+  guitar: { learn: ['tuner', 'chords', 'pr:strum', 'pr:play', 'pr:quiz'], church: ['tuner', 'songs', 'chords-capo', 'pr:strum', 'pr:pray'], train: ['pr:coach', 'pr:detect', 'pr:impro', 'pr:ear', 'pr:quiz', 'pr:draw', 'pr:rhythm'], tools: ['tuner', 'metro', 'chords'] },
   piano: { learn: ['piano', 'piano-inv', 'pr:strum', 'pr:play', 'pr:quiz'], church: ['songs', 'piano', 'pr:strum', 'pr:pray'], train: ['pr:coach', 'pr:ear', 'pr:quiz', 'pr:draw', 'pr:rhythm'], tools: ['piano', 'metro', 'songs'] },
   bass: { learn: ['tuner', 'metro', 'pr:rhythm', 'pr:ear'], church: ['tuner', 'songs', 'metro-fan', 'pr:play'], train: ['pr:rhythm', 'pr:ear', 'metro-fan'], tools: ['tuner', 'metro'] },
   str: { learn: ['tuner', 'tuner-drone', 'pr:sing', 'pr:ear'], church: ['tuner', 'songs', 'metro'], train: ['pr:ear', 'pr:sing', 'pr:rhythm'], tools: ['tuner', 'tuner-ref', 'metro'] },
@@ -18983,7 +18987,7 @@ async function listenTool(button, sheet, status, interval, onFrame, stop) {
       session.source.connect(input);
     }
     button.disabled = false;
-    button.textContent = 'Messung beenden';
+    button.textContent = button === $('chordListen') ? 'Erkennung anhalten' : 'Messung beenden';
     session.timer = setInterval(() => {
       if (sheet.hidden || !(session.owned || stream)?.active) { stop(); return; }
       onFrame(input, performance.now());

@@ -17,7 +17,7 @@ const Practice = (() => {
     }
     const guitar = inst === 'guitar';
     if (stage === 1) return [[guitar ? 'chords' : 'piano-inv', 2], ['pr:play', 3],
-      [guitar ? 'pr:detect' : 'pr:quiz', 3], ['pr:ear', 3], ['songs', 4]];
+      ['pr:quiz', 3], ['pr:ear', 3], ['songs', 4]];
     return [[guitar ? 'tuner' : 'piano', 2], ['pr:play', 3], ['pr:strum', 3], ['pr:ear', 3], ['songs', 4]];
   }
   function coach(inst, saved, now) {

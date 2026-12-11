@@ -14,7 +14,8 @@ function playBandStep({ SBA, mix, PN_READY, pnNote, drumHit }, it, t, U, b, firs
     } else if (mix.style === 'pulse') {
       if (beat && mix.piano) {
         chord(strong ? 0.26 : 0.18);
-        const offbeat = t + U * M.grp / 2;
+        // In compound meter use the last eighth of each group of three.
+        const offbeat = t + (M.comp ? 2 * U : U / 2);
         v.up.forEach((m, k) => pnNote(m, offbeat + k * 0.005, 0.13 * pv * mix.piano / 100, U * M.grp * 0.43));
       }
     } else if (M.comp) { if (beat) chord(b === 0 || first ? 0.27 : 0.2); }
