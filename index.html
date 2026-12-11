@@ -3100,8 +3100,13 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <button type="button" role="radio" data-grp="bass"><svg aria-hidden="true"><use href="#i-bass"/></svg>Bass</button>
     <button type="button" role="radio" data-grp="str"><svg aria-hidden="true"><use href="#i-violin"/></svg>Streicher</button>
     <button type="button" role="radio" data-grp="wind"><svg aria-hidden="true"><use href="#i-brass"/></svg>Bläser</button>
+    <button type="button" role="radio" data-grp="voice"><svg aria-hidden="true"><use href="#i-mic"/></svg>Gesang</button>
   </div>
   <div class="subs">
+  <div class="sub" role="radiogroup" aria-label="Stimmlage" id="voiceType" hidden>
+    <button type="button" role="radio" data-vt="low">Tiefe Stimme</button>
+    <button type="button" role="radio" data-vt="high">Hohe Stimme</button>
+  </div>
   <div class="sub" role="radiogroup" aria-label="Bass-Art" id="bassType" hidden>
     <button type="button" role="radio" data-bass="4">4 Saiten</button>
     <button type="button" role="radio" data-bass="5" aria-label="5 Saiten (tiefes H)">5 Saiten</button>
@@ -6378,7 +6383,7 @@ const F_MIN_BASS = 28;          // 5-string bass low B is 30.9 Hz
 // never below RMS_MIN and never above RMS_FLOOR; periodicity and the fine step keep noise out.
 const gateFor = (noise) => Math.max(RMS_MIN, Math.min(RMS_FLOOR, noise * 1.6));
 function trackNoise(noise, rms) { return noise + (rms - noise) * (rms < noise ? 0.25 : 0.03); }
-function detectPitch(buf, fs, work, W, fMin, floor) {
+function detectPitch(buf, fs, work, W, fMin, floor, aper) {
   W = W || 2048;
   const tauMin = Math.max(2, Math.floor(fs / F_MAX));
   const tauMax = Math.floor(fs / (fMin || F_MIN));
@@ -6406,7 +6411,7 @@ function detectPitch(buf, fs, work, W, fMin, floor) {
   // how periodic is the sound at best? (scale-free, so quiet notes work as well as loud ones)
   let gm = 1;
   for (let t = tauMin; t < tauMax; t++) if (d[t] < gm) gm = d[t];
-  if (gm > 0.4) return { freq: null, rms };
+  if (gm > (aper || 0.4)) return { freq: null, rms };
 
   // shortest period that is nearly as good as the best one (avoids octave errors)
   const cut = gm * 1.3 + 0.03;
@@ -6522,6 +6527,73 @@ function detectBest(buf, fs, work, half, bass, floor, lpHz) {
   }
   return r;
 }
+// ---- Singing voice ----
+// A voice wanders: vibrato (4-7 Hz, up to a semitone either way), scoops into the note, consonants.
+// The long multi-period fine step above is made for steady strings and drops such a sound, so the
+// voice gets a short look (~32 ms) and plain YIN with its parabola; the calm comes from voiceStep.
+const V_FMIN = 65, V_FMAX = 1400;     // deep bass C2 up to a high soprano (F6)
+const V_APER = 0.5;                   // breathy and soft singing is less periodic than a string; voiceStep filters the rest
+let vBuf = new Float32Array(0);
+function detectVoice(buf, fs, work, floor) {
+  const W = Math.round(fs * 0.032), need = W + Math.floor(fs / V_FMIN) + 2, pre = Math.round(fs * 0.004);
+  const n = Math.min(buf.length, need + pre);
+  const x = buf.subarray(buf.length - n);
+  if (vBuf.length < n) vBuf = new Float32Array(n);
+  const y = vBuf.subarray(0, n);
+  // low-pass ~1.5 kHz: keeps the fundamental and low overtones, drops hiss and sibilants (s, sch, t)
+  const g = 1 - Math.exp(-2 * Math.PI * 1500 / fs);
+  let s1 = x[0], s2 = x[0];
+  for (let i = 0; i < n; i++) { s1 += g * (x[i] - s1); s2 += g * (s1 - s2); y[i] = s2; }
+  const r = detectPitch(y, fs, work, W, V_FMIN, floor, V_APER);
+  if (r.freq && (r.freq > V_FMAX || r.freq < V_FMIN * 1.03)) r.freq = null;
+  r.conf = r.freq ? r.clarity : 0;
+  return r;
+}
+// From single readings to the note that is meant. midi readings in, state out:
+//   V.line  running pitch (midi, fractional): the smoothed mean of the last ~400 ms (two vibrato cycles),
+//           counted from ~120 ms after the note began (attack, consonant and scoop left out)
+//   V.raw   the latest reading (octave-corrected), for drawing the vibrato
+//   V.settled  true once the attack is over and the mean rests on real readings
+// A reading an octave off the running line is taken as an octave slip and folded back unless that
+// octave keeps coming (votes); two readings in a row far off the line (more than any vibrato) start a new note.
+const V_ATTACK = 120, V_AVG = 400, V_GAP = 160, V_OCT = 3, V_JUMP = 1.3;   // ms, ms, ms, votes, semitones
+function voiceNew() { return { pts: [], line: null, raw: null, onset: 0, last: -1e9, ov: 0, ok: 0, jump: 0, settled: false, prev: 0, prevT: 0 }; }
+function voiceStep(V, m, t) {
+  if (m === null || m === undefined) {
+    if (t - V.last > V_GAP) { V.pts = []; V.line = null; V.raw = null; V.ov = 0; V.jump = 0; V.settled = false; }
+    return V;
+  }
+  const gap = t - V.last > V_GAP;
+  if (V.line !== null && !gap) {
+    const k = Math.round((V.line - m) / 12);
+    if (k && Math.abs(m + 12 * k - V.line) < 1.5) {
+      // an octave off the line: one side is a slip. Readings vote; the octave that keeps coming wins
+      // (also when the line itself started on a slip), so the note and its history move over to it.
+      V.ov = V.ok === k ? V.ov + 1 : 1; V.ok = k;
+      if (V.ov < V_OCT) m += 12 * k;
+      else { for (const p of V.pts) p.m -= 12 * k; V.line -= 12 * k; V.ov = 0; }
+    } else if (V.ov > 0) V.ov -= 0.5;
+  }
+  if (V.line === null || gap) { V.pts = []; V.onset = t; V.jump = 0; }
+  else if (Math.abs(m - V.line) > V_JUMP) {
+    const dir = Math.sign(m - V.line);
+    // the first far reading waits outside the mean; a second one close to it starts the new note there
+    if (Math.sign(V.jump) === dir && Math.abs(m - V.prev) < 1) {
+      V.pts = [{ t: V.prevT, m: V.prev }]; V.onset = V.prevT; V.jump = 0;
+    } else { V.jump = dir; V.prev = m; V.prevT = t; return V; }
+  } else V.jump = 0;
+  V.last = t; V.raw = m;
+  V.pts.push({ t, m });
+  while (V.pts.length && V.pts[0].t < t - V_ATTACK - V_AVG) V.pts.shift();
+  // smooth (Hann-shaped) weights over the window: a plain mean of a part-cycle still sways with the vibrato
+  const from = Math.max(V.onset + V_ATTACK, t - V_AVG), span = t - from + 40;
+  let s = 0, w = 0, c = 0;
+  for (const p of V.pts) if (p.t >= from) { const k = 0.5 - 0.5 * Math.cos(2 * Math.PI * (p.t - from + 20) / span); s += p.m * k; w += k; c++; }
+  V.settled = t - V.onset >= V_ATTACK && c >= 2 && w > 0;
+  if (V.settled) V.line = s / w;
+  else { const a = V.pts.map((p) => p.m).sort((u, w) => u - w); V.line = a[a.length >> 1]; }
+  return V;
+}
 /* </yin> */
 
 /* ================================================================
@@ -6548,7 +6620,11 @@ const INSTRUMENTS = {
             low: BOW_LOW, high: BOW_HIGH, idle: 'Streich eine Saite an', voice: 'bow' },
   // winds (Bläser): the instrument itself is WINDS[windKey]
   wind:   { kind: 'wind', grp: 'wind', idle: 'Spiel einen langen Ton', voice: 'reed' },
+  // singing voice: own detection (detectVoice + voiceStep), wider "in tune", reference tones per voice range
+  voice:  { kind: 'voice', grp: 'voice', idle: 'Sing einen langen Ton, z. B. auf „a“', voice: 'sing',
+            low: 'Zu tief – etwas höher singen', high: 'Zu hoch – etwas tiefer singen' },
 };
+const VOICE_REFS = { low: [48, 50, 52, 53, 55, 57], high: [60, 62, 64, 65, 67, 69] };   // C3–A3 · C4–A4
 const STR_KEYS = ['violin', 'viola', 'cello', 'contrabass', 'gamba'];
 const BASS = { 4: [28, 33, 38, 43], 5: [23, 28, 33, 38, 43] };   // (H0) E1 A1 D2 G2
 // tunings per string set, low → high string; sp: how black keys are spelled ('b' Es/As/B…, '#' Fis/Gis…)
@@ -6645,6 +6721,7 @@ function strName(midi, tun) {
 
 let A4 = 440;
 const IN_TUNE_CENTS = 3;
+const VOICE_IN_TUNE = 10;     // a voice is "clean" within ±10 cents; even trained singers average ~19 off (Mauch et al. 2014)
 const STRING_WINDOW = 3.5;   // semitones: closer than this to a string counts as tuning that string
 const HOLD_MS = 650;
 
@@ -6666,7 +6743,7 @@ function loadSaved(key, into) {
   }
   return into;
 }
-let instKey = 'guitar', windKey = 'alto', strKey = 'violin', bassKey = '4';
+let instKey = 'guitar', windKey = 'alto', strKey = 'violin', bassKey = '4', voiceKey = 'high';
 let concertMode = false;       // winds: show sounding (concert) note names instead of fingered ones
 let tuningSel = {};            // string set → chosen tuning key, e.g. { guitar: 'dropd' }
 let autoMode = true;           // true: the nearest string is the target · false: the string picked on the headstock
@@ -6681,6 +6758,7 @@ try {
   else { const sk = localStorage.getItem('tuner.str'); if (STR_KEYS.includes(sk)) strKey = sk; }
   concertMode = localStorage.getItem('tuner.concert') === '1';
   const bk = localStorage.getItem('tuner.bass'); if (BASS[bk]) bassKey = bk;
+  const vk = localStorage.getItem('tuner.voice'); if (VOICE_REFS[vk]) voiceKey = vk;
   const ts = JSON.parse(localStorage.getItem('tuner.tuning') || '{}'); if (ts && typeof ts === 'object' && !Array.isArray(ts)) tuningSel = ts;
   autoMode = localStorage.getItem('tuner.auto') !== '0';
   droneMode = localStorage.getItem('tuner.drone') === '1';
@@ -6689,7 +6767,9 @@ const inst = () => INSTRUMENTS[instKey];
 const tuningSet = () => instKey === 'bass' ? 'bass' + bassKey : instKey;
 const tunings = () => TUNINGS[tuningSet()] || null;
 const tuning = () => { const l = tunings(); return l ? (l.find((x) => x.k === tuningSel[tuningSet()]) || l[0]) : null; };
-const stringsOf = () => { const t = tuning(); return t ? t.s : inst().strings; };
+const stringsOf = () => { const t = tuning(); return t ? t.s : inst().strings || []; };
+const isVoice = () => inst().kind === 'voice';
+const inTune = () => isVoice() ? VOICE_IN_TUNE : IN_TUNE_CENTS;
 const wind = () => WINDS[windKey];
 const realTranspose = () => inst().kind === 'wind' ? wind().tr : 0;   // fingered vs sounding
 const transpose = () => concertMode ? 0 : realTranspose();           // what the display shows
@@ -6737,6 +6817,18 @@ function buildRefs() {
   refButtons = [];
   if (inst().kind === 'strings') { buildHead(box); prewarmBow(); return; }
   box.classList.remove('head');
+  if (isVoice()) {
+    for (const midi of VOICE_REFS[voiceKey]) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label(midi);
+      b.setAttribute('aria-label', `${SPOKEN[midi % 12]} ${octOf(midi)} anhören`);
+      bindRefPress(b, () => toggleTone(midi, b), () => toggleTone(midi, b, true));
+      box.appendChild(b);
+      refButtons.push({ el: b, midi });
+    }
+    $('refsLabel').textContent = 'Ton antippen zum Anhören, dann nachsingen';
+    return;
+  }
   const tr = transpose(), rt = realTranspose();
   const list = (wind().refs || TREBLE).map((w) => w - rt);
   for (const midi of list) {
@@ -6861,6 +6953,8 @@ function syncSwitches() {
   $('concertSw').setAttribute('aria-checked', concertMode ? 'true' : 'false');
   for (const b of $('bassType').children) b.setAttribute('aria-checked', b.dataset.bass === bassKey ? 'true' : 'false');
   $('bassType').hidden = instKey !== 'bass';
+  for (const b of $('voiceType').children) b.setAttribute('aria-checked', b.dataset.vt === voiceKey ? 'true' : 'false');
+  $('voiceType').hidden = !isVoice();
   // tunings + Auto switch: string instruments only; the tuning picker only when there is a choice
   $('strTools').hidden = inst().kind !== 'strings';
   const list = tunings(), sel = $('tuning'), cur = tuning();
@@ -6940,6 +7034,12 @@ function chooseBass(k) {
   syncSwitches(); buildRefs();
 }
 $('bassType').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) chooseBass(b.dataset.bass); });
+$('voiceType').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || !VOICE_REFS[b.dataset.vt]) return;
+  voiceKey = b.dataset.vt; stopTone();
+  try { localStorage.setItem('tuner.voice', voiceKey); } catch (er) {}
+  syncSwitches(); buildRefs();
+});
 
 /* ================================================================
    Pitch tracking: smoothing + hysteresis so the display is calm
@@ -6970,7 +7070,24 @@ function onPitch(freq, now) {
   }
   if (Math.abs(track.cur - track.note) > 0.58) track.note = Math.round(track.cur);
 }
-function resetTrack() { track.cur = null; track.note = null; track.pending = null; track.start = null; track.lastGood = -1e9; }
+// singing: the needle follows the averaged line (one vibrato cycle), the trace below shows the raw voice
+let voiceTr = voiceNew(), voiceRaw = null, voiceTarget = 0;
+function voiceFrame(t) {
+  const r = detectVoice(buf, ctx.sampleRate, work, gateFor(floorRms));
+  if (t - toneEnded < 400) r.freq = null;   // speaker still ringing in the room
+  scopeHz = r.freq || 0; scopeRms = r.rms;
+  if (!r.freq) {
+    if (r.rms > Math.max(RMS_FLOOR * 1.5, floorRms * 2.5)) lastSound = t;
+    floorRms = trackNoise(floorRms, r.rms);
+  }
+  const V = voiceStep(voiceTr, r.freq ? 69 + 12 * Math.log2(r.freq / A4) : null, t);
+  voiceRaw = r.freq && V.line !== null ? V.raw : null;
+  if (!V.settled || V.line === null) return;
+  if (track.cur === null || t - track.lastGood > 450) track.note = Math.round(V.line);
+  track.cur = V.line; track.lastGood = t;
+  if (Math.abs(track.cur - track.note) > 0.6) track.note = Math.round(track.cur);   // a little hysteresis between two notes
+}
+function resetTrack() { voiceTr = voiceNew(); voiceRaw = null; track.cur = null; track.note = null; track.pending = null; track.start = null; track.lastGood = -1e9; }
 
 /* ================================================================
    Audio in
@@ -7514,7 +7631,7 @@ function bowBuf(f, dur) {
    Audio out: reference tones
    ================================================================ */
 let tone = null;   // { stop(), btn, until }
-const TONE_SECONDS = { pluck: 3.5, bow: 4, reed: 4 };
+const TONE_SECONDS = { pluck: 3.5, bow: 4, reed: 4, sing: 3 };
 const waves = {};
 function wave(voice) {
   if (waves[voice]) return waves[voice];
@@ -7523,6 +7640,7 @@ function wave(voice) {
     pluck: [0, 1, .55, .3, .2, .12, .08, .05, .03],
     bow:   [0, 1, .7, .55, .4, .32, .25, .2, .15, .1, .08, .06],
     reed:  [0, 1, .35, .55, .2, .3, .12, .15, .06, .08],
+    sing:  [0, 1, .45, .22, .12, .06, .03],     // soft, round "oo"-like tone to sing along with
   }[voice];
   const real = new Float32Array(amps.length), imag = Float32Array.from(amps);
   return (waves[voice] = ctx.createPeriodicWave(real, imag));
@@ -7644,7 +7762,7 @@ function render(t) {
     pinShown = false;
     if (running) {
       if (tone) setHint('Referenzton spielt…');
-      else if (t - lastSound < 900) setHint('Ich höre etwas – spiel einen Ton');
+      else if (t - lastSound < 900) setHint(isVoice() ? 'Ich höre etwas – sing einen langen Ton' : 'Ich höre etwas – spiel einen Ton');
       else if (I.kind === 'strings' && refButtons.length && refButtons.every((r) => (t - (tuned.get(r.midi) || -1e9)) < 60000)) setHint('Alle Saiten gestimmt ✓', 'good');
       else if (I.kind === 'strings' && !autoMode) {
         const m = stringsOf()[selIdx], nm = strName(m), sn = nm.L + nm.acc + octOf(m);
@@ -7671,9 +7789,9 @@ function render(t) {
         if (Math.abs(cur - best) < STRING_WINDOW) { target = best; str = best; }
       }
     }
-    lastStr = str;
+    lastStr = str; voiceTarget = target;
     cents = (cur - target) * 100;
-    const good = Math.abs(cents) <= IN_TUNE_CENTS;
+    const good = Math.abs(cents) <= inTune();
     const written = target + tr;
     const nm = str !== null ? strName(written) : { L: nameOf(written)[0], acc: nameOf(written)[1], spoken: SPOKEN[((written % 12) + 12) % 12] };
     const hz = A4 * Math.pow(2, (track.cur - 69) / 12);
@@ -7686,7 +7804,7 @@ function render(t) {
     const rt = realTranspose();
     const info = (tr ? `klingt ${concertLabel(target)}${octOf(target)} · ` : rt ? `gegriffen ${label(target + rt)}${octOf(target + rt)} · ` : '') + hz.toFixed(1).replace('.', ',') + ' Hz';
     if ($('info').textContent !== info) $('info').textContent = info;
-    if (good) { setHint('Gestimmt ✓', 'good'); tuned.set(target, t); }
+    if (good) { setHint(isVoice() ? 'Sauber ✓' : 'Gestimmt ✓', 'good'); tuned.set(target, t); }
     else if (Math.abs(cents) > CENTS_RANGE) setHint(cents < 0 ? 'Viel zu tief' : 'Viel zu hoch', 'warn');
     else setHint(hints()[cents < 0 ? 0 : 1], 'warn');
     for (const r of refButtons) {
@@ -7710,7 +7828,7 @@ function render(t) {
   const ctext = (c > 0 ? '+' : c < 0 ? '−' : '±') + Math.abs(c) + ' ct';
   if (centsEl.textContent !== ctext) centsEl.textContent = ctext;
   centsEl.style.transform = `translateX(${(-50 - 45 * pinPos).toFixed(1)}%)`;   // near an edge the label leans inward instead of being cut off
-  pinEl.className = 'pin' + (!pinShown ? ' off' : Math.abs(cents) <= IN_TUNE_CENTS ? ' good' : '');
+  pinEl.className = 'pin' + (!pinShown ? ' off' : Math.abs(cents) <= inTune() ? ' good' : '');
 }
 
 function frame(t) {
@@ -7723,15 +7841,20 @@ function frame(t) {
     analyser.getFloatTimeDomainData(buf);
     const fs = ctx.sampleRate;
     const c0 = performance.now();
-    const r = detectBest(buf, fs, work, half, lowMode(), gateFor(floorRms), lowPassHz());
-    detectGap = Math.max(36, Math.min(90, (performance.now() - c0) * 2));   // slower phones: look a little less often
-    if (t - toneEnded < 400) r.freq = null;   // speaker still ringing in the room
-    scopeHz = r.freq || 0; scopeRms = r.rms;
-    if (r.freq) onPitch(r.freq, t);
-    else {
-      // sound well above the room's background, but no clear pitch -> tell the player
-      if (r.rms > Math.max(RMS_FLOOR * 1.5, floorRms * 2.5)) lastSound = t;
-      floorRms = trackNoise(floorRms, r.rms);
+    if (isVoice()) {
+      voiceFrame(t);
+      detectGap = Math.max(36, Math.min(60, (performance.now() - c0) * 2));   // a voice moves faster: look often
+    } else {
+      const r = detectBest(buf, fs, work, half, lowMode(), gateFor(floorRms), lowPassHz());
+      detectGap = Math.max(36, Math.min(90, (performance.now() - c0) * 2));   // slower phones: look a little less often
+      if (t - toneEnded < 400) r.freq = null;   // speaker still ringing in the room
+      scopeHz = r.freq || 0; scopeRms = r.rms;
+      if (r.freq) onPitch(r.freq, t);
+      else {
+        // sound well above the room's background, but no clear pitch -> tell the player
+        if (r.rms > Math.max(RMS_FLOOR * 1.5, floorRms * 2.5)) lastSound = t;
+        floorRms = trackNoise(floorRms, r.rms);
+      }
     }
   }
   if (tone) toneEnded = t;
@@ -7783,7 +7906,7 @@ function drawScope(t) {
   if (!scopeCol || t - scopeColT > 1000) scopeColors();   // theme switches are picked up within a second
   const q = scopeNear, C = scopeCol, acc = C.far.map((v, i) => Math.round(v + (C.ok[i] - v) * q)).join(',');
   // pitch history: one sample per frame, gaps where nothing was heard or the target string changed
-  const hv = live && pinShown ? lastCents : NaN, tk = live && pinShown ? lastKey.replace(/g$/, '') : '';
+  const hv = live && pinShown ? (isVoice() && voiceRaw !== null ? (voiceRaw - voiceTarget) * 100 : lastCents) : NaN, tk = live && pinShown ? lastKey.replace(/g$/, '') : '';
   if (tk && tk !== histKey && histKey) pushHist(NaN);
   if (tk) histKey = tk;
   pushHist(hv);
@@ -7859,7 +7982,7 @@ function drawTrace(W, H, x, C, live) {
   const yOf = (c) => { const r = Math.max(-1, Math.min(1, c / CENTS_RANGE)); return mid - Math.sign(r) * Math.sqrt(Math.abs(r)) * span; };
   const rgb = (a) => a.join(',');
   // in-tune band and guide lines at ±25 / ±50 cents
-  const b = Math.max(2, mid - yOf(IN_TUNE_CENTS));
+  const b = Math.max(2, mid - yOf(inTune()));
   x.fillStyle = `rgba(${rgb(C.ok)},.14)`; x.fillRect(0, mid - b, W, b * 2);
   x.lineWidth = 1; x.strokeStyle = `rgba(${rgb(C.grid)},.22)`; x.beginPath();
   for (const c of [-50, -15, 15, 50]) { const gy = Math.round(yOf(c)) + .5; x.moveTo(0, gy); x.lineTo(W, gy); }
@@ -7881,10 +8004,10 @@ function drawTrace(W, H, x, C, live) {
     px = X; py = Y; last = n === HIST_N - 1 ? v : null;
   }
   if (last !== null) {
-    const ok = Math.abs(last) <= IN_TUNE_CENTS;
+    const ok = Math.abs(last) <= inTune();
     x.fillStyle = `rgb(${rgb(ok ? C.ok : C.far)})`; x.beginPath(); x.arc(px, py, 3.5, 0, Math.PI * 2); x.fill();
   }
-  const nearOn = live && last !== null && Math.abs(last) <= IN_TUNE_CENTS;
+  const nearOn = live && last !== null && Math.abs(last) <= inTune();
   if (nearOn !== scopeEl.classList.contains('near')) scopeEl.classList.toggle('near', nearOn);
 }
 
@@ -13756,7 +13879,7 @@ SG.syl = SG.syl === true || SG.syl === 'true';
 if (!SG.best || typeof SG.best !== 'object') SG.best = {};
 const sgSave = () => { try { localStorage.setItem('sing.prefs', JSON.stringify(SG)); } catch (e) {} };
 // one round = SG_ROUND short melodies
-const SGR = { mel: [], key: SG_KEYS[0], do: 60, i: 0, marks: [], phase: 'idle', n: 0, ok: 0, tot: 0, timers: [], okSince: 0, badSince: 0, miss: false, helped: false, t0: 0, lastDet: 0, mute: 0, tries: 0, hist: [], mic: false, tipShown: false };
+const SGR = { mel: [], key: SG_KEYS[0], do: 60, i: 0, marks: [], phase: 'idle', n: 0, ok: 0, tot: 0, timers: [], okSince: 0, badSince: 0, miss: false, helped: false, t0: 0, lastDet: 0, mute: 0, tries: 0, v: null, dev: [], mic: false, tipShown: false };
 const sgRand = (a) => a[Math.floor(Math.random() * a.length)];
 const sgLv = () => SG_LV[SG.lv];
 const sgTonic = () => (sgLv().minor ? 'la,' : 'do');
@@ -13970,7 +14093,7 @@ function sgNewMelody() {
   sgClear();
   SGR.mel = sgMelody(sgLv());
   Object.assign(SGR, sgPickKey(SGR.mel));
-  SGR.i = 0; SGR.marks = []; SGR.tries = 0; SGR.miss = false; SGR.helped = false; SGR.okSince = 0; SGR.badSince = 0; SGR.hist = []; SGR.tipShown = false;
+  SGR.i = 0; SGR.marks = []; SGR.tries = 0; SGR.miss = false; SGR.helped = false; SGR.okSince = 0; SGR.badSince = 0; SGR.v = voiceNew(); SGR.tipShown = false;
 }
 function sgNewRound() {
   sgClear(); SGR.n = 0; SGR.ok = 0; SGR.tot = 0; SGR.phase = 'idle';
@@ -14007,16 +14130,16 @@ async function sgGo() {
   });
 }
 function sgMarkNow() { return SGR.helped || SGR.miss ? 'late' : 'ok'; }
-function sgNext(mark) {
+function sgNext(mark, clean) {
   SGR.marks[SGR.i] = mark; SGR.tot++; if (mark === 'ok') SGR.ok++;
-  SGR.i++; SGR.miss = false; SGR.helped = false; SGR.okSince = 0; SGR.badSince = 0; SGR.hist = []; SGR.t0 = performance.now(); SGR.tries = 0; SGR.tipShown = false;
+  SGR.i++; SGR.miss = false; SGR.helped = false; SGR.okSince = 0; SGR.badSince = 0; SGR.v = voiceNew(); SGR.t0 = performance.now(); SGR.tries = 0; SGR.tipShown = false;
   if (SGR.i >= SGR.mel.length) {
     SGR.phase = 'done'; $('sgDot').hidden = true;
     const good = SGR.marks.filter((m) => m === 'ok').length;
     sgStatus(good === SGR.mel.length ? 'Sauber! Alles beim ersten Mal getroffen.' : `${good} von ${SGR.mel.length} Tönen auf Anhieb.`, good === SGR.mel.length ? 'ok' : '');
     if (SG.mode === 'hear') sgLater(200, () => sgMelPlay());
   } else if (SG.mode === 'hear') sgStatus('Richtig. Weiter: welche Silbe kommt jetzt?');
-  else sgStatus(`Sing ${SGR.mel[SGR.i]}.`, mark === 'ok' ? 'ok' : '');
+  else sgStatus(`${clean && mark === 'ok' ? 'Sauber! ' : ''}Sing ${SGR.mel[SGR.i]}.`, mark === 'ok' ? 'ok' : '');
   sgRender();
 }
 function sgRoundEnd() {
@@ -14060,26 +14183,29 @@ function sgFrame(t) {
   const dot = $('sgDot');
   if (ctx.currentTime < SGR.mute) { dot.hidden = true; SGR.okSince = 0; return; }
   analyser.getFloatTimeDomainData(buf);
-  const r = detectBest(buf, ctx.sampleRate, work, half, false, gateFor(floorRms), 1800);
-  if (!r.freq || r.freq < 70 || r.freq > 1300) {
-    floorRms = trackNoise(floorRms, r.rms);
-    SGR.hist = []; SGR.okSince = 0; SGR.badSince = 0; dot.hidden = true;
+  // singing voice: short look + voiceStep (keeps the octave, skips the attack, averages one vibrato cycle)
+  const r = detectVoice(buf, ctx.sampleRate, work, gateFor(floorRms));
+  if (!r.freq) floorRms = trackNoise(floorRms, r.rms);
+  if (!SGR.v) SGR.v = voiceNew();
+  const V = voiceStep(SGR.v, r.freq ? 69 + 12 * Math.log2(r.freq / A4) : null, t);
+  if (V.line === null) {
+    SGR.okSince = 0; SGR.badSince = 0; dot.hidden = true;
     if (!SGR.tipShown && t - SGR.t0 > 9000) { SGR.tipShown = true; sgStatus(`Sing ${SGR.mel[SGR.i]}. Tipp: Lautsprecher-Knopf spielt den Ton vor.`); }
     return;
   }
-  const m = 69 + 12 * Math.log2(r.freq / A4);
-  SGR.hist.push(m); if (SGR.hist.length > 3) SGR.hist.shift();
-  const med = SGR.hist.slice().sort((a, b) => a - b)[SGR.hist.length >> 1];
+  const med = V.line;
   const want = SGR.mel[SGR.i], tgt = sgMidi(want);
   const d = ((((med - tgt) % 12) + 18) % 12) - 6;   // semitones, octave does not count
   dot.hidden = false;
   dot.style.top = Math.max(2, Math.min(98, sgPct(SG_DEG[want] + d))) + '%';
-  const hit = Math.abs(d) <= 0.5;
+  const hit = V.settled && Math.abs(d) <= 0.5;
   dot.classList.toggle('ok', hit);
+  if (!V.settled) return;            // still the attack (consonant, scoop): no verdict yet
   if (hit) {
     SGR.badSince = 0;
-    if (!SGR.okSince) SGR.okSince = t;
-    if (t - SGR.okSince >= 260) sgNext(sgMarkNow());
+    if (!SGR.okSince) { SGR.okSince = t; SGR.dev = []; }
+    SGR.dev.push(Math.abs(d));
+    if (t - SGR.okSince >= 220) sgNext(sgMarkNow(), SGR.dev.reduce((a, b) => a + b, 0) / SGR.dev.length <= 0.2);
     return;
   }
   SGR.okSince = 0;
@@ -18303,7 +18429,8 @@ new MutationObserver(() => {
 // act = extra step before (e.g. choose the instrument)
 const GD_ITEMS = [
   { id: 'tuner', v: 'tuner', t: 'Stimmgerät', s: 'Mikrofon an, Saite anschlagen, die Nadel zeigt zu hoch oder zu tief.', k: 'stimmen gitarre bass geige saite' },
-  { id: 'tuner-inst', v: 'tuner', t: 'Instrument wählen', s: 'Gitarre, Bass, Streicher, Bläser (auch Saxofon, Trompete).', k: 'bass geige bratsche cello saxofon trompete posaune klarinette querflöte bläser streicher', spot: '#inst' },
+  { id: 'tuner-inst', v: 'tuner', t: 'Instrument wählen', s: 'Gitarre, Bass, Streicher, Bläser (auch Saxofon, Trompete), Gesang.', k: 'bass geige bratsche cello saxofon trompete posaune klarinette querflöte bläser streicher', spot: '#inst' },
+  { id: 'tuner-voice', v: 'tuner', t: 'Stimme prüfen (Gesang)', s: 'Einen Ton singen, die App zeigt, wie sauber er sitzt. Vibrato wird ausgeglichen.', k: 'gesang singen stimme intonation ton treffen sänger chor vibrato', act: () => { const b = $('inst').querySelector('[data-grp="voice"]'); if (b && b.getAttribute('aria-checked') !== 'true') b.click(); }, spot: '#inst' },
   { id: 'tuner-tuning', v: 'tuner', t: 'Andere Stimmungen', s: 'Drop D, Open G und mehr für die Gitarre.', k: 'drop d open g dadgad stimmung', spot: '#tunPill' },
   { id: 'tuner-ref', v: 'tuner', t: 'Kammerton', s: 'A4 frei von 415 bis 466 Hz, z. B. 442 Hz.', k: 'kammerton 440 442 hz a4', spot: '#refSwitch' },
   { id: 'tuner-drone', v: 'tuner', t: 'Dauerton', s: 'Referenzton endlos halten, zum Stimmen nach Gehör.', k: 'dauerton referenz ton halten', spot: '#droneSw' },
@@ -18412,7 +18539,7 @@ function gdGo(it) {
 // the instrument answer also sets up the app: tuner instrument, Üben for guitar or piano
 function gdApplyInst(k) {
   if (k === 'piano' || k === 'guitar') { PR.inst = k; prSave(); prSyncInst(); }
-  if (k === 'guitar' || k === 'bass' || k === 'str' || k === 'wind') {
+  if (k === 'guitar' || k === 'bass' || k === 'str' || k === 'wind' || k === 'voice') {
     const b = $('inst').querySelector(`[data-grp="${k}"]`);
     if (b && b.getAttribute('aria-checked') !== 'true') { const m = micAsked; b.click(); micAsked = m; }
   }
