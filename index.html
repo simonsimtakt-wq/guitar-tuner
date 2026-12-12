@@ -7838,33 +7838,99 @@ $('voiceType').addEventListener('click', (e) => {
 
 /* ================================================================
    Pitch tracking: smoothing + hysteresis so the display is calm
+   What a plucked string does (measured, see tests/tuner-stability.cjs): it rings 5-10 ct sharp
+   right after the pluck (tension modulation) and falls back within about a second; single readings
+   scatter by a cent or two; in the quiet tail a reading can slip an octave (or to the 3rd harmonic).
+   So: median of the last readings (outliers out), then an adaptive glide that follows the peg
+   quickly when the change is big and settles slowly when it is small; octave slips without a new
+   pluck are ignored; "in tune" has an entry and an exit threshold (Schmitt trigger) and must hold.
    ================================================================ */
-const track = { cur: null, note: null, pending: null, start: null, lastGood: -1e9 };
-
-function onPitch(freq, now) {
+const TR_MED = 5;              // readings in the median
+const TR_SLOW = 300, TR_FAST = 45;   // ms: time constant near the line / for big moves
+const TR_BEND = 10;            // cents: changes this big already move at about half the slow time
+const TUNE_HOLD = 200;         // ms inside the in-tune zone before "Gestimmt" shows
+const TUNE_AHEAD = 0.6;        // s: where a slowly gliding pitch will settle (the glide fades with about half the string's decay time, 0.3-1 s)
+const TUNE_CALM = 12;          // ct/s: only a pitch that has stopped gliding counts (the pluck's sharp start sweeps through the zone)
+const tuneExit = (w) => w * 5 / 3; // leave the zone only clearly beyond it (3 ct -> 5 ct, voice 10 -> 17)
+const track = { cur: null, note: null, pending: null, start: null, lastGood: -1e9, hist: [], pts: [], t0: 0, line: null, tUp: 0, rms: 0, peak: 0, slope: null, good: false, inT: -1, tgt: null, shown: null };
+const TR_SLOPE = 400;          // ms of readings for the glide speed
+function lineFit(p, now) {   // least-squares line through the readings: { k: slope per ms, at: its value now }
+  const n = p.length; if (n < 3) return null;
+  let st = 0, sm = 0; for (const q of p) { st += q.t; sm += q.m; } st /= n; sm /= n;
+  let num = 0, den = 0; for (const q of p) { num += (q.t - st) * (q.m - sm); den += (q.t - st) * (q.t - st); }
+  const k = den > 0 ? num / den : 0;
+  return { k, at: sm + k * (now - st) };
+}
+const median = (a) => { const b = a.slice().sort((x, y) => x - y), n = b.length; return n & 1 ? b[n >> 1] : (b[n / 2 - 1] + b[n / 2]) / 2; };
+// a jump that is a whole octave or an octave plus a fifth (3rd harmonic) away: typical slip of the detector
+function harmonicJump(d) {
+  const a = Math.abs(d);
+  return (a > 11 && Math.abs(a - 12 * Math.round(a / 12)) < 0.6) || Math.abs(a - 19) < 0.6 || Math.abs(a - 31) < 0.6;
+}
+function onPitch(freq, now, r) {
   const m = 69 + 12 * Math.log2(freq / A4);
+  const rms = r && r.rms || 0;
+  const onset = rms > 0.0015 && rms > track.rms * 1.6;   // the level jumps: a new pluck
+  track.rms = rms;
+  if (onset || rms > track.peak) track.peak = rms;   // loudest level of the note that sounds now
   const stale = track.cur === null || now - track.lastGood > 450;
   if (stale) {
     // a note after silence: wait for a second, matching reading so stray noise is ignored
     const st = track.start;
     if (st && now - st.t < 300 && Math.abs(m - st.m) < 0.7) {
-      track.cur = (m + st.m) / 2; track.pending = null; track.start = null;
+      track.cur = (m + st.m) / 2; track.pending = null; track.start = null; track.hist = [st.m, m]; track.tUp = now; track.peak = rms; track.good = false; track.inT = -1; track.slope = null; track.t0 = st.t; track.pts = [{ t: st.t, m: st.m }, { t: now, m }];   // a new note earns its tick again
       track.lastGood = now; track.note = Math.round(track.cur);
     } else track.start = { m, t: now };
     return;
   }
   track.lastGood = now;
-  if (Math.abs(m - track.cur) < 0.8) {
-    track.cur += (m - track.cur) * 0.32;
+  const d = m - track.cur;
+  if (Math.abs(d) < 0.8) {
     track.pending = null;
+    track.hist.push(m); if (track.hist.length > TR_MED) track.hist.shift();
+    const med = median(track.hist), dt = Math.min(200, now - track.tUp), gap = Math.abs(med - track.cur) * 100;
+    const tau = TR_FAST + (TR_SLOW - TR_FAST) / (1 + (gap / TR_BEND) * (gap / TR_BEND));
+    track.cur += (med - track.cur) * (1 - Math.exp(-dt / tau));
+    // how fast the pitch still moves (ct/s): straight line through the readings of the last TR_SLOPE ms
+    track.pts.push({ t: now, m }); while (track.pts[0].t < now - TR_SLOPE) track.pts.shift();
+    const fit = now - track.t0 >= TR_SLOPE * 0.75 ? lineFit(track.pts, now) : null;
+    track.slope = fit ? fit.k * 1e5 : null; track.line = fit ? fit.at : null;
+    track.tUp = now;
   } else {
-    // big jump (new string / octave glitch): require it to repeat
-    if (track.pending && Math.abs(m - track.pending.m) < 0.5) { track.pending.n++; track.pending.m = m; }
-    else track.pending = { m, n: 1 };
-    if (track.pending.n >= 3) { track.cur = m; track.pending = null; }
+    // big jump: a new string, or the detector slipping to an overtone / sub-octave in the fading tail.
+    // A slip is never taken unless a new pluck starts it or it keeps coming for a long while.
+    // (A wind player who overblows to the octave keeps the level up, so that still comes through.)
+    const slip = harmonicJump(d);
+    if (track.pending && Math.abs(m - track.pending.m) < 0.5) { track.pending.n++; track.pending.m = m; track.pending.on = track.pending.on || onset; }
+    else track.pending = { m, n: 1, on: onset };
+    const fading = rms < track.peak * 0.5;
+    const need = !slip ? (track.pending.on ? 2 : 3) : track.pending.on ? 3 : fading ? Infinity : 5;
+    if (track.pending.n >= need) {
+      track.cur = m; track.hist = [m]; track.tUp = now; track.pending = null; track.note = Math.round(m); track.peak = rms; track.good = false; track.inT = -1; track.slope = null; track.t0 = now; track.pts = [{ t: now, m }];
+    }
   }
   if (Math.abs(track.cur - track.note) > 0.58) track.note = Math.round(track.cur);
 }
+// "in tune" with hysteresis: in after TUNE_HOLD ms within ±w with the pitch at rest, out only beyond ±tuneExit(w) or on another note
+function calmIn(c, w) {
+  return track.slope !== null && Math.abs(track.slope) <= TUNE_CALM && Math.abs(c) <= w && Math.abs(c + track.slope * TUNE_AHEAD) <= w;
+}
+function tuneGood(cents, target, now, w) {
+  const a = Math.abs(cents);
+  if (target !== track.tgt) { track.tgt = target; track.good = false; track.inT = -1; }
+  if (track.good) { if (a > tuneExit(w)) { track.good = false; track.inT = -1; } }
+  // a plucked string's glide fades exponentially: what is still moving now lands about TUNE_AHEAD later
+  // The smoothed needle lags a little, so the check uses the fitted line (where the pitch is now) as well.
+  else if (a <= w && (isVoice() || calmIn(cents + (track.line - track.cur) * 100, w))) { if (track.inT < 0) track.inT = now; if (now - track.inT >= TUNE_HOLD) track.good = true; }
+  else track.inT = -1;
+  return track.good;
+}
+// the cents number: changes only when the value has really moved (no flicker between two numbers)
+function shownCents(c) {
+  if (track.shown === null || Math.abs(c - track.shown) >= 0.8) track.shown = Math.round(c);
+  return track.shown;
+}
+const TUNERX = { reset() {}, good: (c, tg, t) => tuneGood(c, tg, t, IN_TUNE_CENTS), shown: shownCents };
 // singing: the needle follows the averaged line (one vibrato cycle), the trace below shows the raw voice
 let voiceTr = voiceNew(), voiceRaw = null, voiceTarget = 0;
 function voiceFrame(t) {
@@ -7882,7 +7948,7 @@ function voiceFrame(t) {
   track.cur = V.line; track.lastGood = t;
   if (Math.abs(track.cur - track.note) > 0.6) track.note = Math.round(track.cur);   // a little hysteresis between two notes
 }
-function resetTrack() { voiceTr = voiceNew(); voiceRaw = null; track.cur = null; track.note = null; track.pending = null; track.start = null; track.lastGood = -1e9; }
+function resetTrack() { voiceTr = voiceNew(); voiceRaw = null; track.cur = null; track.note = null; track.pending = null; track.start = null; track.lastGood = -1e9; track.hist = []; track.good = false; track.inT = -1; track.tgt = null; track.shown = null; }
 
 /* ================================================================
    Audio in
@@ -8588,7 +8654,7 @@ function render(t) {
     }
     lastStr = str; voiceTarget = target;
     cents = (cur - target) * 100;
-    const good = Math.abs(cents) <= inTune();
+    const good = tuneGood(cents, target, t, inTune());
     const written = target + tr;
     const nm = str !== null ? strName(written) : { L: nameOf(written)[0], acc: nameOf(written)[1], spoken: SPOKEN[((written % 12) + 12) % 12] };
     const hz = A4 * Math.pow(2, (track.cur - 69) / 12);
@@ -8602,6 +8668,7 @@ function render(t) {
     const info = (tr ? `klingt ${concertLabel(target)}${octOf(target)} · ` : rt ? `gegriffen ${label(target + rt)}${octOf(target + rt)} · ` : '') + hz.toFixed(1).replace('.', ',') + ' Hz';
     if ($('info').textContent !== info) $('info').textContent = info;
     if (good) { setHint(isVoice() ? 'Sauber ✓' : 'Gestimmt ✓', 'good'); tuned.set(target, t); }
+    else if (Math.abs(cents) <= inTune()) setHint(isVoice() ? 'Fast – Ton halten…' : 'Fast – Saite klingen lassen…');   // in the zone, not yet at rest: no "zu tief" at ±0
     else if (Math.abs(cents) > CENTS_RANGE) setHint(cents < 0 ? 'Viel zu tief' : 'Viel zu hoch', 'warn');
     else setHint(hints()[cents < 0 ? 0 : 1], 'warn');
     for (const r of refButtons) {
@@ -8621,11 +8688,11 @@ function render(t) {
   pinPos += (goal - pinPos) * 0.3;
   const half = pinEl.parentElement.clientWidth / 2 - 4;
   pinEl.style.transform = `translateX(${(pinPos * half).toFixed(1)}px)`;
-  const c = Math.round(cents);
+  const c = pinShown ? shownCents(cents) : 0;
   const ctext = (c > 0 ? '+' : c < 0 ? '−' : '±') + Math.abs(c) + ' ct';
   if (centsEl.textContent !== ctext) centsEl.textContent = ctext;
   centsEl.style.transform = `translateX(${(-50 - 45 * pinPos).toFixed(1)}%)`;   // near an edge the label leans inward instead of being cut off
-  pinEl.className = 'pin' + (!pinShown ? ' off' : Math.abs(cents) <= inTune() ? ' good' : '');
+  pinEl.className = 'pin' + (!pinShown ? ' off' : track.good ? ' good' : '');
 }
 
 function frame(t) {
@@ -8646,7 +8713,7 @@ function frame(t) {
       detectGap = Math.max(36, Math.min(90, (performance.now() - c0) * 2));   // slower phones: look a little less often
       if (t - toneEnded < 400) r.freq = null;   // speaker still ringing in the room
       scopeHz = r.freq || 0; scopeRms = r.rms;
-      if (r.freq) onPitch(r.freq, t);
+      if (r.freq) onPitch(r.freq, t, r);
       else {
         // sound well above the room's background, but no clear pitch -> tell the player
         if (r.rms > Math.max(RMS_FLOOR * 1.5, floorRms * 2.5)) lastSound = t;
@@ -8834,7 +8901,7 @@ function setReference(hz, save) {
   if (!(hz >= REF_MIN && hz <= REF_MAX)) hz = 440;
   if (hz !== A4) {
     const shift = 12 * Math.log2(A4 / hz);        // keep the note being held continuous
-    if (track.cur !== null) { track.cur += shift; track.note = Math.round(track.cur); }
+    if (track.cur !== null) { track.cur += shift; track.note = Math.round(track.cur); track.hist = track.hist.map((v) => v + shift); }
     if (track.pending) track.pending.m += shift;
     if (track.start) track.start.m += shift;
     A4 = hz;
@@ -21240,6 +21307,9 @@ const MT_NEWS = [
   ] },
   { id:'2026-12-begleitmuster-lernweg', steps:[
     { t:'Lernweg und Metronom im Lernen', help:'Unter dem Raster wählst du wieder Links, Rechts, Zusammen langsam oder Im Tempo, stellst das Tempo ein und schaltest Klavier, Klick, Einzählen und Steigern.', demo:'metro' },
+  ] },
+  { id:'2026-12-stimmen-ruhig', steps:[
+    { t:'Ruhigeres Stimmgerät', help:'„Gestimmt ✓“ springt nicht mehr hin und her. Es kommt, wenn der Ton im Ziel liegt und nicht mehr wandert, und bleibt bis zu ±5 Cent. Nach dem Anschlag klingt eine Saite kurz zu hoch: einfach kurz ausklingen lassen.', demo:'tune' },
   ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
