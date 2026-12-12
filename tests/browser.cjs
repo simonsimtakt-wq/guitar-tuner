@@ -195,6 +195,7 @@ server.listen(0,'127.0.0.1',async () => {
     await p.click('#sbAccClose');
     await p.click('#sbMore'); await p.click('#sbMSing'); await p.click('#sbGoLive');
     if(process.env.PS_SHOTS)await p.screenshot({path:process.env.PS_SHOTS+'/gemeindecode.png'});
+    assert.match(await p.innerText('#sbGoLive'),/24 Stunden/);
     await p.fill('#sbLiveCode','wrong'); await p.click('#sbLiveSubmit');
     await p.getByText(/Gemeindecode stimmt nicht/).waitFor();
     assert.equal(await p.inputValue('#sbLiveCode'),'');
@@ -204,6 +205,11 @@ server.listen(0,'127.0.0.1',async () => {
     await p.waitForSelector('#sbLiveSheet');
     assert.equal(await p.evaluate(code=>JSON.stringify(localStorage).includes(code),live.code),false);
     assert.ok(await p.evaluate(()=>localStorage.getItem('live.grant')));
+    assert.ok(await p.evaluate(()=>{
+      const {exp}=JSON.parse(localStorage.getItem('live.session'));
+      const day=new Date(exp).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'});
+      return Math.abs(exp-Date.now()-86400000)<15000 && document.querySelector('#sbLiveSub').textContent.includes(day);
+    }));
     await p.click('#sbLiveQr');
     await p.waitForSelector('#sbQrBigCanvas');
     assert.equal(await p.locator('#sbQrBig').evaluate(el=>el.inert),false);

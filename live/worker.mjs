@@ -100,7 +100,7 @@ export class SongRoom {
       const room = await this.store.get('room');
       if (method === 'POST') {
         if (room) return fail(409);
-        const exp = Date.now()+12*hour;
+        const exp = Date.now()+24*hour;
         await this.store.setAlarm(exp);
         await this.store.put({room:{hash,exp},...update});
         return Response.json({owner,exp});
