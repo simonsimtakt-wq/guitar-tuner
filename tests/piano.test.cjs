@@ -83,7 +83,7 @@ test('6/8 gives two clicks per bar and a two-pulse count in', () => {
   const T={on:true,piano:true,count:2,nextT:0,queue:[],pending:[],step:0,bar:0};
   const player={T,ctx:clock,M:{bpm:60},ST:{pianoClick:true,pianoTone:false,every:1},pnpStep:()=>[],stVel:()=>1,
     stPat:()=>pattern, stBeats:()=>6, stClick:t=>hits.push(t),
-    stChords:()=>[{root:0,type:'maj'}], pnpVoice:()=>({}),pnpFingers:()=>({})};
+    stChords:()=>[{root:0,type:'maj'}], pnpVoice:()=>({}),pnpFingers:()=>({}),stTone:()=>false};
   vm.runInNewContext(section('function stSchedule()', 'let stRequest ='),player);
   player.stSchedule();
   assert.deepEqual(hits.map(t=>Math.round(t*100)),[0,100,200,300]);
