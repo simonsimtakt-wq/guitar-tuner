@@ -27,6 +27,7 @@ await p.addInitScript(()=>{
  };
 });
 await p.goto('http://127.0.0.1:'+server.address().port+'/');
+for (let i=0;i<5;i++) await click('#mtNext');await click('#mtDemo [data-way]');
 await click('#gdBody [data-inst=piano]');
 await click('#gdBody [data-goal=church]');
 await click('#gdBody [data-id=songs]');

@@ -52,6 +52,8 @@ server.listen(0,'127.0.0.1',async () => {
     await p.evaluate(async()=>{await (await navigator.serviceWorker.ready).update()});
     await p.waitForSelector('#update');
     await Promise.all([p.waitForEvent('load'),p.click('#update')]);
+    // the update shows what is new once
+    await p.click('#mwTourClose');
     await p.context().setOffline(true);
     await p.reload();
     assert.equal(await p.evaluate(()=>typeof playBandStep),'function');
@@ -78,7 +80,7 @@ server.listen(0,'127.0.0.1',async () => {
     await guest.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.includes('lite=1'));
     await guest.goto(url);
     await guest.waitForSelector('#update');
-    await guest.click('#gdClose');
+    await guest.click('#mwTourClose');
     await Promise.all([guest.waitForEvent('load'), guest.click('#update')]);
     await guest.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js'));
     assert.equal(await guest.evaluate(async()=> (await caches.keys()).some(k=>k.endsWith(':full'))),true);

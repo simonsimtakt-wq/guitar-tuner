@@ -3343,6 +3343,67 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   .lt-demo { grid-column:2; grid-row:3/5; margin:0; align-self:center; }
   #ltNote { margin-top:8px; }
 }
+/* Musikwerkzeug: Einführung zum Durchklicken und „Neu in dieser Version“ */
+#mwTour { align-items:center; background:rgba(0,0,0,.5); padding:12px; }
+#mwTour .sheet { max-width:430px; max-height:100%; padding:18px; border-radius:24px; gap:0; }
+#mwTour .sheet > * { flex:none; }
+#mwTour [hidden] { display:none !important; }
+#mwTour header, #mwTour footer { display:flex; align-items:center; gap:8px; }
+#mwTour header { font-size:15px; font-weight:700; color:var(--accent); }
+#mwTour header svg { width:22px; height:22px; }
+#mwTour button { min-height:44px; font:600 16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; border-radius:13px; padding:0 12px; color:var(--fg); }
+#mwTour #mwTourClose { margin-left:auto; color:var(--muted); font-size:14px; padding:0 2px; }
+#mtStep { display:flex; gap:5px; margin:12px 0 16px; }
+#mtStep i { flex:1; height:4px; background:var(--tick); border-radius:4px; }
+#mtStep i.on { background:var(--accent); }
+#mtTitle { font-size:clamp(21px,6vw,25px); letter-spacing:-.02em; outline:none; }
+#mtHelp { font-size:16px; line-height:1.42; margin-top:6px; color:var(--muted); }
+.mt-demo { margin:16px 0 10px; border-radius:18px; padding:14px; background:var(--card); box-shadow:var(--shadow); display:flex; flex-direction:column; align-items:center; gap:10px; }
+.mt-demo svg { display:block; }
+.mt-row { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; width:100%; }
+.mt-row button { background:var(--soft); min-width:52px; }
+.mt-row button[aria-pressed="true"] { background:var(--accent); color:var(--accent-ink) !important; }
+.mt-say { font-size:15px; font-weight:600; text-align:center; min-height:1.4em; }
+.mt-say.ok { color:var(--ok-ink); }
+.mt-chords { font:700 22px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; letter-spacing:.02em; display:flex; gap:18px; color:var(--accent); }
+.mt-keys { position:relative; display:flex; width:min(100%,280px); height:96px; }
+.mt-keys i { flex:1; border:1px solid var(--tick); border-radius:0 0 6px 6px; background:#fff; transition:background .15s; }
+.mt-keys b { position:absolute; top:0; width:9%; height:58%; background:#222; border-radius:0 0 4px 4px; transition:background .15s; }
+.mt-keys .on { background:var(--accent) !important; }
+.mt-beats { display:flex; gap:12px; }
+.mt-beats i { width:22px; height:22px; border-radius:50%; background:var(--tick); transition:background .08s; }
+.mt-beats i.on { background:var(--accent); }
+.mt-beats i.on:first-child { background:var(--warn, #d97706); }
+.mt-head { display:flex; align-items:center; gap:8px; width:100%; justify-content:space-between; }
+.mt-head button { display:flex; align-items:center; gap:6px; background:var(--soft); }
+.mt-head button svg { width:22px; height:22px; }
+.mt-head button[aria-pressed="true"] { outline:3px solid var(--accent); outline-offset:2px; }
+.mt-open { align-self:stretch; display:flex; align-items:center; justify-content:center; gap:6px; color:var(--accent) !important; background:var(--accent-soft) !important; }
+.mt-open svg { width:18px; height:18px; }
+#mtWhere { display:flex; align-items:center; gap:7px; font-size:14px; color:var(--muted); line-height:1.35; }
+#mtWhere svg { width:20px; height:20px; flex:none; color:var(--accent); }
+#mwTour footer { margin-top:14px; }
+#mwTour #mtNext { flex:1; background:var(--accent); color:var(--accent-ink); min-height:48px; }
+#mtBack { background:var(--soft); }
+@media (max-width:360px), (max-height:620px) {
+  #mwTour .sheet { padding:12px; }
+  .mt-demo { padding:10px; margin:10px 0 8px; gap:7px; }
+  #mtStep { margin:8px 0 10px; }
+  .mt-keys { height:76px; }
+  .mt-demo svg { max-height:88px; width:auto; }
+  #mtHelp { font-size:15px; }
+}
+@media (max-height:480px) and (min-width:600px) {
+  #mwTour .sheet { display:grid; grid-template-columns:1fr 1fr; column-gap:18px; max-width:760px; }
+  #mwTour header, #mtStep, #mwTour footer { grid-column:1/-1; }
+  .mt-demo { grid-column:2; grid-row:3/5; margin:0; align-self:center; }
+  #mtWhere { margin-top:8px; }
+  #mwTour footer { margin-top:8px; }
+  #mwTour .sheet { padding:10px 16px; }
+  .mt-demo svg { max-height:72px; }
+  .mt-keys { height:64px; }
+  #mwTour #mtNext { min-height:44px; }
+}
 .lb-title h1 { font-family:Georgia,serif; font-size:clamp(24px,7vw,34px); letter-spacing:-.04em; font-weight:600; }
 /* Direct links switch views without changing the saved start mode. */
 .app-switch {
@@ -4403,7 +4464,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 <div class="sheet-bg" id="themeSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Einstellungen">
     <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="themeClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <div class="group"><label>Hilfe</label><div class="bk-row"><button type="button" class="bk-btn" id="gdSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-compass"/></svg>Wegweiser</button><button type="button" class="bk-btn" id="ovSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg>Wo finde ich was?</button></div></div>
+    <div class="group"><label>Hilfe</label><div class="bk-row"><button type="button" class="bk-btn" id="gdSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-compass"/></svg>Wegweiser</button><button type="button" class="bk-btn" id="ovSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg>Wo finde ich was?</button><button type="button" class="bk-btn" id="mtSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-practice"/></svg>Einführung</button><button type="button" class="bk-btn" id="mtNewsSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-next"/></svg>Was ist neu?</button></div></div>
     <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="group"><label>Kammerton</label><div class="refctl" data-refctl></div></div>
     <div class="group" id="lbEntry"><label>Liederbuch</label><a class="bk-btn" href="./#einklang"><svg aria-hidden="true"><use href="#i-book"/></svg>Einklang öffnen</a></div>
@@ -4711,6 +4772,22 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     </div>
     <div id="ltNote"></div>
     <footer><button id="ltBack" type="button">Zurück</button><button type="button" id="ltNext">Weiter</button></footer>
+  </div>
+</div>
+
+<div class="sheet-bg" id="mwTour" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mtTitle">
+    <header><svg aria-hidden="true"><use href="#i-compass"/></svg><span id="mtHead">Einführung</span>
+      <button id="mwTourClose" type="button">Überspringen</button>
+    </header>
+    <div id="mtStep" aria-hidden="true"></div>
+    <div>
+      <h2 tabindex="-1" id="mtTitle"></h2>
+      <p id="mtHelp"></p>
+    </div>
+    <div class="mt-demo" id="mtDemo"></div>
+    <p id="mtWhere"></p>
+    <footer><button id="mtBack" type="button">Zurück</button><button type="button" id="mtNext">Weiter</button></footer>
   </div>
 </div>
 
@@ -20743,7 +20820,7 @@ function gdOpen(step) {
 function gdClose() { $('gdSheet').hidden = true; if (!GD.done) { GD.done = 1; gdSave(); } gdMic(); }
 // the tuner waits with the microphone until the guide is closed (and asks inside that tap)
 let gdMicWait = false;
-function gdMic() { if (gdMicWait && $('gdSheet').hidden && $('ovSheet').hidden) { gdMicWait = false; micAsked = false; if (view === 'tuner') start(); } }
+function gdMic() { if (gdMicWait && $('gdSheet').hidden && $('ovSheet').hidden && $('mwTour').hidden) { gdMicWait = false; micAsked = false; if (view === 'tuner') start(); } }
 $('gdClose').addEventListener('click', gdClose);
 $('gdBody').addEventListener('click', (e) => {
   const t = e.target.closest('button'); if (!t) return;
@@ -21075,22 +21152,183 @@ $('mixReset').onclick = () => {
   showMix();
 };
 
-// first start: the guide; people who used the app before get one quiet note instead
+// ---- Musikwerkzeug: Einführung zum Durchklicken und „Neu in dieser Version“ ----
+// The demos are drawings only: no microphone, no sound, no change to saved settings.
+const MT_KEY = 'mw.tour';
+const MT_STEPS = [
+  { v:'tuner', t:'Stimmen', help:'Instrument oben wählen, Saite anschlagen. Die Nadel zeigt, ob der Ton zu tief oder zu hoch ist. Probier es aus.', demo:'tune', open:'Stimmen öffnen' },
+  { v:'chords', t:'Griffe nachschlagen', help:'Tippe auf einen Akkord. Punkte zeigen, wo die Finger liegen, ○ heißt leer, × wird nicht gespielt.', demo:'chord', open:'Griffe öffnen' },
+  { v:'piano', t:'Klavier', help:'Tippe auf einen Akkord, die Tasten leuchten auf. Im Spielmodus stehen die Akkordnamen groß über der Klaviatur.', demo:'piano', open:'Klavier öffnen' },
+  { v:'songs', t:'Lieder mit Akkorden', help:'Lieder öffnen, in die passende Tonart verschieben und mit Begleitung spielen. Verschieb die Tonart.', demo:'key', open:'Lieder öffnen' },
+  { v:'practice', t:'Üben, Metronom und Rhythmus', help:'Kurze Lernwege für Gehör, Singen und Rhythmus. Das Metronom hält das Tempo. Tippe auf Start.', demo:'metro', open:'Üben öffnen' },
+  { t:'Einklang und Hilfe', help:'Oben in der Kopfzeile geht es weiter. Tippe die drei Knöpfe an.', demo:'head', last:true },
+];
+// Newest last. A new entry is shown once after the update; ids never change.
+const MT_NEWS = [
+  { id:'2026-12-einfuehrung', steps:[
+    { t:'Neu: Einführung zum Durchklicken', help:'Sechs kurze Schritte zeigen Stimmen, Griffe, Klavier, Lieder und Üben. Du findest sie jederzeit unter Einstellungen › Hilfe.', demo:'tour' },
+    { t:'Direkt zu Einklang', help:'Oben in der Kopfzeile wechselst du ins Liederbuch Einklang und wieder zurück. Tippe die Knöpfe an.', demo:'head' },
+  ] },
+];
+const MT = loadSaved(MT_KEY, { done: 0, news: [] });
+if (!Array.isArray(MT.news)) MT.news = [];
+function mtSave() { try { localStorage.setItem(MT_KEY, JSON.stringify(MT)); } catch (e) {} }
+function mtPending() { return MT_NEWS.filter(n => !MT.news.includes(n.id)); }
+let mtSteps = [], mtI = 0, mtMode = 'tour', mtAfter = null, mtTimer = 0;
+const MT_CHORDS = { G:[3,2,0,0,0,3], C:[-1,3,2,0,1,0], D:[-1,-1,0,2,3,2], Em:[0,2,2,0,0,0] };
+const MT_PIANO = { C:[0,4,7], F:[5,9,0], G:[7,11,2], Am:[9,0,4] };
+const MT_NAMES = ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B','H'];
+function mtGauge(cents) {
+  const a = Math.max(-45, Math.min(45, cents * 1.6)), ok = Math.abs(cents) < 3;
+  return `<svg viewBox="0 0 200 104" width="200" height="104" aria-hidden="true">
+    <path d="M20 96 A80 80 0 0 1 180 96" fill="none" stroke="var(--tick)" stroke-width="10" stroke-linecap="round"/>
+    <path d="M93 17 A80 80 0 0 1 107 17" fill="none" stroke="var(--ok)" stroke-width="10"/>
+    <g style="transform:rotate(${a}deg);transform-origin:100px 96px;transition:transform .5s cubic-bezier(.2,.9,.3,1.2)">
+    <line x1="100" y1="96" x2="100" y2="26" stroke="${ok ? 'var(--ok)' : 'var(--fg)'}" stroke-width="4" stroke-linecap="round"/></g>
+    <circle cx="100" cy="96" r="7" fill="var(--fg)"/></svg>`;
+}
+function mtFret(name) {
+  const f = MT_CHORDS[name];
+  let g = '';
+  for (let s = 0; s < 6; s++) g += `<line x1="${20+s*20}" y1="22" x2="${20+s*20}" y2="110" stroke="var(--muted)" stroke-width="1.5"/>`;
+  for (let r = 0; r < 5; r++) g += `<line x1="20" y1="${22+r*22}" x2="120" y2="${22+r*22}" stroke="var(--muted)" stroke-width="${r ? 1.5 : 5}"/>`;
+  f.forEach((n, s) => {
+    const x = 20 + s * 20;
+    if (n < 0) g += `<text x="${x}" y="14" text-anchor="middle" font-size="14" fill="var(--muted)">×</text>`;
+    else if (!n) g += `<circle cx="${x}" cy="9" r="5" fill="none" stroke="var(--muted)" stroke-width="1.5"/>`;
+    else g += `<circle cx="${x}" cy="${22+(n-.5)*22}" r="7.5" fill="var(--accent)"/>`;
+  });
+  return `<svg viewBox="0 0 140 116" width="140" height="116" role="img" aria-label="Griffbild ${name}">${g}</svg>`;
+}
+function mtKeys(name) {
+  const on = MT_PIANO[name] || [], white = [0,2,4,5,7,9,11], black = [[1,1],[3,2],[6,4],[8,5],[10,6]];
+  return `<div class="mt-keys" aria-hidden="true">${white.map(n => `<i class="${on.includes(n) ? 'on' : ''}"></i>`).join('')}${black.map(([n,i]) => `<b class="${on.includes(n) ? 'on' : ''}" style="left:calc(${i*100/7}% - 4.5%)"></b>`).join('')}</div>`;
+}
+function mtSel(list, cur, act) {
+  return `<div class="mt-row" role="group">${list.map(k => `<button type="button" data-${act}="${k}" aria-pressed="${k === cur}">${k}</button>`).join('')}</div>`;
+}
+const MT_HEAD = {
+  guide: ['i-compass', 'Wegweiser', 'Der Kompass: Mein Start mit deinen wichtigsten Stellen und „Wo finde ich was?“.'],
+  book: ['i-switch', 'Einklang', 'Wechselt ins Liederbuch Einklang mit Suche, Listen und Live-Mitsingen. Oben dort geht es zurück.'],
+  set: ['i-gear', 'Zahnrad', 'Einstellungen. Unter „Hilfe“ startest du diese Einführung erneut.'],
+};
+function mtDemo(st) {
+  clearInterval(mtTimer);
+  const d = $('mtDemo'), open = st.open ? `<button type="button" class="mt-open" data-open="${st.v}">${st.open}<svg aria-hidden="true"><use href="#i-next"/></svg></button>` : '';
+  if (st.demo === 'tune') { d.dataset.c = '-1'; mtTune(d); }
+  else if (st.demo === 'chord') d.innerHTML = mtFret('G') + mtSel(Object.keys(MT_CHORDS), 'G', 'chord');
+  else if (st.demo === 'piano') d.innerHTML = mtKeys('C') + mtSel(Object.keys(MT_PIANO), 'C', 'piano');
+  else if (st.demo === 'key') { d.dataset.k = '0'; mtKey(d); }
+  else if (st.demo === 'metro') d.innerHTML = `<div class="mt-beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="mt-row"><button type="button" data-metro="1" aria-pressed="false">Start · 90 BPM</button></div>`;
+  else if (st.demo === 'head') d.innerHTML = `<div class="mt-head">${Object.entries(MT_HEAD).map(([k, [ic, t]]) => `<button type="button" data-head="${k}" aria-pressed="false"${k === 'book' ? '' : ` aria-label="${t}"`}><svg aria-hidden="true"><use href="#${ic}"/></svg>${k === 'book' ? t : ''}</button>`).join('')}</div><p class="mt-say" role="status" aria-live="polite">Antippen zum Ausprobieren</p>${st.last ? `<button type="button" class="mt-open" data-way="1">Meinen Weg finden<svg aria-hidden="true"><use href="#i-next"/></svg></button>` : ''}`;
+  else if (st.demo === 'tour') d.innerHTML = `<button type="button" class="mt-open" data-tour="1">Einführung jetzt ansehen<svg aria-hidden="true"><use href="#i-next"/></svg></button>`;
+  if (open) d.insertAdjacentHTML('beforeend', open);
+}
+function mtTune(d) {
+  const c = +d.dataset.c, states = [[-24, 'Zu tief · am Wirbel spannen'], [-7, 'Fast · noch ein wenig'], [0, 'E · stimmt']];
+  const s = c < 0 ? [-24, 'Schlag die tiefe E-Saite an'] : states[c];
+  d.innerHTML = mtGauge(c < 0 ? 0 : s[0]) + `<p class="mt-say${c === 2 ? ' ok' : ''}" role="status" aria-live="polite">${s[1]}</p><div class="mt-row"><button type="button" data-tune="1">${c < 0 ? 'Saite anschlagen' : c < 2 ? 'Wirbel drehen' : 'Noch einmal'}</button></div>`;
+}
+function mtKey(d) {
+  const k = +d.dataset.k, base = [7, 2, 4, 0], minor = [false, false, true, false];
+  const names = base.map((n, i) => MT_NAMES[(n + k + 12) % 12] + (minor[i] ? 'm' : ''));
+  d.innerHTML = `<p class="mt-say" role="status" aria-live="polite">Tonart ${MT_NAMES[(7 + k + 12) % 12]}${k ? ` (${k > 0 ? '+' : ''}${k})` : ''}</p><div class="mt-chords" aria-hidden="true">${names.map(n => `<span>${n}</span>`).join('')}</div><div class="mt-row"><button type="button" data-key="-1" aria-label="Tiefer">−</button><button type="button" data-key="1" aria-label="Höher">+</button></div>`;
+}
+$('mtDemo').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = $('mtDemo');
+  if (b.dataset.tune) { d.dataset.c = String((+d.dataset.c + 1) % 3); const open = d.querySelector('.mt-open'); mtTune(d); if (open) d.append(open); }
+  else if (b.dataset.key) { const k = Math.max(-5, Math.min(5, +d.dataset.k + +b.dataset.key)); d.dataset.k = String(k); const open = d.querySelector('.mt-open'); mtKey(d); if (open) d.append(open); }
+  else if (b.dataset.chord) { d.querySelector('svg').outerHTML = mtFret(b.dataset.chord); for (const x of b.parentNode.children) x.setAttribute('aria-pressed', String(x === b)); }
+  else if (b.dataset.piano) { d.querySelector('.mt-keys').outerHTML = mtKeys(b.dataset.piano); for (const x of b.parentNode.children) x.setAttribute('aria-pressed', String(x === b)); }
+  else if (b.dataset.metro) {
+    const on = b.getAttribute('aria-pressed') !== 'true', dots = d.querySelectorAll('.mt-beats i');
+    b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Stopp' : 'Start · 90 BPM';
+    clearInterval(mtTimer); dots.forEach(x => x.classList.remove('on'));
+    if (on) { let n = 0; const tick = () => { dots.forEach((x, i) => x.classList.toggle('on', i === n % 4)); n++; }; tick(); mtTimer = setInterval(tick, 667); }
+  }
+  else if (b.dataset.head) { for (const x of b.parentNode.children) x.setAttribute('aria-pressed', String(x === b)); d.querySelector('.mt-say').textContent = MT_HEAD[b.dataset.head][2]; }
+  else if (b.dataset.open) mtGo(b.dataset.open);
+  else if (b.dataset.way) { mtAfter = () => gdOpen(1); mtFinish(); }
+  else if (b.dataset.tour) { mtMarkNews(); mtStart('tour'); }
+});
+function mtWhere(st) {
+  const w = $('mtWhere');
+  if (!st.v) { w.innerHTML = `${gdIc('i-gear')}<span>Diese Einführung startest du jederzeit neu: Zahnrad › Hilfe › Einführung.</span>`; return; }
+  const tb = gdTab(st.v);
+  w.innerHTML = tb && !tb.hidden ? `${gdIc(gdAreaIcon(st.v))}<span>Unten in der Leiste: <b>${gdEsc(gdAreaName(st.v))}</b></span>`
+    : `${gdIc('i-compass')}<span>In der Leiste ausgeblendet. Du erreichst es über den Kompass oben links.</span>`;
+}
+function mtShow(n) {
+  mtI = n;
+  const st = mtSteps[n], end = n === mtSteps.length - 1;
+  $('mtStep').innerHTML = mtSteps.length > 1 ? mtSteps.map((_, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('') : '';
+  $('mtTitle').textContent = st.t;
+  $('mtHelp').textContent = st.help;
+  mtDemo(st);
+  if (mtMode === 'tour') mtWhere(st); else $('mtWhere').innerHTML = '';
+  $('mtWhere').hidden = mtMode !== 'tour';
+  $('mtBack').hidden = n === 0;
+  $('mtNext').textContent = end ? (mtMode === 'tour' ? 'Fertig' : 'Verstanden') : 'Weiter';
+  $('mwTourClose').textContent = end ? 'Schließen' : 'Überspringen';
+  $('mwTour').hidden = false;
+  $('mwTour').querySelector('.sheet').scrollTop = 0;
+  requestAnimationFrame(() => { if (!$('mwTour').hidden) $('mtTitle').focus({ preventScroll: true }); });
+}
+// mode 'tour' = the full introduction, 'news' = only what is new since the last visit
+function mtStart(mode, after) {
+  if (toastEl) toastEl.remove();
+  mtMode = mode; mtAfter = after || null;
+  if (mode === 'news') {
+    const list = mtPending();
+    mtSteps = (list.length ? list : MT_NEWS.slice(-1)).flatMap(n => n.steps);
+  } else mtSteps = MT_STEPS;
+  $('mtHead').textContent = mode === 'news' ? 'Neu in dieser Version' : 'Einführung';
+  $('mwTour').querySelector('.sheet').setAttribute('aria-label', mode === 'news' ? 'Neu in dieser Version' : 'Einführung in das Musikwerkzeug');
+  $('gdSheet').hidden = true; $('ovSheet').hidden = true;
+  mtShow(0);
+}
+function mtMarkNews() { for (const n of MT_NEWS) if (!MT.news.includes(n.id)) MT.news.push(n.id); }
+function mtFinish() {
+  clearInterval(mtTimer);
+  $('mwTour').hidden = true;
+  if (mtMode === 'tour') MT.done = 1;
+  mtMarkNews(); mtSave();
+  if (!GD.done) { GD.done = 1; gdSave(); }
+  const after = mtAfter; mtAfter = null;
+  if (after) after(); else gdMic();
+}
+function mtGo(v) {
+  mtAfter = null; mtFinish();
+  if (v !== 'tuner' && gdMicWait) { gdMicWait = false; micAsked = false; }
+  gdMic();
+  if (v !== view) navTab(v);
+}
+$('mwTourClose').addEventListener('click', () => mtFinish());
+$('mtBack').addEventListener('click', () => mtShow(mtI - 1));
+$('mtNext').addEventListener('click', () => mtI === mtSteps.length - 1 ? mtFinish() : mtShow(mtI + 1));
+$('mtSettings').addEventListener('click', () => { $('themeSheet').hidden = true; mtStart('tour'); });
+$('mtNewsSettings').addEventListener('click', () => { $('themeSheet').hidden = true; mtStart('news'); });
+
+// first start: the introduction, then (on request) the guide's two questions.
+// After an update, people who know the app see only what is new, once.
 (function gdFirst() {
   if (BOOK || window.__DEMO || document.documentElement.classList.contains('sing')) return;
-  if (GD.done) {
-    if (startAtHome()) {
-      gdMicWait = true;
-      micAsked = true;
-      gdOpen('home');
-    }
-    return;
-  }
+  const home = () => { gdMicWait = true; micAsked = true; gdOpen('home'); };
   let used = false;
   try { used = !!(localStorage.getItem('app.view') || localStorage.getItem('app.offlineSeen') || localStorage.getItem('tuner.inst')); } catch (e) { return; }
-  if (used) { GD.done = 1; gdSave(); setTimeout(() => toast('Neu: Wegweiser, alle Funktionen auf einen Blick', 'Ansehen', () => ovOpen()), 1500); return; }
-  gdMicWait = true; micAsked = true;   // no microphone question under the welcome card
-  gdOpen(1);
+  if (!GD.done && !used && !MT.done) {
+    gdMicWait = true; micAsked = true;   // no microphone question under the introduction
+    mtStart('tour');
+    return;
+  }
+  if (!GD.done) { GD.done = 1; gdSave(); }
+  if (mtPending().length) {
+    gdMicWait = true; micAsked = true;
+    mtStart('news', startAtHome() ? home : null);
+    return;
+  }
+  if (startAtHome()) home();
 })();
 
 if (BOOK) view = 'songs';
