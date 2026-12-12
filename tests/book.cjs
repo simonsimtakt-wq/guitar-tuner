@@ -81,6 +81,7 @@ server.listen(0,'127.0.0.1',async()=>{
     assert.ok((await p.getAttribute('link[rel="manifest"]','href')).endsWith('liederbuch.webmanifest'));
     await p.evaluate(()=>{
       localStorage.setItem('guide',JSON.stringify({done:1,goal:'church',inst:'piano'}));
+      localStorage.setItem('mw.tour',JSON.stringify({done:1,news:['2026-12-einfuehrung']}));
       localStorage.setItem('app.view','practice');
       localStorage.setItem('app.startMode','home');
       localStorage.setItem('app.tabsHidden','["songs"]');

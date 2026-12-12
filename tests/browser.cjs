@@ -54,6 +54,7 @@ server.listen(0,'127.0.0.1',async () => {
     await home.goto(url);
     await home.evaluate(()=>{
       localStorage.setItem('guide',JSON.stringify({done:1,inst:'guitar',goal:'church'}));
+      localStorage.setItem('mw.tour',JSON.stringify({done:1,news:['2026-12-einfuehrung']}));
       localStorage.setItem('app.startMode','home');
       localStorage.setItem('app.lastSong','deleted');
       localStorage.setItem('app.tabsHidden','["songs","piano"]');
@@ -85,6 +86,26 @@ server.listen(0,'127.0.0.1',async () => {
     console.log('Home, deleted song, hidden tab, voice profile, back and demo OK');
     const p = await client();
     await p.goto(url);
+    // First start: the introduction alone, without the microphone question
+    await p.waitForSelector('#mwTour:not([hidden])');
+    assert.equal(await p.isVisible('#gdSheet'),false);
+    assert.equal(await p.innerText('#mtTitle'),'Stimmen');
+    await p.click('#mtDemo [data-tune]');await p.click('#mtDemo [data-tune]');await p.click('#mtDemo [data-tune]');
+    assert.match(await p.innerText('#mtDemo .mt-say'),/stimmt/);
+    await p.click('#mtNext');await p.click('#mtDemo [data-chord=C]');
+    assert.equal(await p.getAttribute('#mtDemo svg','aria-label'),'Griffbild C');
+    await p.click('#mtNext');await p.click('#mtDemo [data-piano=F]');
+    assert.equal(await p.locator('#mtDemo .mt-keys .on').count(),3);
+    await p.click('#mtNext');await p.click('#mtDemo [data-key="1"]');
+    assert.match(await p.innerText('#mtDemo .mt-chords'),/A♭/);
+    await p.click('#mtNext');await p.click('#mtDemo [data-metro]');await p.click('#mtDemo [data-metro]');
+    await p.click('#mtNext');await p.click('#mtDemo [data-head=set]');
+    assert.match(await p.innerText('#mtDemo .mt-say'),/Hilfe/);
+    assert.equal(await p.innerText('#mtNext'),'Fertig');
+    assert.equal(await p.evaluate(()=>!!window.fakeStream),false);
+    await p.click('#mtDemo [data-way]');
+    await p.waitForSelector('#mwTour',{state:'hidden'});
+    assert.deepEqual(JSON.parse(await p.evaluate(()=>localStorage.getItem('mw.tour'))),{done:1,news:['2026-12-einfuehrung']});
     await p.click('#gdBody [data-inst=guitar]');
     await p.click('#gdBody [data-goal=church]');
     await p.click('#gdClose');
@@ -96,6 +117,28 @@ server.listen(0,'127.0.0.1',async () => {
     assert.match(await p.innerText('#coachWeek'), /2 Min/);
     await p.click('#coachClose');
     console.log('Coach resumed');
+    // After an update: only the news, once, then the chosen start screen
+    await p.evaluate(()=>{localStorage.setItem('mw.tour',JSON.stringify({done:1,news:[]}));localStorage.setItem('app.startMode','home');});
+    await p.reload();
+    await p.waitForSelector('#mwTour:not([hidden])');
+    assert.equal(await p.innerText('#mtHead'),'Neu in dieser Version');
+    assert.equal(await p.isVisible('#mtWhere'),false);
+    assert.equal(await p.isVisible('#gdSheet'),false);
+    await p.click('#mtNext');assert.equal(await p.innerText('#mtNext'),'Verstanden');
+    await p.click('#mtNext');
+    await p.waitForSelector('#gdSheet:not([hidden])');
+    assert.equal(await p.innerText('#gdTitle'),'Mein Start');
+    await p.click('#gdClose');
+    await p.evaluate(()=>localStorage.setItem('app.startMode','last'));
+    await p.reload();await p.waitForTimeout(300);
+    assert.equal(await p.isVisible('#mwTour'),false);
+    await p.click('#themeOpen');await p.click('#mtSettings');
+    assert.equal(await p.innerText('#mtTitle'),'Stimmen');
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('#mwTour',{state:'hidden'});
+    await p.waitForFunction(()=>!history.state?.mwBack);
+    await p.click('[data-view=practice]');
+    console.log('Introduction, news after update and settings OK');
     await p.click('#prList [data-go=detect]');
     await p.selectOption('#chordMode','round');
     await p.click('#chordListen');
