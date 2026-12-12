@@ -169,6 +169,17 @@ Automatische Prüfungen laufen mit `node --test tests/reliability.test.cjs`.
 - Unter „Rhythmus“ → „Rhythmustrainer“ → „Bausteine“ oder „Takte“ die „Latenzkorrektur“ öffnen. Zum Einmessen vier Klicks zuhören und achtmal im Puls auf die Fläche oder die Leertaste tippen. Bei zu wenigen gleichmäßigen Schlägen bleibt der bisherige Wert erhalten. Alternativ von −250 bis +250 ms einstellen. Positive Werte korrigieren systematisch spät registrierte Eingaben.
 - Die Messung erfasst auch das persönliche Timing. Sie betrifft die Bewertung der Klopfeingaben im Rhythmustrainer und bleibt im aktuellen Browserprofil. Nach einem Wechsel der Audioausgabe erneut messen. Die separate Mikrofoneinmessung der Cajón unterscheidet Bass und Slap.
 
+## Neu in v138
+
+Unter „Üben“ → „Klavier“ → „Begleitmuster“ stehen 14 Muster in der Auswahl und 36 in der vollständigen Liste. Zwei Übungen für die Liedbegleitung sind neu.
+
+- **Lobpreis · Glockenton (4/4)** – Wähle „Lobpreis in D“. Links bleibt der Bass den Takt über liegen. Spiele rechts auf 1 und 3 die unteren Töne des Griffs, auf „2 und“ und 4 nur das hohe A. Beim Wechsel Gadd9 → Hm7 ändert sich unten rechts nur G zu Fis. H und D bleiben am gleichen Platz.
+- **Ballade · Handwechsel (6/8)** – Zähle zwei Dreiergruppen. Bei Dadd9 links D2, A2, D3 mit 5–2–1 spielen. D3 liegen lassen. Rechts auf 4 die Töne D4, E4 und Fis4 gemeinsam spielen, auf 5 halten und auf 6 zum A4 wechseln. Das Pedal beim Basswechsel lösen.
+
+Im Spielblatt zeigt „Schritt“ stumm die neu anzuschlagenden Tasten und in Gold die weiter gehaltenen Tasten. Die Taste neben dem Akkordnamen, etwa „→ Hm7 üben“, grenzt die Übung auf zwei Akkorde ein. „Schritt“ führt abwechselnd durch je einen Takt der beiden Griffe. Du kannst im selben Wechsel von „Links“ über „Rechts“ zu „Beide“ gehen. In der Pultansicht sind beide Takte auf einmal zu sehen.
+
+Die rechte Hand nimmt bei Arpeggien nahe Umkehrungen. Im Modus „Vorspielen“ steht ↓ für die unteren Grifftöne zusammen und ↑ für den höchsten Ton allein.
+
 ### Tests im Browser
 
 `node tests/piano.cjs` prüft die Klaviaturen, die stumme Schrittfolge, die Pultansichten, den Druck und den Audiopegel nach Stopp. `node --test tests/*.test.cjs` prüft unter anderem die Griffweiten und die Tonzuordnung.
