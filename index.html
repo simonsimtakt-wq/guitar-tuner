@@ -97,14 +97,14 @@
   const songLink = /^#(mitsingen|live)\//.test(location.hash);
   const isBook = () => {
     if (window.__DEMO || location.hash === '#musikwerkzeug') return false;
-    if (location.hash === '#liederbuch' || new URLSearchParams(location.search).get('liederbuch') === '1') return true;
+    if (location.hash === '#einklang' || location.hash === '#liederbuch' || new URLSearchParams(location.search).get('liederbuch') === '1') return true;
     try { return !location.hash && localStorage.getItem('app.startMode') === 'book'; } catch { return false; }
   };
   const book = !songLink && isBook();
   if (songLink) document.documentElement.classList.add('sing');
   if (book) {
     document.documentElement.classList.add('book');
-    document.title = 'Mein Liederbuch';
+    document.title = 'Einklang';
     document.querySelector('meta[name=apple-mobile-web-app-title]').content = document.title;
     document.querySelector('link[rel=manifest]').href = 'liederbuch.webmanifest';
     for (const size of [32,192]) document.querySelector('link[sizes="'+size+'x'+size+'"]').href = 'icons/liederbuch-'+size+'.png';
@@ -3291,6 +3291,57 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 .lb-title, .lb-section { display:flex; align-items:center; gap:12px; }
 .lb-title { margin:clamp(8px,2.4vh,24px) 0 18px; }
 .lb-title img { border-radius:14px; }
+.lb-title small { font-size:14px; color:var(--muted); }
+#lbHome:not([data-page="home"]) .lb-title small { display:none; }
+#lbTour { align-items:center; background:rgba(3,28,30,.54); padding:12px; }
+#lbTour .sheet { max-width:426px; max-height:100%; padding:18px; border-radius:24px; gap:0; }
+#lbTour .sheet > * { flex:none; }
+#lbTour [hidden] { display:none; }
+#lbTour header, #lbTour footer, .lt-tools, #ltFind button, #ltLive button { display:flex; align-items:center; gap:8px; }
+#lbTour header { font:600 21px Georgia,serif; }
+#lbTour img { border-radius:10px; }
+#lbTour button { min-height:44px; font:600 16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; border-radius:13px; padding:0 12px; }
+#lbTour #lbTourClose { margin-left:auto; color:var(--muted); font-size:14px; padding:0 2px; }
+#ltStep { display:flex; gap:5px; margin:14px 0 18px; }
+#ltStep i { flex:1; height:4px; background:var(--tick); border-radius:4px; }
+#ltStep i.on { background:#149386; }
+#lbTour h2 { font-size:clamp(21px,6vw,26px); letter-spacing:-.03em; outline:none; }
+#lbTour p { font-size:16px; line-height:1.42; margin-top:7px; color:var(--muted); }
+.lt-demo { margin:18px 0; border-radius:18px; padding:14px; background:var(--card); box-shadow:var(--shadow); }
+#lbTour svg { width:21px; height:21px; flex:none; }
+#ltFind label { display:flex; align-items:center; gap:9px; color:var(--muted); background:var(--bg); padding:0 12px; border-radius:12px; }
+#ltQuery { min-width:0; width:100%; height:46px; border:none; font:inherit; background:none; color:var(--fg); }
+#ltFind button { width:100%; padding:0; text-align:left; margin-top:5px; color:var(--accent); }
+#ltFind button svg:last-child { margin-left:auto; }
+.lt-tools { flex-wrap:wrap; margin-top:14px; }
+.lt-tools button { background:var(--soft); }
+.lt-tools button:last-child { flex:1; }
+.lt-tools button:disabled { opacity:.45; }
+#ltLyrics, #ltAudience { font-size:21px; line-height:1.4; }
+#ltLyrics b { font-size:.8em; color:var(--accent); display:block; }
+#ltLyrics span { display:inline-block; }
+#ltLyrics:not(.chords) b { display:none; }
+#ltLive { background:linear-gradient(112deg,#085054,#0c716a); color:white; }
+#ltLive small { display:block; margin-bottom:8px; color:#ffda90; font-size:14px; font-weight:600; }
+#ltLive button { justify-content:center; width:100%; margin-top:14px; color:#085054; background:white; }
+#ltNote { font-size:14px; line-height:1.4; color:var(--muted); }
+#lbTour footer { margin-top:14px; }
+#lbTour #ltNext { flex:1; background:var(--accent); color:var(--accent-ink); min-height:48px; }
+@media (max-width:360px), (max-height:590px) {
+  #lbTour .sheet { padding:12px; }
+  .lt-demo { padding:10px; margin:12px 0; }
+  #lbTour button { padding:0 9px; }
+  #ltStep { margin:8px 0 12px; }
+}
+@media (max-height:480px) and (min-width:600px) {
+  #lbTour .sheet { display:grid; grid-template-columns:1fr 1fr; column-gap:18px; max-width:760px; }
+  #lbTour header, #ltStep, #lbTour footer { grid-column:1/-1; }
+  #lbTour footer, .lt-tools { margin-top:6px; }
+  #ltLyrics { line-height:1.18; }
+  #ltStep { margin:4px 0 8px; }
+  .lt-demo { grid-column:2; grid-row:3/5; margin:0; align-self:center; }
+  #ltNote { margin-top:8px; }
+}
 .lb-title h1 { font-family:Georgia,serif; font-size:clamp(24px,7vw,34px); letter-spacing:-.04em; font-weight:600; }
 #lbSettings { display:grid; place-items:center; margin-left:auto; border-radius:50%; width:44px; height:44px; background:var(--card); box-shadow:var(--shadow); }
 #lbHome button:active, #lbNav button:active { opacity:.76; }
@@ -3729,7 +3780,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   <div class="sb-pane" id="lbHome" hidden>
     <div class="lb-title">
       <img src="icons/liederbuch-192.png" width="46" height="46" alt="">
-      <h1>Mein Liederbuch</h1>
+      <div><h1>Einklang</h1><small>Lieder, die uns verbinden.</small></div>
       <button id="lbSettings" type="button" aria-label="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
     </div>
     <div class="lb-find"><svg aria-hidden="true"><use href="#i-lb-search"/></svg><input id="lbSearch" type="search" aria-label="Im Liederbuch suchen" placeholder="Titel oder Liedtext suchen" autocomplete="off"></div>
@@ -3750,6 +3801,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       <section id="lbMore" hidden>
         <h2>Mehr</h2>
         <div class="lb-rows">
+          <button type="button" id="lbTourOpen" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-compass"/></svg>Funktionsdemo</button>
           <button type="button" data-lb-action="sbNew"><svg aria-hidden="true"><use href="#i-pen"/></svg>Neues Lied schreiben</button>
           <button type="button" data-lb-action="sbBackup"><svg aria-hidden="true"><use href="#i-book"/></svg>Eigene Lieder sichern</button>
           <button type="button" data-lb-action="themeOpen"><svg aria-hidden="true"><use href="#i-gear"/></svg>Einstellungen</button>
@@ -4309,12 +4361,12 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <div class="group"><label>Hilfe</label><div class="bk-row"><button type="button" class="bk-btn" id="gdSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-compass"/></svg>Wegweiser</button><button type="button" class="bk-btn" id="ovSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg>Wo finde ich was?</button></div></div>
     <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="group"><label>Kammerton</label><div class="refctl" data-refctl></div></div>
-    <div class="group" id="lbEntry"><label>Liederbuch</label><a class="bk-btn" href="#liederbuch"><svg aria-hidden="true"><use href="#i-book"/></svg>Mein Liederbuch öffnen</a></div>
+    <div class="group" id="lbEntry"><label>Liederbuch</label><a class="bk-btn" href="./#einklang"><svg aria-hidden="true"><use href="#i-book"/></svg>Einklang öffnen</a></div>
     <div class="group"><label>Beim Öffnen</label>
       <div class="segs" id="startMode" role="radiogroup" aria-label="Beim Öffnen">
         <button type="button" role="radio" data-mode="last">Zuletzt geöffnet</button>
         <button type="button" role="radio" data-mode="home">Mein Start</button>
-        <button type="button" role="radio" data-mode="book">Liederbuch</button>
+        <button type="button" role="radio" data-mode="book">Einklang</button>
       </div>
     </div>
     <div class="group"><label>Bildschirm</label><div class="segs" id="awakeSeg" role="radiogroup" aria-label="Bildschirm anlassen"><button type="button" role="radio" data-awake="1">Immer an</button><button type="button" role="radio" data-awake="0">Normal abdunkeln</button></div><p class="tip" style="margin-top:6px">Solange die App offen ist, bleibt das Display an, damit du in Ruhe alle Saiten stimmen kannst.</p></div>
@@ -4585,6 +4637,38 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   </div>
 </div>
 
+<div class="sheet-bg" id="lbTour" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Einklang – Funktionsdemo">
+    <header><img src="icons/liederbuch-192.png" width="36" height="36" alt="">Einklang
+      <button id="lbTourClose" type="button">Überspringen</button>
+    </header>
+    <div id="ltStep" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div>
+      <h2 tabindex="-1" id="ltTitle" aria-describedby="ltHelp"></h2>
+      <p id="ltHelp"></p>
+    </div>
+    <div class="lt-demo" id="ltFind">
+      <label><svg aria-hidden="true"><use href="#i-lb-search"/></svg><input id="ltQuery" type="search" aria-label="Beispiellied suchen" placeholder="Titel oder Liedtext" autocomplete="off"></label>
+      <button type="button" id="ltSong"><svg aria-hidden="true"><use href="#i-eighths"/></svg>Ein neuer Morgen<svg aria-hidden="true"><use href="#i-next"/></svg></button>
+      <p id="ltEmpty" role="status" hidden>Versuch es mit „Morgen“.</p>
+    </div>
+    <div class="lt-demo" id="ltRead" hidden>
+      <div id="ltLyrics"><span><b>D</b>Ein neuer</span> <span><b>G</b>Morgen,</span><br><span><b>A</b>wir singen</span> <span><b>D</b>dir.</span></div>
+      <div class="lt-tools">
+        <button id="ltDown" type="button" aria-label="Schrift kleiner">A−</button>
+        <button id="ltUp" type="button" aria-label="Schrift größer">A+</button>
+        <button id="ltMode" type="button">Musizieren</button>
+      </div>
+    </div>
+    <div class="lt-demo" id="ltLive" hidden>
+      <div aria-live="polite" aria-atomic="true"><small id="ltPart"></small><div id="ltAudience"></div></div>
+      <button id="ltLead" type="button"></button>
+    </div>
+    <div id="ltNote"></div>
+    <footer><button id="ltBack" type="button">Zurück</button><button type="button" id="ltNext">Weiter</button></footer>
+  </div>
+</div>
+
 <div class="sheet-bg" id="gdSheet" hidden>
   <div class="sheet gd-sheet" role="dialog" aria-modal="true" aria-labelledby="gdTitle">
     <div class="sheet-title"><b id="gdTitle">Willkommen</b><button class="icon-btn" id="gdClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -4600,7 +4684,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   </div>
 </div>
 
-<nav id="lbNav" aria-label="Liederbuch" hidden>
+<nav id="lbNav" aria-label="Einklang" hidden>
   <button type="button" data-page="home"><svg aria-hidden="true"><use href="#i-lb-home"/></svg>Start</button>
   <button type="button" data-page="all"><svg aria-hidden="true"><use href="#i-book"/></svg>Lieder</button>
   <button type="button" data-page="lists"><svg aria-hidden="true"><use href="#i-list"/></svg>Listen</button>
@@ -18665,7 +18749,7 @@ function lbRender(all) {
   const count = list=>list.filter(id=>ids.has(id)).length;
   const home = lbPage==='home', lists = lbPage==='lists';
   $('lbHome').dataset.page = lbPage;
-  $('lbHome').querySelector('h1').textContent = lists ? 'Meine Listen' : lbPage==='more' ? 'Mehr' : 'Mein Liederbuch';
+  $('lbHome').querySelector('h1').textContent = lists ? 'Meine Listen' : lbPage==='more' ? 'Mehr' : 'Einklang';
   $('lbMore').hidden = lbPage!=='more';
   $('lbLists').hidden = !home && !lists;
   $('lbAll').querySelector('strong').textContent = all.length;
@@ -20965,7 +21049,80 @@ $('mixReset').onclick = () => {
 if (BOOK) view = 'songs';
 if (view === 'strum') NAV_STACK.push({ v: 'practice', sb: '', arr: '' });   // Anschlag lives in Üben
 showView(view);
+if (BOOK) lbInitTour();
 navSync();
+
+// The preview has no access to the user's songs or live controls.
+function lbInitTour() {
+  const key = 'einklang.tourSeen';
+  const steps = [
+    ['ltFind','Willkommen in Einklang','Du findest Lieder über den Titel oder eine Textzeile. Tippe auf das Beispiellied.','Eigene Lieder kannst du auf der Startseite importieren und unter „Listen“ für den Gottesdienst ordnen.'],
+    ['ltRead','Singen oder musizieren','Probiere A+ für größere Schrift. Mit „Musizieren“ siehst du die Akkorde.','Mit „Singen“ kehrst du zum reinen Liedtext zurück.'],
+    ['ltLive','Gemeinsam singen','Tippe auf „Zum Refrain“. So folgt die Gemeinde auf ihren Handys, wenn du weiterschaltest.','Nur eine Vorschau. Unter „Live“ leitest du mit Gemeindecode. Gäste öffnen den Link oder scannen den QR-Code.']
+  ];
+  let step, size, chorus;
+  function show(n) {
+    step = n;
+    const [panel,title,help,note] = steps[n];
+    steps.forEach(([id],i)=>{
+      $(id).hidden = id!==panel;
+      $('ltStep').children[i].classList.toggle('on',i<=n);
+    });
+    $('ltTitle').textContent = title;
+    $('ltHelp').textContent = help;
+    if (n===2) lead(false);
+    $('ltNote').textContent = note;
+    $('ltBack').hidden = n===0;
+    $('ltNext').textContent = n===2 ? 'Fertig' : 'Weiter';
+    $('lbTourClose').textContent = n===2 ? 'Schließen' : 'Überspringen';
+    $('lbTour').hidden = false;
+    $('lbTour').querySelector('.sheet').scrollTop = 0;
+    // Leave the opener focused until the shared modal handler has saved it.
+    requestAnimationFrame(()=>{ if (!$('lbTour').hidden) $('ltTitle').focus({preventScroll:true}); });
+  }
+  function search() {
+    const match = 'ein neuer morgen wir singen dir'.includes($('ltQuery').value.trim().toLocaleLowerCase('de').replace(/[.,]/g,''));
+    $('ltSong').hidden = !match;
+    $('ltEmpty').hidden = match;
+  }
+  function read(px, chords) {
+    size = px;
+    $('ltLyrics').style.fontSize = size+'px';
+    $('ltLyrics').classList.toggle('chords',chords);
+    $('ltDown').disabled = size<=17;
+    $('ltUp').disabled = size>=29;
+    $('ltMode').textContent = chords ? 'Singen' : 'Musizieren';
+  }
+  function lead(next) {
+    chorus = next;
+    $('ltPart').textContent = 'Gästeansicht · '+(chorus ? 'Refrain' : 'Strophe');
+    $('ltAudience').textContent = chorus ? 'Wir singen zusammen, mit einer Stimme.' : 'Ein neuer Morgen, wir singen dir.';
+    $('ltLead').textContent = chorus ? 'Zur Strophe' : 'Zum Refrain';
+    if (step === 2) $('ltHelp').textContent = chorus ? 'Jetzt sehen alle den Refrain. Mit „Zur Strophe“ wechselst du wieder zurück.' : steps[2][2];
+  }
+  function start() {
+    $('ltQuery').value = 'Morgen';
+    search();
+    read(21,false);
+    show(0);
+  }
+  function finish() {
+    $('lbTour').hidden = true;
+    try { localStorage.setItem(key,'1'); } catch {}
+  }
+  $('lbTourOpen').onclick = start;
+  $('lbTourClose').onclick = finish;
+  $('ltQuery').oninput = search;
+  $('ltSong').onclick = ()=>show(1);
+  $('ltUp').onclick = ()=>read(size+4,$('ltLyrics').classList.contains('chords'));
+  $('ltDown').onclick = ()=>read(size-4,$('ltLyrics').classList.contains('chords'));
+  $('ltMode').onclick = ()=>read(size,!$('ltLyrics').classList.contains('chords'));
+  $('ltLead').onclick = ()=>lead(!chorus);
+  $('ltBack').onclick = ()=>show(step-1);
+  $('ltNext').onclick = ()=>step===steps.length-1 ? finish() : show(step+1);
+  try { if (localStorage.getItem(key)) return; } catch { return; }
+  start();
+}
 
 })();
 

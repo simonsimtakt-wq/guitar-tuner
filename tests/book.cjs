@@ -28,8 +28,34 @@ server.listen(0,'127.0.0.1',async()=>{
     const check=async()=>assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#lbHome,#lbNav,#lbSongNav,#sbListPane,#sbSongPane')].filter(el=>el.clientWidth && (el.scrollWidth>el.clientWidth+1 || el.getBoundingClientRect().bottom>innerHeight+1)).map(el=>el.id)),[]);
     await p.goto(base+'#liederbuch');
     await visible('#lbHome');
+    await visible('#ltFind');
+    const tourCheck=async name=>{
+      await p.waitForFunction(()=>!document.querySelector('#lbTour .sheet').getAnimations().length);
+      assert.equal(await p.locator('#lbTour .sheet').evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.scrollHeight<=el.clientHeight+1),true,name);
+      await shot('lb-tour-'+name);
+    };
+    assert.equal(await p.title(),'Einklang');
+    assert.equal(await p.getAttribute('meta[name=apple-mobile-web-app-title]','content'),'Einklang');
+    await tourCheck('start');
+    await p.fill('#ltQuery','xyz');
+    assert.ok(await p.isVisible('#ltEmpty'));
+    await p.fill('#ltQuery','wir singen');
+    await click('#ltSong');
+    await click('#ltUp');await click('#ltMode');
+    assert.ok(await p.isVisible('#ltLyrics b'));
+    assert.equal(await p.locator('#ltLyrics').evaluate(el=>getComputedStyle(el).fontSize),'25px');
+    await tourCheck('song');
+    await click('#ltNext');
+    await tourCheck('live');
+    await click('#ltLead');
+    assert.match(await p.innerText('#ltPart'),/Refrain/);
+    await click('#ltBack');await click('#ltMode');await click('#ltDown');
+    assert.equal(await p.isVisible('#ltLyrics b'),false);
+    await click('#ltNext');await click('#ltNext');
+    await p.waitForFunction(()=>!history.state?.mwBack);
+    assert.equal(await p.isVisible('#lbTour'),false);
+    assert.equal(await p.evaluate(()=>localStorage.getItem('guide')),null);
     await shot('lb-first');
-    assert.equal(await p.title(),'Mein Liederbuch');
     assert.equal(await p.isVisible('#gdSheet'),false);
     assert.equal(await p.isVisible('.tabs'),false);
     assert.equal(await p.evaluate(()=>localStorage.getItem('app.view')),null);
@@ -51,7 +77,11 @@ server.listen(0,'127.0.0.1',async()=>{
       localStorage.setItem('app.lastSong','custom1');
     });
     const manifest=JSON.parse(fs.readFileSync('liederbuch.webmanifest'));
+    assert.equal(manifest.name,'Einklang');
+    assert.equal(manifest.short_name,'Einklang');
+    assert.equal(manifest.id,'./?liederbuch=1');
     await p.goto(new URL(manifest.start_url,base).href);
+    assert.equal(await p.isVisible('#lbTour'),false);
     await visible('#lbLast button');
     for(const [width,height] of [[320,568],[375,667],[667,375],[1024,768]]){
       await p.setViewportSize({width,height}); await check();
@@ -105,6 +135,23 @@ server.listen(0,'127.0.0.1',async()=>{
     await p.reload();await visible('#lbHome');await visible('#lbLast button');
     assert.equal(await p.innerText('#lbLast b'),'Neue Melodie');
     assert.ok(await p.evaluate(()=>document.querySelector('#lbHome img').naturalWidth>0));
+    const snapshot=()=>p.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('songbook.') || k==='app.lastSong')));
+    await click('#lbNav [data-page=more]');
+    const before=await snapshot();
+    await click('#lbTourOpen');
+    for (const [width,height] of [[320,568],[667,375],[1024,768]]) {
+      await p.setViewportSize({width,height});
+      await tourCheck(width+'-1');await click('#ltNext');
+      await click('#ltMode');await click('#ltUp');await click('#ltUp');
+      await tourCheck(width+'-2');await click('#ltNext');
+      await tourCheck(width+'-3');await click('#ltLead');
+      await p.keyboard.press('Escape');
+      assert.ok(await p.isVisible('#lbMore'));
+      await click('#lbTourOpen');
+    }
+    await click('#lbTourClose');
+    assert.deepEqual(await snapshot(),before);
+    await p.setViewportSize({width:390,height:844});
     await p.goto(base);await visible('#gdSheet');assert.equal(await p.title(),'Musikwerkzeug');
     await click('#gdClose');await click('#themeOpen');await click('#lbEntry a');await visible('#lbHome');
     await click('#lbNav [data-page=more]');await click('#lbMore a');await visible('#gdSheet');
@@ -123,12 +170,23 @@ server.listen(0,'127.0.0.1',async()=>{
     });
     await p.waitForFunction(()=>document.querySelector('#lbFav strong').innerText==='1');
     const singUrl=await other.evaluate(async base=>window.MWSING.pack({
-      name:'Probe',exp:Date.now()+3600000,lic:'',songs:[{t:'Nur zum Mitsingen',x:'Eine Testzeile'}]
+      name:'Probe',exp:Date.now()+3600000,lic:'',songs:[{t:'Nur zum Mitsingen',x:'Eine Testzeile'},{t:'Ein zweites Lied',x:'Noch eine Zeile'}]
     },base),base);
+    await other.evaluate(()=>localStorage.removeItem('einklang.tourSeen'));
     await other.goto(singUrl);
     await other.waitForSelector('#sing .sg-blk');
     assert.equal(await other.isVisible('#lbHome'),false);
     assert.equal(await other.isVisible('#lbNav'),false);
+    assert.equal(await other.isVisible('#lbTour'),false);
+    assert.deepEqual(await other.locator('#sing h1').allTextContents(),['Nur zum Mitsingen','Ein zweites Lied']);
+    await other.click('#sing .sg-next');
+    await other.waitForSelector('.sg-chips button:nth-child(2)[aria-current=true]');
+    await other.goto(base+'#einklang');
+    await other.waitForSelector('#ltFind');
+    await other.click('#lbTourClose');
+    await other.waitForFunction(()=>!history.state?.mwBack);
+    await other.reload();await other.waitForSelector('#lbHome');
+    assert.equal(await other.isVisible('#lbTour'),false);
     await other.close();
     await click('#lbSettings');await click('#startMode [data-mode=last]');await click('#themeClose');
     await p.waitForFunction(()=>!history.state?.mwBack);
