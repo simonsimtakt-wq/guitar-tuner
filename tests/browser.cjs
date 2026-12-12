@@ -204,6 +204,12 @@ server.listen(0,'127.0.0.1',async () => {
     await p.waitForSelector('#sbLiveSheet');
     assert.equal(await p.evaluate(code=>JSON.stringify(localStorage).includes(code),live.code),false);
     assert.ok(await p.evaluate(()=>localStorage.getItem('live.grant')));
+    await p.click('#sbLiveQr');
+    await p.waitForSelector('#sbQrBigCanvas');
+    assert.equal(await p.locator('#sbQrBig').evaluate(el=>el.inert),false);
+    await p.click('#sbQrBigClose');
+    await p.waitForSelector('#sbQrBig',{state:'hidden'});
+    assert.equal(await p.locator('#sbLiveSheet').evaluate(el=>el.inert),false);
     const guest = await client();
     const link = await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('live.session'));return location.origin+'/#live/'+s.room+'.'+s.key;});
     await guest.goto(link);
