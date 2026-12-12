@@ -196,6 +196,11 @@ Im Liederbuch setzt das Klavier jetzt auch nach länger geöffneter App im Takt 
 
 Unter „Lieder“ → „Mehr zum Lied“ → „Zum Mitsingen teilen“ → „Gemeinsam singen (live)“ lassen sich die Liedtexte auf mehreren Geräten gleichzeitig weiterschalten. Für eigene Installationen gibt es eine [Anleitung zum Cloudflare-Dienst](live/EINRICHTUNG.md). Eine Leitung startet mit dem Gemeindecode eine eigene Sitzung. Sie kann die Freigabe für 90 Tage auf diesem Gerät speichern. Gäste brauchen nur den Live-Link oder QR-Code. Sie können die Schriftgröße ändern und selbst entscheiden, ob sie den Wechseln der Leitung folgen. Mit „QR-Code zeigen“ öffnet die Leitung den Live-Link für alle. Nach dem Schließen des Codes kann sie direkt weiterblättern. Der normale Mitsing-Link bleibt unabhängig davon verfügbar.
 
+## Neu in v147 · Begleitmuster hören
+
+- Unter „Üben“ → „Klavier“ → „Begleitmuster“ spielt „Spielen“ das Muster direkt in der Lernansicht vor. Klaviatur, Hände und Raster bleiben stehen, im Raster läuft der aktuelle Schlag mit. Das Tempo lässt sich darunter einstellen. Die Hände-Auswahl (Beide, Links, Rechts) gilt auch beim Vorspielen.
+- „Schritt“ spielt jeden Anschlag mit Ton. Die frühere Pultansicht für Begleitmuster entfällt, der Altar Call behält „Selbst spielen“.
+
 ## Neu in v145 · Direkt zwischen den Ansichten wechseln
 
 Tippe oben im Musikwerkzeug oder in „Mein Start“ auf „Einklang“. Auf der Startseite von Einklang bringt dich „Musikwerkzeug“ wieder zurück. Die Auswahl unter „Einstellungen“ → „Beim Öffnen“ bleibt erhalten. Gäste sehen beim Mitsingen keinen Umschalter.
@@ -221,7 +226,7 @@ Gäste gelangen über einen Mitsing-Link direkt zu den ausgewählten Liedern. Ü
 
 `node tests/book.cjs` prüft beide Einstiege, Lieder und Listen, Freigabe, Import, Startwahl und den Offline-Betrieb in Chrome.
 
-`node tests/piano.cjs` prüft die Klaviaturen, die stumme Schrittfolge, die Spielansichten, den Bildexport, den Druck und den Audiopegel nach Stopp. `node --test tests/*.test.cjs` prüft unter anderem die Griffweiten und die Tonzuordnung.
+`node tests/piano.cjs` prüft die Klaviaturen, die Schrittfolge mit Ton, das Vorspielen in der Lernansicht, die Altar-Call-Ansicht, den Bildexport, den Druck und den Audiopegel nach Stopp. `node --test tests/*.test.cjs` prüft unter anderem die Griffweiten und die Tonzuordnung.
 
 `node tests/rhythm.cjs` prüft die Zeitkorrektur mit simulierten Eingaben, die Wiederholung der 6/8-Ballade, eine verspätete Mikrofonfreigabe, die Sicherung und den Altar Call mit Audiopegelmessung.
 

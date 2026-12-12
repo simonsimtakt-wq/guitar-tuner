@@ -44,12 +44,26 @@ await click('#psFingers');
 assert.ok(await p.isVisible('#stKeysSvg'));
 await click('#psStep');
 assert.ok(await p.locator('#stKeysSvg .hit').count()>0);
-assert.equal(await p.evaluate(()=>window.peak?.()||0),0);
+await p.waitForFunction(()=>window.peak?.()>0.001);
 await shot('step');
 assert.match(await p.innerText('#psCue'), /Takt 1/);
 await click('#psStep');
 assert.match(await p.innerText('#psCue'), /Takt 2/);
 assert.equal(await p.isVisible('#stPlay'),false);
+// Spielen plays here: keys, hands and grid stay, the column moves, and it sounds.
+assert.equal(await p.innerText('#psOpen'),'Spielen');
+await click('#psOpen');
+await p.waitForSelector('#psPulse .now');
+await p.waitForFunction(()=>window.peak?.()>0.01);
+assert.equal(await p.locator('#psDesk[open]').count(),0);
+assert.ok(await p.isVisible('#stKeysSvg'));assert.ok(await p.isVisible('#psPulse'));
+assert.ok(await p.isVisible('.st-tempo'));
+assert.match(await p.innerText('#psCue'),/Takt \d+ · /);
+assert.equal(await p.innerText('#psOpen'),'Stopp');
+await shot('spielen');
+await click('#psOpen');
+assert.equal(await p.innerText('#psOpen'),'Spielen');
+assert.equal(await p.locator('#psPulse .now').count(),0);
 await click('#stOpen');
 assert.equal(await p.locator('#stList .st-item').count(),14);
 await click('#stList .ps-scope');
@@ -59,12 +73,6 @@ await p.evaluate(()=>{
   document.querySelectorAll('#stList .st-item')[i].click();
   document.querySelector('#psStep').click();
   if(!document.querySelector('#stKeys .hit') || document.querySelector('#psScore').textContent.includes('undefined')) throw Error('Pattern '+i);
-  document.querySelector('#psOpen').click();
-  const cards=[...document.querySelectorAll('#psCopy article')];
-  if (!cards.length || cards.some(card=>card.childNodes.length!==2 ||
-      !card.querySelector(':scope > h3:only-of-type + svg.ps-keyboard:last-child')) ||
-      document.querySelector('#psCopy footer').offsetHeight) throw Error('Spielen '+i);
-  document.querySelector('#psClose').click();
   document.querySelector('#stOpen').click();
  }
 });
@@ -88,10 +96,6 @@ assert.match(await p.innerText('#psCue'),/2 \+ · Links halten$/);
 assert.deepEqual(await keysOn('held'),[43]);
 assert.deepEqual(await keysOn('hit'),[43,69]);
 await shot('glockenton');
-await click('#psOpen');
-assert.equal(await p.locator('#psCopy .ps-block:visible').count(),2);
-assert.equal(await p.locator('#psCopy button').count(),0);
-await click('#psClose');
 assert.deepEqual(await keysOn('held'),[43]);
 for(let i=0;i<3;i++)await click('#psStep');
 assert.match(await p.innerText('#psCue'),/^Hm7 · Takt 2/);
@@ -130,20 +134,10 @@ for(const [width,height] of [[320,568],[375,667],[667,375],[1024,768]]){
  await shot('wechsel'+width);
 }
 await p.setViewportSize({width:375,height:667});
-assert.equal(await p.evaluate(()=>window.peak?.()||0),0);
 await choosePiano('Lobpreis · offene Quinte');
 await click('#psHands [data-v=l]');
 assert.equal(await p.locator('#psPulse .ps-right').count(),0);
 await click('#psHands [data-v=both]');
-await click('#psOpen');
-assert.equal(await p.locator('#psCopy .ps-block').count(),4);
-assert.equal(await p.locator('#psCopy button').count(),0);
-await shot('pult');
-assert.deepEqual(await p.locator('#psCopy h3').allTextContents(),['Dadd9','Gadd9','Hm7','Asus4']);
-assert.equal(await p.isVisible('#psCopy footer'),false);
-await click('#psTiming');
-assert.deepEqual(await p.locator('#psCopy .ps-pulse .ps-left').allTextContents(),['L','●','–','●','●','–','●','–','–']);
-await click('#psTiming');
 const checkCards=async selector=>{
  const bad=await p.locator(selector).evaluateAll(cards=>cards.filter(card=>{
    const keys=card.querySelector('svg'), title=card.querySelector('h3');
@@ -155,31 +149,14 @@ const checkCards=async selector=>{
  }).map(card=>card.querySelector('h3').textContent));
  assert.deepEqual(bad,[],selector+' at '+p.viewportSize().width);
 };
-await checkCards('#psCopy article');
-for(const [width,height] of [[320,568],[667,375],[375,667]]){
- await p.setViewportSize({width,height});await p.waitForTimeout(100);
- await shot('spiel'+width);
- await checkCards('#psCopy article');
- const numbers=await p.locator('#psCopy article').evaluateAll(cards=>cards.map(c=>[...c.querySelectorAll('[data-order]')].map(e=>Number(e.dataset.order)).sort().join('')));
- assert.deepEqual(numbers,Array(4).fill('1234'));
- const fits=await p.locator('#psPage').evaluate(el=>{
-   const box=el.getBoundingClientRect();
-   const keys=[...el.querySelectorAll('.ps-keyboard')];
-   return keys.length===4 && keys.every(k=>k.getBoundingClientRect().height>25 && k.getBoundingClientRect().bottom<=box.bottom) &&
-     el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1;
- });
- assert.ok(fits,'stand '+width);
-}
-await p.setViewportSize({width:1024,height:768});
-await p.waitForTimeout(300);
-await shot('tablet');
 const print=async name=>{
  const pdf=await p.pdf({format:'A4',margin:{top:'12mm',bottom:'12mm',left:'12mm',right:'12mm'}});
  assert.ok(pdf.length>9000);
  if(process.env.PS_SHOTS)fs.writeFileSync(process.env.PS_SHOTS+'/'+name+'.pdf',pdf);
 };
-await print('muster');
-await click('#psClose');
+await p.setViewportSize({width:1024,height:768});
+await p.waitForTimeout(300);
+await shot('tablet');
 await shot('side');
 assert.ok(await p.isVisible('#stSide'));
 await p.setViewportSize({width:375,height:667});
