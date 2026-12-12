@@ -7230,7 +7230,8 @@ function detectPitch(buf, fs, work, W, fMin, floor, aper) {
 // periods. The coarse YIN period picks the right note; this pins it down to a fraction of a cent,
 // stays exact while a plucked note decays, and averages out mic noise.
 let refineBuf = new Float32Array(0), refineConf = 0;
-function refinePitch(x, fs, tau) {
+function refinePitch(x, fs, tau, minC) {
+  minC = minC || 0.35;
   const L = x.length;
   if (L - 2 * tau < 800) return 0;
   // gentle low-pass (two one-pole stages at ~3x the note): keeps the fundamental and first overtones,
@@ -7264,7 +7265,7 @@ function refinePitch(x, fs, tau) {
   // 1) one period, searched widely: corrects a coarse reading that noise pushed off
   const R1 = Math.max(2, Math.floor(tau * 0.15));
   const p1st = peak(tau, R1, Math.min(4096, L - s0 - Math.ceil(tau) - R1 - 1));
-  if (!p1st || p1st.val < 0.35) { refineConf = p1st ? p1st.val : 0; return 0; }
+  if (!p1st || p1st.val < minC) { refineConf = p1st ? p1st.val : 0; return 0; }
   tau = p1st.lag;
   // 2) several periods at once over the longest window that fits: the period error shrinks k-fold
   const k = Math.max(1, Math.floor((L * 0.4) / tau));
@@ -7273,13 +7274,13 @@ function refinePitch(x, fs, tau) {
   const p2 = W >= 512 ? peak(k * tau, R, W) : null;
   if (!p2) { refineConf = p1st.val; return fs / tau; }
   refineConf = p2.val;
-  return p2.val < 0.35 ? 0 : fs * k / p2.lag;
+  return p2.val < minC ? 0 : fs * k / p2.lag;
 }
 
 // Whole pipeline for one buffer: coarse YIN (longer look when the note is faint), then the fine step.
 const QUIET = 0.006;
 let lpBuf = new Float32Array(0);
-function detectBest(buf, fs, work, half, bass, floor, lpHz) {
+function detectBest(buf, fs, work, half, bass, floor, lpHz, near) {
   let x = buf, f = fs;
   if (lpHz && !bass) {
     // strings only go so high: a low-pass a few overtones above the top string drops hiss the same way
@@ -7316,8 +7317,20 @@ function detectBest(buf, fs, work, half, bass, floor, lpHz) {
     if (fine && Math.abs(1200 * Math.log2(fine / r.freq)) < 35) { r.freq = fine; r.conf = refineConf; }
     else r.freq = null;      // the fine step could not confirm it: rather show nothing than a wrong note
   }
+  // Fading tail: a string that was just heard gets quieter and its waveform less clean. When the
+  // strict look finds nothing, look again more tolerantly (lower level, less periodic, longer window),
+  // but only accept a pitch right at the note that was sounding (near, Hz): no new notes from noise.
+  if (!r.freq && near && r.rms >= floor * TAIL_FLOOR) {
+    const r3 = detectPitch(x, f, work, bass ? 3072 : 4096, fMin, floor * TAIL_FLOOR, TAIL_APER);
+    if (r3.freq && Math.abs(1200 * Math.log2(r3.freq / near)) < 40) {
+      refineConf = 0;
+      const fine = refinePitch(x, f, r3.tau, TAIL_CONF);
+      if (fine && Math.abs(1200 * Math.log2(fine / near)) < 30) return { freq: fine, rms: r3.rms, conf: refineConf, tau: r3.tau, weak: true };
+    }
+  }
   return r;
 }
+const TAIL_FLOOR = 0.5, TAIL_APER = 0.6, TAIL_CONF = 0.25;   // the tolerant look in a note's fading tail
 // ---- Singing voice ----
 // A voice wanders: vibrato (4-7 Hz, up to a semitone either way), scoops into the note, consonants.
 // The long multi-period fine step above is made for steady strings and drops such a sound, so the
@@ -7514,7 +7527,7 @@ let A4 = 440;
 const IN_TUNE_CENTS = 3;
 const VOICE_IN_TUNE = 10;     // a voice is "clean" within ±10 cents; even trained singers average ~19 off (Mauch et al. 2014)
 const STRING_WINDOW = 3.5;   // semitones: closer than this to a string counts as tuning that string
-const HOLD_MS = 650;
+const HOLD_MS = 800;
 
 const $ = (id) => document.getElementById(id);
 // Inside the iOS app (Capacitor, see ios-app/) the files come from the app itself (always offline,
@@ -7847,12 +7860,14 @@ $('voiceType').addEventListener('click', (e) => {
    ================================================================ */
 const TR_MED = 5;              // readings in the median
 const TR_SLOW = 300, TR_FAST = 45;   // ms: time constant near the line / for big moves
+const TR_RESUME = 1500;        // ms: a gap this short at the end of a note does not end it
+const TR_QUIET = 0.15, TR_TAIL = 6;   // below 15 % of the note's loudest level the needle calms down further
 const TR_BEND = 10;            // cents: changes this big already move at about half the slow time
 const TUNE_HOLD = 200;         // ms inside the in-tune zone before "Gestimmt" shows
 const TUNE_AHEAD = 0.6;        // s: where a slowly gliding pitch will settle (the glide fades with about half the string's decay time, 0.3-1 s)
 const TUNE_CALM = 12;          // ct/s: only a pitch that has stopped gliding counts (the pluck's sharp start sweeps through the zone)
 const tuneExit = (w) => w * 5 / 3; // leave the zone only clearly beyond it (3 ct -> 5 ct, voice 10 -> 17)
-const track = { cur: null, note: null, pending: null, start: null, lastGood: -1e9, hist: [], pts: [], t0: 0, line: null, tUp: 0, rms: 0, peak: 0, slope: null, good: false, inT: -1, tgt: null, shown: null };
+const track = { cur: null, note: null, pending: null, start: null, lastGood: -1e9, lv: [], onT: -1e9, hist: [], pts: [], t0: 0, line: null, tUp: 0, rms: 0, peak: 0, slope: null, good: false, inT: -1, tgt: null, shown: null };
 const TR_SLOPE = 400;          // ms of readings for the glide speed
 function lineFit(p, now) {   // least-squares line through the readings: { k: slope per ms, at: its value now }
   const n = p.length; if (n < 3) return null;
@@ -7867,13 +7882,27 @@ function harmonicJump(d) {
   const a = Math.abs(d);
   return (a > 11 && Math.abs(a - 12 * Math.round(a / 12)) < 0.6) || Math.abs(a - 19) < 0.6 || Math.abs(a - 31) < 0.6;
 }
+function trackLevel(rms, now) {   // every look's level, hit or miss: for telling a new pluck from the fading one
+  track.lv.push({ t: now, r: rms }); while (track.lv.length && track.lv[0].t < now - 350) track.lv.shift();
+}
 function onPitch(freq, now, r) {
   const m = 69 + 12 * Math.log2(freq / A4);
   const rms = r && r.rms || 0;
-  const onset = rms > 0.0015 && rms > track.rms * 1.6;   // the level jumps: a new pluck
+  const lastRms = track.rms;
+  // a new pluck: the level rose well above its lowest point of the last ~350 ms (every look counts, also
+  // the ones without a pitch, so an attack that builds up over two or three looks is still caught)
+  let low = Infinity; for (const v of track.lv) if (v.t < now - 1) low = Math.min(low, v.r);
+  const onset = rms > 0.0015 && (rms > lastRms * 1.6 || rms > low * 2.5);
+  if (onset) { track.lv = []; track.onT = now; }
   track.rms = rms;
   if (onset || rms > track.peak) track.peak = rms;   // loudest level of the note that sounds now
   const stale = track.cur === null || now - track.lastGood > 450;
+  // the end of a note on a phone: readings come and go. The same pitch again after a short gap, with no
+  // new pluck, is still the same note: keep it (and its tick) instead of starting over
+  if (stale && now - track.onT > 500 && track.cur !== null && now - track.lastGood < TR_RESUME && Math.abs(m - track.cur) < 0.08 && rms <= lastRms * 1.3) {
+    track.lastGood = now; track.tUp = now; track.start = null;
+    return;
+  }
   if (stale) {
     // a note after silence: wait for a second, matching reading so stray noise is ignored
     const st = track.start;
@@ -7884,12 +7913,28 @@ function onPitch(freq, now, r) {
     return;
   }
   track.lastGood = now;
+  // a tolerant reading from the quiet tail keeps the note on screen; near the noise its pitch is less
+  // exact (measured: it can drift 10-20 ct at the very end), so it moves the needle only slowly and only nearby
+  if (onset && Math.abs(m - track.cur) < 0.8) {
+    // the same string plucked again: a fresh start (it rings sharp again), the tick has to be earned anew
+    track.cur = m; track.hist = [m]; track.tUp = now; track.pending = null; track.peak = rms; track.good = false; track.inT = -1; track.slope = null; track.t0 = now; track.pts = [{ t: now, m }];
+    return;
+  }
+  if (r && r.weak) {
+    const dt = Math.min(200, now - track.tUp); track.tUp = now;
+    if (Math.abs(m - track.cur) < 0.05) track.cur += (m - track.cur) * (1 - Math.exp(-dt / (TR_SLOW * TR_TAIL)));
+    return;
+  }
   const d = m - track.cur;
   if (Math.abs(d) < 0.8) {
     track.pending = null;
     track.hist.push(m); if (track.hist.length > TR_MED) track.hist.shift();
     const med = median(track.hist), dt = Math.min(200, now - track.tUp), gap = Math.abs(med - track.cur) * 100;
-    const tau = TR_FAST + (TR_SLOW - TR_FAST) / (1 + (gap / TR_BEND) * (gap / TR_BEND));
+    let tau = TR_FAST + (TR_SLOW - TR_FAST) / (1 + (gap / TR_BEND) * (gap / TR_BEND));
+    if (track.slope !== null && Math.abs(track.slope) > 15) tau = Math.min(tau, 2 * TR_FAST);   // the pluck's glide: follow it closely, the needle must not lag behind
+    // the quiet end of a note: the string no longer moves, but each reading gets less exact as the level
+    // nears the room noise. The quieter, the calmer the needle (up to TR_TAIL times slower).
+    else if (rms < track.peak * TR_QUIET) tau = Math.max(tau, TR_SLOW * Math.min(TR_TAIL, track.peak * TR_QUIET / Math.max(rms, 1e-9)));
     track.cur += (med - track.cur) * (1 - Math.exp(-dt / tau));
     // how fast the pitch still moves (ct/s): straight line through the readings of the last TR_SLOPE ms
     track.pts.push({ t: now, m }); while (track.pts[0].t < now - TR_SLOPE) track.pts.shift();
@@ -7921,7 +7966,7 @@ function tuneGood(cents, target, now, w) {
   if (track.good) { if (a > tuneExit(w)) { track.good = false; track.inT = -1; } }
   // a plucked string's glide fades exponentially: what is still moving now lands about TUNE_AHEAD later
   // The smoothed needle lags a little, so the check uses the fitted line (where the pitch is now) as well.
-  else if (a <= w && (isVoice() || calmIn(cents + (track.line - track.cur) * 100, w))) { if (track.inT < 0) track.inT = now; if (now - track.inT >= TUNE_HOLD) track.good = true; }
+  else if (a <= w + 1 && (isVoice() ? a <= w : calmIn(cents + (track.line - track.cur) * 100, w))) { if (track.inT < 0) track.inT = now; if (now - track.inT >= TUNE_HOLD) track.good = true; }
   else track.inT = -1;
   return track.good;
 }
@@ -8709,15 +8754,18 @@ function frame(t) {
       voiceFrame(t);
       detectGap = Math.max(36, Math.min(60, (performance.now() - c0) * 2));   // a voice moves faster: look often
     } else {
-      const r = detectBest(buf, fs, work, half, lowMode(), gateFor(floorRms), lowPassHz());
+      const ringing = track.cur !== null && t - track.lastGood < 450;   // a note is sounding: follow it into its quiet tail
+      const r = detectBest(buf, fs, work, half, lowMode(), gateFor(floorRms), lowPassHz(), ringing ? A4 * Math.pow(2, (track.cur - 69) / 12) : 0);
       detectGap = Math.max(36, Math.min(90, (performance.now() - c0) * 2));   // slower phones: look a little less often
       if (t - toneEnded < 400) r.freq = null;   // speaker still ringing in the room
       scopeHz = r.freq || 0; scopeRms = r.rms;
+      trackLevel(r.rms, t);
       if (r.freq) onPitch(r.freq, t, r);
       else {
         // sound well above the room's background, but no clear pitch -> tell the player
         if (r.rms > Math.max(RMS_FLOOR * 1.5, floorRms * 2.5)) lastSound = t;
-        floorRms = trackNoise(floorRms, r.rms);
+        // the fading tail of a note is no room noise: let the noise level only fall while a note just rang
+        floorRms = t - track.lastGood < 1500 ? Math.min(floorRms, trackNoise(floorRms, r.rms)) : trackNoise(floorRms, r.rms);
       }
     }
   }
@@ -21310,6 +21358,9 @@ const MT_NEWS = [
   ] },
   { id:'2026-12-stimmen-ruhig', steps:[
     { t:'Ruhigeres Stimmgerät', help:'„Gestimmt ✓“ springt nicht mehr hin und her. Es kommt, wenn der Ton im Ziel liegt und nicht mehr wandert, und bleibt bis zu ±5 Cent. Nach dem Anschlag klingt eine Saite kurz zu hoch: einfach kurz ausklingen lassen.', demo:'tune' },
+  ] },
+  { id:'2026-12-stimmen-ausklang', steps:[
+    { t:'Stimmgerät: ruhiges Ende', help:'Klingt die Saite aus, bleibt der Ton länger stehen und die Nadel wird ruhiger statt zu zucken. Nach dem Anschlag folgt die Nadel dem Abgleiten schneller, „Gestimmt“ kommt etwas früher.', demo:'tune' },
   ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
