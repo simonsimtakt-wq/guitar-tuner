@@ -212,8 +212,11 @@ server.listen(0,'127.0.0.1',async () => {
     assert.equal(await p.locator('#sbLiveSheet').evaluate(el=>el.inert),false);
     const guest = await client();
     const link = await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('live.session'));return location.origin+'/#live/'+s.room+'.'+s.key;});
+    await guest.addInitScript(()=>localStorage.setItem('app.startMode','book'));
     await guest.goto(link);
     await guest.waitForSelector('.sg-blk.now[data-b="0"]');
+    assert.equal(await guest.isVisible('#lbTour'),false);
+    assert.equal(await guest.isVisible('#gdSheet'),false);
     await guest.getByRole('button',{name:'Schrift größer'}).click();
     if(process.env.PS_SHOTS)await guest.screenshot({path:process.env.PS_SHOTS+'/gast.png'});
     await p.context().setOffline(true);

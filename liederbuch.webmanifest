@@ -1,10 +1,10 @@
 {
   "id": "./?liederbuch=1",
-  "name": "Mein Liederbuch",
-  "short_name": "Liederbuch",
+  "name": "Einklang",
+  "short_name": "Einklang",
   "lang": "de",
   "description": "Lieder finden, eigene Listen zusammenstellen und gemeinsam singen.",
-  "start_url": "./?liederbuch=1#liederbuch",
+  "start_url": "./?liederbuch=1#einklang",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f7f6f1",
