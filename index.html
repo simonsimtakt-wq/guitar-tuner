@@ -10821,7 +10821,7 @@ const ST_PICK = { B: 'B', b: 'B', P: 'B+e', 3: 'G', 2: 'H', 1: 'e' };
 const PNP_LEVELS = ['Einstieg', 'Bass und Akkord', 'Gebrochene Akkorde', 'Rhythmus', 'Für Fortgeschrittene', 'Latin', 'Swing'];
 const PNP = [
   { id: 'p-whole', lvl: 1, name: 'Akkord halten', sig: '4/4', grid: 1, s: ['BA', '', '', ''], root: true,
-    tip: 'Links den Grundton, rechts den Akkord in Grundstellung, beides auf der 1 und vier Schläge halten. So übst du zuerst nur die Wechsel.' },
+    tip: 'Links den Bass, rechts den Akkord auf der 1 anschlagen. Beide Hände vier Schläge halten. So übst du zuerst nur die Wechsel.' },
   { id: 'p-half', lvl: 1, name: 'Halbe Noten', sig: '4/4', grid: 1, s: ['BA', '', 'A', ''], root: true,
     tip: 'Auf 1 und 3 anschlagen. Auf der 3 nur die rechte Hand, der Grundton links klingt weiter.' },
   { id: 'p-quarter', lvl: 1, name: 'Viertel mit kurzen Wegen', sig: '4/4', grid: 1, s: ['BA', 'A', 'A', 'A'],
@@ -10835,21 +10835,21 @@ const PNP = [
   { id: 'p-octave', lvl: 2, name: 'Oktavbass', sig: '4/4', grid: 1, s: ['OA', '', 'A', 'A'], acc: 0,
     tip: 'Links Grundton und Oktave zusammen (Daumen und kleiner Finger). Das trägt, wenn du ohne Band begleitest.' },
   { id: 'p-pendel', lvl: 3, name: 'Bass 1–5–8', sig: '4/4', grid: 2, s: ['1A', '5', '8', '5', '1', '5', '8', '5'], ped: true,
-    tip: 'Links Grundton, Quinte, Oktave, Quinte in Achteln, rechts der Akkord auf der 1. Die linke Hand bleibt liegen und rollt nur.' },
-  { id: 'p-alberti', lvl: 3, name: 'Alberti-Bass', sig: '4/4', grid: 2, s: ['1A', '5', '3', '5', '1', '5', '3', '5'], ped: true,
-    tip: 'Tief – hoch – Mitte – hoch, der Klassiker aus Mozarts Zeit. Links leise und gleichmäßig, rechts der Akkord.' },
+    tip: 'Links Grundton, Quinte, Oktave, Quinte in Achteln, rechts der Akkord auf der 1. Führe die Hand mit der Bewegung mit. Das Pedal verbindet die Töne.' },
+  { id: 'p-alberti', lvl: 3, name: 'Alberti-Bass', sig: '4/4', grid: 2, s: ['1A', '5', '3', '5', '1', '5', '3', '5'],
+    tip: 'Tief – hoch – Mitte – hoch. Spiele links leise und ohne Pedal, damit die tiefen Töne klar bleiben. Rechts den Akkord halten.' },
   { id: 'p-arpr', lvl: 3, name: 'Arpeggio rechts', sig: '4/4', grid: 2, s: ['B1', '3', '5', '8', '5', '3', '1', '3'], arp: 'R', ped: true,
     tip: 'Links ein langer Grundton, rechts die Akkordtöne einzeln hinauf und hinunter. Fingersatz 1 2 3 5, das Pedal hält alles zusammen.' },
   { id: 'p-waltzarp', lvl: 3, name: 'Walzer gebrochen', sig: '3/4', grid: 2, s: ['1', '5', '8', '5', '3', '5'], ped: true,
-    tip: 'Links fließende Achtel, die rechte Hand ist frei für die Melodie. Die 1 etwas betonen.' },
+    tip: 'Links fließende Achtel, die 1 leicht betonen. Rechts bleibt Platz für die Melodie und für zusätzliche Akkordtöne wie die Septime oder None.' },
   { id: 'p-arp68', lvl: 3, name: '6/8 Ballade', sig: '6/8', grid: 1, s: ['1A', '5', '8', 'T', '8', '5'], acc: [0, 3], ped: true,
-    tip: 'Sechs Töne pro Takt bis zur Dezime (die Terz über der Oktave). 1 und 4 tragen, alles dazwischen leise.' },
+    tip: 'Zähle zwei Dreiergruppen. Links bis zur Oktave mit 5–2–1, dann den zweiten Finger über den Daumen führen und mit 2–1–2 zurück. Auf 1 und 4 leicht stützen.' },
   { id: 'p-pop8', lvl: 4, bpm: 92, name: 'Pop-Achtel', sig: '4/4', grid: 2, s: ['BA', 'A', 'A', 'A', 'BA', 'A', 'A', 'A'], acc: [0, 4],
     tip: 'Rechts gleichmäßige Achtel, links der Grundton auf 1 und 3. Locker aus dem Handgelenk, nicht aus dem Arm.' },
   { id: 'p-sync', lvl: 4, name: 'Synkope 3-3-2', sig: '4/4', grid: 2, s: ['BA', '', '', 'A', '', '', 'A', ''], acc: [0, 3, 6],
     tip: 'Drei Anschläge auf „Eins – zwei und – vier“. Das Rückgrat vieler moderner Lobpreis- und Poplieder.' },
   { id: 'p-charleston', lvl: 4, name: 'Charleston', sig: '4/4', grid: 2, s: ['BA', '', '', 'K', '', '', '', ''],
-    tip: 'Auf der 1 und auf „zwei und“, danach Pause. Das Leerlassen gehört zum Rhythmus.' },
+    tip: 'Rechts auf 1 und kurz auf „zwei und“, danach rechts pausieren. Links den Bass bis zum Taktende halten.' },
   { id: 'p-offbeat', lvl: 4, name: 'Offbeat', sig: '4/4', grid: 2, s: ['B', 'K', '', 'K', 'F', 'K', '', 'K'],
     tip: 'Links auf 1 und 3, rechts kurz auf jedem „und“. Die rechte Hand federt sofort wieder hoch.' },
   { id: 'p-prayer', lvl: 1, name: 'Gebet · versetzt', sig: '4/4', grid: 1, bpm: 56, s: ['B', 'A', '', ''],
@@ -10859,13 +10859,13 @@ const PNP = [
   { id: 'p-gospel68', lvl: 2, name: 'Gospel in 6/8', sig: '6/8', grid: 1, bpm: 60, s: ['B', '', 'K', 'FA', '', 'K'], acc: [0, 3],
     tip: 'In zwei großen Pulsen zählen. Links auf 1 und 4, rechts jeweils einen kurzen Auftakt auf 3 und 6. Auf 4 treffen sich die Hände.' },
   { id: 'p-worship', lvl: 3, name: 'Lobpreis · offene Quinte', sig: '4/4', grid: 2, bpm: 68, s: ['1A', '', '5', '8', '', '5', 'A', ''], ped: true,
-    tip: 'Erst beide Hände zusammen. Links zur Oktave rollen, die 3 frei lassen und rechts auf 4 leise antworten. Beim Wechsel das Pedal lösen.' },
+    tip: 'Erst beide Hände zusammen. Links zur Oktave rollen. Auf 3 halten, auf „3 und“ zurück zur Quinte. Rechts auf 4 leise antworten. Beim Wechsel das Pedal lösen.' },
   { id: 'p-ballad', lvl: 3, name: 'Popballade · Antwort', sig: '4/4', grid: 2, bpm: 72, s: ['B1', '3', '5', '', 'F8', '', '5', '3'], arp: 'R', ped: true,
     tip: 'Rechts aufwärts spielen und oben Zeit lassen. Links auf 3 die Quinte mit dem höchsten Ton rechts treffen. Auf 4 und „und“ zurückgehen.' },
   { id: 'p-bossa', lvl: 5, name: 'Bossa Nova', sig: '4/4', grid: 2, s: ['BA', '', '', 'FA', 'F', '', 'A', 'B'], acc: [3, 6],
     tip: 'Links typischer Bossa-Bass mit vorgezogener Quinte auf „2+“ und Grundton auf „4+“, rechts synkopiert. Weich und leise spielen.' },
   { id: 'p-arp16', lvl: 5, bpm: 66, name: 'Arpeggio bis zur Duodezime', sig: '4/4', grid: 4, s: ['1A', '5', '8', 'T', 'Q', 'T', '8', '5', '1', '5', '8', 'T', 'Q', 'T', '8', '5'], acc: [0, 8], ped: true,
-    tip: 'Links in Sechzehnteln bis zur Duodezime und zurück. Die Hand wandert, der Daumen untersetzt nach der Oktave.' },
+    tip: 'Links bis zur Duodezime und zurück. Aufwärts links 5–2–1, dann den zweiten Finger über den Daumen führen und mit 2–1 weiterspielen. Rückwärts denselben Weg nehmen.' },
   // Dec 2026: more syncopation, Latin and swing
   { id: 'p-push', lvl: 4, name: 'Vorgezogen', sig: '4/4', grid: 2, s: ['BA', '', '', 'A', '', 'A', '', ''], acc: [3, 5],
     tip: 'Rechts auf 1, „zwei und“ und „drei und“: die 3 kommt eine Achtel zu früh und klingt über den Schlag. Links nur der Grundton auf der 1.' },
@@ -10884,7 +10884,7 @@ const PNP = [
   { id: 'p-swingch', lvl: 7, bpm: 112, name: 'Swing-Charleston', sig: '4/4', grid: 2, s: ['BA', '', '', 'K', 'F', '', '', ''], swing: true, acc: [3],
     tip: 'Rechts auf der 1 und auf dem späten „zwei und“ (triolisch, „Taa-da“). Links Grundton und Quinte. Die Pausen machen den Swing.' },
   { id: 'p-swing24', lvl: 7, bpm: 120, name: 'Swing auf 2 und 4', sig: '4/4', grid: 2, s: ['1', '', '3K', '', '5', '', '6K', '5'], swing: true, acc: [2, 6],
-    tip: 'Links geht der Bass 1, 3, 5, 6 mit einem späten Vorschlag. Rechts kurze Akkorde auf 2 und 4, dort sitzt im Swing die Betonung.' },
+    tip: 'Links geht der Bass 1, 3, 5, 6. Auf dem späten „4 und“ zurück zur Quinte. Rechts kurze Akkorde auf 2 und 4 leicht betonen.' },
   { id: 'p-walk', lvl: 7, bpm: 108, name: 'Walking Bass', sig: '4/4', grid: 2, s: ['1A', '', '3', '', '5', 'K', 'N', ''], swing: true, acc: [0, 5],
     tip: 'Links jeder Schlag ein Ton: 1, 3, 5 und auf der 4 ein Leitton (→) chromatisch zum nächsten Akkord. Rechts auf 1 und vorgezogen auf „3+“.' },
   { id: 'p-shuffle', lvl: 7, bpm: 104, name: 'Blues-Shuffle', sig: '4/4', grid: 2, s: ['15', '15', '16K', '16', '15', '15', '16K', '16'], swing: true, acc: [2, 6],
@@ -10918,49 +10918,70 @@ function pnpShape(root, iv, inv, lo) {
   const first = pnpAt((root + x[0]) % 12, lo);
   return x.map((v) => first + v - x[0]);
 }
-// where the hands lie for one chord: root position at first, then "kurze Wege" to the chord before
-function pnpVoice(chord, prev, p) {
-  const iv = pnpIv(chord.type), root = chord.root;
-  // Fold ninths into the hand. For a ninth chord the bass supplies the root.
-  const close = iv.filter(i => iv.length <= 4 || i !== 0).map(i => i % 12).sort((a,b) => a - b);
-  let rh = null;
-  if (!p.root && prev) {
-    let best = null;
-    for (let inv = 0; inv < close.length; inv++) for (const lo of [48, 60]) {
-      const sh = pnpShape(root, close, inv, lo);
-      if (sh[0] < 53 || sh[sh.length - 1] > 76) continue;
-      let cost = 0;
-      for (const m of sh) cost += Math.min(...prev.rh.map((q) => Math.abs(q - m)));
-      for (const q of prev.rh) cost += Math.min(...sh.map((m) => Math.abs(q - m)));
-      cost += Math.abs(sh.reduce((a, b) => a + b, 0) / sh.length - 64) * 0.25;   // don't wander off
-      if (!best || cost < best.cost - 1e-6) best = { cost, sh };
-    }
-    if (best) rh = best.sh;
+// Choose a bass register for the entire loop, including the last-to-first change.
+// The same slash bass or repeated chord always returns to the same key.
+function pnpArrange(list,p) {
+  const wide = /[8TO]/.test(p.s.join('')) && p.arp !== 'R';
+  const high = wide ? 37 : 41;
+  let best = Infinity, chosen;
+  for (let lo=33; lo<=high; lo++) {
+    const line = list.map(c => pnpAt(chBassOf(c) ?? c.root,lo));
+    let cost = 0;
+    line.forEach((m,i)=>{
+      const jump = Math.abs(m-line[(i+1)%line.length]);
+      cost += jump + 5*Math.max(0,jump-7) + Math.abs(m-(high+5))*0.45;
+    });
+    if (cost < best) { best=cost; chosen=line; }
   }
-  if (!rh || p.arp === 'R') rh = pnpShape(root, close, 0, 55);
-  // slash chord (D/F#): the written bass at the bottom, the left hand's other chord tones from the root above it
-  const sl = chBassOf(chord);
-  let bass = pnpAt(sl ?? root, 40);
-  // Keep the left hand below the right even when it rolls up to the tenth.
-  const all = p.s.join(''), top = pnpAt(root, 55);
-  const reach = p.arp !== 'R' && all.includes('Q') ? 12 + iv[2] :
-    p.arp !== 'R' && all.includes('T') ? 12 + iv[1] :
-    all.includes('O') || (p.arp !== 'R' && all.includes('8')) ? 12 :
-    p.arp !== 'R' && all.includes('6') ? 9 : all.includes('F') || (p.arp !== 'R' && all.includes('5')) ? iv[2] : 0;
-  if (bass + reach >= (p.arp === 'R' ? top : rh[0])) {
-    if (bass >= 48) bass -= 12;
-    else if (p.arp !== 'R') rh = rh.map(m => m + 12);
-  }
-  // With a slash bass use the closest chord tones above it.
-  const lb = sl === null ? bass : pnpAt(root, bass - iv[2] + 1);
-  return { rh, bass, lb, top, iv, root, type: chord.type };
+  return list.map((c,i)=>({...c, pianoBass:chosen[i]}));
 }
-// a left-hand tone of a pattern; in a slash chord the 1 is the written bass
-function pnpLeft(tok, v) {
-  if (tok === '1') return v.bass;
-  if (tok === '8') return v.bass + 12;
-  const m = pnpTone(tok, v.lb, v.iv);
-  return m <= v.bass ? m + 12 : m;
+// Keep the right hand near its previous position without crossing the bass.
+function pnpVoice(chord, prev, p) {
+  const iv = pnpIv(chord.type), root = chord.root, sl = chBassOf(chord);
+  const close = iv.filter(i => iv.length <= 4 || i !== 0).map(i => i % 12).sort((a,b) => a - b);
+  const all = p.s.join('');
+  const wide = all.includes('O') || (p.arp !== 'R' && /[8TQ]/.test(all));
+  const bass = chord.pianoBass ?? pnpAt(sl ?? root, wide ? (all.includes('Q') ? 35 : 36) : 40);
+  const v = { bass, iv, root, type:chord.type };
+  // Inversions in the bass still need distinct, playable inner notes.
+  const above = iv.slice(0,3).map(n => pnpAt(root+n,bass+1)).sort((a,b)=>a-b);
+  [v.third,v.fifth] = above;
+  // Score only grips that leave the rolling bass room. Moving a selected
+  // grip up an octave afterwards breaks the voice leading.
+  let ceiling = bass;
+  for (const ch of all) {
+    if (ch === 'F') ceiling = Math.max(ceiling,v.fifth);
+    if (ch === 'O') ceiling = Math.max(ceiling,bass+12);
+    if (p.arp !== 'R' && PNP_DIGIT[ch]) ceiling = Math.max(ceiling,pnpLeft(ch,v));
+  }
+  const fixed = p.root || p.arp === 'R';
+  let best = Infinity;
+  for (let inv = 0; inv < (fixed ? 1 : close.length); inv++) {
+    for (const lo of [52,64]) {
+      const sh = pnpShape(root,close,inv,lo);
+      if (sh[0] < ceiling+2) continue;
+      const center = sh.reduce((sum,m)=>sum+m,0)/sh.length;
+      let cost = fixed ? Math.abs(sh[0]-58.5) :
+        Math.abs(center-(all.includes('Q') ? 71 : 65))*0.65 + Math.max(0,58-sh[0])*1.5;
+      if (prev && !fixed) {
+        const distance = (a,b) => a.reduce((sum,m)=>sum+Math.min(...b.map(n=>Math.abs(n-m))),0);
+        cost += distance(sh,prev.rh) + distance(prev.rh,sh);
+        cost += Math.abs(sh.at(-1)-prev.rh.at(-1))*1.5;
+        if (sh.length === prev.rh.length)
+          cost += sh.reduce((sum,m,j)=>sum+Math.abs(m-prev.rh[j]),0);
+      }
+      if (cost < best) { best = cost; v.rh = sh; }
+    }
+  }
+  v.top = v.rh[0];
+  return v;
+}
+function pnpLeft(tok,v) {
+  if (tok === '3') return v.third;
+  if (tok === '5') return v.fifth;
+  if (tok === 'T') return v.third+12;
+  if (tok === 'Q') return v.fifth+12;
+  return pnpTone(tok,v.bass,v.iv);
 }
 function pnpRight(tok, v) {
   // For a four-note chord use all four notes, including the seventh or ninth.
@@ -10988,11 +11009,11 @@ function pnpNotes(p, i, v, nextChord) {
   for (const ch of tok) {
     if (ch === 'A' || ch === 'K') v.rh.forEach((m) => play(m, (0.5 - v.rh.length * 0.02), 'r', ch === 'K'));
     else if (ch === 'B') play(v.bass, 0.52, 'l');
-    else if (ch === 'F') play((v.lb ?? v.bass) + v.iv[2], 0.48, 'l');
+    else if (ch === 'F') play(v.fifth, 0.48, 'l');
     else if (ch === 'O') { play(v.bass, 0.48, 'l'); play(v.bass + 12, 0.4, 'l'); }
     else if (ch === 'N') {
-      const target = nextChord ? pnpAt((chBassOf(nextChord) ?? nextChord.root) % 12, 40) : v.bass;
-      const lead = target > v.bass ? target - 1 : target + 1;
+      const target = nextChord ? (nextChord.pianoBass ?? pnpAt(chBassOf(nextChord) ?? nextChord.root,40)) : v.bass;
+      const lead = target > v.fifth ? target - 1 : target + 1;
       play(lead, 0.58, 'l');
     }
     else if (PNP_DIGIT[ch]) { const r = p.arp === 'R'; play(r ? pnpRight(ch, v) : pnpLeft(ch, v), (r ? 0.58 : 0.45), r ? 'r' : 'l'); }
@@ -11005,8 +11026,11 @@ function pnpStep(t, i, v, stepDur, p, vel, nextChord) {
   if (!tok || !ctx) return keys;
   const when = Math.max(0, t - ctx.currentTime - 0.005), n = p.s.length;
   const play = (m, vv, hand, short) => {
-    const down = short ? Math.min(0.2, stepDur * 0.5) : pnpNext(p, i, hand) * stepDur;
-    const ring = Math.min((n - i) * stepDur, p.ped && !short ? Infinity : down);   // the pedal holds to the end of the bar
+    const shift = j => p.swing && T.on && j % 2 ? (swingFrac()*2-1)*stepDur : 0;
+    const end = Math.min(n, i+pnpNext(p,i,hand));
+    const duration = (end-i)*stepDur + shift(end)-shift(i);
+    const down = short ? Math.min(0.2, stepDur*0.5, duration*0.7) : duration;
+    const ring = p.ped && !short ? (n-i)*stepDur : down;   // the pedal holds to the end of the bar
     const x = pnNote(m, when, Math.min(0.95, vv), ring);
     if (x) T.pending.push({ o: x.src, t });
     keys.push({ m, t, end: t + down * 0.94 });
@@ -11059,10 +11083,10 @@ function stKeysRange(p, list) {
   let v = null, lo = 127, hi = 0;
   const add = (m) => { lo = Math.min(lo, m); hi = Math.max(hi, m); };
   for (let k = 0; k < list.length * 2; k++) {
-    v = pnpVoice(list[k % list.length], v, p);
+    v = pnpVoice(list[k % list.length], k % list.length === 0 ? null : v, p);
     add(v.bass); v.rh.forEach(add);
     for (const tok of p.s) for (const ch of tok) {
-      if (ch === 'F') add((v.lb ?? v.bass) + v.iv[2]); else if (ch === 'O') add(v.bass + 12);
+      if (ch === 'F') add(v.fifth); else if (ch === 'O') add(v.bass + 12);
       else if (ch === 'N') { add(v.bass - 1); add(v.bass + 1); }
       else if (PNP_DIGIT[ch]) add(p.arp === 'R' ? pnpRight(ch, v) : pnpLeft(ch, v));
     }
@@ -11103,6 +11127,22 @@ function stKeysBuild(lo, hi) {
 const skX = (m) => { const r = skEls.get(Math.max(skLo, Math.min(skHi, m))); return r ? +r.getAttribute('x') + +r.getAttribute('width') / 2 : 0; };
 const skBig = matchMedia('(min-width: 760px) and (min-height: 600px)');
 function stKeysChord(v) {
+  // An add9 or seventh arpeggio uses four chord tones, not 1-3-5-8.
+  // Show the actual notes in the right lane just as on the silent sheet.
+  if (v && stPat().arp === 'R') {
+    const p = stPat();
+    const labels = p.s.map((tok,i) => {
+      const digit = [...tok].find(ch => PNP_DIGIT[ch]);
+      const name = digit ? pnpName(pnpRight(digit,v),v) : '';
+      const cell = stCells[i]?.querySelector('.rh text');
+      if (cell) {
+        cell.textContent = name;
+        cell.setAttribute('font-size',name.length > 1 ? '9' : '12');
+      }
+      return stLabel(p,i)+' '+[...tok].map(ch=>PNP_WORD[ch] || name+' rechts').join(' und ');
+    });
+    $('stCard').setAttribute('aria-label',p.name+' · '+labels.join(', '));
+  }
   stKeysBuild();
   const g = $('stKeysMk'); if (!g) return;
   let h = '';
@@ -11126,17 +11166,25 @@ function stKeysChord(v) {
   g.innerHTML = h;
 }
 // which finger lies on which key (1 = thumb … 5 = little finger)
-function pnpFingers(p, v, i) {
-  const iv = v.iv, b = v.lb ?? v.bass, tok = p.s[i] || '', all = p.s.join('');
+function pnpRightFingers(notes) {
+  if (notes.length === 4) return notes[3]-notes[2] <= 2 && notes[2]-notes[1] >= 4 ? [1,2,4,5] : [1,2,3,5];
+  if (notes.length === 3) return notes[1]-notes[0] <= 3 && notes[2]-notes[1] >= 5 ? [1,2,5] : [1,3,5];
+  return [1,5];
+}
+function pnpFingers(p, v, i, nextChord) {
+  const tok = p.s[i] || '', all = p.s.join('');
   const wide = all.includes('O') || (p.arp !== 'R' && /[8TQ]/.test(all));
   let l, r;
-  if (p.arp !== 'R' && /[TQ]/.test(tok)) l = { 3: b + 12, 2: b + 12 + iv[1], 1: b + 12 + iv[2] };   // the hand has moved up
-  else if (wide) l = { 5: v.bass, 3: b + iv[1], 2: b + iv[2], 1: b + 12 };
-  else l = { 5: v.bass, 3: b + iv[1], 1: b + iv[2] };
-  if (p.arp === 'R' && v.rh.length === 3) r = { 1: v.top, 2: v.top + iv[1], 3: v.top + iv[2], 5: v.top + 12 };
-  else if (v.rh.length >= 4) r = { 1: v.rh[0], 2: v.rh[1], 3: v.rh[2], 5: v.rh[3] };
-  else r = { 1: v.rh[0], 3: v.rh[1], 5: v.rh[2] };
-  return { l: pnpUses(p, 'l') ? l : null, r: pnpUses(p, 'r') ? r : null };
+  if (/[TQ]/.test(tok)) l = { 2:v.third+12, 1:v.fifth+12 };
+  else if (tok.includes('N')) {
+    const lead = pnpNotes(p,i,v,nextChord).find(n=>n.hand==='l').m;
+    l = { [lead > v.bass ? 2 : 4]:lead };
+  } else if (all.includes('6')) l = {5:v.bass,3:v.third,2:v.fifth,1:v.bass+9};
+  else if (wide) l = {5:v.bass,3:v.third,2:v.fifth,1:v.bass+12};
+  else l = {5:v.bass,3:v.third,1:v.fifth};
+  if (p.arp === 'R' && v.rh.length === 3) r = {1:v.top,2:v.rh[1],3:v.rh[2],5:v.top+12};
+  else r = Object.fromEntries(pnpRightFingers(v.rh).map((finger,j)=>[finger,v.rh[j]]));
+  return { l:pnpUses(p,'l') ? l : null, r:pnpUses(p,'r') ? r : null };
 }
 // a hand seen from above: palm, five fingers, the fingertips on their keys; pressed fingers light up
 // X(m) = x of key m, on(m) = key is down, k = size (1 = key width 10)
@@ -11188,7 +11236,7 @@ function pnpFingerText(p, v, hand) {
     const r = ch === 'A' || ch === 'K' || (PNP_DIGIT[ch] && p.arp === 'R');
     if ((hand === 'r') !== r) continue;
     if (ch === 'A' || ch === 'K') v.rh.forEach((m) => used.add(m));
-    else if (ch === 'B') used.add(v.bass); else if (ch === 'F') used.add((v.lb ?? v.bass) + v.iv[2]);
+    else if (ch === 'B') used.add(v.bass); else if (ch === 'F') used.add(v.fifth);
     else if (ch === 'O') { used.add(v.bass); used.add(v.bass + 12); }
     else if (PNP_DIGIT[ch] && !/[TQ]/.test(ch)) used.add(r ? pnpRight(ch, v) : pnpLeft(ch, v));
   }
@@ -11207,7 +11255,9 @@ function stLearnText(p, v) {
   }
   const st = ST.pstage;
   if (!v) return p.tip;
-  if (st === 0) return `Linke Hand allein, Finger ${pnpFingerText(p, v, 'l')}${/[TQ]/.test(p.s.join('')) ? ', dann die Hand eine Oktave höher' : ''}. 1 ist der Daumen, 5 der kleine Finger.`;
+  if (st === 0 && p.id === 'p-arp68') return 'Links 5–2–1 | 2–1–2. Beim zweiten Dreier den Zeigefinger über den Daumen führen. Die rechte Hand erst später ergänzen.';
+  if (st === 0 && p.id === 'p-arp16') return 'Links 5–2–1–2 | 1–2–1–2. Nach der Oktave den Zeigefinger über den Daumen führen. Mit Pedal langsam verbinden.';
+  if (st === 0) return `Linke Hand allein, Finger ${pnpFingerText(p, v, 'l')}${/[TQ]/.test(p.s.join('')) ? ', für die hohen Töne die Hand nach rechts mitnehmen' : ''}. 1 ist der Daumen, 5 der kleine Finger.`;
   if (st === 1) return `Rechte Hand allein, Finger ${pnpFingerText(p, v, 'r')}.${p.s.some((t) => t.includes('K')) ? ' Kurz anschlagen und sofort hochfedern.' : ''} 1 ist der Daumen, 5 der kleine Finger.`;
   if (st === 2) return 'Beide Hände langsam: ' + p.tip;
   return p.tip;
@@ -11287,10 +11337,11 @@ async function stStepOnce() {
   do { stStepI++; if (stStepI >= n) { stStepI = 0; stStepBar++; } } while (!has(p.s[stStepI]));
   const ci = Math.floor(stStepBar / ST.every) % list.length;
   const nextCi = Math.floor((stStepBar + 1) / ST.every) % list.length;
-  if (!stStepPv || stStepPv.ci !== ci) { const v = pnpVoice(list[ci], stStepPv, p); v.ci = ci; stStepPv = v; }
+  if (!stStepPv || stStepPv.ci !== ci) { const v = pnpVoice(list[ci], ci === 0 ? null : stStepPv, p); v.ci = ci; stStepPv = v; }
+  if (stStepI === p.s.findIndex(has)) pnSilence();
   const keys = pnpStep(ctx.currentTime + 0.03, stStepI, stStepPv, Math.max(60 / M.bpm / p.grid, 0.45), p, stAcc(p, stStepI) ? 1.15 : 1, list[nextCi]);
   stShowChord(ci);
-  stKeysPv = stStepPv; stKeysChord(stStepPv); stFing = pnpFingers(p, stStepPv, stStepI);
+  stKeysPv = stStepPv; stKeysChord(stStepPv); stFing = pnpFingers(p, stStepPv, stStepI, list[nextCi]);
   stKeysClear(); for (const k of keys) k.end = Infinity; stKeysHit(keys);
   stLight(stStepI);
   $('stTip').textContent = stLearnText(p, stStepPv);
@@ -11315,7 +11366,11 @@ function stChordsOf(src, piano) {
   if (!out.length) { const vs = chVoicings(0, 'maj'); out.push({ root: 0, type: 'maj', name: 'C', voicing: vs[0] }); }
   return out;
 }
-function stChords() { return (T.preview ? stChordsOf('cur') : stChordsOf(ST.src === 'picks' && !chPicks.length ? 'cur' : ST.src, stPiano())); }
+function stChords() {
+  if (T.preview) return stChordsOf('cur');
+  const list = stChordsOf(ST.src === 'picks' && !chPicks.length ? 'cur' : ST.src, stPiano());
+  return stPiano() ? pnpArrange(list,stPat()) : list;
+}
 function miniChord(svg, voicing) {
   const ns = 'http://www.w3.org/2000/svg', X0 = 18, DX = 9.6, Y0 = 16, DY = 14.5, N = 4;
   let h = '';
@@ -11408,8 +11463,10 @@ function stClick(t, kind) {
 
 // loudness of one step: accents strongest, the 1 a little, swung offbeats lighter (they are short and late)
 function stVel(p, i) {
-  if (stAcc(p, i)) return 1.15;
+  if (stAcc(p, i)) return p.id === 'p-gospel68' ? 0.96 : 1.15;
   if (p.swing && i % 2) return 0.8;
+  if ((p.id === 'p-hymn' && i === 2) || (p.id === 'p-worship' && i === 6)) return 0.69;
+  if (p.id === 'p-prayer' || p.id === 'p-gospel68') return 0.72;
   return i === 0 ? 1.06 : i % p.grid === 0 ? 0.95 : 0.88;
 }
 /* ---------- scheduler (same look-ahead idea as the metronome) ---------- */
@@ -11451,14 +11508,14 @@ function stSchedule() {
     }
     let keys = null;
     if (T.piano) {   // piano: the hands lie by "kurze Wege" from one chord to the next
-      if (ci !== T.pci || !T.pv) { T.pv = pnpVoice(chord, T.pv, p); T.pci = ci; }
+      if (ci !== T.pci || !T.pv) { T.pv = pnpVoice(chord, ci === 0 ? null : T.pv, p); T.pci = ci; }
       if (ST.guitar) keys = pnpStep(t, i, T.pv, stepDur, p, stVel(p, i), nextChord);
     } else if (c !== '.' && (ST.guitar || T.preview) && !SN.run) {   // playing along: the hand strums, not the app
       const vel = stVel(p, i) * (stAcc(p, i) ? 1.04 : 1);
       const sc = (!T.preview && ST.gstage === 0 && !p.pick) ? (c === 'U' || c === 'x' ? 'x' : 'X') : c;
       stStrum(t, sc, chord, vel, stepDur, p);
     }
-    T.queue.push({ t, step: i, bar: T.bar, ci, c, keys, pv: T.piano ? T.pv : null, fing: T.piano ? pnpFingers(p, T.pv, i) : null });
+    T.queue.push({ t, step: i, bar: T.bar, ci, c, keys, pv: T.piano ? T.pv : null, fing: T.piano ? pnpFingers(p, T.pv, i, nextChord) : null });
     T.nextT += stepDur; T.step++;
   }
   while (T.pending.length && T.pending[0].t < ctx.currentTime - 0.3) T.pending.shift();
@@ -11746,19 +11803,20 @@ let psSteps = [], psPosition = -1;
 $('psStep').onclick = () => {
   if (!psSteps.length) return;
   psPosition = (psPosition + 1) % psSteps.length;
-  const {v,notes,i,ci,cells} = psSteps[psPosition];
+  const {v,notes,i,ci,cells,target,bar} = psSteps[psPosition];
   $('psScore').querySelectorAll('.current').forEach(el => el.classList.remove('current'));
   cells.forEach(el => el.classList.add('current'));
   stShowChord(ci);
   stKeysClear(); stKeysPv = v; stKeysChord(v);
-  stFing = pnpFingers(stPat(),v,i);
+  stFing = pnpFingers(stPat(),v,i,target);
   stKeysHit(notes.map(note=>({m:note.m,end:Infinity})));
   const beat = Math.floor(i / stPat().grid) + 1;
   const names = ['l','r'].map(h => {
     const keys = notes.filter(n => n.hand === h).map(n => pnpName(n.m,v) + pnOct(n.m));
     return keys.length ? h.toUpperCase() + ' ' + keys.join(' ') : '';
   }).filter(Boolean);
-  $('psCue').textContent = stChords()[ci].name + ' · ' + (i % stPat().grid ? beat + ' ' : '') +
+  const barLabel = ST.every === 2 ? ' · Takt ' + bar : '';
+  $('psCue').textContent = stChords()[ci].name + barLabel + ' · ' + (i % stPat().grid ? beat + ' ' : '') +
     stLabel(stPat(),i) + ' · ' + names.join(' · ');
 };
 function psBar(p, v, next, hand) {
@@ -11816,6 +11874,7 @@ function psSheet() {
     const rows = targets.map(target => p.s.map((_,j)=>pnpNotes(p,j,v,target).filter(note=>psHand === 'both' || note.hand === psHand)));
     const tones = h => [...new Set(rows.flat(2).filter(n=>n.hand===h).map(n=>n.m))];
     block.insertAdjacentHTML('beforeend', psKeyboard(tones('l'),tones('r')));
+    const startStep = psSteps.length;
     targets.forEach((target,k) => {
       const first = block.children.length;
       block.insertAdjacentHTML('beforeend',psBar(p,v,target,psHand));
@@ -11824,16 +11883,20 @@ function psSheet() {
         if (!notes.length) return;
         const grid = block.children[first + Math.floor(j/size)];
         const cells = [...grid.children].filter((_,col)=>col%(size+1)===1+j%size);
-        psSteps.push({v,notes,i:j,ci:i,cells});
+        psSteps.push({v,notes,i:j,ci:i,cells,target,bar:k+1});
       });
     });
+    if (ST.every === 2 && targets.length === 1) {
+      for (const step of psSteps.slice(startStep)) psSteps.push({...step,bar:2});
+    }
     bars.append(block);
   });
   line('ps-legend','R rechts · L links · C4 mittleres C · Töne übereinander zusammen spielen. Strich halten, Punkt Pause.' +
     (p.s.some(t => t.includes('K')) ? ' Gepunktete Linie kurz spielen.' : '') +
     (p.acc != null ? ' › betonen.' : '') + (p.ped ? ' Pedal beim Wechsel lösen.' : ''));
   line('ps-meta', p.tip);
-  const exercise = psHand === 'l' ? 'Spiele den Bass viermal gleichmäßig. Zähle die freien Schläge laut mit.' :
+  const exercise = p.id === 'p-waltzarp' ? 'Zähle 1 und 2 und 3 und. Spiele erst die drei Zahlen, dann die drei Zwischentöne dazu.' :
+    psHand === 'l' ? 'Wiederhole den Basstakt viermal. Zähle auch auf den freien Schlägen weiter.' :
     psHand === 'r' ? 'Spiele rechts zweimal langsam. Bereite den nächsten Griff schon auf dem letzten Schlag vor.' :
     chords.length > 1 ? 'Übe erst den letzten Schlag und die nächste Eins im Wechsel. Spiele dann die ganze Folge zweimal ohne Pause.' :
     'Spiele vier Takte. Wähle dann unter „Akkorde“ eine Folge und übe den ersten Wechsel.';
@@ -11856,25 +11919,28 @@ segButtons($('psMode'), {read:'Spielblatt', listen:'Vorspielen'}, key => {
 // Free accompaniment under speech. One static chart, no bars or automatic changes.
 // Each inner array is one attack. Index 0 is the lowest key of the hand.
 const PS_ALTAR = [
-  { name:'Fläche', hint:'Beide Hände weich zusammen anschlagen. Lass den Klang stehen, solange gesprochen wird. Beim Wechsel das Pedal lösen.',
+  { name:'Fläche', hint:'Beide Hände weich zusammen. Den obersten Ton beim Wechsel liegen lassen. Pedal mit dem neuen Bass kurz lösen. Zum Schluss zum ersten Akkord zurück.',
     play: n => [[[0]], [n]] },
   { name:'Nachklang', hint:'Spiele den Bass mit den unteren Tönen rechts. Lass eine Sprechpause frei und antworte dann nur mit dem höchsten Ton.',
     play: n => [[[0]], [n.slice(0,-1), n.slice(-1)]] },
-  { name:'Offene Quinte', hint:'Beginne links mit dem Bass, dann der Quinte. Setze rechts die beiden oberen Töne zusammen dazu. Danach ausklingen lassen.',
-    play: n => [[[0],[1]], [n.slice(-2)]] },
-  { name:'Zwei Stimmen', hint:'Halte den Bass links. Spiele rechts erst das untere Tonpaar und dann das obere. Lass zwischen beiden Griffen Platz.',
+  { name:'Offene Quinte', hint:'Links Bass und Quinte nacheinander spielen und halten. Rechts die fehlenden Akkordfarben zusammen ergänzen. Den höchsten Ton leise lassen.',
+    // Left already supplies root and fifth. Preserve third + ninth,
+    // minor third + seventh, and finally the suspended fourth.
+    play: (n,i) => [[[0],[1]], [[[1,2,3], [0,2,3], [1,3], [0,2]][i]]] },
+  { name:'Zwei Stimmen', hint:'Bass halten. Rechts erst das tiefe, dann das hohe Tonpaar spielen. Beim letzten Akkord den mittleren Ton leise wiederholen.',
     play: n => [[[0]], [n.slice(0,2), n.slice(-2)]] },
   { name:'Welle', hint:'Halte links den Bass. Spiele rechts langsam von unten nach oben und einen Ton zurück. Lass die Bewegung vor dem nächsten Satz enden.',
     play: n => [[[0]], [...n,n[n.length-2]].map(i => [i])] },
-  { name:'Wiegen · 6/8', hint:'Zähle 1 2 3 · 4 5 6. Links Bass auf 1, Quinte auf 2. Rechts vier einzelne Töne ab 3, den zweiten auf 4 leicht betonen.',
-    play: n => [[[0],[1]], [[0],[1],[n.length-1],[n.length-2]]] }
+  { name:'Wiegen · 6/8', hint:'Zähle 1 2 3 · 4 5 6. Links Bass auf 1, Quinte auf 2. Rechts vier einzelne Töne ab 3, auf 4 den höchsten Ton leicht betonen.',
+    play: n => [[[0],[1]], [[0],[n.length-1],[n.length-2],[n.length === 4 ? 1 : 0]]] }
 ];
 function psAltar() {
   const data = pyData(), pattern = PS_ALTAR[$('psPattern').selectedIndex];
-  $('psHint').textContent = pattern.hint;
+  const anchor = pyPc(data.vs[0].rh.at(-1));
+  $('psHint').textContent = pattern.hint.replace('Den obersten Ton', 'Das hohe ' + anchor);
   const cards = $('psCards'); cards.replaceChildren();
   data.chs.forEach((chord,i) => {
-    const {lh,rh} = data.vs[i], [left,right] = pattern.play(rh.map((_,j) => j));
+    const {lh,rh} = data.vs[i], [left,right] = pattern.play(rh.map((_,j) => j),i);
     const phrase = (keys,groups) => groups.map(group => group.map(j =>
       psPitch(keys[j],pyPc(keys[j]))).join(' ')).join('<i>→</i>');
     const card = document.createElement('article');
@@ -13784,6 +13850,16 @@ function pyModWays(from, to) {
 }
 // piano: left hand bass (+ fifth or octave), right hand close voicing with short ways from chord to chord
 function pyVoices(chs) {
+  // Iadd9 – IVadd9 – vi7 – Vsus4. Keep scale degree 5 on top through
+  // every inversion, including the return to I. Transpose the whole phrase.
+  if (chs.length === 4 && chs.every((c,i) => c.bass == null &&
+      c.type === ['add9','add9','m7','sus4'][i] && c.root === (chs[0].root+[0,5,9,7][i])%12)) {
+    const bass = pnpAt(chs[0].root,43), center = pnpAt(chs[0].root,58);
+    return [[0,2,4,7],[-3,0,5,7],[-3,0,4,7],[0,2,7]].map((shape,i)=>{
+      const lo = bass + [0,-7,-3,-5][i];
+      return {lh:[lo,lo+7], rh:shape.map(x=>center+x)};
+    });
+  }
   let prev = null;
   return chs.map((c) => {
     const b = c.bass !== null ? c.bass : c.root;
@@ -13807,7 +13883,7 @@ function pyVoices(chs) {
     return { lh, rh: best };
   });
 }
-var PY_FING_R = { 2: [1, 5], 3: [1, 3, 5], 4: [1, 2, 3, 5] }, PY_FING_L = { 1: [5], 2: [5, 1], 3: [5, 2, 1] };
+var PY_FING_L = { 1: [5], 2: [5, 1], 3: [5, 2, 1] };
 // guitar: the capo that gives the most open grips
 function pyCapo(chs) {
   let best = 0, bs = 1e9;
@@ -13842,7 +13918,8 @@ function pyKeysSvg(v, lo, hi, o = {}) {
   const isW = (m) => [0, 2, 4, 5, 7, 9, 11].includes(((m % 12) + 12) % 12), W = 10, H = 46;
   const whites = []; for (let m = lo; m <= hi; m++) if (isW(m)) whites.push(m);
   const xOf = (m) => whites.indexOf(m) * W;
-  const rh = new Map(v.rh.map((m, i) => [m, o.labels ? 'R' : (PY_FING_R[v.rh.length] || [])[i]]));
+  const rightFingers = pnpRightFingers(v.rh);
+  const rh = new Map(v.rh.map((m, i) => [m, o.labels ? 'R' : rightFingers[i]]));
   const lh = new Map(v.lh.map((m, i) => [m, o.labels ? 'L' : (PY_FING_L[v.lh.length] || [])[i]]));
   const width = whites.length * W;
   let s = '';
@@ -14072,7 +14149,17 @@ function pyOutput() {
   return PYS.bus;
 }
 function pyPianoNote(midi, when, vel, ring) {
-  return pnNote(midi, when, vel * 0.85, ring, pyOutput());
+  const voice = pnNote(midi, when, vel * 0.85, ring, pyOutput());
+  if (voice) voice.prayer = true;
+  return voice;
+}
+// Change the sustain pedal with the harmony, including an early manual change.
+// Leave common keys and the independently fading synth pad untouched.
+function pyChangePedal(v, t) {
+  const keep = new Set([...v.lh,...v.rh]);
+  for (const note of pnAll) {
+    if (note.prayer && !keep.has(note.midi)) pnDamp(note,t,0.038);
+  }
 }
 function pyControls() {
   const active = PYS.on || PY.pad;
@@ -14138,11 +14225,23 @@ function pyPlaySlot(D, i, inBar, inChord, round, when, steps = 8) {
   const early = st === 'syn' && inChord === 0 && !first;
   if (pyPiano()) {
     const v = D.vs[i], rh = v.rh, top = rh[rh.length - 1];
+    if (inChord === 0) pyChangePedal(v, ctx.currentTime + Math.max(0,when));
     const N = (m, dt, vel, ring) => pyPianoNote(m, J(dt), Math.min(0.95, Vv(vel)), ring);
     const roll = (notes, dt, vel, ring, gap = 0.032) => notes.forEach((m, k) => N(m, dt + k * gap * (0.8 + Math.random() * 0.5), vel * (k === notes.length - 1 ? 1.14 : 1), ring));
     const bass = (vel) => v.lh.forEach((m, k) => N(m, free ? -0.012 + k * 0.01 : 0, vel * (k ? 0.85 : 1), rem));
     // a rhythmic hit: all notes together (a hair of spread, low to high), the top note a little clearer
     const hit = (notes, vel, ring) => notes.forEach((m, k) => N(m, k * 0.005, vel * (k === notes.length - 1 ? 1.12 : 0.94), ring));
+    if (D.p.id === 'altar' && st === 'pad') {
+      // The spoken phrase has priority. No improvised high notes or pickups.
+      if (inChord === 0) {
+        N(v.lh[0], 0, 0.29, rem);
+        rh.forEach((m,k) => N(m, 0.012+k*0.009, m===top ? 0.18 : 0.235, rem));
+      } else if (inChord === steps) {
+        N(v.lh[0], 0, 0.19, rem);
+        N(rh[rh.length-2], 0.03, 0.15, rem);
+      }
+      return;
+    }
     if (st === 'rh' || st === 'pad') {
       // lying: one soft chord under the pedal, then only single notes laid on top
       if (inChord === 0) { if (st === 'pad') bass(0.36); roll(rh, 0.015, 0.3, rem, 0.045); }
@@ -14245,7 +14344,7 @@ function pyHear(i) {
   PYS.touched = true;
   if (pyPiano()) loadPiano();
   const D = pyData(), c = D.chs[i];
-  if (pyPiano()) { const v = D.vs[i]; v.lh.forEach((m) => pyPianoNote(m, 0, 0.36, 2.4)); v.rh.forEach((m, k) => pyPianoNote(m, 0.03 + k * 0.03, 0.32, 2.4)); }
+  if (pyPiano()) { const v = D.vs[i]; pyChangePedal(v,ctx.currentTime); v.lh.forEach((m) => pyPianoNote(m, 0, 0.36, 2.4)); v.rh.forEach((m, k) => pyPianoNote(m, 0.03 + k * 0.03, 0.32, 2.4)); }
   else pyGtrNotes(c, D, i).forEach((m, k) => pyGtrNote(m, 0.02 + k * 0.05, 0.3));
 }
 function pySchedule() {
@@ -14498,7 +14597,7 @@ function pySheetSvg() {
       const kw = cw - 28, kh = kw * k.height / k.width;
       s += `<svg x="${x + 14}" y="${yy + 104}" width="${kw}" height="${kh}" viewBox="0 0 ${k.width} ${k.height}">${k.s}</svg>`;
       const v = D.vs[i], nm = (a) => a.map((m) => pyPc(m)).join(' ');
-      s += `<text x="${x + cw / 2}" y="${yy + ch - 44}" text-anchor="middle" font-size="17" font-weight="600" fill="${C.muted}">rechts ${esc(nm(v.rh))} · ${esc((PY_FING_R[v.rh.length] || []).join(' '))}</text>`;
+      s += `<text x="${x + cw / 2}" y="${yy + ch - 44}" text-anchor="middle" font-size="17" font-weight="600" fill="${C.muted}">rechts ${esc(nm(v.rh))} · ${esc(pnpRightFingers(v.rh).join(' '))}</text>`;
       s += `<text x="${x + cw / 2}" y="${yy + ch - 18}" text-anchor="middle" font-size="17" font-weight="600" fill="${C.muted}">links ${esc(nm(v.lh))} · ${esc((PY_FING_L[v.lh.length] || []).join(' '))}</text>`;
     } else if (D.grips[i].v) {
       let g = gripSvg(D.grips[i].v, { fingers: true });
