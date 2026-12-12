@@ -26,6 +26,7 @@
     Object.defineProperty(window, 'localStorage', { value: mem(seed), configurable: true });
     Object.defineProperty(window, 'sessionStorage', { value: mem(null), configurable: true });
   } catch (e) { return; }   // storage could not be swapped: no demo mode, the presentation notices and stops
+  document.documentElement.classList.add('presentation');
   var D = window.__DEMO = { srcs: [], outs: [], vol: 1 }, fake = null;
   // scrollIntoView would also scroll the presentation page around the app: keep scrolling inside the app
   Element.prototype.scrollIntoView = function (o) {
@@ -3343,7 +3344,52 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   #ltNote { margin-top:8px; }
 }
 .lb-title h1 { font-family:Georgia,serif; font-size:clamp(24px,7vw,34px); letter-spacing:-.04em; font-weight:600; }
-#lbSettings { display:grid; place-items:center; margin-left:auto; border-radius:50%; width:44px; height:44px; background:var(--card); box-shadow:var(--shadow); }
+/* Direct links switch views without changing the saved start mode. */
+.app-switch {
+  display:inline-flex; align-items:center; justify-content:center; flex:none; gap:6px;
+  min-height:44px; padding:0 13px; border-radius:24px;
+  background:var(--accent-soft); color:var(--accent); text-decoration:none;
+  font-size:14px; font-weight:650; letter-spacing:normal; white-space:nowrap;
+}
+.app-switch:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.app-switch:active { background:var(--accent); color:var(--accent-ink); }
+#lbHome .app-switch svg, .app-switch svg, .apphead #toBook svg { width:18px; height:18px; flex:none; color:inherit; }
+#toMusic, #guideBook { margin-left:auto; }
+#gdSheet .sheet-title { gap:8px; }
+#gdSheet .sheet-title b { min-width:0; }
+#gdSheet #gdClose, #lbSettings { flex:none; }
+#toBook { margin:-5px 0 -3px 6px; min-height:44px; position:relative; isolation:isolate; background:none; }
+#toBook::before { content:""; position:absolute; inset:5px 0; border-radius:inherit; background:var(--accent-soft); z-index:-1; }
+#toBook:active::before { background:var(--accent); }
+.apphead:has(.navback:not([hidden])) #toBook, .presentation .app-switch, .book .apphead #toBook { display:none; }
+@media (max-width:489px) {
+  .lb-title small { display:none; }
+  .lb-title { gap:8px; }
+  .lb-title img { width:40px; height:40px; border-radius:12px; }
+  #toMusic { font-size:13px; gap:5px; padding:0 10px; }
+}
+@media (max-width:420px) {
+  #lbHome .lb-title { gap:6px; }
+  #lbHome .lb-title img { width:34px; height:34px; border-radius:10px; }
+  #lbHome .lb-title h1 { font-size:clamp(20px,5.75vw,24px); }
+  #toMusic { gap:4px; padding:0 8px; }
+}
+@media (max-width:365px) {
+  .lb-title img { display:none; }
+  #toBook, #guideBook { font-size:13px; gap:4px; padding:0 9px; }
+  .apphead { gap:4px; }
+  #toBook { margin-left:2px; }
+  #gdSheet .sheet-title { gap:4px; }
+  #gdTitle { font-size:17px; }
+}
+@media (max-width:349px) {
+  .apphead > svg { display:none; }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  #toBook { min-height:34px; margin-block:-2px; }
+  #toBook::before { inset:2px 0; }
+}
+#lbSettings { display:grid; place-items:center; border-radius:50%; width:44px; height:44px; background:var(--card); box-shadow:var(--shadow); }
 #lbHome button:active, #lbNav button:active { opacity:.76; }
 .lb-find { position:relative; }
 .lb-find svg { position:absolute; top:14px; left:15px; color:var(--muted); }
@@ -3391,9 +3437,6 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   #lbLive { padding:15px 12px; gap:9px; }
   #lbLive small { font-size:13px; }
   .lb-pair button { padding:12px; }
-  .lb-title { gap:8px; }
-  .lb-title img { width:38px; height:38px; border-radius:11px; }
-  .lb-title h1 { font-size:clamp(20px,6.6vw,24px); }
   #lbHome { padding-inline:12px; }
   #lbSongNav > button { font-size:12px; }
 }
@@ -3466,6 +3509,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       <path d="M9.6 3h4.8l3.6 18H6z"/><path d="M12 16.5 17.5 6"/><path d="M8.5 16.5h7"/>
     </symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+    <symbol id="i-switch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h17l-4-4M21 17H4l4 4"/></symbol>
     <symbol id="i-ds" viewBox="4 9 54 55"><path fill="currentColor" fill-rule="evenodd" d="M31 12v27c0 7.5-5 13-12 13S7 46.5 7 39s5-13 12-13c2.3 0 4.4.6 6 1.8V14zm-6 27a6 6 0 1 0-12 0 6 6 0 0 0 12 0"/><path fill="currentColor" d="m55 30-4.4 4.5c-1.6-1.5-3.5-2.3-5.5-2.3-2.3 0-3.8.8-3.8 2.2 0 1.5 1.8 2 5.4 2.9 5.2 1.3 9.3 3 9.3 7.6 0 5.1-4.5 8.1-10.7 8.1-4.6 0-8.7-1.7-11.3-4.8l4.6-4.5c1.9 2.1 4.1 3.1 6.8 3.1 2.5 0 4-.8 4-2.2 0-1.5-1.8-2-5.6-3-5.1-1.2-9-2.9-9-7.5 0-4.8 4.3-8.1 10.4-8.1 4 0 7.6 1.4 9.8 4"/><rect x="9" y="56" width="46" height="5" rx="2.5" fill="#df692c"/></symbol>
     <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></symbol>
     <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
@@ -3535,7 +3579,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   </defs>
 </svg>
 
-<header class="apphead"><button class="hd-guide" id="gdOpen" type="button" aria-haspopup="dialog" aria-label="Wegweiser: wo finde ich was?" title="Wegweiser"><svg aria-hidden="true"><use href="#i-compass"/></svg></button><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug</span><button class="navback" id="navBack" type="button" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg><span id="navBackLbl"></span></button><button class="hd-gear" id="themeOpen" type="button" aria-haspopup="dialog" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></header>
+<header class="apphead"><button class="hd-guide" id="gdOpen" type="button" aria-haspopup="dialog" aria-label="Wegweiser: wo finde ich was?" title="Wegweiser"><svg aria-hidden="true"><use href="#i-compass"/></svg></button><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug</span><a class="app-switch" id="toBook" href="./#einklang" aria-label="Zu Einklang wechseln"><svg aria-hidden="true"><use href="#i-switch"/></svg>Einklang</a><button class="navback" id="navBack" type="button" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg><span id="navBackLbl"></span></button><button class="hd-gear" id="themeOpen" type="button" aria-haspopup="dialog" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></header>
 <div class="views">
 <main class="app" id="viewTuner">
   <div class="seg" role="radiogroup" aria-label="Instrument" id="inst">
@@ -3781,6 +3825,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <div class="lb-title">
       <img src="icons/liederbuch-192.png" width="46" height="46" alt="">
       <div><h1>Einklang</h1><small>Lieder, die uns verbinden.</small></div>
+      <a class="app-switch" id="toMusic" href="./#musikwerkzeug" aria-label="Zu Musikwerkzeug wechseln"><svg aria-hidden="true"><use href="#i-switch"/></svg>Musikwerkzeug</a>
       <button id="lbSettings" type="button" aria-label="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
     </div>
     <div class="lb-find"><svg aria-hidden="true"><use href="#i-lb-search"/></svg><input id="lbSearch" type="search" aria-label="Im Liederbuch suchen" placeholder="Titel oder Liedtext suchen" autocomplete="off"></div>
@@ -4671,7 +4716,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 
 <div class="sheet-bg" id="gdSheet" hidden>
   <div class="sheet gd-sheet" role="dialog" aria-modal="true" aria-labelledby="gdTitle">
-    <div class="sheet-title"><b id="gdTitle">Willkommen</b><button class="icon-btn" id="gdClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="sheet-title"><b id="gdTitle">Willkommen</b><a class="app-switch" id="guideBook" href="./#einklang" aria-label="Zu Einklang wechseln"><svg aria-hidden="true"><use href="#i-switch"/></svg>Einklang</a><button class="icon-btn" id="gdClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div id="gdBody"></div>
   </div>
 </div>
@@ -8869,7 +8914,7 @@ function offlineToast() {
   const hd = document.querySelector('.apphead > span');
   if (!hd || !$('navBack').hidden) { toast('✓ Offline bereit: Die App funktioniert jetzt auch ohne Internet'); return; }
   const orig = hd.textContent;
-  hd.textContent = '✓ Offline bereit, auch ohne Internet'; hd.classList.add('hd-note');
+  hd.textContent = '✓ Offline bereit'; hd.classList.add('hd-note');
   setTimeout(() => { hd.textContent = orig; hd.classList.remove('hd-note'); }, 4500);
 }
 if (!('serviceWorker' in navigator) || !window.isSecureContext) showOffline(false);
@@ -18749,7 +18794,7 @@ function lbRender(all) {
   const count = list=>list.filter(id=>ids.has(id)).length;
   const home = lbPage==='home', lists = lbPage==='lists';
   $('lbHome').dataset.page = lbPage;
-  $('lbHome').querySelector('h1').textContent = lists ? 'Meine Listen' : lbPage==='more' ? 'Mehr' : 'Einklang';
+  $('lbHome').querySelector('h1').textContent = lists ? 'Listen' : lbPage==='more' ? 'Mehr' : 'Einklang';
   $('lbMore').hidden = lbPage!=='more';
   $('lbLists').hidden = !home && !lists;
   $('lbAll').querySelector('strong').textContent = all.length;
@@ -20431,6 +20476,8 @@ function navSync() {
   } catch (e) {}
 }
 addEventListener('popstate', () => {
+  // A hash switch reloads the other app. Do not also close the guide and start the tuner.
+  if (location.hash === (BOOK ? '#musikwerkzeug' : '#einklang')) return;
   if (navSkip) { navSkip = false; navSync(); return; }
   navGuard = false;   // the system back used our entry
   navStep();

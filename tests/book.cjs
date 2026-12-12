@@ -26,6 +26,25 @@ server.listen(0,'127.0.0.1',async()=>{
     const click=sel=>p.click(sel);
     const visible=sel=>p.waitForSelector(sel);
     const check=async()=>assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#lbHome,#lbNav,#lbSongNav,#sbListPane,#sbSongPane')].filter(el=>el.clientWidth && (el.scrollWidth>el.clientWidth+1 || el.getBoundingClientRect().bottom>innerHeight+1)).map(el=>el.id)),[]);
+    async function checkSwitch(id) {
+      await visible(id);
+      const issues=await p.locator(id).evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        const errors=[];
+        if (r.height<44 || r.width<44 || r.left<0 || r.right>innerWidth) errors.push('size');
+        for (const x of [r.left+4,r.right-4]) {
+          if (!el.contains(document.elementFromPoint(x,r.top+r.height/2))) errors.push('covered');
+        }
+        for(const sibling of el.parentNode.children) {
+          if(sibling===el || !sibling.clientWidth) continue;
+          const b=sibling.getBoundingClientRect();
+          if(b.left<r.right-1 && b.right>r.left+1) errors.push(sibling.id||sibling.tagName);
+        }
+        if(el.parentNode.scrollWidth>el.parentNode.clientWidth+1) errors.push('overflow');
+        return errors;
+      });
+      assert.deepEqual(issues,[],id+' at '+p.viewportSize().width);
+    }
     await p.goto(base+'#liederbuch');
     await visible('#lbHome');
     await visible('#ltFind');
@@ -89,6 +108,7 @@ server.listen(0,'127.0.0.1',async()=>{
         const r=b.getBoundingClientRect();
         return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)) && r.height>=44;
       })),true);
+      await checkSwitch('#toMusic');
       await shot('lb'+width);
     }
     await p.setViewportSize({width:390,height:844});await shot('lb390');
@@ -152,6 +172,23 @@ server.listen(0,'127.0.0.1',async()=>{
     await click('#lbTourClose');
     assert.deepEqual(await snapshot(),before);
     await p.setViewportSize({width:390,height:844});
+    await click('#lbNav [data-page=home]');
+    await click('#toMusic');await visible('#gdSheet');
+    assert.equal(await p.title(),'Musikwerkzeug');
+    await p.waitForFunction(()=>!document.querySelector('#gdSheet .sheet').getAnimations().length);
+    await checkSwitch('#guideBook');await shot('lb-switch-home');
+    await click('#guideBook');await visible('#lbHome');
+    assert.equal(await p.title(),'Einklang');
+    await click('#toMusic');await visible('#gdSheet');await click('#gdClose');
+    await p.waitForFunction(()=>!history.state?.mwBack);
+    for(const width of [320,375,390,768]){
+      await p.setViewportSize({width,height:width===320 ? 568 : 844});
+      await checkSwitch('#toBook');await shot('lb-switch-'+width);
+    }
+    await p.setViewportSize({width:390,height:844});
+    await click('#toBook');await visible('#lbHome');
+    assert.equal(await p.evaluate(()=>localStorage.getItem('app.startMode')),'home');
+    assert.equal(await p.innerText('#lbLast b'),'Neue Melodie');
     await p.goto(base);await visible('#gdSheet');assert.equal(await p.title(),'Musikwerkzeug');
     await click('#gdClose');await click('#themeOpen');await click('#lbEntry a');await visible('#lbHome');
     await click('#lbNav [data-page=more]');await click('#lbMore a');await visible('#gdSheet');
@@ -177,6 +214,7 @@ server.listen(0,'127.0.0.1',async()=>{
     await other.waitForSelector('#sing .sg-blk');
     assert.equal(await other.isVisible('#lbHome'),false);
     assert.equal(await other.isVisible('#lbNav'),false);
+    assert.equal(await other.locator('.app-switch:visible').count(),0);
     assert.equal(await other.isVisible('#lbTour'),false);
     assert.deepEqual(await other.locator('#sing h1').allTextContents(),['Nur zum Mitsingen','Ein zweites Lied']);
     await other.click('#sing .sg-next');
