@@ -1,0 +1,15 @@
+{
+  "appId": "de.dsolutions.musikwerkzeug",
+  "appName": "Musikwerkzeug",
+  "webDir": "www",
+  "backgroundColor": "#f6f6f4",
+  "loggingBehavior": "debug",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f6f6f4",
+    "scrollEnabled": true,
+    "allowsLinkPreview": false,
+    "limitsNavigationsToAppBoundDomains": false,
+    "preferredContentMode": "mobile"
+  }
+}

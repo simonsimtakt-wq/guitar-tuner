@@ -3,7 +3,7 @@
   "main": "worker.mjs",
   "compatibility_date": "2026-03-01",
   "workers_dev": true,
-  "vars": { "APP_ORIGIN": "https://simonsimtakt-wq.github.io" },
+  "vars": { "APP_ORIGIN": "https://simonsimtakt-wq.github.io,capacitor://localhost" },
   "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "SongRoom" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SongRoom"] }],
   "ratelimits": [

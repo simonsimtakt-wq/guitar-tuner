@@ -10,7 +10,7 @@ Eine Person verwaltet das Cloudflare-Konto. Die Leitung braucht nur den Gemeinde
 
 1. Ein [Cloudflare-Konto](https://dash.cloudflare.com/sign-up) für die Gemeinde einrichten. Für den ersten Einsatz den kostenlosen Workers-Tarif verwenden. Die [Kontingente](https://developers.cloudflare.com/durable-objects/platform/pricing/) gelten für die gesamte Nutzung. Die Tests auf dem Rechner ersetzen keine Generalprobe im Gemeindesaal.
 2. In einem Passwortmanager einen zufälligen Code aus mindestens 24 Buchstaben und Ziffern erzeugen. Nur an Leitende weitergeben. Den Code weder im Repository noch in einer URL oder in der Befehlszeile ablegen.
-3. Im Projektordner mit Node.js 22 oder neuer anmelden und den Worker bereitstellen. Vor dem Setzen des Secrets verweigert der Worker die Freischaltung. Die Standardeinstellung in `live/wrangler.json` erlaubt die App unter `https://simonsimtakt-wq.github.io`.
+3. Im Projektordner mit Node.js 22 oder neuer anmelden und den Worker bereitstellen. Vor dem Setzen des Secrets verweigert der Worker die Freischaltung. Die Standardeinstellung in `live/wrangler.json` erlaubt die App unter `https://simonsimtakt-wq.github.io` und die iOS-App (`capacitor://localhost`); mehrere Adressen werden mit Komma getrennt. Nach einer Änderung an `live/` den Worker neu bereitstellen.
 
 ```sh
 npx wrangler@4.173.1 login --scopes account:read user:read workers_scripts:write

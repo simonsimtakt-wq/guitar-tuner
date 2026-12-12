@@ -5,6 +5,8 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 
 [Musikwerkzeug](https://simonsimtakt-wq.github.io/guitar-tuner/) · [Einklang](https://simonsimtakt-wq.github.io/guitar-tuner/#einklang)
 
+**iOS-App (TestFlight/App Store):** [`ios-app/`](ios-app/README.md) verpackt diese Web-App mit Capacitor als iPhone/iPad-App, mit Schritt-für-Schritt-Anleitung.
+
 **Vorführung:** https://simonsimtakt-wq.github.io/guitar-tuner/demo/ zeigt die echte App als ablaufende, klickbare Präsentation mit Texten und Klängen, dazu alle Funktionen nach Bereichen. Mit [Übungsweg](https://simonsimtakt-wq.github.io/guitar-tuner/demo/#weg) direkt in den 15-Minuten-Plan springen. Die App läuft dort im Demo-Modus (`index.html?demo`): Speicher nur im Arbeitsspeicher, kein Service Worker, simuliertes Mikrofon. Die Szenen stehen in `demo/index.html` (`SCENES`); fehlt ein Element nach einer Änderung der App, wird der Schritt übersprungen.
 
 ## Funktionen
