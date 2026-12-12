@@ -13,7 +13,7 @@ vm.runInNewContext([
   section('const CH_TYPES =','// chord tones spelled'),
   section('const chBassOf =',';') + ';',
   section('const PNP_LEVELS =','// one step on the piano;'),
-  section('function pyVoices(', 'var PY_FING_R'),
+  section('function pyVoices(', 'var PY_FING_L'),
   section('const PS_ALTAR =','function psAltar()'),
   'Object.assign(this,{PNP,CH_TYPES,PS_ALTAR,pnpList});'
 ].join('\n'),scope);
@@ -51,11 +51,17 @@ test('altar patterns have distinct gestures and reachable keys across all twelve
   for(let key=0;key<12;key++) {
     const chords=['add9','add9','m7','sus4'].map((type,i)=>({type,bass:null,root:(key+[0,5,9,7][i])%12}));
     const voices=pyVoices(chords);
-    for(const {lh,rh} of voices) {
+    for(const [index,{lh,rh}] of voices.entries()) {
       const shapes=new Set();
       for(const pattern of PS_ALTAR) {
-        const hands=pattern.play(rh.map((_,j)=>j));
+        const hands=pattern.play(rh.map((_,j)=>j),index);
         shapes.add(JSON.stringify(hands));
+        // All six ways of playing must actually spell the named chord.
+        const sounding = hands.flatMap((groups,h) => groups.flat().map(j => [lh,rh][h][j]%12));
+        const required = [[0,2,4,7],[0,2,4,7],[0,3,7,10],[0,5,7]][index];
+        assert.deepEqual(new Set(sounding),new Set(required.map(x=>(chords[index].root+x)%12)),pattern.name);
+        assert.equal(rh.at(-1), voices[0].rh.at(-1));
+        assert.ok(Math.abs(lh[0]-voices[(index+1)%4].lh[0])<=7);
         hands.forEach((groups,h)=>groups.forEach(group=>{
           const notes=group.map(i=>[lh,rh][h][i]);
           assert.ok(notes.length && notes.every(Number.isInteger),pattern.name);
@@ -92,4 +98,67 @@ test('Stop can shorten a scheduled release without lengthening an earlier one', 
   player.pnDamp(voice,2,0.12);
   assert.equal(stops.length,2);
   assert.equal(stops[1],0.55);
+});
+
+test('all built-in progressions return smoothly, including the last-to-first change', () => {
+  const presets=vm.runInNewContext(section('const ST_PRESETS =','const ST =')+'ST_PRESETS');
+  vm.runInNewContext(section('function pnpRightFingers(', '// a hand seen'),scope);
+  for(const p of PNP) for(const {name,chords} of Object.values(presets)) {
+    const line=scope.pnpArrange(chords.map(([root,type])=>({root,type})),p);
+    let prev=null;
+    const vs=line.map(ch=>prev=pnpVoice(ch,prev,p));
+    vs.forEach((v,i)=>{
+      const label=[p.id,name,i].join(' '), j=(i+1)%vs.length;
+      assert.ok(Math.abs(v.bass-vs[j].bass)<=7,label);
+      assert.ok(Math.abs(v.rh.at(-1)-vs[j].rh.at(-1))<=7,label);
+      const played={l:[],r:[]};
+      p.s.forEach((_,step)=>{
+        const fm=scope.pnpFingers(p,v,step,line[j]);
+        for(const n of pnpNotes(p,step,v,line[j])){
+          assert.ok(Object.values(fm[n.hand]).includes(n.m),label+' finger '+n.m);
+          played[n.hand].push(n.m);
+        }
+      });
+      if(p.id==='p-waltzarp') assert.equal(played.r.length,0);
+      else {
+        assert.ok(Math.max(...played.l)<Math.min(...played.r),label);
+        const pcs=new Set([...played.l,...played.r].map(m=>m%12));
+        for(const iv of v.iv) assert.ok(pcs.has((v.root+iv)%12),label+' missing '+iv);
+      }
+    });
+  }
+});
+
+test('open fifth must retain minor third and seventh, and resolve the suspension into Dadd9', () => {
+  const chords=['add9','add9','m7','sus4'].map((type,i)=>({type,bass:null,root:[2,7,11,9][i]}));
+  const vs=pyVoices(chords);
+  const pattern=PS_ALTAR.find(p=>p.name==='Offene Quinte');
+  const played=Array.from(vs,({lh,rh},i)=>Array.from(pattern.play(rh.map((_,j)=>j),i),
+    (groups,h)=>Array.from(groups.flat(),k=>[lh,rh][h][k])));
+  assert.deepEqual(played,[
+    [[50,57],[64,66,69]], [[43,50],[59,67,69]],
+    [[47,54],[62,69]], [[45,52],[62,69]]
+  ]);
+  assert.deepEqual(Array.from(vs[1].rh),[59,62,67,69]);
+  assert.deepEqual(Array.from(vs[2].rh),[59,62,66,69]);
+});
+
+test('swing lengths meet on the next beat while straight eighths remain even', () => {
+  const player={ctx:{currentTime:0}, T:{on:true,pending:[]}, swingFrac:()=>2/3,
+    stHandSel:()=> 'b', pnpNotes:()=>[{m:62,hand:'l',vv:0.5}],pnpNext:()=>1};
+  const rings=[];
+  player.pnNote=(_m,_when,_v,ring)=>rings.push(ring);
+  vm.runInNewContext(section('function pnpStep(', 'const PNP_WORD'),player);
+  for(const swing of [true,false]) for(const i of [0,1])
+    player.pnpStep(0,i,{},0.3,{s:['1','5'],swing},1);
+  assert.deepEqual(rings.map(n=>Math.round(n*1000)),[400,200,300,300]);
+});
+
+test('manual chord change clears only the previous non-common piano tones', () => {
+  const damped=[];
+  const player={pnAll:[{midi:60,prayer:true},{midi:62,prayer:true},{midi:58}],
+    pnDamp:(n,t)=>damped.push([n.midi,t])};
+  vm.runInNewContext(section('function pyChangePedal(', 'function pyControls('),player);
+  player.pyChangePedal({lh:[50],rh:[62,66,69]},1.2);
+  assert.deepEqual(damped,[[60,1.2]]);
 });

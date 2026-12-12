@@ -149,6 +149,13 @@ Automatische Prüfungen laufen mit `node --test tests/reliability.test.cjs`.
 - Unter „Untermalung & Übergänge“ → „Altar Call“ → „Selbst spielen“ bleiben vier Klaviaturen gleichzeitig sichtbar. Gold steht für die linke Hand, Türkis für die rechte. Über die Liste oben zwischen Fläche, Nachklang, offener Quinte, zwei Stimmen, Welle und Wiegen im 6/8-Takt wechseln. Pfeile zeigen die Reihenfolge innerhalb einer Hand an. Du bestimmst die Dauer und jeden Wechsel selbst.
 - Kurze Begleitakkorde bleiben auch mit eingeschaltetem Haltepedal der freien Tastatur kurz. Im 6/8-Takt beziehen sich Tempo und Klick des Klaviertrainers auf die zwei großen Schläge.
 
+## Neu in v135
+
+- Für „Altar Call“ bleibt der höchste Ton bei allen vier Griffen derselbe. In D-Dur liegt rechts oben das A. Probiere Gadd9 → Hm7, indem du rechts H, D und A liegen lässt und G auf Fis bewegst. Links wechselt der Bass von G nach H. Bei „Offene Quinte“ reichen über H und Fis links die Töne D und A rechts.
+- Beim letzten Akkord Asus4 kannst du für einen ruhigen Schluss D, E und A rechts liegen lassen. Wechsle links nach D und ergänze rechts das Fis für Dadd9. Wechsle das Pedal mit dem Bass.
+- Die Klaviermuster berücksichtigen den Rückweg zum Anfang bei der Wahl der Basslage. Bei weit ausgreifenden Figuren bleibt Platz zwischen den Händen. Bei „Schritt“ folgt der zweite Takt desselben Akkords wie in der gewählten Einstellung. Bei Arpeggien rechts stehen die konkreten Töne in der oberen Spur.
+- Beim Vorspielen werden bei einem vorzeitigen Wechsel die alten akkordfremden Klaviertöne abgedämpft. Im Swing passen die Tonlängen zum tatsächlichen Zeitpunkt der nächsten Note.
+
 ### Tests im Browser
 
 `node tests/piano.cjs` prüft die Klaviaturen, die stumme Schrittfolge, die Pultansichten, den Druck und den Audiopegel nach Stopp. `node --test tests/*.test.cjs` prüft unter anderem die Griffweiten und die Tonzuordnung.
