@@ -57,7 +57,8 @@ await p.waitForSelector('#psPulse .now');
 await p.waitForFunction(()=>window.peak?.()>0.01);
 assert.equal(await p.locator('#psDesk[open]').count(),0);
 assert.ok(await p.isVisible('#stKeysSvg'));assert.ok(await p.isVisible('#psPulse'));
-assert.ok(await p.isVisible('.st-tempo'));
+assert.ok(await p.isVisible('#psCtl .st-tempo'));assert.ok(await p.isVisible('#psCtl #stLearn'));
+for(const id of ['stTGuitar','stTClick','stTCount','stTRamp'])assert.ok(await p.isVisible('#psCtl #'+id),id);
 assert.match(await p.innerText('#psCue'),/Takt \d+ · /);
 assert.equal(await p.innerText('#psOpen'),'Stopp');
 await shot('spielen');
@@ -102,11 +103,11 @@ assert.match(await p.innerText('#psCue'),/^Hm7 · Takt 2/);
 assert.deepEqual(await keysOn('hit'),[47,59,62,66]);
 for(let i=0;i<4;i++)await click('#psStep');
 assert.match(await p.innerText('#psCue'),/^Gadd9 · Takt 1/);
-await click('#psHands [data-v=l]');
+await click('#stLearn [data-k="0"]');
 assert.deepEqual(await keysOn('hit'),[43]);
 await click('#psStep');
 assert.deepEqual(await keysOn('hit'),[47]);
-await click('#psHands [data-v=both]');
+await click('#stLearn [data-k="2"]');
 await click('#psResume');
 assert.equal(await p.isVisible('#psResume'),false);
 await click('#psDetails summary');await p.locator('#psScore .ps-repeat').last().click();
@@ -121,10 +122,10 @@ assert.match(await p.innerText('#psCue'),/4 · Links halten$/);
 assert.deepEqual(await keysOn('held'),[50]);
 await click('#psStep');assert.match(await p.innerText('#psCue'),/6 · Links halten$/);
 assert.deepEqual(await keysOn('hit'),[50,69]);
-await click('#psHands [data-v=r]');await click('#psStep');
+await click('#stLearn [data-k="1"]');await click('#psStep');
 assert.deepEqual(await keysOn('held'),[]);
 assert.deepEqual(await keysOn('hit'),[62,64,66]);
-await click('#psHands [data-v=both]');
+await click('#stLearn [data-k="2"]');
 await click('#stChordBtn');await click('#stEvery [data-v="1"]');await click('#stChordClose');
 await click('#psStep');
 for(const [width,height] of [[320,568],[375,667],[667,375],[1024,768]]){
@@ -135,9 +136,9 @@ for(const [width,height] of [[320,568],[375,667],[667,375],[1024,768]]){
 }
 await p.setViewportSize({width:375,height:667});
 await choosePiano('Lobpreis · offene Quinte');
-await click('#psHands [data-v=l]');
+await click('#stLearn [data-k="0"]');
 assert.equal(await p.locator('#psPulse .ps-right').count(),0);
-await click('#psHands [data-v=both]');
+await click('#stLearn [data-k="2"]');
 const checkCards=async selector=>{
  const bad=await p.locator(selector).evaluateAll(cards=>cards.filter(card=>{
    const keys=card.querySelector('svg'), title=card.querySelector('h3');
@@ -161,6 +162,7 @@ await shot('side');
 assert.ok(await p.isVisible('#stSide'));
 await p.setViewportSize({width:375,height:667});
 await click('#psMode [data-v=listen]');
+assert.equal(await p.locator('#psCtl > *').count(),0);assert.ok(await p.isVisible('#stLearn'));assert.ok(await p.isVisible('#stPlay'));
 await click('#stOpen');
 await p.locator('#stList .st-item').filter({hasText:'Popballade'}).click();
 assert.deepEqual(await p.locator('#stCard .rh text').allTextContents(),['D','E','F#','A','F#','E']);

@@ -3116,7 +3116,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   #sbSongPane.acc .sb-scroll { padding-bottom: 150px; }
 }
 /* Silent reference for players at an instrument. */
-#viewStrum.reading > :is(.st-card,.st-learn,.st-tip,.st-togs,.transport,.st-score) { display:none !important; }
+#viewStrum.reading > :is(.st-card,.st-tip,.transport,.st-score) { display:none !important; }
 #viewStrum.piano > #psTools, #viewStrum.piano > #psMusic { width:100%; min-width:0; }
 #psTools:not([hidden]), .ps-bar { display:flex; align-items:center; gap:6px; }
 #psTools .segs { flex:1; min-width:0; }
@@ -3175,6 +3175,11 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 
 .ps-walk { display:flex; gap:5px; align-items:stretch; }
 .ps-walk .segs { flex:1; min-width:0; }
+#psCtl { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+#psCtl .st-tempo { gap:10px; }
+#viewStrum.reading #psHands { display:none; }
+#viewStrum.reading .ps-walk { justify-content:flex-end; }
+#viewStrum.reading #psStep { min-height:42px; padding:0 18px; }
 #psStep { background:var(--accent-soft); padding:0 12px; font-size:14px; font-weight:700; border-radius:12px; }
 #psCue:not(:empty) { text-align:center; font-weight:650; padding:6px; font-size:14px; }
 #viewStrum.reading #stKeys { min-height:110px; }
@@ -3784,6 +3789,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   <div id="psMusic" hidden>
     <div id="psPulse"></div>
     <p class="ps-meaning" id="psMeaning"></p>
+    <div id="psCtl"></div>
     <div class="ps-walk"><div class="segs" id="psHands" role="radiogroup" aria-label="Hände zum Üben"></div><button id="psStep" type="button">Schritt ›</button></div>
     <div id="psCue" role="status"></div>
     <button id="psResume" type="button" hidden>Wechsel beenden · ganze Folge</button>
@@ -11428,8 +11434,7 @@ const stPiano = () => ST.inst === 'piano' && !T.preview;
 const PNP_STAGES = [['Links', 'allein'], ['Rechts', 'allein'], ['Zusammen', 'langsam'], ['Im Tempo', '']];
 const stReading = () => $('viewStrum').classList.contains('reading');
 const stHandSel = () => stReading() ? ({ l: 'l', r: 'r' }[psHand] || 'b') : ['l', 'r'][ST.pstage] || 'b';
-// Lernen always sounds: the switch "Klavier" belongs to Üben.
-const stTone = () => ST.pianoTone || stReading();
+const stTone = () => ST.pianoTone;
 const pnpTarget = (p) => p.bpm || [80, 90, 76, 88, 96, 96, 112][p.lvl - 1] || 80;
 const pnpSlow = (p) => Math.max(50, Math.round(pnpTarget(p) * 0.65 / 2) * 2);
 const pnpUses = (p, hand) => p.s.some((t) => pnpHands(t, p)[hand]);
@@ -11822,10 +11827,13 @@ function stLearnPick(k) {
     if (!(T.on && !T.preview)) { stStepActive = false; strumStop(); strumStart(false); }
     return;
   }
+  const loop = psLoop;
   ST.pstage = k; saveST();
   setBpm(k === 3 ? pnpTarget(p) : pnpSlow(p));
   stStepReset(); stSync();
+  // Lernen: the stage picks the hand, a chosen change keeps practising
   if (T.on) strumRestart(); else stShowChord(0,true);
+  if (stReading() && loop && !T.on) { psSheet(loop); $('psStep').click(); }
 }
 let stStepActive = false, stStepI = -1, stStepBar = 0, stStepPv = null;
 const stStepReset = () => { const was = stStepActive; stStepI = -1; stStepBar = 0; stStepPv = null; stStepActive = false; if (was) { stKeysClear(); stLight(null); } };
@@ -12414,7 +12422,7 @@ async function psSoundStep(step) {
   if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))]); } catch (e) {} }
   const ld = loadPiano();
   if (ld && Object.keys(pnBufs).length < PIANO_SAMPLES.length) await Promise.race([ld, new Promise((r) => setTimeout(r, 5000))]);
-  if (req !== psSoundReq || T.on || !Object.keys(pnBufs).length) return;
+  if (req !== psSoundReq || T.on || !ST.pianoTone || !Object.keys(pnBufs).length) return;
   const p = stPat();
   if (fresh) pnSilence();
   for (const n of step.notes) pnNote(n.m, 0.02, Math.min(0.95, (n.vv || 0.7) * stVel(p, step.i)), n.short ? 0.22 : 2.4);
@@ -12595,6 +12603,11 @@ function psSync() {
   $('viewStrum').classList.toggle('reading',reading);
   $('psTools').hidden = !piano; $('psMusic').hidden = !reading;
   $('psOpen').hidden = !reading;
+  // Lernen keeps the practice controls: Lernweg, tempo, sound, click, count-in, ramp.
+  const parts = [$('stLearn'), document.querySelector('#viewStrum .st-tempo'), document.querySelector('#viewStrum .st-togs')];
+  if (reading) $('psCtl').append(...parts);
+  else { $('stCustom').before(parts[0]); document.querySelector('#viewStrum .transport').before(parts[1], parts[2]); }
+  if (reading) psHand = ['l', 'r'][ST.pstage] || 'both';
   $('psKeyInfo').hidden = !piano;
   $('psSound').hidden = reading;
   psFingersSync();
@@ -12612,7 +12625,7 @@ function psFingersSync() {
 $('psFingers').onclick = () => { ST.fingers = !ST.fingers; saveST(); psFingersSync(); };
 segButtons($('psMode'), {read:'Lernen', listen:'Üben'}, key => {
   psListen = key === 'listen';
-  if (psListen) setBpm(ST.pstage === 3 ? pnpTarget(stPat()) : pnpSlow(stPat()));
+  setBpm(ST.pstage === 3 ? pnpTarget(stPat()) : pnpSlow(stPat()));
   strumStop(); stStepReset(); pnSilence();
   stSync(); stShowChord(0,true);
 });
@@ -21217,6 +21230,9 @@ const MT_NEWS = [
   ] },
   { id:'2026-12-begleitmuster-hoeren', steps:[
     { t:'Begleitmuster hören und mitspielen', help:'Üben › Klavier › Begleitmuster: „Spielen“ spielt das Muster direkt über Klaviatur und Händen vor, im Raster läuft der aktuelle Schlag mit. „Schritt“ spielt jeden Anschlag einzeln mit Ton.', demo:'piano' },
+  ] },
+  { id:'2026-12-begleitmuster-lernweg', steps:[
+    { t:'Lernweg und Metronom im Lernen', help:'Unter dem Raster wählst du wieder Links, Rechts, Zusammen langsam oder Im Tempo, stellst das Tempo ein und schaltest Klavier, Klick, Einzählen und Steigern.', demo:'metro' },
   ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
