@@ -2,7 +2,9 @@
 
 Die App läuft weiter auf GitHub Pages. Der Worker synchronisiert nur Live-Sitzungen. Solange `LIVE_ORIGIN` in `index.html` leer ist, bleibt der Live-Knopf verborgen. ZIP-Import und die bisherigen QR-Codes zum selbstständigen Blättern funktionieren ohne Cloudflare.
 
-## Einmalig einrichten
+## Einmalig für eine eigene Installation einrichten
+
+Die veröffentlichte App verwendet bereits einen eingerichteten Worker. Für die normale Nutzung direkt zur [Bedienung](#bedienung) springen.
 
 Eine Person verwaltet das Cloudflare-Konto. Die Leitung braucht nur den Gemeindecode. Gäste öffnen den Link oder scannen den QR-Code.
 
@@ -11,7 +13,7 @@ Eine Person verwaltet das Cloudflare-Konto. Die Leitung braucht nur den Gemeinde
 3. Im Projektordner mit Node.js 22 oder neuer anmelden und den Worker bereitstellen. Vor dem Setzen des Secrets verweigert der Worker die Freischaltung. Die Standardeinstellung in `live/wrangler.json` erlaubt die App unter `https://simonsimtakt-wq.github.io`.
 
 ```sh
-npx wrangler@4.173.1 login
+npx wrangler@4.173.1 login --scopes account:read user:read workers_scripts:write
 npx wrangler@4.173.1 deploy --config live/wrangler.json
 npx wrangler@4.173.1 secret put COMMUNITY_CODE --config live/wrangler.json
 ```

@@ -73,7 +73,8 @@ server.listen(0,'127.0.0.1',async () => {
     }
     console.log('Full update, offline modules and all 12 controls at seven sizes OK');
     const guest = await browser.newPage();
-    await guest.goto(url+'#live/abcdefghijklmnopqrst.abcdefghijklmnopqrstuv');
+    // Exercise the lite guest cache without contacting the public Live service.
+    await guest.goto(url+'#mitsingen/');
     await guest.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.includes('lite=1'));
     await guest.goto(url);
     await guest.waitForSelector('#update');
