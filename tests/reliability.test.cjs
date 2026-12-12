@@ -332,3 +332,47 @@ test('existing singing plan retains checked minutes until the next local day', (
   assert.equal(tomorrow.lessons[0][0],'tuner-voice');
   assert.equal(tomorrow.previousMinutes,3);
 });
+
+test('rhythm and Cajón backups keep valid scores and reject impossible ones', () => {
+  const { validBackupEntry } = editor();
+  assert.ok(validBackupEntry('cajon.prefs', '{"bpm":0,"done":{"pop":4}}'));
+  assert.ok(!validBackupEntry('cajon.prefs', '{"bpm":500}'));
+  assert.ok(!validBackupEntry('cajon.prefs', '{"done":{"pop":5}}'));
+  assert.ok(validBackupEntry('rhythm.prefs', '{"best":{"b1":100}}'));
+  assert.ok(!validBackupEntry('rhythm.prefs', '{"best":{"b1":101}}'));
+});
+
+test('extra taps reduce rhythm accuracy and prevent tempo increases', () => {
+  const status = {}, stat = { ok: 0, n: 0 };
+  const ctx = { RHS: { stat }, RH: { mode: 'blocks', ramp: true, bpm: 80 }, $: () => status };
+  vm.runInNewContext(section('function rhJudge(', 'async function rhStart('), ctx);
+  ctx.rhJudge({ exp: Array.from({ length: 4 }, () => ({ r: 'ok' })), taps: 5, extra: 1 });
+  assert.deepEqual(stat, { ok: 4, n: 5 });
+  assert.match(status.textContent, /1 zu viel/);
+  ctx.rhJudge({ exp: [], taps: 0 });
+  assert.match(status.textContent, /Pause gehalten/);
+  ctx.rhJudge({ exp: [], taps: 1 });
+  assert.match(status.textContent, /still/);
+});
+
+test('manual chord changes respect the pulse, then hold and resume in both meters', () => {
+  for (const [sig, steps, pulse] of [['4/4', 8, 2], ['6/8', 6, 3]]) {
+    const clock = { currentTime: 0 }, played = [];
+    const state = { on: true, D: { p: { sig }, chs: [0, 1, 2, 3] }, nextT: 0, k: 0 };
+    const scope = {
+      PYS: state, PY: { bpm: 60, bars: 2 }, ctx: clock,
+      pyPlaySlot: (_, index) => played.push(index), setTimeout() {}
+    };
+    vm.runInNewContext(section('function pySchedule()', '// ---- Worship pad:'), scope);
+    const tick = () => { scope.pySchedule(); clock.currentTime += 0.5; };
+    tick();
+    state.hold = true;
+    state.jump = 2;
+    for (let i = 1; i < pulse + 4 * steps; i++) tick();
+    assert.deepEqual(played.slice(0, pulse), Array(pulse).fill(0));
+    assert.deepEqual(played.slice(pulse), Array(4 * steps).fill(2));
+    state.hold = false;
+    tick();
+    assert.equal(played.at(-1), 3);
+  }
+});

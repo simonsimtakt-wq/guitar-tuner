@@ -134,6 +134,15 @@ Automatische Prüfungen laufen mit `node --test tests/reliability.test.cjs`.
 - „Akkord erkennen“ bietet freies Spielen und die geführte Folge C, G, D, Am, Em. Eine kurze Pause erleichtert die Erkennung. Die Rückmeldung zählt erkannte Anschläge.
 - „Mix“ regelt zusätzlich die Fläche (Pad). Die Spielweisen „Ruhig“, „Standard“ und „Pulsierend“ verändern die Begleitung.
 
+## Neu in v133
+
+- Unter „Üben“ → „Untermalung & Übergänge“ startet „Altar Call“ mit 56 BPM, zwei Takten pro Akkord und der Spielweise „Liegend“. Die gewählte Tonart bleibt erhalten. Griffbilder oder Klaviertasten lassen sich einblenden.
+- Beim Vorspielen einer Schleife hält „Halten“ den aktuellen Akkord. Einen anderen Akkord antippen, um auf dem nächsten Schlag zu wechseln. „Weiter“ lässt die Folge wieder laufen.
+- Der eigene Lautstärkeregler umfasst auch die Fläche. „Ausblenden“ beendet die Untermalung in sechs Sekunden. Währenddessen holt „Einblenden“ sie zurück.
+- Cajón und Rhythmustrainer berücksichtigen zusätzliche Schläge bei der Bewertung. Die Sicherung enthält jetzt auch Einstellungen und Fortschritt beider Bereiche.
+
 ### Tests im Browser
+
+`node tests/rhythm.cjs` prüft die beiden Trainer, eine verspätete Mikrofonfreigabe, die Sicherung und den Altar Call mit Audiopegelmessung.
 
 Mit installiertem Chrome und dem optionalen Node-Paket Playwright laufen `node tests/browser.cjs` und `node tests/offline.cjs` im Projektordner. Die App selbst braucht keine Node-Pakete. Der erste Test verwendet erzeugte Audiosignale und zwei Browserprofile mit einem lokalen Live-Dienst. Mit `node tests/demo.cjs` lässt sich die Vorführung für alle drei Übungspläne mit verkürzten Pausen abspielen. Der Offline-Test benötigt den Git-Stand `673286b` als Ausgangspunkt und prüft ein unvollständiges Update, die erfolgreiche Aktualisierung, sieben Bildschirmgrößen sowie den Wechsel vom Gastzugang zur Vollversion.

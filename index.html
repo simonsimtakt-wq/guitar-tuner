@@ -1946,6 +1946,25 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
 .py-hand { font-size: 12px; line-height: 1.3; color: var(--muted); text-align: center; }
 .py-hand:empty { display: none; }
 .py-now { width: 100%; margin: 0; min-height: 2.9em; padding: 10px 14px; border-radius: 14px; background: var(--accent-soft); font-size: 15px; line-height: 1.4; }
+.py-live { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.py-live button { background: var(--soft); color: var(--fg); border-radius: 14px; min-height: 44px; padding: 6px 12px; font-size: 14px; font-weight: 700; flex: 1 1 auto; }
+.py-live button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.py-live label { flex: 1 1 220px; display: flex; gap: 10px; align-items: center; font-size: 14px; min-height: 44px; }
+.py-live [hidden], .py-live[hidden] { display: none; }
+.py-live input { flex: 1; min-width: 70px; height: 40px; background: linear-gradient(to right, var(--accent) var(--level), var(--soft) var(--level)) center / 100% 6px no-repeat; }
+#pyAltar, #pyDiagram { background: var(--accent-soft); color: var(--fg); }
+#prPray.compact .py-fig, #prPray.compact .py-hand { display: none; }
+#prPray.compact .py-card { flex-direction: row; justify-content: center; gap: 8px; min-height: 52px; }
+#prPray.compact .py-name { font-size: clamp(17px, 5vw, 23px); }
+#prPray.compact .py-num { align-self: center; margin: 0; font-size: 12px; }
+#prPray.compact .py-main { gap: 8px; }
+#prPray.compact .py-now { font-size: 14px; padding: 8px 12px; }
+@media (max-width: 365px) { #prPray.compact .py-num { display: none; } }
+@media (min-width: 760px) {
+  #prPray.compact .py-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.py-live output { min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+.py-card.queued { outline: 2px dashed var(--accent); outline-offset: -3px; }
 .py-go { display: flex; gap: 10px; align-items: center; }
 .py-optbtn { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--soft); }
 .py-optbtn svg { width: 22px; height: 22px; }
@@ -3541,6 +3560,10 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       </div>
       <div class="py-keys py-wide" data-keys role="radiogroup" aria-label="Tonart"></div>
       <div class="py-chips py-wide" id="pyChips" role="radiogroup" aria-label="Akkordfolge"></div>
+      <div class="py-live" id="pyQuick">
+        <button id="pyAltar" type="button">Altar Call · 56 BPM · 2 Takte</button>
+        <button id="pyDiagram" type="button" aria-pressed="false" hidden>Griffbilder zeigen</button>
+      </div>
       <p class="py-what" id="pyWhat"></p>
       <div class="py-sheet" id="pySheet" aria-label="Akkorde in dieser Tonart"></div>
       <p class="py-now" id="pyNow" role="status"></p>
@@ -3548,6 +3571,11 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
         <button class="pillbtn pr-start" id="pyStart" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Vorspielen</span></button>
         <button class="py-padbtn" id="pyPadBtn" type="button" aria-pressed="false" aria-label="Warmes Pad im Hintergrund">Pad</button>
         <button class="icon-btn py-optbtn" id="pyOptBtn" type="button" aria-expanded="false" aria-controls="pyOpts" aria-label="Tempo und Spielweise"><svg aria-hidden="true"><use href="#i-sliders"/></svg></button>
+      </div>
+      <div class="py-live">
+        <button id="pyHold" type="button" aria-pressed="false" hidden>Halten</button>
+        <button id="pyFade" type="button" hidden>Ausblenden · 6 s</button>
+        <label>Lautstärke<input id="pyVolume" type="range" min="0" max="100" step="1" aria-label="Lautstärke der Untermalung"><output for="pyVolume" id="pyLevel"></output></label>
       </div>
       <div class="py-opts" id="pyOpts" hidden>
         <div class="py-chips py-style" id="pyStyle" role="radiogroup" aria-label="Spielweise">
@@ -9969,6 +9997,16 @@ function saveEntries(entries) {
 function validBackupEntry(key, value) {
   if (typeof value !== 'string') return false;
   if (key === 'app.startMode') return ['last', 'home'].includes(value);
+  if (key === 'cajon.prefs' || key === 'rhythm.prefs') {
+    const data = JSON.parse(value);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+    const cajon = key === 'cajon.prefs';
+    const scores = cajon ? data.done : data.best;
+    if (scores !== undefined && (!scores || typeof scores !== 'object' || Array.isArray(scores) ||
+        !Object.values(scores).every(n => Number.isInteger(n) && n >= 0 && n <= (cajon ? 4 : 100)))) return false;
+    return data.bpm === undefined || (Number.isInteger(data.bpm) && ((cajon && data.bpm === 0) ||
+      (data.bpm >= 40 && data.bpm <= (cajon ? 200 : 160))));
+  }
   if (!key.startsWith('songbook.') && key !== 'guide' && !key.startsWith('practice.coach.') && key !== 'practice.voiceRange') return true;
   const data = JSON.parse(value);
   const ids = (a) => Array.isArray(a) && a.every(id => typeof id === 'string');
@@ -9990,7 +10028,7 @@ function validBackupEntry(key, value) {
   return true;
 }
 (() => {
-  const rx = /^(?:guide$|(?:app|tuner|metro|chords|strum|piano|practice|pray|songbook)\.)/;
+  const rx = /^(?:guide$|(?:cajon|rhythm)\.prefs$|(?:app|tuner|metro|chords|strum|piano|practice|pray|songbook)\.)/;
   const dl = (txt, name) => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
@@ -11713,7 +11751,7 @@ function pnDamp(v, t, tc) {
   try { v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.setTargetAtTime(0, t, tc); v.src.stop(t + tc * 9); } catch (e) {}
 }
 // one note; ring = seconds until the damper falls (null: until the key is let go)
-function pnNote(midi, when = 0, vel = 0.8, ring = null) {
+function pnNote(midi, when = 0, vel = 0.8, ring = null, output = null) {
   if (!audioContext()) return null;
   if (ctx.state !== 'running') ctx.resume();
   let s = PIANO_SAMPLES[0];
@@ -11731,7 +11769,7 @@ function pnNote(midi, when = 0, vel = 0.8, ring = null) {
     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1500 + 7000 * vel; src.connect(f); node = f;
   }
   node.connect(g);
-  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.35, Math.min(0.35, (midi - 64) / 70)); g.connect(p); p.connect(pnOut()); } else g.connect(pnOut());
+  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.35, Math.min(0.35, (midi - 64) / 70)); g.connect(p); p.connect(output || pnOut()); } else g.connect(output || pnOut());
   src.start(t); src.stop(t + b.duration / rate + 0.05);
   const v = { src, g, midi, t, held: ring === null, damped: false };
   src.onended = () => { pnAll = pnAll.filter((x) => x !== v); if (pnVoices.get(midi) === v) pnVoices.delete(midi); };
@@ -12338,7 +12376,7 @@ function prShow(s) {
   $('prRhythm').hidden = s !== 'rhythm';
   if (s !== 'rhythm') { if (RH_OK) rhStop(); } else if (RH_OK) rhOpen();
   $('prCajon').hidden = s !== 'cajon';
-  if (s !== 'cajon') { if (CJ_OK) { cjStop(); if (CJM.on) cjMicOff(); } } else if (CJ_OK) cjOpen();
+  if (s !== 'cajon') { if (CJ_OK) { cjStop(); if (CJM.on || CJM.pending) cjMicOff(); } } else if (CJ_OK) cjOpen();
   $('prEgit').hidden = s !== 'egit';
   if (s !== 'egit') { if (EG_OK) egStop(); } else if (EG_OK) egOpen();
   $('prImpro').hidden = s !== 'impro';
@@ -12372,7 +12410,7 @@ function prEnter() {
   if (prScreen !== 'home' && PR_RSCR.includes(prScreen) !== (view === 'rhythm')) prScreen = 'home';
   prShow(prScreen); prSyncInst();
 }
-function prLeave() { prStop(); pyStop(); sgStop(); if (RH_OK) rhStop(); if (CJ_OK) { cjStop(); if (CJM.on) cjMicOff(); } if (IM_OK) imClose(); if (EG_OK) egStop(); if (PN_READY) pnSilence(); }
+function prLeave() { prStop(); pyStop(); sgStop(); if (RH_OK) rhStop(); if (CJ_OK) { cjStop(); if (CJM.on || CJM.pending) cjMicOff(); } if (IM_OK) imClose(); if (EG_OK) egStop(); if (PN_READY) pnSilence(); }
 function prSyncInst() {
   if (PRF !== 'voice') PRF = PR.inst;
   for (const b of $('prInst').children) b.setAttribute('aria-checked', b.dataset.inst === PRF ? 'true' : 'false');
@@ -13217,6 +13255,9 @@ var PY_PROG = [
   { id: 'wiegen', g: 'Ruhig anfangen', n: 'Zwei Akkorde wiegen', s: '1add9 4add9',
     w: 'Zum Ankommen, wenn das Gebet beginnt. Zwei Akkorde reichen völlig.',
     tips: ['Die None (add9) macht den Klang weich und offen. Nichts drängt.', 'Zur Vier wandern nur einzelne Finger, die anderen Töne bleiben liegen.'] },
+  { id: 'altar', g: 'Ruhig anfangen', n: 'Altar Call', s: '1add9 4add9 6m7 5sus4',
+    w: 'Unter gesprochenen Worten. Tippe beim Spielen auf einen Akkord, um im Puls zu wechseln. „Halten“ wiederholt ihn.',
+    tips: ['Sehr leise beginnen. Lass Platz für die Stimme.', 'Öffne den Klang, ohne lauter zu werden.', 'Hier kannst du bleiben, solange gesprochen wird.', 'Zurück zur Eins oder auf der Eins sanft ausblenden.'] },
   { id: 'orgel', g: 'Ruhig anfangen', n: 'Liegender Bass', s: '1 4/1 5/1 4/1',
     w: 'Wenn frei gebetet wird: Der Grundton bleibt im Bass liegen, das gibt Ruhe.',
     tips: ['Links den Grundton anschlagen und die ganze Folge über halten.', 'Oben die Vier, unten weiter der Grundton.', 'Die Fünf über dem Grundton: leise Spannung, kein Schluss.', 'Zurück zur Vier, der Bass bleibt.'] },
@@ -13274,8 +13315,10 @@ var PY_TIPS = {
 };
 var PY_DEG = [0, 2, 4, 5, 7, 9, 11];
 var PY_Q = { '': 'maj', m: 'min', m7: 'm7', sus4: 'sus4', sus2: 'sus2', add9: 'add9', maj7: 'maj7', '7': '7' };
-var PY = { v: 0, key: 2, prog: 'schleife', style: 'pad', bpm: 58, bars: 1, mode: 'loop', from: 7, to: 9, way: 'fuenf', pad: false };
+var PY = { v: 0, volume: 80, key: 2, prog: 'schleife', style: 'pad', bpm: 58, bars: 1, mode: 'loop', from: 7, to: 9, way: 'fuenf', pad: false };
 loadSaved('pray.prefs', PY);
+PY.volume = Math.max(0, Math.min(100, Math.round(PY.volume)));
+PY.pad = false;  // A sounding pad is a session action. Never restore an active indicator on reload.
 if (!(Number.isInteger(PY.key) && PY.key >= 0 && PY.key < 12)) PY.key = 2;
 if (!PY_PROG.some((p) => p.id === PY.prog)) PY.prog = 'schleife';
 if (!['pad', 'syn', 'puls', 'arp', 'grow'].includes(PY.style)) PY.style = 'pad';
@@ -13286,7 +13329,7 @@ if (PY.mode !== 'mod') PY.mode = 'loop';
 for (const k of ['from', 'to']) if (!(Number.isInteger(PY[k]) && PY[k] >= 0 && PY[k] < 12)) PY[k] = k === 'from' ? 7 : 9;
 if (PY.from === PY.to) PY.to = (PY.from + 2) % 12;
 var PYS = { on: false, timer: 0, nextT: 0, k: 0, sel: 0, cur: -1, gen: 0, gtr: [], built: false };
-function pySave() { try { localStorage.setItem('pray.prefs', JSON.stringify(PY)); } catch (e) {} }
+function pySave() { return saveEntries([['pray.prefs', JSON.stringify(PY)]]); }
 function pyProg() { return PY_PROG.find((p) => p.id === PY.prog) || PY_PROG[0]; }
 function pyKey() { return PY.mode === 'mod' ? PY.to : PY.key; }
 function pyF() { return chKeyFifths({ t: pyKey(), minor: false }); }
@@ -13460,7 +13503,7 @@ function pyBuild() {
     b.addEventListener('click', pick(() => pySetKey(box.closest('.sheet-bg') ? PYS.keyFor : 'key', k)));
     box.appendChild(b);
   }
-  $('pyMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (PYS.on) pyStop(); PY.mode = b.dataset.m; PYS.sel = 0; PYS.touched = false; pySave(); pyRender(); });
+  $('pyMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; pyStop(); PY.mode = b.dataset.m; PYS.sel = 0; PYS.touched = false; pySave(); pyRender(); });
   const keySheet = (f) => () => { PYS.keyFor = f; pyRender(); $('pyKeySheet').hidden = false; };
   $('pyKeyBtn').addEventListener('click', keySheet('key')); $('pyFromBtn').addEventListener('click', keySheet('from')); $('pyToBtn').addEventListener('click', keySheet('to'));
   $('pyProgBtn').addEventListener('click', () => { $('pyProgSheet').hidden = false; });
@@ -13471,9 +13514,32 @@ function pyBuild() {
   $('pyStyle').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; PY.style = b.dataset.st; pySave(); pyRender(); pyRestart(); });
   $('pySheet').addEventListener('click', (e) => {
     const b = e.target.closest('[data-i]'); if (!b) return;
+    if (PYS.on && PY.mode === 'loop') {
+      PYS.jump = +b.dataset.i;
+      for (const card of $('pySheet').children) card.classList.toggle('queued', card === b);
+      $('pyNow').textContent = 'Nächster Schlag · ' + PYS.D.chs[PYS.jump].name;
+      return;
+    }
     PYS.sel = +b.dataset.i; if (!PYS.on) { pyHear(PYS.sel); pyMark(PYS.sel); if (PY.pad) pyPadUpdate(); }
   });
-  $('pyStart').addEventListener('click', () => (PYS.on ? pyStop() : pyStart()));
+  $('pyStart').addEventListener('click', () => (PYS.on || PYS.loading ? pyStop() : pyStart()));
+  $('pyDiagram').onclick = () => {
+    PYS.diagrams = !PYS.diagrams;
+    pyControls();
+  };
+  $('pyAltar').onclick = pick(() => pyChoose('altar'));
+  $('pyHold').onclick = () => {
+    PYS.hold = !PYS.hold;
+    pyControls(); pyMark(PYS.cur);
+  };
+  $('pyFade').onclick = pyFade;
+  $('pyVolume').oninput = () => {
+    PY.volume = Number($('pyVolume').value);
+    $('pyLevel').value = PY.volume + ' %';
+    $('pyVolume').style.setProperty('--level', PY.volume + '%');
+    if (PYS.bus && !PYS.fadeTimer) PYS.bus.gain.setTargetAtTime(PY.volume / 100, ctx.currentTime, 0.035);
+  };
+  $('pyVolume').onchange = pySave;
   $('pyPadBtn').addEventListener('click', () => {
     PY.pad = !PY.pad; pySave();
     $('pyPadBtn').setAttribute('aria-pressed', PY.pad ? 'true' : 'false');
@@ -13481,6 +13547,7 @@ function pyBuild() {
       if (ctx && ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }
       pyPadUpdate(true);
     } else pyPadStop();
+    pyControls();
   });
   const tempo = (d) => { PY.bpm = Math.max(36, Math.min(100, PY.bpm + d)); $('pyBpm').textContent = PY.bpm; pySave(); };
   $('pySlower').addEventListener('click', () => tempo(-4));
@@ -13500,6 +13567,14 @@ function pySetKey(f, k) {
   else PY.key = k;
 }
 // the list in the sheet and the chips on a tablet: progressions, or the ways for this pair of keys
+function pyChoose(id) {
+  PY.prog = id;
+  if (id === 'altar') {
+    PYS.diagrams = false;
+    Object.assign(PY, { bpm: 56, bars: 2, style: 'pad' });
+  }
+  PYS.sel = 0; PYS.touched = false;
+}
 function pyListRender(D) {
   const progs = $('pyProgs'), chips = $('pyChips'); progs.textContent = ''; chips.textContent = '';
   const items = D.mod ? pyModWays(PY.from, PY.to).map((w) => ({ id: w.id, n: w.n, w: w.w, r: w.chs.map((c) => c.name).join(' – '), g: '' }))
@@ -13507,7 +13582,7 @@ function pyListRender(D) {
   let head = '';
   for (const it of items) {
     if (it.g && it.g !== head) { head = it.g; const h = document.createElement('h4'); h.textContent = it.g; progs.appendChild(h); }
-    const set = PYS.pick(() => { if (D.mod) PY.way = it.id; else PY.prog = it.id; PYS.sel = 0; PYS.touched = false; }), on = it.id === D.p.id ? 'true' : 'false';
+    const set = PYS.pick(() => { if (D.mod) { PY.way = it.id; PYS.sel = 0; PYS.touched = false; } else pyChoose(it.id); }), on = it.id === D.p.id ? 'true' : 'false';
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.p = it.id; b.setAttribute('aria-checked', on);
     b.innerHTML = '<span><b></b><small></small></span><i></i>';
     b.querySelector('b').textContent = it.n; b.querySelector('small').textContent = it.w; b.querySelector('i').textContent = it.r;
@@ -13556,6 +13631,7 @@ function pyRender() {
   });
   if (PYS.sel >= D.chs.length) PYS.sel = 0;
   pyTipsRender(D);
+  pyControls();
   pyMark(PYS.on ? PYS.cur : PYS.sel);
 }
 function pyStyleTip(round) {
@@ -13579,15 +13655,63 @@ function pyMark(i, round) {
   [...$('pySheet').children].forEach((b, k) => b.classList.toggle('cur', k === idx && !!(PYS.on || PYS.touched)));
   for (const li of $('pyTipBody').querySelectorAll('.py-steps li')) li.classList.toggle('cur', +li.dataset.i === idx && !!PYS.on);
   let t = `${c.name}: ${c.tip}`;
-  if (PYS.on && PY.style === 'grow' && round !== undefined && !D.mod) t = pyStyleTip(round) + ' ' + t;
+  if (PYS.on && !D.mod && PYS.hold) t = c.name + ' · Gehalten. Anderen Akkord antippen oder „Weiter“.';
+  else if (PYS.on && PY.style === 'grow' && round !== undefined && !D.mod) t = pyStyleTip(round) + ' ' + t;
   else if (!PYS.on && !PYS.touched) t = D.mod ? 'Tippe einen Akkord an, um ihn zu hören. „Vorspielen“ spielt den Übergang einmal langsam vor.' : 'Tippe einen Akkord an, um ihn zu hören. „Vorspielen“ spielt die Folge leise in Schleife.';
   $('pyNow').textContent = t;
 }
 
 // ---- sound ----
+// A separate gain controls only this screen, including already sounding notes and pad reverb.
+function pyOutput() {
+  if (!PYS.bus || PYS.bus.context !== ctx) {
+    PYS.bus = ctx.createGain();
+    PYS.bus.gain.value = PY.volume / 100;
+    PYS.bus.connect(master());
+  }
+  return PYS.bus;
+}
+function pyPianoNote(midi, when, vel, ring) {
+  return pnNote(midi, when, vel * 0.85, ring, pyOutput());
+}
+function pyControls() {
+  const active = PYS.on || PY.pad;
+  const altar = PY.mode === 'loop' && PY.prog === 'altar';
+  const compact = altar && !PYS.diagrams;
+  $('prPray').classList.toggle('compact', compact);
+  $('pyQuick').hidden = PY.mode !== 'loop' || (active && !altar) || !!PYS.loading;
+  $('pyAltar').hidden = altar;
+  $('pyDiagram').hidden = !altar;
+  $('pyDiagram').setAttribute('aria-pressed', String(!compact));
+  $('pyDiagram').textContent = compact ? (pyPiano() ? 'Tasten zeigen' : 'Griffbilder zeigen') : 'Nur Akkorde';
+  $('pyWhat').hidden = compact && active;
+  $('pyHold').hidden = !PYS.on || PY.mode !== 'loop';
+  $('pyHold').setAttribute('aria-pressed', String(!!PYS.hold));
+  $('pyHold').textContent = PYS.hold ? 'Weiter' : 'Halten';
+  $('pyFade').hidden = !active;
+  $('pyFade').textContent = PYS.fadeTimer ? 'Einblenden' : 'Ausblenden · 6 s';
+  $('pyVolume').disabled = !!PYS.fadeTimer;
+  $('pyVolume').value = PY.volume;
+  $('pyVolume').style.setProperty('--level', PY.volume + '%');
+  $('pyLevel').value = PY.volume + ' %';
+}
+function pyFade() {
+  if (!PYS.bus || !ctx) return;
+  const gain = PYS.bus.gain, t = ctx.currentTime, value = gain.value;
+  gain.cancelScheduledValues(t);
+  gain.setValueAtTime(value, t);
+  if (PYS.fadeTimer) {
+    clearTimeout(PYS.fadeTimer); PYS.fadeTimer = 0;
+    gain.linearRampToValueAtTime(PY.volume / 100, t + 0.6);
+  } else {
+    gain.linearRampToValueAtTime(0, t + 6);
+    PYS.fadeTimer = setTimeout(() => pyStop(), 6020);
+  }
+  pyControls();
+}
 function pyGtrNote(midi, when, vel) {
   const o = ctx.createBufferSource(); o.buffer = stringBuf(A4 * Math.pow(2, (midi - 69) / 12), 3.5, 0.35);
-  const g = ctx.createGain(); g.gain.value = vel; o.connect(g); g.connect(master());
+  const g = ctx.createGain(); g.gain.value = vel; o.connect(g); g.connect(pyOutput());
   o.start(ctx.currentTime + Math.max(0, when)); PYS.gtr.push(o);
   if (PYS.gtr.length > 40) PYS.gtr.shift();
 }
@@ -13604,7 +13728,7 @@ function pyPlaySlot(D, i, inBar, inChord, round, when, steps = 8) {
   const st = PY.style === 'grow' ? (D.mod ? 'pad' : ['rh', 'pad', 'puls', 'syn', 'arp'][Math.min(4, round)]) : PY.style;
   const e8 = 30 / PY.bpm, rem = (per - inChord) * e8 + 0.1, loud = PY.style === 'grow' && round >= 4 && !D.mod ? 1.15 : 1;
   const bar = Math.floor(inChord / steps), lastBar = inChord >= per - steps, vary = (i + round + bar) % 3;
-  const hasNext = !(D.mod && i === n - 1), ni = (i + 1) % n, first = i === 0 && round === 0;
+  const hasNext = !(D.mod && i === n - 1), ni = PYS.hold ? i : (i + 1) % n, first = PYS.manual || (i === 0 && round === 0);
   // lying chords may breathe in time; anything rhythmic sits exactly on the grid and only varies in loudness
   const free = st === 'rh' || st === 'pad', jit = free ? 0.018 : 0.003;
   const J = (dt) => Math.max(0, when + dt + (Math.random() - 0.5) * jit), Vv = (v) => v * loud * (free ? 0.88 + Math.random() * 0.24 : 0.94 + Math.random() * 0.12);
@@ -13612,7 +13736,7 @@ function pyPlaySlot(D, i, inBar, inChord, round, when, steps = 8) {
   const early = st === 'syn' && inChord === 0 && !first;
   if (pyPiano()) {
     const v = D.vs[i], rh = v.rh, top = rh[rh.length - 1];
-    const N = (m, dt, vel, ring) => pnNote(m, J(dt), Math.min(0.95, Vv(vel)), ring);
+    const N = (m, dt, vel, ring) => pyPianoNote(m, J(dt), Math.min(0.95, Vv(vel)), ring);
     const roll = (notes, dt, vel, ring, gap = 0.032) => notes.forEach((m, k) => N(m, dt + k * gap * (0.8 + Math.random() * 0.5), vel * (k === notes.length - 1 ? 1.14 : 1), ring));
     const bass = (vel) => v.lh.forEach((m, k) => N(m, free ? -0.012 + k * 0.01 : 0, vel * (k ? 0.85 : 1), rem));
     // a rhythmic hit: all notes together (a hair of spread, low to high), the top note a little clearer
@@ -13719,13 +13843,20 @@ function pyHear(i) {
   PYS.touched = true;
   if (pyPiano()) loadPiano();
   const D = pyData(), c = D.chs[i];
-  if (pyPiano()) { const v = D.vs[i]; v.lh.forEach((m) => pnNote(m, 0, 0.36, 2.4)); v.rh.forEach((m, k) => pnNote(m, 0.03 + k * 0.03, 0.32, 2.4)); }
+  if (pyPiano()) { const v = D.vs[i]; v.lh.forEach((m) => pyPianoNote(m, 0, 0.36, 2.4)); v.rh.forEach((m, k) => pyPianoNote(m, 0.03 + k * 0.03, 0.32, 2.4)); }
   else pyGtrNotes(c, D, i).forEach((m, k) => pyGtrNote(m, 0.02 + k * 0.05, 0.3));
 }
 function pySchedule() {
   if (!PYS.on) return;
   const D = PYS.D, e8 = 30 / PY.bpm, steps = (D.p && D.p.sig === '6/8') ? 6 : 8, per = steps * PY.bars, n = D.chs.length, gen = PYS.gen;
   while (PYS.nextT < ctx.currentTime + 0.15) {
+    PYS.manual = false;
+    if (!D.mod && PYS.jump != null && PYS.k % (steps === 6 ? 3 : 2) === 0) {
+      PYS.k = Math.floor(PYS.k / (per * n)) * per * n + PYS.jump * per;
+      PYS.jump = null; PYS.manual = true;
+    } else if (!D.mod && PYS.hold && PYS.k > 0 && PYS.k % per === 0) {
+      PYS.k -= per;
+    }
     const e = PYS.k, ci = Math.floor(e / per) % n, round = Math.floor(e / (per * n)), inChord = e % per;
     if (D.mod && round >= 1) {   // a key change is played once, the last chord rings out
       if (!PYS.ending) { PYS.ending = true; setTimeout(() => { if (PYS.on && PYS.gen === gen) pyStop(); }, Math.max(0, (PYS.nextT - ctx.currentTime) * 1000) + 1200); }
@@ -13735,7 +13866,9 @@ function pySchedule() {
     if (inChord === 0 && PY.pad) { const E = pyPadEng(); if (E) padPlay(E, D.chs[ci], PYS.nextT, E.voices.length ? 0.5 : 1.1); }
     if (inChord === 0) {
       const dt = Math.max(0, (PYS.nextT - ctx.currentTime) * 1000);
-      setTimeout(() => { if (PYS.on && PYS.gen === gen) { PYS.cur = ci; pyMark(ci, round); } }, dt);
+      setTimeout(() => { if (PYS.on && PYS.gen === gen) { PYS.cur = ci;
+        if (PYS.jump == null) for (const card of $('pySheet').children) card.classList.remove('queued');
+        pyMark(ci, round); } }, dt);
     }
     PYS.nextT += e8; PYS.k++;
   }
@@ -13868,7 +14001,7 @@ function padStopAll(E, len) {
 function pyPadEng() {
   if (!audioContext()) return null;
   if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }
-  if (!PYS.padE || PYS.padE.ac !== ctx) PYS.padE = padEngine(ctx, master());
+  if (!PYS.padE || PYS.padE.ac !== ctx) PYS.padE = padEngine(ctx, pyOutput());
   return PYS.padE;
 }
 function pyPadUpdate(slow) {
@@ -13878,31 +14011,62 @@ function pyPadUpdate(slow) {
 }
 function pyPadStop() { if (PYS.padE) padStopAll(PYS.padE, 2); }
 async function pyStart() {
-  if (PYS.on || !audioContext()) return;
+  if (PYS.on || PYS.loading || !audioContext()) return;
+  if (PYS.fadeTimer) pyFade();
+  const request = ++PYS.gen;
+  PYS.loading = true;
+  pyControls();
+  $('pyStart').querySelector('span').textContent = 'Abbrechen';
   if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  if (request !== PYS.gen) return;
   stopTone(); metroStop(); chStopSound(); prStop();
   if (pyPiano()) { $('pyNow').textContent = 'Klavier wird geladen …'; await loadPiano(); }
+  if (request !== PYS.gen) return;
+  PYS.loading = false;
   PYS.D = pyData(); PYS.on = true; PYS.ending = false; PYS.gen++; PYS.k = 0; PYS.cur = 0; PYS.touched = true;
   PYS.nextT = ctx.currentTime + 0.12;
   PYS.timer = setInterval(pySchedule, 25); pySchedule();
   const b = $('pyStart'); b.classList.add('on'); b.querySelector('span').textContent = 'Stopp'; b.querySelector('use').setAttribute('href', '#i-stop');
+  pyControls();
   lockScreen();
 }
 function pyStop(keepPad) {
+  if (!PYS) return;
+  PYS.gen++; PYS.loading = false; PYS.hold = false; PYS.jump = null;
+  if (PYS.fadeTimer) {
+    clearTimeout(PYS.fadeTimer); PYS.fadeTimer = 0;
+    keepPad = false;
+  }
+  if (!keepPad && PYS.bus) {
+    const bus = PYS.bus, t = bus.context.currentTime;
+    const level = bus.gain.value;
+    bus.gain.cancelScheduledValues(t);
+    bus.gain.setValueAtTime(level, t);
+    bus.gain.setTargetAtTime(0, t, 0.015);
+    setTimeout(() => bus.disconnect(), 120);
+    PYS.bus = null;
+  }
   if (!keepPad) {
-    pyPadStop();
+    pyPadStop(); PYS.padE = null;
     if (PY.pad) { PY.pad = false; pySave(); }
     if ($('pyPadBtn')) $('pyPadBtn').setAttribute('aria-pressed', 'false');
   }
-  if (!PYS || !PYS.on) return;
-  PYS.on = false; PYS.gen++; clearInterval(PYS.timer);
+  const playing = PYS.on;
+  PYS.on = false; clearInterval(PYS.timer);
+  pyControls();
+  for (const card of $('pySheet').children) card.classList.remove('queued');
+  if (!playing) {
+    $('pyStart').querySelector('span').textContent = 'Vorspielen';
+    PYS.gtr = [];
+    return;
+  }
   if (PN_READY) pnSilence();
   for (const o of PYS.gtr) { try { o.stop(); } catch (e) {} } PYS.gtr = [];
   const b = $('pyStart'); b.classList.remove('on'); b.querySelector('span').textContent = 'Vorspielen'; b.querySelector('use').setAttribute('href', '#i-play');
   pyMark(PYS.sel);
 }
 // a change while it plays: start again in the new key / progression
-function pyRestart() { if (PYS.on) { pyStop(true); pyStart(); } }
+function pyRestart() { if (PYS.on || PYS.loading) { pyStop(true); pyStart(); } }
 
 // ---- picture of the sheet in this key, to share or save ----
 function pyWrap(t, max) {
@@ -14427,7 +14591,7 @@ if (!['chart', 'blocks', 'bars'].includes(RH.mode)) RH.mode = 'chart';
 RH.bpm = Math.max(40, Math.min(160, Math.round(RH.bpm) || 70));
 for (const k of ['lvl', 'upto']) RH[k] = Math.max(0, Math.min(RH_LVLS.length - 1, Math.round(RH[k]) || 0));
 RH.demo = RH.demo !== false && RH.demo !== 'false'; RH.ramp = RH.ramp === true || RH.ramp === 'true';
-function rhSave() { try { localStorage.setItem('rhythm.prefs', JSON.stringify(RH)); } catch (e) {} }
+function rhSave() { return saveEntries([['rhythm.prefs', JSON.stringify(RH)]]); }
 
 function rhGrid(id) {
   const div = id[0] === 't' ? 3 : 4, s = div === 3 ? id.slice(1) : id;
@@ -14493,12 +14657,18 @@ function rhChartRender() {
     L.b.map((id) => `<button type="button" class="rh-card" data-b="${id}" aria-label="${rhSpoken(id)}, vorspielen">${rhSvg(id)}${rhSyHtml(id, 0)}</button>`).join('') + '</div></section>').join('');
   $('rhSylLbl').textContent = RH_SYL[RH.syl].n;
 }
+// Only cancel sources scheduled by this preview, never a different instrument.
+function stopPreview(sources) {
+  for (const {o} of sources) { try { o.stop(); } catch (e) {} }
+  sources.length = 0;
+}
+const rhPreviewNotes = [];
 let rhPrevT = [];
 function rhPreview(card) {
   if (!audioContext()) return;
   rhStop(); ctx.resume && ctx.resume(); loadKit(); stopTone(); metroStop();
   for (const t of rhPrevT) clearTimeout(t); rhPrevT = [];
-  for (const c of document.querySelectorAll('.rh-card.rh-go')) c.classList.remove('play');
+  const firstSource = pending.length;
   const id = card.dataset.b, g = rhGrid(id), bd = 60 / RH.bpm, t0 = ctx.currentTime + 0.1, lat = rhLat();
   card.classList.add('rh-go');
   const els = (s) => card.querySelectorAll(`[data-s="${s}"]`);
@@ -14513,6 +14683,7 @@ function rhPreview(card) {
       rhPrevT.push(setTimeout(() => { for (const e of els(n.s)) e.classList.remove('on'); }, ms + Math.min(220, n.d * bd / g.div * 1000 * 0.8)));
     }
   }
+  rhPreviewNotes.push(...pending.splice(firstSource));
   rhPrevT.push(setTimeout(() => card.classList.remove('rh-go'), (3 * bd + 0.2 + lat) * 1000));
 }
 
@@ -14550,6 +14721,7 @@ function rhCycle() {   // the next bar to learn: 4 beats
 }
 function rhTick() {
   if (!RHS.on) return;
+  while (pending.length && pending[0].t < ctx.currentTime - 0.3) pending.shift();
   const ahead = ctx.currentTime + 0.3;
   while (RHS.next < ahead) {
     if (!RHS.queue.length) rhCycle();
@@ -14627,10 +14799,14 @@ function rhTap() {
 }
 function rhJudge(b) {
   b.done = true;
+  if (!b.exp.length) {
+    $('rhStatus').textContent = b.taps ? 'Pausentakt · Lass alle vier Schläge still.' : 'Pause gehalten · weiterzählen!';
+    return;
+  }
   if (!b.taps) { $('rhStatus').textContent = RH.demo ? 'Sprich die Silben mit und klopf auf die Fläche.' : 'Lies mit, sprich und klopf auf die Fläche.'; return; }
   const n = b.exp.length, c = { ok: 0, early: 0, late: 0, miss: 0 };
   for (const e of b.exp) { if (!e.r) { e.r = 'miss'; if (RHS.cur === b) rhMark(e); } c[e.r]++; }
-  RHS.stat.ok += c.ok; RHS.stat.n += n;
+  RHS.stat.ok += c.ok; RHS.stat.n += n + b.extra;
   const parts = [];
   if (c.early) parts.push(`${c.early} zu früh`); if (c.late) parts.push(`${c.late} zu spät`);
   if (c.miss) parts.push(`${c.miss} fehlt`); if (b.extra) parts.push(`${b.extra} zu viel`);
@@ -14658,6 +14834,11 @@ async function rhStart() {
   lockScreen();
 }
 function rhStop() {
+  stopPreview(rhPreviewNotes);
+  for (const c of document.querySelectorAll('.rh-card.rh-go')) {
+    c.classList.remove('rh-go');
+    for (const e of c.querySelectorAll('.on')) e.classList.remove('on');
+  }
   for (const t of rhPrevT) clearTimeout(t); rhPrevT = [];
   if (!RHS.on) return;
   RHS.on = false; clearInterval(RHS.timer); cancelAnimationFrame(RHS.raf);
@@ -14856,7 +15037,7 @@ if (!CJ_ST[CJ.sel]) CJ.sel = 'B';
 CJ.lvl = Math.max(0, Math.min(CJ_LVLS.length - 1, Math.round(CJ.lvl) || 0));
 CJ.step = Math.max(0, Math.min(CJ_STEPS.length - 1, Math.round(CJ.step) || 0));
 for (const k of ['play', 'guide', 'click']) CJ[k] = CJ[k] === true || CJ[k] === 'true' || (k === 'guide' && CJ[k] !== false && CJ[k] !== 'false');
-function cjSave() { try { localStorage.setItem('cajon.prefs', JSON.stringify(CJ)); } catch (e) {} }
+function cjSave() { return saveEntries([['cajon.prefs', JSON.stringify(CJ)]]); }
 const cjCur = () => CJ_GR.find((g) => g.id === CJ.gr) || CJ_GR[0];
 function cjHand(G, i) {
   if (G.h && G.h[i] && G.h[i] !== '-') return G.h[i];
@@ -15158,14 +15339,19 @@ function cjStrike(k, hand, t) {   // a stroke at audio time t: sound, hand, ripp
   CJR.until = Math.max(CJR.until, t + 0.6);
   cjRipple(k, hand, Math.max(0, (t - now + cjLat()) * 1000), false);
 }
-let cjDemoT = [];
+const cjPreviewNotes = [];
+let cjPreviewId = 0;
 async function cjDemo(k) {   // four strokes, hands in turn, with time to see the swing
   if (!audioContext()) return;
   if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  const id = ++cjPreviewId;
   await Promise.race([cjLoad(), new Promise((r) => setTimeout(r, 800))]);
+  if (id !== cjPreviewId || CJ.mode !== 'strokes' || $('prCajon').hidden) return;
   cjStop(); CJR.ev = [];
+  const firstSource = pending.length;
   const t0 = ctx.currentTime + 0.5, gap = 60 / 72;
   for (let i = 0; i < 4; i++) cjStrike(k, i % 2 ? 'L' : 'R', t0 + i * gap);
+  cjPreviewNotes.push(...pending.splice(firstSource));
   cjLoop();
 }
 
@@ -15189,7 +15375,11 @@ async function cjStart() {
   lockScreen(); cjLoop();
 }
 function cjStop() {
-  for (const t of cjDemoT) clearTimeout(t); cjDemoT = [];
+  cjPreviewId++;
+  if (cjPreviewNotes.length) {
+    stopPreview(cjPreviewNotes);
+    CJR.ev = []; CJR.ripples = [];
+  }
   if (!CJS.on) return;
   CJS.on = false; clearInterval(CJS.timer);
   for (const x of pending) if (ctx && x.t > ctx.currentTime) { try { x.o.stop(); } catch (e) {} }
@@ -15202,6 +15392,7 @@ function cjStop() {
 function cjRestart() { if (CJS.on) { cjStop(); cjStart(); } }
 function cjTick() {
   if (!CJS.on) return;
+  while (pending.length && pending[0].t < ctx.currentTime - 0.3) pending.shift();
   const G = CJS.G, L = G.s.length, sd = CJS.sd;
   while (CJS.next < ctx.currentTime + 0.15) {
     const t = CJS.next, i = CJS.j % L, k = G.s[i];
@@ -15221,7 +15412,7 @@ function cjPlayFrame(now) {
   const ph = CJ.mode === 'grooves' ? `Schritt ${CJ.step + 1} · ${CJ_STEPS[CJ.step].n}` : '';
   if ($('cjPhase').textContent !== ph) $('cjPhase').textContent = ph;
   cjRowHi(G.s[i] !== '-' && cjOn(G.s[i]) ? i : -1, i);
-  for (const r of CJS.taps) if (!r.shown && r.t <= now) r.shown = true;
+
   // judge each bar shortly after it ends
   if (CJ.play) for (let b = CJS.judged + 1; b < bar; b++) cjJudge(b);
   for (const e of CJR.ev) if (e.you && !e.rip && e.t <= now + cjLat()) e.rip = true;
@@ -15261,6 +15452,7 @@ function cjJudge(b) {
   const ex = cjExpected(b), G = CJS.G, sd = CJS.sd, L = G.s.length;
   const b0 = CJS.t0 + b * L * sd - sd * 0.5, b1 = b0 + L * sd;
   const taps = CJS.taps.filter((x) => x.t >= b0 && x.t < b1);
+  CJS.taps = CJS.taps.filter(x => x.t >= b1);
   if (!taps.length) { CJS.marks = {}; cjRowMarks(); $('cjStatus').textContent = CJM.on ? 'Ich höre nichts. Näher ans Handy oder neu einmessen.' : 'Mitspielen: unten tippen für Bass, oben für Slap.'; CJS.good = 0; return; }
   const used = new Set(), marks = {}, c = { ok: 0, early: 0, late: 0, wrong: 0, miss: 0 };
   const win = Math.min(0.14, sd * 0.5), good = Math.max(0.04, Math.min(0.065, sd * 0.3));
@@ -15278,12 +15470,12 @@ function cjJudge(b) {
   let extra = 0;
   taps.forEach((x, n) => { if (used.has(n)) return; if (ex.some((e) => e.k === 'g' && Math.abs(x.t - e.t) < win)) return; extra++; });
   CJS.marks = marks; cjRowMarks();
-  const n = must.length; CJS.stat.ok += c.ok; CJS.stat.n += n;
+  const n = must.length; CJS.stat.ok += c.ok; CJS.stat.n += n + extra;
   const parts = [];
   if (c.early) parts.push(`${c.early} zu früh`); if (c.late) parts.push(`${c.late} zu spät`);
   if (c.wrong) parts.push(`${c.wrong} falscher Schlag`); if (c.miss) parts.push(`${c.miss} fehlt`); if (extra) parts.push(`${extra} zu viel`);
   $('cjStatus').textContent = !parts.length ? `Alles genau, ${n} von ${n}!` : `${c.ok} von ${n} genau, ` + parts.join(', ');
-  const fine = !c.miss && !c.wrong && extra <= 1 && c.ok >= n * 0.8;
+  const fine = !c.miss && !c.wrong && !extra && c.ok >= n * 0.8;
   CJS.good = fine ? CJS.good + 1 : 0;
   if (CJ.mode === 'grooves' && CJS.good >= 2) {
     CJS.good = -99;   // once per run
@@ -15322,6 +15514,7 @@ function cjRowMarks() {
 // ---- screens ----
 function cjModeSet(m) {
   if (m !== CJ.mode) cjStop();
+  if (m !== 'grooves' && (CJM.on || CJM.pending)) cjMicOff();
   CJ.mode = m; cjSave();
   for (const b of $('cjMode').children) b.setAttribute('aria-checked', b.dataset.m === m ? 'true' : 'false');
   $('cjStrokes').hidden = m !== 'strokes'; $('cjGrooves').hidden = m !== 'grooves';
@@ -15385,7 +15578,7 @@ $('cjSteps').addEventListener('click', (e) => { const b = e.target.closest('butt
 $('cjStart').addEventListener('click', () => (CJS.on ? cjStop() : cjStart()));
 $('cjSlower').addEventListener('click', () => cjTempo(-4));
 $('cjFaster').addEventListener('click', () => cjTempo(4));
-$('cjTPlay').addEventListener('click', () => { CJ.play = !CJ.play; if (!CJ.play && CJM.on) cjMicOff(); cjSave(); cjTogsSync(); CJS.marks = {}; cjRowMarks(); $('cjStatus').textContent = CJ.play ? 'Tipp unten Bass, oben Slap: auf dem Cajon oder den Flächen.' : ''; cjDirty(); });
+$('cjTPlay').addEventListener('click', () => { CJ.play = !CJ.play; if (!CJ.play && (CJM.on || CJM.pending)) cjMicOff(); cjSave(); cjTogsSync(); CJS.marks = {}; cjRowMarks(); $('cjStatus').textContent = CJ.play ? 'Tipp unten Bass, oben Slap: auf dem Cajon oder den Flächen.' : ''; cjDirty(); });
 $('cjTGuide').addEventListener('click', () => { if (CJM.on) { toast('Mit Mikrofon spielt die App nur den Klick, sonst hört sie sich selbst.'); return; } CJ.guide = !CJ.guide; cjSave(); cjTogsSync(); });
 $('cjTClick').addEventListener('click', () => { CJ.click = !CJ.click; cjSave(); cjTogsSync(); });
 $('cjTMic').addEventListener('click', () => (CJM.on ? cjMicOff() : cjMicOn()));
@@ -15412,13 +15605,16 @@ for (const b of $('cjPads').children) b.addEventListener('pointerdown', (e) => {
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
 })();
 document.addEventListener('keydown', (e) => {
-  if (e.repeat || $('prCajon').hidden || !isPrV(view) || (e.target.closest && e.target.closest('input, textarea'))) return;
+  if (e.repeat || document.querySelector('.sheet-bg:not([hidden])') || $('prCajon').hidden || !isPrV(view) || (e.target.closest && e.target.closest('input, textarea'))) return;
+  if (e.target.closest?.('#cjPads button') && (e.key === ' ' || e.key === 'Enter')) {
+    e.preventDefault(); cjInput(e.target.dataset.k); return;
+  }
   const k = { f: 'B', F: 'B', ArrowLeft: 'B', j: 'S', J: 'S', ArrowRight: 'S' }[e.key];
   if (k) { e.preventDefault(); cjInput(k); }
 });
 
 // ---- microphone: a real cajon (bass and slap told apart by how bright the hit is) ----
-const CJM = { on: false, stream: null, own: false, an: null, buf: null, last: 0, floor: 0.01, pend: null, lastOn: 0, cal: null, calN: { B: [], S: [] } };
+const CJM = { request: 0, pending: false, on: false, stream: null, own: false, an: null, buf: null, last: 0, floor: 0.01, pend: null, lastOn: 0, cal: null, calN: { B: [], S: [] } };
 function cjFft(re, im) {   // in place, length a power of two
   const n = re.length;
   for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
@@ -15444,21 +15640,44 @@ function cjFeature(seg, sr) {   // log ratio of bright (1.2–6 kHz) to low (50�
 }
 async function cjMicOn() {
   if (!audioContext() || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Das Mikrofon geht nur über eine sichere (https) Adresse.'); return; }
+  if (CJM.pending || CJM.on) return;
+  const request = ++CJM.request;
+  CJM.pending = true;
+  $('cjTMic').disabled = true;
   try {
     if (ctx.state !== 'running') await ctx.resume();
-    let st = (typeof stream !== 'undefined' && stream && stream.active) ? stream : null;
-    if (!st) { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false }); CJM.own = true; } else CJM.own = false;
+    if (request !== CJM.request) return;
+    const shared = stream && stream.active;
+    const st = shared ? stream : await navigator.mediaDevices.getUserMedia({ audio: {
+      echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    if (request !== CJM.request || document.hidden || $('prCajon').hidden || CJ.mode !== 'grooves') {
+      if (!shared) st.getTracks().forEach(track => track.stop());
+      return;
+    }
+    CJM.own = !shared;
     CJM.stream = st; CJM.an = ctx.createAnalyser(); CJM.an.fftSize = 8192; CJM.an.smoothingTimeConstant = 0;
-    ctx.createMediaStreamSource(st).connect(CJM.an);
+    CJM.source = ctx.createMediaStreamSource(st);
+    CJM.source.connect(CJM.an);
     CJM.buf = new Float32Array(CJM.an.fftSize); CJM.last = ctx.currentTime; CJM.on = true; CJM.pend = null;
-  } catch (e) { toast('Ohne Mikrofon geht das nicht. Du kannst es in den Browser-Einstellungen erlauben.'); return; }
+  } catch (e) {
+    if (request === CJM.request) { cjMicOff(); toast('Mikrofon nicht verfügbar. Bitte die Berechtigung prüfen.'); }
+    return;
+  } finally {
+    if (request === CJM.request) { CJM.pending = false; $('cjTMic').disabled = false; }
+  }
   CJ.play = true; cjSave(); cjTogsSync();
   const cal = CJ.cal && Number.isFinite(CJ.cal.B) && Number.isFinite(CJ.cal.S) && Number.isFinite(CJ.cal.pk) ? CJ.cal : null;
   if (cal) { CJM.cal = cal; $('cjStatus').textContent = 'Mikrofon an. Kopfhörer für den Klick sind am besten.'; $('cjCal').hidden = false; }
   else cjCalStart();
   cjLoop();
 }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && (CJM.on || CJM.pending)) { cjStop(); cjMicOff(); }
+});
 function cjMicOff() {
+  CJM.request++; CJM.pending = false; $('cjTMic').disabled = false;
+  CJM.source?.disconnect(); CJM.source = null;
+  $('cjStatus').textContent = 'Mikrofon aus.';
   CJM.on = false; CJM.calStage = null;
   if (CJM.own && CJM.stream) for (const t of CJM.stream.getTracks()) t.stop();
   CJM.stream = null; CJM.an = null; $('cjCal').hidden = true; cjTogsSync();

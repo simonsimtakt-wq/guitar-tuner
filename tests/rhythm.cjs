@@ -1,0 +1,93 @@
+const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');
+const server=require('http').createServer((req,res)=>{
+ const path=req.url.split('?')[0].slice(1)||'index.html';
+ if(!/^(index.html|music.js|band.js|practice.js|manifest.webmanifest|(?:icons|sounds)\/[\w.-]+)$/.test(path)||!fs.existsSync(path)){res.writeHead(404);res.end();return}
+ res.setHeader('content-type',path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.js')?'application/javascript':'application/octet-stream');
+ res.end(fs.readFileSync(path))
+});
+server.listen(0,'127.0.0.1',async()=>{
+const browser=await chromium.launch({channel:'chrome',headless:true});
+const p=await browser.newPage({viewport:{width:375,height:667},serviceWorkers:'block'}), errors=[];
+p.setDefaultTimeout(10000);p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
+const click=sel=>p.click(sel);
+try{
+await p.addInitScript(()=>{
+ const connect=AudioNode.prototype.connect;
+ AudioNode.prototype.connect=function(dest,...args){
+  if(dest===this.context.destination && this instanceof DynamicsCompressorNode){
+   const meter=this.context.createAnalyser();
+   connect.call(this,meter);
+   window.peak=()=>{
+    const samples=new Float32Array(meter.fftSize);
+    meter.getFloatTimeDomainData(samples);
+    return Math.max(...samples.map(Math.abs));
+   };
+  }
+  return connect.call(this,dest,...args);
+ };
+ navigator.mediaDevices.getUserMedia=async()=>{await new Promise(r=>setTimeout(r,700));const ac=new AudioContext();return window.micStream=ac.createMediaStreamDestination().stream};
+});
+await p.goto('http://127.0.0.1:'+server.address().port+'/');
+await click('#gdBody [data-inst=guitar]');await click('#gdBody [data-goal=church]');await click('#gdBody [data-id=songs]');
+await click('[data-view=rhythm]');await click('#prList [data-go=rhythm]');
+assert.equal(await p.locator('.rh-card').count(),20);
+await click('#rhSyls [data-syl=count]');await p.locator('.rh-card').first().click();
+for (const mode of ['blocks','bars']){
+ await click('#rhMode [data-m='+mode+']');await click('#rhFaster');await click('#rhStart');
+ await p.waitForSelector('#rhStart.on');await click('#rhPad');await click('#rhStart');
+ console.log(mode,await p.innerText('#rhBpm'));
+}
+await click('#prRhythm [data-back]');await click('#prList [data-go=cajon]');
+await click('#cjCards [data-k=S]');await click('#cjViews [data-v=player]');await click('#cjMode [data-m=grooves]');
+assert.equal(await p.evaluate(()=>{let n=0;for(let i=0;i<5;i++){document.querySelectorAll('#cjLvls button')[i].click();n+=document.querySelectorAll('#cjList button').length}return n}),17);
+await click('#cjSteps [data-s="3"]');await click('#cjTPlay');await click('#cjStart');await p.waitForSelector('#cjStart.on');
+await click('#cjPads [data-k=B]');await p.keyboard.press('j');await click('#cjStart');
+assert.equal(await p.evaluate(()=>window.micStream?.active),undefined);
+await click('#cjTMic');await p.evaluate(()=>document.querySelector('#prCajon [data-back]').click());await p.waitForTimeout(1000);
+assert.equal(await p.evaluate(()=>window.micStream?.active),false);
+await click('#themeOpen');
+const [file]=await Promise.all([p.waitForEvent('download'),click('#appBackup')]);
+const data=JSON.parse(fs.readFileSync(await file.path(),'utf8'));
+assert.equal(JSON.parse(data.keys['rhythm.prefs']).bpm,78);
+assert.equal(JSON.parse(data.keys['cajon.prefs']).step,3);
+console.log('Cajon, rhythm and backup OK');
+await click('#themeClose');await click('[data-view=practice]');await click('#prList [data-go=pray]');
+await click('#pyProgBtn');await click('#pyProgs [data-p=altar]');
+assert.equal(await p.textContent('#pyBpm'),'56');
+await click('#pyProgBtn');await click('#pyProgs [data-p=schleife]');
+await click('#pyOptBtn');await click('#pyFaster');await click('#pyOptBtn');await click('#pyAltar');
+assert.equal(await p.innerText('#pyProgName'),'Altar Call');
+assert.equal(await p.textContent('#pyBpm'),'56');
+for(const [width,height] of [[320,568],[375,667],[667,375],[1024,768]]){
+ await p.setViewportSize({width,height});await p.waitForTimeout(360);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+ assert.equal(await p.locator('#pySheet [data-i]').count(),4);
+}
+await p.setViewportSize({width:375,height:667});
+await click('#pyPadBtn');await click('#pyStart');await p.waitForSelector('#pyStart.on');
+await p.waitForFunction(()=>window.peak?.()>0.001);
+await click('#pyHold');await click('#pySheet [data-i="2"]');
+await p.waitForSelector('#pySheet [data-i="2"].cur');
+console.log('chord',await p.innerText('#pyNow'));
+await p.locator('#pyVolume').fill('37');
+await click('#pyFade');await p.waitForTimeout(900);await click('#pyFade');
+assert.equal(await p.isEnabled('#pyVolume'),true);
+await p.waitForTimeout(7900);
+assert.ok(await p.isVisible('#pySheet [data-i="2"].cur'));
+await click('#pyHold');await click('#pyFade');
+await p.waitForSelector('#pyStart.on',{state:'hidden',timeout:8500});
+assert.equal(await p.getAttribute('#pyPadBtn','aria-pressed'),'false');
+await p.waitForFunction(()=>window.peak()<0.0001);
+console.log('hold, fade, undo and stop OK');
+await click('#prPray [data-back]');await click('#prInst [data-inst=piano]');await click('#prList [data-go=pray]');
+await click('#pyStart');await p.waitForSelector('#pyStart.on');await click('#pySheet [data-i="1"]');
+await p.waitForSelector('#pySheet [data-i="1"].cur');
+await p.waitForFunction(()=>window.peak()>0.001);
+await click('#pyStart');await click('#pyMode [data-m=mod]');
+await click('#pyStart');await p.waitForSelector('#pyStart.on');assert.equal(await p.isVisible('#pyHold'),false);await click('#pyStart');
+await p.reload();await click('#prList [data-go=pray]');
+assert.equal(await p.inputValue('#pyVolume'),'37');
+assert.deepEqual(errors,[]);
+console.log('piano, modulation and saved volume OK');
+} catch(e){console.error(e.message);process.exitCode=1}finally{await browser.close();server.close()}
+});
