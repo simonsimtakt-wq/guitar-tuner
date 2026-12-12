@@ -3116,13 +3116,17 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   #sbSongPane.acc .sb-scroll { padding-bottom: 150px; }
 }
 /* Silent reference for players at an instrument. */
-#viewStrum.reading > :is(.st-card,.st-learn,.st-tip,.st-tempo,.st-togs,.transport,.st-score) { display:none !important; }
+#viewStrum.reading > :is(.st-card,.st-learn,.st-tip,.st-togs,.transport,.st-score) { display:none !important; }
 #viewStrum.piano > #psTools, #viewStrum.piano > #psMusic { width:100%; min-width:0; }
 #psTools:not([hidden]), .ps-bar { display:flex; align-items:center; gap:6px; }
 #psTools .segs { flex:1; min-width:0; }
 #psTools button, .ps-bar button, .ps-scope, #psHands button { min-height:42px; font-size:14px; font-weight:650; }
 #psOpen, .ps-bar button, .ps-scope, #pyStand { padding:8px 13px; border-radius:12px; background:var(--soft); }
 #psOpen, #pyStand { background:var(--fg); color:var(--bg); }
+#psOpen { display:inline-flex; align-items:center; gap:6px; }
+#psOpen svg { width:16px; height:16px; fill:currentColor; }
+#psOpen[hidden] { display:none; }
+#psPulse .current.now, #psPulse .now { outline:3px solid var(--fg); outline-offset:-3px; }
 .ps-scope { width:100%; flex:none; }
 #psMusic { padding-bottom:16px; }
 .ps-block { break-inside:avoid; margin:9px 0; background:var(--card); padding:10px; border-radius:15px; box-shadow:var(--shadow); }
@@ -3768,7 +3772,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   </button>
   <div id="psTools" hidden>
     <div class="segs" id="psMode" role="radiogroup" aria-label="Klavier üben"></div>
-    <button id="psOpen" type="button" aria-haspopup="dialog">Spielen</button>
+    <button id="psOpen" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Spielen</span></button>
   </div>
   <div class="st-card" id="stCard"><div class="st-count" id="stCount" aria-hidden="true"></div></div>
   <div class="st-keys" id="stKeys" hidden aria-hidden="true"><svg id="stKeysSvg"></svg></div>
@@ -11422,7 +11426,10 @@ const PNP_DIGIT = { 1: '1', 3: '3', 5: '5', 6: '6', 7: '7', 8: '8', T: '10', Q: 
 const stPiano = () => ST.inst === 'piano' && !T.preview;
 // Lernweg: left hand alone, right hand alone, together slowly, at tempo (the app plays what is chosen)
 const PNP_STAGES = [['Links', 'allein'], ['Rechts', 'allein'], ['Zusammen', 'langsam'], ['Im Tempo', '']];
-const stHandSel = () => ['l', 'r'][ST.pstage] || 'b';
+const stReading = () => $('viewStrum').classList.contains('reading');
+const stHandSel = () => stReading() ? ({ l: 'l', r: 'r' }[psHand] || 'b') : ['l', 'r'][ST.pstage] || 'b';
+// Lernen always sounds: the switch "Klavier" belongs to Üben.
+const stTone = () => ST.pianoTone || stReading();
 const pnpTarget = (p) => p.bpm || [80, 90, 76, 88, 96, 96, 112][p.lvl - 1] || 80;
 const pnpSlow = (p) => Math.max(50, Math.round(pnpTarget(p) * 0.65 / 2) * 2);
 const pnpUses = (p, hand) => p.s.some((t) => pnpHands(t, p)[hand]);
@@ -12050,7 +12057,7 @@ function stSchedule() {
     let keys = null;
     if (T.piano) {   // piano: the hands lie by "kurze Wege" from one chord to the next
       if (ci !== T.pci || !T.pv) { T.pv = pnpVoice(chord, ci === 0 ? null : T.pv, p); T.pci = ci; }
-      keys = pnpStep(t, i, T.pv, stepDur, p, stVel(p, i), nextChord, ST.pianoTone);
+      keys = pnpStep(t, i, T.pv, stepDur, p, stVel(p, i), nextChord, stTone());
     } else if (c !== '.' && (ST.guitar || T.preview) && !SN.run) {   // playing along: the hand strums, not the app
       const vel = stVel(p, i) * (stAcc(p, i) ? 1.04 : 1);
       const sc = (!T.preview && ST.gstage === 0 && !p.pick) ? (c === 'U' || c === 'x' ? 'x' : 'X') : c;
@@ -12074,7 +12081,7 @@ async function strumStart(preview) {
   if (stStepActive) stStepReset();
   T.chords = stChords();
   if (T.piano) stKeysRange(stPat(), T.chords);
-  if (T.piano && ST.pianoTone) {   // only audible practice needs the samples
+  if (T.piano && stTone()) {   // only audible practice needs the samples
     const ld = loadPiano();
     if (ld && Object.keys(pnBufs).length < PIANO_SAMPLES.length) await Promise.race([ld, new Promise((r) => setTimeout(r, 5000))]);
     if (request !== stRequest) return;
@@ -12121,6 +12128,11 @@ function strumRestart() {
 function stRenderPlay() {
   $('stPlay').querySelector('use').setAttribute('href', T.on && !T.preview ? '#i-stop' : '#i-play');
   $('stPlay').querySelector('span').textContent = T.on && !T.preview ? 'Stopp' : 'Start';
+  const ps = $('psOpen'), going = T.on && !T.preview;
+  ps.querySelector('use').setAttribute('href', going ? '#i-stop' : '#i-play');
+  ps.querySelector('span').textContent = going ? 'Stopp' : 'Spielen';
+  ps.setAttribute('aria-pressed', String(going));
+  if (!going) for (const cell of $('psPulse').querySelectorAll('.now')) cell.classList.remove('now');
   const pb = $('chPattern');
   pb.classList.toggle('on', T.on && T.preview);
   pb.querySelector('use').setAttribute('href', T.on && T.preview ? '#i-stop' : '#i-play');
@@ -12319,11 +12331,12 @@ function strumVisual() {
   if (T.piano) stKeysTick(now);
   while (T.queue.length && T.queue[0].t <= now) { ev = T.queue.shift(); if (ev.fing) stFing = ev.fing; if (ev.keys && ev.keys.length) stKeysHit(ev.keys); }
   if (!ev) return;
-  if (ev.count) { const c = $('stCount'); c.innerHTML = `<div>${ev.count}<small>EINZÄHLEN</small></div>`; c.classList.add('on'); return; }
+  if (ev.count) { const c = $('stCount'); c.innerHTML = `<div>${ev.count}<small>EINZÄHLEN</small></div>`; c.classList.add('on'); if (stReading()) $('psCue').textContent = 'Einzählen · ' + ev.count; return; }
   $('stCount').classList.remove('on');
   if (T.preview) { if (ev.c !== '.' && view === 'chords') chShiver(ev.c === 'U' || ev.c === 'x' ? 0.008 : 0.012); return; }
   stLight(ev.step);
   stShowChord(ev.ci);
+  if (stReading()) psPlayCue(ev);
   if (ev.pv && ev.pv !== stKeysPv) { stKeysPv = ev.pv; stKeysChord(ev.pv); $('stTip').textContent = stLearnText(stPat(), ev.pv); }
   if (ev.fing) stHands();
 }
@@ -12386,9 +12399,37 @@ $('psResume').onclick = () => {
 };
 $('psStep').onclick = () => {
   if (!psSteps.length) return;
+  if (T.on) strumStop();
   psPosition = (psPosition + 1) % psSteps.length;
   psShowStep();
+  psSoundStep(psSteps[psPosition]);
 };
+// Each step sounds, so the player hears what the keys show. Held keys ring on.
+let psSoundReq = 0;
+async function psSoundStep(step) {
+  const req = ++psSoundReq;
+  const prev = psSteps[(psPosition - 1 + psSteps.length) % psSteps.length];
+  const fresh = psSteps.length === 1 || prev.i >= step.i;   // a new bar lets go of the old one
+  if (!audioContext()) return;
+  if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))]); } catch (e) {} }
+  const ld = loadPiano();
+  if (ld && Object.keys(pnBufs).length < PIANO_SAMPLES.length) await Promise.race([ld, new Promise((r) => setTimeout(r, 5000))]);
+  if (req !== psSoundReq || T.on || !Object.keys(pnBufs).length) return;
+  const p = stPat();
+  if (fresh) pnSilence();
+  for (const n of step.notes) pnNote(n.m, 0.02, Math.min(0.95, (n.vv || 0.7) * stVel(p, step.i)), n.short ? 0.22 : 2.4);
+}
+// While the pattern plays in Lernen: mark the current column and name chord and count.
+function psPlayCue(ev) {
+  const p = stPat();
+  for (const cell of $('psPulse').querySelectorAll('[data-tick]')) {
+    cell.classList.toggle('now', +cell.dataset.tick === ev.step);
+    cell.classList.remove('current');
+  }
+  const beat = Math.floor(ev.step / p.grid) + 1;
+  const count = (ev.step % p.grid ? beat + ' ' : '') + stLabel(p, ev.step);
+  $('psCue').textContent = T.chords[ev.ci].name + ' · Takt ' + (ev.bar + 1) + ' · ' + count;
+}
 function psShowStep() {
   const {v,notes,i,ci,target,bar} = psSteps[psPosition];
   stShowChord(ci);
@@ -12553,6 +12594,7 @@ function psSync() {
   const piano = stPiano(), reading = piano && !psListen;
   $('viewStrum').classList.toggle('reading',reading);
   $('psTools').hidden = !piano; $('psMusic').hidden = !reading;
+  $('psOpen').hidden = !reading;
   $('psKeyInfo').hidden = !piano;
   $('psSound').hidden = reading;
   psFingersSync();
@@ -12714,7 +12756,11 @@ function psOpen(altar) {
   $('psDesk').showModal(); $('psPage').scrollTop = 0; psSizeStand();
   lockScreen();
 }
-$('psOpen').onclick = () => psOpen(false);
+// Spielen: play the pattern right here, with keys, hands and the rhythm grid.
+$('psOpen').onclick = () => {
+  if (T.on && !T.preview) { strumStop(); return; }
+  psSoundReq++; psPosition = -1; strumStop(); strumStart(false);
+};
 $('pyStand').onclick = () => psOpen(true);
 $('psClose').onclick = () => $('psDesk').close();
 $('psPrint').onclick = () => window.print();
@@ -12915,11 +12961,11 @@ $('stChordClose').addEventListener('click', () => { $('stChordSheet').hidden = t
 $('stChordSheet').addEventListener('click', (e) => { if (e.target === $('stChordSheet')) $('stChordSheet').hidden = true; });
 // Space starts and stops in this view
 addEventListener('keydown', (e) => {
-  if ($('psDesk').open || $('viewStrum').classList.contains('reading')) return;
+  if ($('psDesk').open) return;
   if (view !== 'strum' || e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target;
   if ((t.closest && t.closest('button, input, select, textarea')) || !$('stPatSheet').hidden || !$('stChordSheet').hidden || !$('themeSheet').hidden) return;
-  e.preventDefault(); $('stPlay').click();
+  e.preventDefault(); $(stReading() ? 'psOpen' : 'stPlay').click();
 });
 stWide.addEventListener('change', () => { if (view === 'strum') stSideSync(stPiano()); });
 stBuild(); stSync(); stCustomSegs(); stShowChord(0, true); stRenderPlay();
@@ -21168,6 +21214,9 @@ const MT_NEWS = [
   { id:'2026-12-einfuehrung', steps:[
     { t:'Neu: Einführung zum Durchklicken', help:'Sechs kurze Schritte zeigen Stimmen, Griffe, Klavier, Lieder und Üben. Du findest sie jederzeit unter Einstellungen › Hilfe.', demo:'tour' },
     { t:'Direkt zu Einklang', help:'Oben in der Kopfzeile wechselst du ins Liederbuch Einklang und wieder zurück. Tippe die Knöpfe an.', demo:'head' },
+  ] },
+  { id:'2026-12-begleitmuster-hoeren', steps:[
+    { t:'Begleitmuster hören und mitspielen', help:'Üben › Klavier › Begleitmuster: „Spielen“ spielt das Muster direkt über Klaviatur und Händen vor, im Raster läuft der aktuelle Schlag mit. „Schritt“ spielt jeden Anschlag einzeln mit Ton.', demo:'piano' },
   ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
