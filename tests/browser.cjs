@@ -153,10 +153,42 @@ server.listen(0,'127.0.0.1',async () => {
     const metrics = async () => Object.fromEntries((await trace.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]));
     await p.evaluate(()=>{
       const step = window.playBandStep;
-      window.beats = [];
-      window.playBandStep = (...args) => {
-        window.beats.push(args[2]);
-        return step(...args);
+      window.beats = []; window.audioPeaks={}; window.audioErrors=[];
+      const probes=[];
+      function probe(name,node) {
+        const meter=node.context.createAnalyser();
+        node.connect(meter);
+        probes.push([name,meter,new Float32Array(meter.fftSize)]);
+        window.audioPeaks[name]=0;
+      }
+      const read=()=>{
+        for(const [name,meter,data] of probes){
+          meter.getFloatTimeDomainData(data);
+          for(const sample of data) window.audioPeaks[name]=Math.max(window.audioPeaks[name],Math.abs(sample));
+        }
+        if(window.beats.length<8) requestAnimationFrame(read);
+      };
+      requestAnimationFrame(read);
+      window.playBandStep = (env,it,t,...args) => {
+        window.beats.push(t);
+        if(env.SBA.padE && !('pad' in audioPeaks))probe('pad',env.SBA.padE.bus);
+        const pnNote=(m,at,...rest)=>{
+          const voice=env.pnNote(m,at,...rest);
+          if(!voice)throw Error('Missing sample for '+m);
+          const name=m===it.v.lo||m===it.v.lo+12?'bass':'piano';
+          if(!(name in audioPeaks))probe(name,voice.g);
+          window.audioErrors.push(Math.abs(voice.t-at));
+          return voice;
+        };
+        const drumHit=(...args)=>{
+          const connect=AudioNode.prototype.connect;
+          AudioNode.prototype.connect=function(node,...rest){
+            if(this instanceof AudioBufferSourceNode && !('drums' in audioPeaks))probe('drums',node);
+            return connect.call(this,node,...rest);
+          };
+          try{return env.drumHit(...args);}finally{AudioNode.prototype.connect=connect;}
+        };
+        return step({...env,pnNote,drumHit},it,t,...args);
       };
     });
     await p.click('#sbAccPlay');
@@ -165,6 +197,10 @@ server.listen(0,'127.0.0.1',async () => {
     await p.waitForFunction(()=>window.beats.length>=8);
     const end = await metrics();
     const beats = await p.evaluate(()=>window.beats);
+    const audio = await p.evaluate(()=>({peaks:audioPeaks,timing:audioErrors}));
+    console.log('Band peaks',audio.peaks,'worst piano delay',Math.max(...audio.timing));
+    for (const track of ['piano','bass','pad','drums'])assert.ok(audio.peaks[track]>.0001,track);
+    assert.ok(audio.timing.length>12 && Math.max(...audio.timing)<.06);
     console.log('Audio step times',beats.map(x=>x.toFixed(3)), 'main thread busy %',
       (100*(end.TaskDuration-start.TaskDuration)/(end.Timestamp-start.Timestamp)).toFixed(2));
     for(let i=1;i<beats.length;i++) assert.ok(Math.abs(beats[i]-beats[i-1]-60/90)<0.001);
