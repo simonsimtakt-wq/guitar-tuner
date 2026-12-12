@@ -79,7 +79,6 @@
   };
   D.silence = function () { D.srcs.forEach(function (s) { var t = s.c.currentTime; s.out.gain.cancelScheduledValues(t); s.out.gain.setValueAtTime(0, t); }); };
 })();</script>
-<script>if (/^#(mitsingen|live)\//.test(location.hash)) document.documentElement.classList.add('sing');</script>
 <title>Musikwerkzeug</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
@@ -93,6 +92,29 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+(() => {
+  const songLink = /^#(mitsingen|live)\//.test(location.hash);
+  const isBook = () => {
+    if (window.__DEMO || location.hash === '#musikwerkzeug') return false;
+    if (location.hash === '#liederbuch' || new URLSearchParams(location.search).get('liederbuch') === '1') return true;
+    try { return !location.hash && localStorage.getItem('app.startMode') === 'book'; } catch { return false; }
+  };
+  const book = !songLink && isBook();
+  if (songLink) document.documentElement.classList.add('sing');
+  if (book) {
+    document.documentElement.classList.add('book');
+    document.title = 'Mein Liederbuch';
+    document.querySelector('meta[name=apple-mobile-web-app-title]').content = document.title;
+    document.querySelector('link[rel=manifest]').href = 'liederbuch.webmanifest';
+    for (const size of [32,192]) document.querySelector('link[sizes="'+size+'x'+size+'"]').href = 'icons/liederbuch-'+size+'.png';
+    document.querySelector('link[rel=apple-touch-icon]').href = 'icons/liederbuch-180.png';
+  }
+  addEventListener('hashchange',()=>{
+    if (!/^#(mitsingen|live)\//.test(location.hash) && !songLink && isBook() !== book) location.reload();
+  });
+})();
+</script>
 <style>
 :root {
   --bg: #f6f6f4; --fg: #111; --muted: #5f5f5b; --soft: #e9e9e5; --card: #fff;
@@ -3252,6 +3274,95 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   #psPage article .ps-keyboard { min-height:35mm; }
   .ps-pulse { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
 }
+/* Standalone songbook */
+.lb-active .tabs, .lb-active .apphead, .book #lbEntry,
+.lb-active #themeSheet .group:has(#tabOrder, #gdSettings),
+.lb-active #sbSongPane.lb-reading :is(.sb-tools,.sb-chordrow,.sb-meta-row),
+#lbHome [hidden], #lbNav[hidden], #lbSongNav[hidden], #lbSongNav [hidden] { display:none; }
+#startMode button { min-height:44px; }
+.book #sbShFound { max-height:min(28dvh,260px); overflow-y:auto; }
+.book #sbShFound button { flex-shrink:0; }
+#lbEntry a, #lbMore a { display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit; }
+#lbEntry a svg { width:20px; height:20px; }
+.lb-active #viewSongs { padding-top:calc(env(safe-area-inset-top) + 8px); }
+#lbHome { display:block; overflow-y:auto; overscroll-behavior:contain; padding:0 clamp(16px,4.6vw,32px) 28px; }
+#lbHome[hidden] { display:none; }
+#lbHome svg, #lbNav svg, #lbSongNav svg { width:23px; height:23px; flex:none; }
+.lb-title, .lb-section { display:flex; align-items:center; gap:12px; }
+.lb-title { margin:clamp(8px,2.4vh,24px) 0 18px; }
+.lb-title img { border-radius:14px; }
+.lb-title h1 { font-family:Georgia,serif; font-size:clamp(24px,7vw,34px); letter-spacing:-.04em; font-weight:600; }
+#lbSettings { display:grid; place-items:center; margin-left:auto; border-radius:50%; width:44px; height:44px; background:var(--card); box-shadow:var(--shadow); }
+#lbHome button:active, #lbNav button:active { opacity:.76; }
+.lb-find { position:relative; }
+.lb-find svg { position:absolute; top:14px; left:15px; color:var(--muted); }
+#lbSearch { width:100%; height:50px; border:1px solid var(--tick); background:var(--card); color:var(--fg); border-radius:16px; padding:0 12px 0 48px; font:inherit; font-size:17px; }
+#lbSearch::placeholder { color:var(--muted); opacity:1; }
+#lbSearch:focus { outline:2px solid var(--accent); outline-offset:1px; }
+#lbShelves { display:grid; gap:18px; margin-top:18px; }
+#lbHome:not([data-page="home"]) :is(.lb-find,#lbLive,.lb-pair), #lbHome[data-page="lists"] #lbLists h2,
+#lbHome[data-page="more"] #lbMore h2 { display:none; }
+#lbLive { position:relative; isolation:isolate; display:flex; align-items:center; gap:14px; overflow:hidden; padding:18px; color:white; background:linear-gradient(112deg,#085054,#0c716a); text-align:left; border-radius:21px; min-height:96px; }
+#lbLive::before { content:""; position:absolute; z-index:-1; width:210px; height:210px; right:-120px; bottom:-97px; border-radius:100%; border:1px solid #ffffff36; box-shadow:0 0 0 16px #ffffff0b,0 0 0 34px #ffffff0b,0 0 0 54px #ffffff0b; }
+#lbLive span, .lb-rows span { flex:1; min-width:0; overflow-wrap:anywhere; }
+#lbHome #lbLive svg:first-child { width:40px; height:40px; color:#ffda90; }
+#lbLive b { font-size:clamp(18px,5vw,24px); letter-spacing:-.02em; }
+#lbLive small { display:block; margin-top:5px; font-size:15px; color:#e0f6f1; }
+.lb-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.lb-pair button, .lb-rows { background:var(--card); box-shadow:var(--shadow); border-radius:18px; }
+.lb-pair button { display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px; text-align:left; padding:14px 17px; font-size:16px; font-weight:650; }
+.lb-pair span { grid-row:2; grid-column:1/-1; }
+.lb-pair strong { font-size:21px; font-variant-numeric:tabular-nums; }
+.lb-pair svg { color:var(--accent); }
+#lbFav svg { color:#b67419; --star-fill:#ffda90; }
+#lbHome h2 { font-size:19px; letter-spacing:-.02em; }
+#lbRecent h2 { margin:4px 0 10px 2px; }
+.lb-section { justify-content:space-between; margin:-5px 0 3px 2px; }
+#lbNewList { display:flex; gap:5px; color:var(--accent); align-items:center; min-height:44px; font-size:15px; font-weight:650; }
+#lbHome #lbNewList svg { width:18px; }
+.lb-rows { overflow:hidden; }
+.lb-rows button, .lb-rows a { display:flex; gap:14px; align-items:center; padding:14px 16px; min-height:58px; width:100%; text-align:left; font-size:17px; font-weight:600; }
+.lb-rows > * + * { border-top:1px solid var(--soft); }
+.lb-rows small { display:block; margin-top:3px; font-size:14px; color:var(--muted); font-weight:400; }
+.lb-rows small:empty { display:none; }
+.lb-rows svg:first-child { color:var(--accent); }
+#lbHome .lb-rows svg:last-child { width:18px; color:var(--muted); margin-left:auto; }
+.lb-rows p, #lbResults:not(:has(button)) { line-height:1.45; color:var(--muted); padding:14px 16px; }
+#lbResults { margin-top:16px; }
+.lb-import { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; min-height:50px; color:var(--accent); font-weight:650; font-size:16px; }
+.lb-import small { color:var(--muted); font-weight:400; }
+#lbNav, #lbSongNav { position:relative; z-index:2; display:flex; align-items:center; justify-content:center; flex:none; border-top:1px solid var(--tick); background:var(--card); padding:6px 6px calc(env(safe-area-inset-bottom) + 6px); gap:3px; }
+#lbNav button, #lbSongNav > button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-weight:600; color:var(--muted); border-radius:15px; font-size:13px; min-width:0; height:56px; flex:1; max-width:142px; }
+#lbNav [aria-current=page], #lbSongNav > [aria-pressed=true] { color:var(--accent); background:var(--accent-soft); }
+#lbSongNav #lbSize button { height:44px; width:44px; }
+#lbSongNav #lbPlay { flex:1.35; }
+@media(max-width:365px) {
+  #lbLive { padding:15px 12px; gap:9px; }
+  #lbLive small { font-size:13px; }
+  .lb-pair button { padding:12px; }
+  .lb-title { gap:8px; }
+  .lb-title img { width:38px; height:38px; border-radius:11px; }
+  .lb-title h1 { font-size:clamp(20px,6.6vw,24px); }
+  #lbHome { padding-inline:12px; }
+  #lbSongNav > button { font-size:12px; }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  #lbLive { padding:12px; gap:9px; }
+  #lbHome #lbLive svg:first-child { width:28px; height:28px; }
+  #lbLive b { font-size:17px; }
+  #lbLive small { font-size:13px; }
+  #lbNav button, #lbSongNav > button { flex-direction:row; min-height:44px; height:auto; gap:7px; }
+  .bar-away #lbSongNav { display:none; }
+  #lbHome[data-page="home"] #lbShelves:not([hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #lbHome[data-page="home"] .lb-import { grid-column:1/-1; }
+}
+@media(min-width:740px) and (min-height:501px) {
+  #lbHome[data-page="home"] #lbShelves:not([hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:24px; }
+  #lbLive, #lbHome[data-page="home"] .lb-import { grid-column:1/-1; }
+  #lbLive { min-height:112px; padding-inline:28px; }
+  #lbHome[data-page="home"] #lbLists { grid-column:2; grid-row:2/span 2; }
+  #lbRecent { grid-column:1; }
+}
 </style>
 </head>
 <body>
@@ -3341,6 +3452,9 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <symbol id="i-chord" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 4h14M7 4v16M10.3 4v16M13.7 4v16M17 4v16M5 9h14M5 14h14"/><circle cx="10.3" cy="11.5" r="1.9" fill="currentColor" stroke="none"/><circle cx="13.7" cy="6.5" r="1.9" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 6-6 6 6"/></symbol>
+    <symbol id="i-lb-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-lb-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol>
+    <symbol id="i-lb-live" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13.4c3.5-.3 6 .2 8 1.8 2-1.6 4.5-2.1 8-1.8V4.8c-3.5-.3-6 .2-8 1.7zM12 6.5V20"/></symbol>
     <symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol>
     <symbol id="i-pray" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
@@ -3612,6 +3726,39 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   <nav class="go-more" id="pnMore" aria-labelledby="pnMoreH"><span class="go-lbl" id="pnMoreH">Mit <b>C</b> weiter üben</span><span class="go-links"><button type="button" data-go="strum"><svg aria-hidden="true"><use href="#i-strum"/></svg>Begleitmuster</button><button type="button" data-go="play"><svg aria-hidden="true"><use href="#i-play"/></svg>Mitspielen</button><button type="button" data-go="pray"><svg aria-hidden="true"><use href="#i-pray"/></svg>Untermalung</button></span></nav>
 </section>
 <section class="app" id="viewSongs" hidden aria-label="Liederbuch">
+  <div class="sb-pane" id="lbHome" hidden>
+    <div class="lb-title">
+      <img src="icons/liederbuch-192.png" width="46" height="46" alt="">
+      <h1>Mein Liederbuch</h1>
+      <button id="lbSettings" type="button" aria-label="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+    </div>
+    <div class="lb-find"><svg aria-hidden="true"><use href="#i-lb-search"/></svg><input id="lbSearch" type="search" aria-label="Im Liederbuch suchen" placeholder="Titel oder Liedtext suchen" autocomplete="off"></div>
+    <div id="lbResults" class="lb-rows" hidden></div>
+    <div id="lbShelves">
+      <button id="lbLive" type="button">
+        <svg aria-hidden="true"><use href="#i-lb-live"/></svg><span><b>Gemeinsam singen</b><small>Live leiten oder Texte teilen</small></span><svg aria-hidden="true"><use href="#i-next"/></svg>
+      </button>
+      <div class="lb-pair">
+        <button id="lbAll" type="button"><svg aria-hidden="true"><use href="#i-book"/></svg><span>Alle Lieder</span><strong></strong></button>
+        <button id="lbFav" type="button"><svg aria-hidden="true"><use href="#i-star"/></svg><span>Favoriten</span><strong></strong></button>
+      </div>
+      <section id="lbRecent" hidden><h2>Zuletzt geöffnet</h2><div class="lb-rows" id="lbLast"></div></section>
+      <section id="lbLists">
+        <div class="lb-section"><h2>Meine Listen</h2><button id="lbNewList" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>Neue Liste</button></div>
+        <div class="lb-rows" id="lbListRows"></div>
+      </section>
+      <section id="lbMore" hidden>
+        <h2>Mehr</h2>
+        <div class="lb-rows">
+          <button type="button" data-lb-action="sbNew"><svg aria-hidden="true"><use href="#i-pen"/></svg>Neues Lied schreiben</button>
+          <button type="button" data-lb-action="sbBackup"><svg aria-hidden="true"><use href="#i-book"/></svg>Eigene Lieder sichern</button>
+          <button type="button" data-lb-action="themeOpen"><svg aria-hidden="true"><use href="#i-gear"/></svg>Einstellungen</button>
+          <a href="./#musikwerkzeug"><svg aria-hidden="true"><use href="#i-ds"/></svg>Zum Musikwerkzeug<svg aria-hidden="true"><use href="#i-next"/></svg></a>
+        </div>
+      </section>
+      <button class="lb-import" id="lbImport" type="button"><svg aria-hidden="true"><use href="#i-import"/></svg>Lieder importieren <small>ZIP, ChordPro, TXT</small></button>
+    </div>
+  </div>
   <div class="sb-pane" id="sbListPane">
     <div class="sb-lhead">
       <h2>Liederbuch</h2>
@@ -4162,10 +4309,12 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <div class="group"><label>Hilfe</label><div class="bk-row"><button type="button" class="bk-btn" id="gdSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-compass"/></svg>Wegweiser</button><button type="button" class="bk-btn" id="ovSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg>Wo finde ich was?</button></div></div>
     <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="group"><label>Kammerton</label><div class="refctl" data-refctl></div></div>
+    <div class="group" id="lbEntry"><label>Liederbuch</label><a class="bk-btn" href="#liederbuch"><svg aria-hidden="true"><use href="#i-book"/></svg>Mein Liederbuch öffnen</a></div>
     <div class="group"><label>Beim Öffnen</label>
       <div class="segs" id="startMode" role="radiogroup" aria-label="Beim Öffnen">
         <button type="button" role="radio" data-mode="last">Zuletzt geöffnet</button>
         <button type="button" role="radio" data-mode="home">Mein Start</button>
+        <button type="button" role="radio" data-mode="book">Liederbuch</button>
       </div>
     </div>
     <div class="group"><label>Bildschirm</label><div class="segs" id="awakeSeg" role="radiogroup" aria-label="Bildschirm anlassen"><button type="button" role="radio" data-awake="1">Immer an</button><button type="button" role="radio" data-awake="0">Normal abdunkeln</button></div><p class="tip" style="margin-top:6px">Solange die App offen ist, bleibt das Display an, damit du in Ruhe alle Saiten stimmen kannst.</p></div>
@@ -4451,6 +4600,19 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   </div>
 </div>
 
+<nav id="lbNav" aria-label="Liederbuch" hidden>
+  <button type="button" data-page="home"><svg aria-hidden="true"><use href="#i-lb-home"/></svg>Start</button>
+  <button type="button" data-page="all"><svg aria-hidden="true"><use href="#i-book"/></svg>Lieder</button>
+  <button type="button" data-page="lists"><svg aria-hidden="true"><use href="#i-list"/></svg>Listen</button>
+  <button type="button" data-page="live"><svg aria-hidden="true"><use href="#i-lb-live"/></svg>Live</button>
+  <button type="button" data-page="more"><svg aria-hidden="true"><use href="#i-dots"/></svg>Mehr</button>
+</nav>
+<nav id="lbSongNav" aria-label="Liedansicht" hidden>
+  <button type="button" id="lbPlain"><svg aria-hidden="true"><use href="#i-letter"/></svg>Singen</button>
+  <button type="button" id="lbPlay"><svg aria-hidden="true"><use href="#i-eighths"/></svg>Musizieren</button>
+  <button type="button" id="lbLead"><svg aria-hidden="true"><use href="#i-lb-live"/></svg>Leiten</button>
+  <span id="lbSize"></span>
+</nav>
 <nav class="tabs" role="tablist">
   <button type="button" role="tab" data-view="tuner"><svg aria-hidden="true"><use href="#i-fork"/></svg>Stimmen</button>
   <button type="button" role="tab" data-view="metro"><svg aria-hidden="true"><use href="#i-metro"/></svg>Metronom</button>
@@ -6781,6 +6943,7 @@ function liveStart() {
 (() => {
 'use strict';
 if (document.documentElement.classList.contains('sing')) return;   // a shared song link: only the sing view (script above)
+const BOOK = document.documentElement.classList.contains('book');
 
 /* ================================================================
    Pitch detection (YIN). Kept self-contained so it can be tested.
@@ -8649,7 +8812,11 @@ function showView(v) {
   if (PR_READY && (isPrV(v) ? isPrV(prev) && prev !== v : true)) prLeave();
   strumStop();   // the trainer (and the pattern preview in Griffe) belongs to the view it was started in
   for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.view === (v === 'strum' ? 'practice' : v) ? 'true' : 'false');   // Anschlag lives in Üben
-  try { localStorage.setItem('app.view', v); } catch (e) {}
+  if (!BOOK) try { localStorage.setItem('app.view', v); } catch (e) {}
+  if (BOOK) {
+    document.body.classList.toggle('lb-active',v==='songs');
+    if (v !== 'songs') $('lbNav').hidden = $('lbSongNav').hidden = true;
+  }
   if (v === 'tuner') { metroStop(); chStopSound(); if (!micAsked) start(); }
   else if (v === 'metro') { stopTone(); chStopSound(); resetTrack(); placeDial(); loadKit(); }
   else if (v === 'piano') { stopTone(); chStopSound(); pnEnter(); }
@@ -10267,7 +10434,7 @@ function saveEntries(entries) {
 }
 function validBackupEntry(key, value) {
   if (typeof value !== 'string') return false;
-  if (key === 'app.startMode') return ['last', 'home'].includes(value);
+  if (key === 'app.startMode') return ['last', 'home', 'book'].includes(value);
   if (key === 'cajon.prefs' || key === 'rhythm.prefs') {
     const data = JSON.parse(value);
     if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
@@ -18310,7 +18477,15 @@ function sbLoad() {
       if (typeof L.cur === 'string' && (L.cur === 'fav' || /^tag:./.test(L.cur) || SB.lists.lists.some((x) => x.id === L.cur))) SB.lists.cur = L.cur;
     }
   } catch (e) {}
-  loadSaved('songbook.state', SB.st);
+  SB.book = BOOK;
+  if (BOOK) {
+    // Separate reading preferences so the full app keeps the musician's last view.
+    SB.st.plain = true;
+    SB.st.fs = 6;
+    loadSaved('songbook.reading', SB.st);
+    SB.st.cur = '';
+    SB.lists.cur = 'all';
+  } else loadSaved('songbook.state', SB.st);
   if (!(Number.isInteger(SB.st.fs) && SB.st.fs >= 0 && SB.st.fs < SB_FS.length)) SB.st.fs = 4;
   if (!(Number.isInteger(SB.st.speed) && SB.st.speed >= 0 && SB.st.speed < SB_SPEED.length)) SB.st.speed = 3;
   SB.st.plain = SB.st.plain === true;
@@ -18320,7 +18495,7 @@ function sbLoad() {
 function sbSave(what) {
   const fields = what ? [what] : ['songs', 'prefs', 'hidden', 'st', 'lists'];
   return saveEntries(fields.map(field => {
-    const key = field === 'st' ? 'state' : field;
+    const key = field === 'st' ? (SB.book ? 'reading' : 'state') : field;
     const value = field === 'songs' ? { songs: SB.songs } : SB[field];
     return ['songbook.' + key, JSON.stringify(value)];
   }));
@@ -18411,6 +18586,20 @@ function sbFindByChord(root, type) {
     return { ...s, score };
   }).filter((s) => s.score > 0).sort((a, b) => b.score - a.score || a.title.localeCompare(b.title, 'de'));
 }
+// Another tab in the same profile can add songs or change a list. Keep the
+// current reader position and never interrupt a song for a background edit.
+addEventListener('storage',event=>{
+  if (!SB || !['songbook.songs','songbook.hidden','songbook.lists','songbook.prefs'].includes(event.key)) return;
+  const {st,lists} = SB;
+  SB = null;
+  sbLoad();
+  SB.st = st;
+  if (['all','fav'].includes(lists.cur) || lists.cur.startsWith('tag:') || SB.lists.lists.some(l=>l.id===lists.cur)) SB.lists.cur = lists.cur;
+  if (view==='songs' && SB_READY) {
+    if (!SB.st.cur) sbRenderList();
+    else sbSyncFav();
+  }
+});
 function sbOpen(id) {
   sbLoad();
   if (!sbGet(id)) return false;
@@ -18434,15 +18623,126 @@ function sbLeave() { sbStop(); sbPopClose(); document.body.classList.remove('bar
   }, { passive: true });
   mq.addEventListener('change', () => document.body.classList.remove('bar-away'));
 })();
+// The book is a second entry into the same local collection and live controller.
+let lbPage = 'home';
+function lbGo(page, list='all') {
+  if (page === 'live') {
+    if (SBL) sbLiveOpen();
+    else if (lbPage === 'all') sbShareList();
+    else sbShareOpen('Lieder',[]);
+    return;
+  }
+  lbPage = page;
+  $('lbSearch').value = $('sbSearch').value = '';
+  $('lbHome').scrollTop = $('sbItems').scrollTop = 0;
+  SB.lists.cur = list;
+  sbShow();
+}
+function lbRow(target, title, detail, icon, action) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.innerHTML = '<svg aria-hidden="true"><use href="#i-'+icon+'"/></svg><span><b></b><small></small></span><svg aria-hidden="true"><use href="#i-next"/></svg>';
+  b.querySelector('b').textContent = title;
+  b.querySelector('small').textContent = detail;
+  b.onclick = action;
+  target.appendChild(b);
+}
+function lbSongRow(target,s) {
+  lbRow(target,s.title,s.artist,'eighths',()=>{ sbScrollPos=0; sbOpen(s.id); });
+}
+function lbFind(all) {
+  const q = $('lbSearch').value.toLocaleLowerCase('de').trim(), results = $('lbResults');
+  $('lbShelves').hidden = !!q;
+  results.hidden = !q;
+  results.replaceChildren();
+  if (!q) return;
+  const matches = all.filter(s => [s.title,s.artist,sbGet(s.id).rec.src].join(' ').toLocaleLowerCase('de').includes(q));
+  matches.sort((a,b)=>a.title.localeCompare(b.title,'de')).forEach(s=>lbSongRow(results,s));
+  if (!matches.length) results.textContent = 'Kein Lied gefunden.';
+}
+function lbRender(all) {
+  const ids = new Set(all.map(s=>s.id));
+  const count = list=>list.filter(id=>ids.has(id)).length;
+  const home = lbPage==='home', lists = lbPage==='lists';
+  $('lbHome').dataset.page = lbPage;
+  $('lbHome').querySelector('h1').textContent = lists ? 'Meine Listen' : lbPage==='more' ? 'Mehr' : 'Mein Liederbuch';
+  $('lbMore').hidden = lbPage!=='more';
+  $('lbLists').hidden = !home && !lists;
+  $('lbAll').querySelector('strong').textContent = all.length;
+  $('lbFav').querySelector('strong').textContent = count(SB.lists.fav);
+  $('lbLive').querySelector('b').textContent = SBL ? 'Sitzung fortsetzen' : 'Gemeinsam singen';
+  $('lbLive').querySelector('small').textContent = SBL ? SBL.name : 'Live leiten oder Texte teilen';
+  const lastId = lastSong()?.rec.id;
+  const recent = all.find(s=>s.id===lastId);
+  $('lbRecent').hidden = !home || !recent;
+  $('lbLast').replaceChildren();
+  if (recent) lbSongRow($('lbLast'),recent);
+  const rows = $('lbListRows');
+  rows.replaceChildren();
+  for (const list of SB.lists.lists) {
+    const n=count(list.ids);
+    lbRow(rows,list.name,n===1?'1 Lied':n+' Lieder','list',()=>lbGo('all',list.id));
+  }
+  if (!rows.children.length) {
+    const text = document.createElement('p');
+    text.textContent = 'Lege eine Liste für den nächsten Gottesdienst oder die Probe an.';
+    rows.appendChild(text);
+  }
+  lbFind(all);
+}
+function lbSong(plain, chords) {
+  const read = plain || !chords;
+  $('sbSongPane').classList.toggle('lb-reading',read);
+  $('lbPlain').setAttribute('aria-pressed',String(read));
+  $('lbPlay').setAttribute('aria-pressed',String(!read));
+  $('lbPlay').hidden = !chords;
+  const size = document.querySelector('.sb-fs');
+  if (read) {
+    $('lbSize').append(size);
+    if (SBA?.open) $('sbAccClose').click();
+  } else $('sbTools').append(size);
+  $('lbSize').hidden = !read;
+}
+if (BOOK) {
+  $('lbNav').onclick=e=>{
+    const button=e.target.closest('button');
+    if (button) lbGo(button.dataset.page);
+  };
+  $('lbSearch').oninput=()=>{ lbFind(sbList()); navSync(); };
+  $('lbAll').onclick=()=>lbGo('all');
+  $('lbFav').onclick=()=>lbGo('all','fav');
+  $('lbLive').onclick=()=>lbGo('live');
+  $('lbSettings').onclick=()=>$('themeOpen').click();
+  $('lbImport').onclick=()=>$('sbImport').click();
+  $('lbNewList').onclick=()=>sbListEdit('');
+  $('lbMore').onclick=e=>{
+    const id=e.target.closest('[data-lb-action]')?.dataset.lbAction;
+    if (id) $(id).click();
+  };
+  $('lbPlain').onclick=()=>{ if (!SB.st.plain) $('sbMPlain').click(); };
+  $('lbPlay').onclick=()=>{ if (SB.st.plain) $('sbMPlain').click(); };
+  $('lbLead').onclick=()=>SBL ? sbLiveOpen() : $('sbMSing').click();
+}
 function sbShow() {
   const id = SB.st.cur, V = id && sbView(id);
-  $('sbListPane').hidden = !!V; $('sbSongPane').hidden = !V;
+  $('sbListPane').hidden = !!V || (BOOK && lbPage !== 'all'); $('sbSongPane').hidden = !V;
+  if (BOOK) {
+    $('lbHome').hidden = !!V || lbPage === 'all';
+    $('lbNav').hidden = !!V;
+    $('lbSongNav').hidden = !V;
+    $('sbBack').setAttribute('aria-label',lbPage==='all'?'Zur Liederliste':'Zurück');
+  }
   if (V) sbRenderSong(); else { SB.st.cur = ''; sbRenderList(); if (SBA) { SBA.open = false; sbaStop(); } }
 }
 function sbRenderList() {
   const q = $('sbSearch').value.trim().toLowerCase();
   const box = $('sbItems'); box.textContent = '';
   const all = sbList();
+  if (BOOK) {
+    if (SB.st.cur) return;
+    $('lbNav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===lbPage?'page':'false'));
+    if (lbPage!=='all') { lbRender(all); return; }
+  }
   const match = (s) => !q || (s.title + ' ' + s.artist).toLowerCase().includes(q) || sbGet(s.id).rec.src.toLowerCase().includes(q);
   sbRenderLists(all);
   if (/^tag:/.test(SB.lists.cur) && !all.some((s) => s.tags.includes(SB.lists.cur.slice(4)))) { SB.lists.cur = 'all'; sbRenderLists(all); }
@@ -18526,6 +18826,7 @@ function sbRenderSong() {
   $('sbCapoVal').textContent = V.capo ? `Kapo ${V.capo}` : 'Kein Kapo';
   $('sbCapoLbl').textContent = V.capo && V.key ? `Griffe wie ${names[shapeKey]}${V.key.min ? 'm' : ''}` : 'Kapodaster';
   $('sbTools').hidden = $('rangeOpen').hidden = !P.chordNames.length;
+  if (BOOK) lbSong(SB.st.plain,P.chordNames.length);
   // time and tempo of the song stand once, in the metronome button (it starts the metronome with them)
   const meta = [m.time && `${m.time}-Takt`, m.tempo && `${m.tempo} BPM`].filter(Boolean);
   const mb = $('sbMetroBtn');
@@ -19104,7 +19405,8 @@ $('sbLEditForm').addEventListener('submit', (e) => {
   const L = SB.lists.lists.find((x) => x.id === sbLEditId);
   const name = sbListName($('sbLEditName').value, sbLEditId); if (!name) { $('sbLEditName').focus(); return; }
   if (L) L.name = name; else SB.lists.cur = sbListNew(name).id;
-  sbSave('lists'); $('sbLEditSheet').hidden = true; sbRenderList();
+  sbSave('lists'); $('sbLEditSheet').hidden = true;
+  if (BOOK && !L) lbGo('all',SB.lists.cur); else sbRenderList();
 });
 $('sbLEditDel').addEventListener('click', () => {
   const L = SB.lists.lists.find((x) => x.id === sbLEditId); if (!L) return;
@@ -19166,6 +19468,7 @@ function sbShareOpen(name, ids) {
     for (const id of ids) { const g = sbGet(id), m = g && /\{\s*(?:meta\s*:?\s*)?ccli_license\s*[:\s]\s*(\d{3,9})\s*\}/i.exec(g.rec.src); if (m) { SB_SH.lic = m[1]; break; } }
   }
   sbSh = { name, order: ids.slice(), sel: new Set(ids), cache: new Map(), songs: [], skipped: [], ids: [], parts: [], part: 0, url: '' };
+  sbSh.browse = BOOK && !ids.length;
   sbShPick();
   $('sbShName').value = name; $('sbShFind').value = ''; $('sbShFound').textContent = '';
   $('sbShSel').open = !ids.length;
@@ -19210,12 +19513,16 @@ function sbShRenderSel() {
     b.addEventListener('click', () => { if (S.sel.has(id)) S.sel.delete(id); else S.sel.add(id); sbShChanged(); });
     box.appendChild(b);
   }
-  if (!S.order.length) { const p = document.createElement('p'); p.textContent = 'Noch keine Lieder. Such unten nach Liedern und tippe sie an.'; box.appendChild(p); }
+  if (!S.order.length) {
+    const p = document.createElement('p');
+    p.textContent = BOOK ? 'Tippe die Lieder in der gewünschten Reihenfolge an.' : 'Noch keine Lieder. Such unten nach Liedern und tippe sie an.';
+    box.appendChild(p);
+  }
   sbShFindRender();
 }
 function sbShFindRender() {
   const S = sbSh, q = $('sbShFind').value.trim().toLowerCase(), box = $('sbShFound'); box.textContent = '';
-  if (!S || !q) return;
+  if (!S || (!q && !S.browse)) return;
   const hits = sbList().filter((x) => !S.order.includes(x.id) && (x.title + ' ' + x.artist).toLowerCase().includes(q)).sort((a, b) => a.title.localeCompare(b.title, 'de')).slice(0, 30);
   for (const x of hits) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'add';
@@ -19966,6 +20273,7 @@ var NAV_STACK = [];   // where jumps came from: { v, sb: open song in Lieder, ar
 const NAV_NAMES = { tuner: 'Stimmen', metro: 'Metronom', chords: 'Griffe', strum: 'Anschlag', piano: 'Klavier', songs: 'Lieder', practice: 'Üben', rhythm: 'Rhythmus' };
 function navSub() {   // the level inside the current area, '' at its top
   if (view === 'songs' && SB_READY && SB.st.cur && !$('sbSongPane').hidden) return 'songs:' + SB.st.cur;
+  if (BOOK && view==='songs' && (lbPage!=='home' || $('lbSearch').value)) return 'book';
   if (isPrV(view) && PR_READY && prScreen !== 'home') return view + ':' + prScreen;
   if (view === 'strum') return 'strum';   // Anschlag lives in Üben
   return '';
@@ -20015,6 +20323,7 @@ function navStep() {
   const sub = navSub(), last = NAV_STACK.length - 1;
   if (last >= 0 && (!sub || NAV_STACK[last].arr === sub)) { navReturn(last); return; }
   if (sub === 'strum') { navTab('practice'); return; }
+  if (sub === 'book') { lbGo('home'); return; }
   if (sub.startsWith('songs:')) { $('sbBack').click(); return; }
   if (sub) { prShow('home'); return; }
 }
@@ -20058,7 +20367,7 @@ function syncModalFocus() {
   modalT = false;
   const open = [...document.querySelectorAll('.sheet-bg:not([hidden])')];
   const top = open[open.length - 1] || null;
-  const bgRoots = [document.querySelector('.apphead'), document.querySelector('.views'), document.querySelector('.tabs')];
+  const bgRoots = [document.querySelector('.apphead'), document.querySelector('.views'), document.querySelector('.tabs'), $('lbNav'), $('lbSongNav')];
   if (top) {
     if (!modalLastTop) modalOpener = document.activeElement;
     for (const el of bgRoots) if (el) el.inert = true;
@@ -20222,11 +20531,12 @@ function gdApplyInst(k) {
   }
 }
 // ---- the guide (3 short steps) ----
-function startAtHome() {
-  try { return localStorage.getItem('app.startMode') === 'home'; } catch (e) { return false; }
+function startMode() {
+  try { return localStorage.getItem('app.startMode') || 'last'; } catch { return 'last'; }
 }
+function startAtHome() { return startMode()==='home'; }
 function syncStartMode() {
-  const selected = startAtHome() ? 'home' : 'last';
+  const selected = startMode();
   for (const button of $('startMode').children) {
     button.setAttribute('aria-checked', String(button.dataset.mode === selected));
   }
@@ -20636,7 +20946,7 @@ $('mixReset').onclick = () => {
 
 // first start: the guide; people who used the app before get one quiet note instead
 (function gdFirst() {
-  if (window.__DEMO || document.documentElement.classList.contains('sing')) return;
+  if (BOOK || window.__DEMO || document.documentElement.classList.contains('sing')) return;
   if (GD.done) {
     if (startAtHome()) {
       gdMicWait = true;
@@ -20652,6 +20962,7 @@ $('mixReset').onclick = () => {
   gdOpen(1);
 })();
 
+if (BOOK) view = 'songs';
 if (view === 'strum') NAV_STACK.push({ v: 'practice', sb: '', arr: '' });   // Anschlag lives in Üben
 showView(view);
 navSync();

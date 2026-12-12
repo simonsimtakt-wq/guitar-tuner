@@ -1,7 +1,7 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v141';
+const VERSION = 'app-v142';
 
 // The whole app shell. Every path here must exist, or install fails.
 // (Helpers are in music.js, practice.js and band.js, other JS and CSS are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
@@ -9,7 +9,9 @@ const SHELL = [
   './',                          // = manifest start_url
   './index.html',
   './music.js', './practice.js', './band.js',
-  './manifest.webmanifest',
+  './manifest.webmanifest', './liederbuch.webmanifest',
+  './icons/liederbuch-32.png', './icons/liederbuch-180.png',
+  './icons/liederbuch-192.png', './icons/liederbuch-512.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-192.png',
