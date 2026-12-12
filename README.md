@@ -136,7 +136,7 @@ Automatische Prüfungen laufen mit `node --test tests/reliability.test.cjs`.
 
 ## Neu in v133
 
-- Unter „Üben“ → „Untermalung & Übergänge“ startet „Altar Call“ mit 56 BPM, zwei Takten pro Akkord und der Spielweise „Liegend“. Die gewählte Tonart bleibt erhalten. Griffbilder oder Klaviertasten lassen sich einblenden.
+- Unter „Üben“ → „Klavier“ → „Untermalung & Übergänge“ startet „Altar Call“ mit 56 BPM, zwei Takten pro Akkord und der Spielweise „Liegend“. Die gewählte Tonart bleibt erhalten. Griffbilder oder Klaviertasten lassen sich einblenden.
 - Beim Vorspielen einer Schleife hält „Halten“ den aktuellen Akkord. Einen anderen Akkord antippen, um auf dem nächsten Schlag zu wechseln. „Weiter“ lässt die Folge wieder laufen.
 - Der eigene Lautstärkeregler umfasst auch die Fläche. „Ausblenden“ beendet die Untermalung in sechs Sekunden. Währenddessen holt „Einblenden“ sie zurück.
 - Cajón und Rhythmustrainer berücksichtigen zusätzliche Schläge bei der Bewertung. Die Sicherung enthält jetzt auch Einstellungen und Fortschritt beider Bereiche.
@@ -155,6 +155,12 @@ Automatische Prüfungen laufen mit `node --test tests/reliability.test.cjs`.
 - Beim letzten Akkord Asus4 kannst du für einen ruhigen Schluss D, E und A rechts liegen lassen. Wechsle links nach D und ergänze rechts das Fis für Dadd9. Wechsle das Pedal mit dem Bass.
 - Die Klaviermuster berücksichtigen den Rückweg zum Anfang bei der Wahl der Basslage. Bei weit ausgreifenden Figuren bleibt Platz zwischen den Händen. Bei „Schritt“ folgt der zweite Takt desselben Akkords wie in der gewählten Einstellung. Bei Arpeggien rechts stehen die konkreten Töne in der oberen Spur.
 - Beim Vorspielen werden bei einem vorzeitigen Wechsel die alten akkordfremden Klaviertöne abgedämpft. Im Swing passen die Tonlängen zum tatsächlichen Zeitpunkt der nächsten Note.
+
+## Neu in v136
+
+- „Altar Call“ gehört zu „Üben“ → „Klavier“ → „Untermalung & Übergänge“. Die sechs Muster unter „Selbst spielen“ zeigen die Griffe für Klavier und Keys.
+- Für eine reine Fläche „Pad“ einschalten und die Akkorde von Hand wechseln. Die App hält den gewählten Akkord, während du am Instrument spielst. „Vorspielen“ ergänzt bei Bedarf das Klavierbeispiel.
+- Die Gitarre behält ihre übrigen Begleitungen und Übergänge. Die App merkt sich die ausgewählte Akkordfolge für Gitarre und Klavier getrennt.
 
 ### Tests im Browser
 

@@ -41,6 +41,16 @@ server.listen(0,'127.0.0.1',async()=>{
       console.log(inst,minutes,'min');
     }
     assert.equal(await p.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('practice.'))),false);
+    await p.goto('http://127.0.0.1:'+server.address().port+'/demo/?check=pad#ueben');
+    await p.click('#coverPlay');
+    const app = p.frameLocator('#app');
+    await app.locator('#pyPadBtn[aria-pressed=true]').waitFor({timeout:22000});
+    assert.equal(await app.locator('#pyProgName').innerText(),'Altar Call');
+    assert.equal(await app.locator('#pySheet .py-fig svg').count(),4);
+    await app.locator('#pySheet [data-i="1"].cur').waitFor();
+    await app.locator('#prInst [data-inst=guitar][aria-checked=true]').waitFor();
+    assert.equal(await app.locator('#pyPadBtn').getAttribute('aria-pressed'),'false');
+    console.log('Altar Call uses keyboard diagrams and manual pad, then returns to guitar');
     assert.deepEqual(errors,[]);
   } catch(e) { console.error(e); process.exitCode=1; }
   finally {await browser?.close();server.close();}
