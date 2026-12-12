@@ -10,7 +10,7 @@ const previous = Object.fromEntries(['index.html','sw.js','music.js'].map(file =
 let release = 'old';
 const server = http.createServer((req,res) => {
   const path = new URL(req.url,'http://localhost').pathname.slice(1) || 'index.html';
-  if (!/^(index.html|music.js|practice.js|band.js|sw.js|manifest.webmanifest|(?:icons|sounds)\/[\w.-]+)$/.test(path)
+  if (!/^(index.html|music.js|practice.js|band.js|sw.js|manifest.webmanifest|liederbuch.webmanifest|(?:icons|sounds)\/[\w.-]+)$/.test(path)
       || !fs.existsSync(path) || (path === 'band.js' && release === 'broken')) {
     res.writeHead(404); res.end(); return;
   }

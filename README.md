@@ -3,7 +3,7 @@
 Werbefreies Musikwerkzeug für Gitarre, Bass, Streicher und Bläser: Stimmgerät, Metronom, Grifftabelle und Schlagmuster-Trainer in einer App.
 Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App installieren. Sobald die Einstellungen die Offline-Bereitschaft anzeigen, funktionieren Übungswerkzeuge, Liederbuch und Klänge ohne Netz. Geräteübergreifende Live-Sitzungen setzen eine Internetverbindung und einen eingerichteten [Live-Dienst](live/EINRICHTUNG.md) voraus.
 
-**Live:** https://simonsimtakt-wq.github.io/guitar-tuner/
+[Musikwerkzeug](https://simonsimtakt-wq.github.io/guitar-tuner/) · [Mein Liederbuch](https://simonsimtakt-wq.github.io/guitar-tuner/#liederbuch)
 
 **Vorführung:** https://simonsimtakt-wq.github.io/guitar-tuner/demo/ zeigt die echte App als ablaufende, klickbare Präsentation mit Texten und Klängen, dazu alle Funktionen nach Bereichen. Mit [Übungsweg](https://simonsimtakt-wq.github.io/guitar-tuner/demo/#weg) direkt in den 15-Minuten-Plan springen. Die App läuft dort im Demo-Modus (`index.html?demo`): Speicher nur im Arbeitsspeicher, kein Service Worker, simuliertes Mikrofon. Die Szenen stehen in `demo/index.html` (`SCENES`); fehlt ein Element nach einer Änderung der App, wird der Schritt übersprungen.
 
@@ -196,7 +196,18 @@ Im Liederbuch setzt das Klavier jetzt auch nach länger geöffneter App im Takt 
 
 Unter „Lieder“ → „Mehr zum Lied“ → „Zum Mitsingen teilen“ → „Gemeinsam singen (live)“ lassen sich die Liedtexte auf mehreren Geräten gleichzeitig weiterschalten. Für eigene Installationen gibt es eine [Anleitung zum Cloudflare-Dienst](live/EINRICHTUNG.md). Eine Leitung startet mit dem Gemeindecode eine eigene Sitzung. Sie kann die Freigabe für 90 Tage auf diesem Gerät speichern. Gäste brauchen nur den Live-Link oder QR-Code. Sie können die Schriftgröße ändern und selbst entscheiden, ob sie den Wechseln der Leitung folgen. Mit „QR-Code zeigen“ öffnet die Leitung den Live-Link für alle. Nach dem Schließen des Codes kann sie direkt weiterblättern. Der normale Mitsing-Link bleibt unabhängig davon verfügbar.
 
+## Neu in v142 · Mein Liederbuch
+
+Über [Mein Liederbuch](https://simonsimtakt-wq.github.io/guitar-tuner/#liederbuch) öffnet sich die eigene Startseite mit Suche, Favoriten, Listen, zuletzt geöffnetem Lied und Live-Zugang. Unter „Mehr“ → „Zum Musikwerkzeug“ gelangst du zu den übrigen Werkzeugen. Der [direkte Zugang zum Musikwerkzeug](https://simonsimtakt-wq.github.io/guitar-tuner/#musikwerkzeug) funktioniert auch bei eingestelltem Liederbuch-Start.
+
+- In der bestehenden Installation unter „Einstellungen“ → „Beim Öffnen“ → „Liederbuch“ wählen. Diese Wahl betrifft den normalen App-Start. Direkte Links zu Liedtexten, Sitzungen und dem Liederbuch öffnen immer ihr Ziel.
+- „Singen“ zeigt den Text mit einstellbarer Schrift. „Musizieren“ blendet bei Liedern mit Akkorden die Werkzeuge ein. „Leiten“ öffnet die Freigabe für dieses Lied oder die laufende Sitzung. Für eine ganze Liedliste die Liste öffnen und unten „Live“ wählen.
+- Beide Ansichten nutzen die Lieder, Favoriten und Listen im selben Browserspeicher. Ein Link zur Startseite überträgt keine privaten Lieder. Für eine andere Installation die Liedersicherung oder eine ZIP-Datei importieren. Auf [Apple-Geräten können getrennte Installationen eigene Speicher haben](https://web.dev/learn/pwa/installation).
+- Eine eigene Manifestdatei und das Buchsymbol gehören zum Liederbuch. Welche Installationsoptionen erscheinen, entscheidet der Browser.
+
 ### Tests im Browser
+
+`node tests/book.cjs` prüft beide Einstiege, Lieder und Listen, Freigabe, Import, Startwahl und den Offline-Betrieb in Chrome.
 
 `node tests/piano.cjs` prüft die Klaviaturen, die stumme Schrittfolge, die Spielansichten, den Bildexport, den Druck und den Audiopegel nach Stopp. `node --test tests/*.test.cjs` prüft unter anderem die Griffweiten und die Tonzuordnung.
 

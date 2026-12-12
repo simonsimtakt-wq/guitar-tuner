@@ -74,6 +74,7 @@ test('backup rejects malformed songs and rolls back a partial restore', () => {
   assert.equal(ctx.validBackupEntry('songbook.songs', '{"songs":[{}]}'), false);
   assert.equal(ctx.validBackupEntry('songbook.songs', '{"songs":[]}'), true);
   assert.ok(ctx.validBackupEntry('app.startMode', 'home'));
+  assert.ok(ctx.validBackupEntry('app.startMode', 'book'));
   assert.ok(!ctx.validBackupEntry('app.startMode', 'unknown'));
   assert.ok(ctx.validBackupEntry('guide', '{"inst":"guitar"}'));
   assert.ok(!ctx.validBackupEntry('guide', '{"seen":1}'));
