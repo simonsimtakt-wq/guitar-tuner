@@ -141,7 +141,17 @@ Automatische Prüfungen laufen mit `node --test tests/reliability.test.cjs`.
 - Der eigene Lautstärkeregler umfasst auch die Fläche. „Ausblenden“ beendet die Untermalung in sechs Sekunden. Währenddessen holt „Einblenden“ sie zurück.
 - Cajón und Rhythmustrainer berücksichtigen zusätzliche Schläge bei der Bewertung. Die Sicherung enthält jetzt auch Einstellungen und Fortschritt beider Bereiche.
 
+## Neu in v134
+
+- Unter „Üben“ → „Klavier“ → „Begleitmuster“ öffnet sich das Spielblatt. Die Klaviatur zeigt die Hände. „Schritt“ markiert den nächsten Anschlag ohne Ton. Übe erst links, dann rechts, dann beide Hände. „Vorspielen“ öffnet das optionale Klangbeispiel.
+- Die Auswahl umfasst zwölf Muster. „Alle 34 Muster anzeigen“ öffnet auch Latin, Swing und weitere Varianten. Neu sind „Gebet · versetzt“, „Choral in drei“, „Gospel in 6/8“, „Lobpreis · offene Quinte“ und „Popballade · Antwort“. Die frühere Stride-Variante ist im Wechselbass aufgegangen.
+- Über „Akkorde“ lässt sich etwa „Lobpreis in D“ wählen. „Pultansicht“ zeigt Klaviaturen und Zählzeiten für die ganze Folge und bietet eine Druckansicht. Die Zahl am Ton gibt die Oktave an, C4 ist das mittlere C.
+- Unter „Untermalung & Übergänge“ → „Altar Call“ → „Selbst spielen“ bleiben vier Klaviaturen gleichzeitig sichtbar. Gold steht für die linke Hand, Türkis für die rechte. Über die Liste oben zwischen Fläche, Nachklang, offener Quinte, zwei Stimmen, Welle und Wiegen im 6/8-Takt wechseln. Pfeile zeigen die Reihenfolge innerhalb einer Hand an. Du bestimmst die Dauer und jeden Wechsel selbst.
+- Kurze Begleitakkorde bleiben auch mit eingeschaltetem Haltepedal der freien Tastatur kurz. Im 6/8-Takt beziehen sich Tempo und Klick des Klaviertrainers auf die zwei großen Schläge.
+
 ### Tests im Browser
+
+`node tests/piano.cjs` prüft die Klaviaturen, die stumme Schrittfolge, die Pultansichten, den Druck und den Audiopegel nach Stopp. `node --test tests/*.test.cjs` prüft unter anderem die Griffweiten und die Tonzuordnung.
 
 `node tests/rhythm.cjs` prüft die beiden Trainer, eine verspätete Mikrofonfreigabe, die Sicherung und den Altar Call mit Audiopegelmessung.
 

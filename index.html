@@ -3062,9 +3062,130 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   .sb-acc-x { display: grid; }
   #sbSongPane.acc .sb-scroll { padding-bottom: 150px; }
 }
+/* Silent reference for players at an instrument. */
+#viewStrum.reading > :is(.st-card,.st-learn,.st-tip,.st-tempo,.st-togs,.transport,.st-score) { display:none !important; }
+#viewStrum.piano > #psTools, #viewStrum.piano > #psMusic { width:100%; min-width:0; }
+#psTools:not([hidden]), .ps-bar { display:flex; align-items:center; gap:6px; }
+#psTools .segs { flex:1; min-width:0; }
+#psTools button, .ps-bar button, .ps-scope, #psHands button { min-height:42px; font-size:14px; font-weight:650; }
+#psOpen, .ps-bar button, .ps-scope, #pyStand { padding:8px 13px; border-radius:12px; background:var(--soft); }
+#psOpen, #pyStand { background:var(--fg); color:var(--bg); }
+.ps-scope { width:100%; flex:none; }
+#psMusic { padding-bottom:16px; }
+.ps-meta, .ps-legend { line-height:1.4; font-size:14px; margin:9px 0; }
+.ps-legend { color:var(--muted); font-size:13px; }
+.ps-block { break-inside:avoid; margin:9px 0; background:var(--card); padding:10px; border-radius:15px; box-shadow:var(--shadow); }
+.ps-block h3 { font-size:1.25em; line-height:1.2; margin:0 0 6px; }
+.ps-grid { display:grid; grid-template-columns:1.5em repeat(var(--cols),minmax(0,1fr)); gap:2px; margin-top:5px; }
+.ps-grid > * { display:grid; align-content:center; text-align:center; line-height:1.23; padding:4px 0; font-weight:650; border-radius:5px; }
+.ps-grid small { font-size:.8em; color:var(--muted); }
+.ps-grid .strong { background:var(--fg); color:var(--bg); }
+.ps-grid .right { background:var(--soft); }
+.ps-grid .left { background:var(--accent-soft); }
+.ps-grid .rest { color:var(--muted); font-weight:400; }
+.ps-grid sub, .ps-altar sub { font-size:.63em; vertical-align:baseline; margin-left:1px; opacity:.72; }
+.ps-grid .short { border-bottom:3px dotted currentColor; }
+.ps-grid span { white-space:nowrap; }
+.ps-sheet { font-size:clamp(14px,3.8vw,21px); }
+#psDesk { margin:0; width:100%; height:100%; max-height:none; max-width:none; background:var(--bg); color:var(--fg); border:none; padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(10px,env(safe-area-inset-left)); }
+#psDesk[open] { display:flex; flex-direction:column; }
+.ps-bar { flex:none; padding:6px 0; }
+.ps-bar h2 { font-size:clamp(15px,3vw,24px); margin-right:auto; line-height:1.1; }
+#psPage { flex:1; overflow:auto; min-height:0; padding:0 3px 16px; }
+#psPage .ps-sheet { max-width:1420px; margin:auto; }
+#psDesk select { min-height:44px; padding:6px 10px; font:inherit; font-weight:700; color:var(--fg); background:var(--soft); border-radius:10px; border:0; width:100%; }
+#psPage.altar { display:flex; flex-direction:column; padding-bottom:5px; }
+.ps-altar { flex:1; min-height:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:1fr 1fr; gap:8px; }
+.ps-altar article { display:flex; flex-direction:column; justify-content:center; padding:clamp(5px,1.3vmin,16px); background:var(--card); box-shadow:var(--shadow); border-radius:14px; text-align:center; gap:1.2vmin; }
+.ps-altar h3 { font-size:clamp(22px,6vmin,64px); letter-spacing:-.03em; }
+.ps-altar p { font-size:clamp(14px,3.8vmin,40px); font-weight:650; line-height:1.45; }
+.ps-altar b { font-size:.72em; color:var(--muted); margin-right:5px; }
+.ps-altar i { font-style:normal; color:var(--muted); font-size:.8em; }
+#psHint { max-width:66em; margin:8px auto; font-size:clamp(14px,2.1vmin,24px); line-height:1.3; }
+@media (min-width:760px) and (min-height:600px) {
+  #viewStrum.piano > #psTools, #viewStrum.piano > #psMusic { grid-column:2 / -1; }
+  #psPage .ps-bars { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  #psPage .ps-block { margin:0; }
+}
+@media (orientation:landscape) and (max-height:599px) {
+  #viewStrum.reading:not([hidden]) { display:flex; align-items:center; max-width:820px; }
+  .ps-altar { grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:1fr; }
+  #psPage.altar { padding:0 2px 3px; }
+  #psHint { margin:4px auto; }
+}
+/* Allow a whole phrase to be read from left to right, even on a phone. */
+@media screen and (max-width:759px) and (orientation:portrait) {
+  .ps-altar { grid-template-columns:1fr; grid-template-rows:repeat(4,1fr); gap:5px; }
+  .ps-altar article { display:grid; grid-template-columns:26% minmax(0,1fr); align-content:center; align-items:center; gap:0 3px; }
+  .ps-altar h3 { grid-row:1 / 3; font-size:5.2vw; }
+  .ps-altar p { font-size:4.15vw; }
+}
+@media screen and (max-height:599px) and (orientation:landscape) {
+  .ps-altar { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:1fr 1fr; gap:4px; }
+  .ps-altar article { display:grid; grid-template-columns:26% minmax(0,1fr); align-content:center; align-items:center; gap:0 3px; padding:2px; }
+  .ps-altar h3 { grid-row:1 / 3; font-size:2.7vw; }
+  .ps-altar p { font-size:min(2.15vw,5vmin); }
+  #psDesk.altar .ps-bar { padding:2px 0; }
+}
+.ps-altar i { padding:0 .14em; }
+.ps-altar p { white-space:nowrap; }
+#psPage.altar select { background:var(--accent-soft); }
+@media print {
+  html:has(#psDesk[open]),body:has(#psDesk[open]) { display:block; height:auto; overflow:visible; background:white; }
+  body:has(#psDesk[open]) > :not(#psDesk), #psDesk button { display:none !important; }
+  #psDesk[open], #psDesk #psPage { display:block; position:static; height:auto; overflow:visible; padding:0; color:black; background:white; --fg:black; --bg:white; --muted:#333; --card:white; --soft:#eee; --accent-soft:#eee; }
+  #psPage .ps-sheet { font-size:13pt; }
+  .ps-grid .strong { background:white; color:black; border-bottom:1pt solid black; }
+  .ps-block, .ps-altar article { border:1px solid #999; box-shadow:none; }
+  .ps-altar { grid-template-columns:1fr 1fr; grid-template-rows:auto; }
+  .ps-altar p { font-size:14pt; }
+  .ps-altar h3 { font-size:22pt; }
+  #psPage .ps-bars { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+}
+
+#psFree:not([hidden]) { display:flex; flex:1; min-height:0; flex-direction:column; }
+#psFree[hidden],#psTools[hidden],#psMusic[hidden] { display:none; }
+#psHands button:disabled { opacity:.45; }
+#psCopy:empty { display:none; }
+
+.ps-walk { display:flex; gap:5px; align-items:stretch; }
+.ps-walk .segs { flex:1; min-width:0; }
+#psStep { background:var(--accent-soft); padding:0 12px; font-size:14px; font-weight:700; border-radius:12px; }
+#psCue:not(:empty) { text-align:center; font-weight:650; padding:6px; font-size:14px; }
+#viewStrum.reading #stKeys { min-height:110px; }
+.ps-grid .current { outline:2px solid var(--accent); outline-offset:-2px; }
+.ps-keyboard { display:block; margin:4px auto; width:100%; height:auto; max-height:105px; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.ps-altar .ps-keyboard { max-height:12vh; }
+@media (min-width:760px) and (min-height:600px) { .ps-altar article { padding:6px; gap:.4vh; } .ps-altar p { font-size:clamp(18px,3vmin,36px); } .ps-altar h3 { font-size:clamp(28px,5vmin,64px); } }
+#psScore .ps-keyboard { display:none; }
+#psPage .ps-block .ps-keyboard { max-height:10vh; }
+#psPage.altar .ps-altar article { min-width:0; min-height:0; }
+@media screen and (max-width:759px) and (orientation:portrait), screen and (max-height:599px) and (orientation:landscape) {
+  .ps-altar article { grid-template-columns:26% minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; gap:0; }
+  .ps-altar .ps-keyboard { grid-column:2; grid-row:1; height:100%; margin:0; max-height:14vh; }
+  .ps-altar h3 { grid-row:1; grid-column:1; }
+  .ps-altar p:last-child { grid-column:1; grid-row:2; }
+  .ps-altar p { font-size:clamp(11px,3.8vmin,17px); }
+  .ps-altar p:last-child { font-size:clamp(10px,3.2vmin,14px); }
+}
+@media print {
+  #psPage .ps-block .ps-keyboard { max-height:58pt; }
+  #psDesk .ps-grid .current { outline:0; }
+}
 </style>
 </head>
 <body>
+<dialog id="psDesk" aria-labelledby="psTitle">
+  <header class="ps-bar"><h2 id="psTitle"></h2><button id="psPrint" type="button">Drucken</button><button id="psClose" type="button" autofocus>Zurück</button></header>
+  <div id="psPage">
+    <div id="psCopy"></div>
+    <div id="psFree" hidden>
+      <select id="psPattern" aria-label="Begleitmuster für Klavier und Keys"></select>
+      <p id="psHint" aria-live="polite"></p>
+      <div class="ps-altar" id="psCards"></div>
+    </div>
+  </div>
+</dialog>
 <div class="safe-top" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -3294,8 +3415,16 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <span class="st-cname"><b id="stCName">C</b><small id="stCNext">Ein Griff</small><span class="st-seq" id="stSeq" aria-hidden="true"></span></span>
     <span class="st-cbtn"><svg aria-hidden="true"><use href="#i-chord"/></svg>Akkorde</span>
   </button>
+  <div id="psTools" hidden>
+    <div class="segs" id="psMode" role="radiogroup" aria-label="Klavier üben"></div>
+    <button id="psOpen" type="button" aria-haspopup="dialog">Pultansicht</button>
+  </div>
   <div class="st-card" id="stCard"><div class="st-count" id="stCount" aria-hidden="true"></div></div>
   <div class="st-keys" id="stKeys" hidden aria-hidden="true"><svg id="stKeysSvg"></svg></div>
+  <div id="psMusic" hidden>
+    <div class="ps-walk"><div class="segs" id="psHands" role="radiogroup" aria-label="Hände auf dem Spielblatt"></div><button id="psStep" type="button">Schritt ›</button></div>
+    <div id="psCue" role="status"></div><div class="ps-sheet" id="psScore"></div>
+  </div>
   <div class="st-learn" id="stLearn" role="radiogroup" aria-label="Lernweg: Schritt für Schritt vorspielen lassen" hidden></div>
   <div class="st-custom" id="stCustom" hidden>
     <div class="segs" id="stCSig" role="radiogroup" aria-label="Taktart des eigenen Musters"></div>
@@ -3562,6 +3691,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       <div class="py-chips py-wide" id="pyChips" role="radiogroup" aria-label="Akkordfolge"></div>
       <div class="py-live" id="pyQuick">
         <button id="pyAltar" type="button">Altar Call · 56 BPM · 2 Takte</button>
+        <button id="pyStand" type="button" aria-haspopup="dialog" hidden>Selbst spielen · 6 Muster</button>
         <button id="pyDiagram" type="button" aria-pressed="false" hidden>Griffbilder zeigen</button>
       </div>
       <p class="py-what" id="pyWhat"></p>
@@ -8384,7 +8514,7 @@ function showView(v) {
   else if (v === 'piano') { stopTone(); chStopSound(); pnEnter(); }
   else if (v === 'songs') { stopTone(); sbEnter(); }   // the metronome may keep running while playing a song
   else if (isPrV(v)) { stopTone(); chStopSound(); metroStop(); resetTrack(); if (PR_READY) prEnter(); }
-  else if (v === 'strum') { stopTone(); chStopSound(); resetTrack(); metroStop(); stShownChord = -1; stShowChord(0, true); stSync(); if (ST.inst === 'piano' && PN_READY) loadPiano(); }
+  else if (v === 'strum') { stopTone(); chStopSound(); resetTrack(); metroStop(); psListen = false; stStepReset(); stSync(); stShownChord = -1; stShowChord(0, true); if (ST.inst === 'piano' && PN_READY) loadPiano(); }
   else { stopTone(); slideInd($('chRoots')); slideInd($('chTypes')); }   // chords: the metronome may keep running for practice
 }
 // the bottom bar can be rearranged in the settings ("Untere Leiste")
@@ -10648,6 +10778,7 @@ const ST_PRESETS = {
   g:  { name: 'Pop in G', chords: [[7, 'maj'], [2, 'maj'], [4, 'min'], [0, 'maj']] },
   c:  { name: 'Pop in C', chords: [[0, 'maj'], [9, 'min'], [5, 'maj'], [7, 'maj']] },
   a:  { name: 'Folk in A', chords: [[9, 'maj'], [2, 'maj'], [4, 'maj'], [9, 'maj']] },
+  praise: { name: 'Lobpreis in D', chords: [[2, 'add9'], [7, 'add9'], [11, 'm7'], [9, 'sus4']] },
   am: { name: 'Moll', chords: [[9, 'min'], [2, 'min'], [4, 'maj'], [9, 'min']] },
 };
 const ST = { inst: 'guitar', pat: 'campfire', ppat: 'p-whole', pstage: 3, gstage: 3, best: {}, src: 'cur', every: 2, guitar: true, click: true, count: true, ramp: false, sensor: false, filter: 'all',
@@ -10668,7 +10799,7 @@ const saveST = () => { try { localStorage.setItem('strum.state', JSON.stringify(
 function stDefault(sig, grid) { let s = ''; for (let i = 0; i < ST_SIGS[sig] * grid; i++) s += i % grid === 0 ? 'D' : '.'; return s; }
 function stCustom() { return { id: 'custom', lvl: 0, name: 'Eigenes Muster', sig: ST.custom.sig, grid: ST.custom.grid, s: ST.custom.s, custom: true,
   tip: 'Tippe auf einen Schlag, um ihn zu ändern: Abschlag, Bass, gedämpft, Luftschlag (Aufschläge: auf, gedämpft, Luft).' }; }
-const stAll = () => stPiano() ? PNP : [...ST_PATTERNS, stCustom()];
+const stAll = () => stPiano() ? pnpList() : [...ST_PATTERNS, stCustom()];
 const stPat = () => stPiano() ? (PNP.find((p) => p.id === ST.ppat) || PNP[0]) : (stAll().find((p) => p.id === ST.pat) || ST_PATTERNS[5]);
 const stGridName = (p) => p.grid === 4 ? 'Sechzehntel' : p.grid === 2 || p.sig === '6/8' ? 'Achtel' : 'Viertel';
 const stBeats = (p) => ST_SIGS[p.sig];
@@ -10717,15 +10848,23 @@ const PNP = [
     tip: 'Rechts gleichmäßige Achtel, links der Grundton auf 1 und 3. Locker aus dem Handgelenk, nicht aus dem Arm.' },
   { id: 'p-sync', lvl: 4, name: 'Synkope 3-3-2', sig: '4/4', grid: 2, s: ['BA', '', '', 'A', '', '', 'A', ''], acc: [0, 3, 6],
     tip: 'Drei Anschläge auf „Eins – zwei und – vier“. Das Rückgrat vieler moderner Lobpreis- und Poplieder.' },
-  { id: 'p-charleston', lvl: 4, name: 'Charleston', sig: '4/4', grid: 2, s: ['BA', '', '', 'A', '', '', '', ''],
+  { id: 'p-charleston', lvl: 4, name: 'Charleston', sig: '4/4', grid: 2, s: ['BA', '', '', 'K', '', '', '', ''],
     tip: 'Auf der 1 und auf „zwei und“, danach Pause. Das Leerlassen gehört zum Rhythmus.' },
   { id: 'p-offbeat', lvl: 4, name: 'Offbeat', sig: '4/4', grid: 2, s: ['B', 'K', '', 'K', 'F', 'K', '', 'K'],
     tip: 'Links auf 1 und 3, rechts kurz auf jedem „und“. Die rechte Hand federt sofort wieder hoch.' },
-  { id: 'p-stride', lvl: 5, name: 'Stride', sig: '4/4', grid: 1, s: ['O', 'K', 'F', 'K'],
-    tip: 'Die linke Hand springt: tiefer Oktavbass auf 1, Quinte auf 3, dazwischen kurze Akkorde. Erst langsam, Blick auf die Tasten.' },
+  { id: 'p-prayer', lvl: 1, name: 'Gebet · versetzt', sig: '4/4', grid: 1, bpm: 56, s: ['B', 'A', '', ''],
+    tip: 'Links den Bass allein beginnen. Rechts erst auf 2 weich dazusetzen. Auf 3 und 4 nur zuhören.' },
+  { id: 'p-hymn', lvl: 2, name: 'Choral in drei', sig: '3/4', grid: 1, bpm: 72, s: ['BA', '', 'A'],
+    tip: 'Den Bass drei Schläge halten. Rechts auf 1 voll einsetzen und auf 3 leise zum nächsten Takt führen.' },
+  { id: 'p-gospel68', lvl: 2, name: 'Gospel in 6/8', sig: '6/8', grid: 1, bpm: 60, s: ['B', '', 'K', 'FA', '', 'K'], acc: [0, 3],
+    tip: 'In zwei großen Pulsen zählen. Links auf 1 und 4, rechts jeweils einen kurzen Auftakt auf 3 und 6. Auf 4 treffen sich die Hände.' },
+  { id: 'p-worship', lvl: 3, name: 'Lobpreis · offene Quinte', sig: '4/4', grid: 2, bpm: 68, s: ['1A', '', '5', '8', '', '5', 'A', ''], ped: true,
+    tip: 'Erst beide Hände zusammen. Links zur Oktave rollen, die 3 frei lassen und rechts auf 4 leise antworten. Beim Wechsel das Pedal lösen.' },
+  { id: 'p-ballad', lvl: 3, name: 'Popballade · Antwort', sig: '4/4', grid: 2, bpm: 72, s: ['B1', '3', '5', '', 'F8', '', '5', '3'], arp: 'R', ped: true,
+    tip: 'Rechts aufwärts spielen und oben Zeit lassen. Links auf 3 die Quinte mit dem höchsten Ton rechts treffen. Auf 4 und „und“ zurückgehen.' },
   { id: 'p-bossa', lvl: 5, name: 'Bossa Nova', sig: '4/4', grid: 2, s: ['BA', '', '', 'FA', 'F', '', 'A', 'B'], acc: [3, 6],
     tip: 'Links typischer Bossa-Bass mit vorgezogener Quinte auf „2+“ und Grundton auf „4+“, rechts synkopiert. Weich und leise spielen.' },
-  { id: 'p-arp16', lvl: 5, bpm: 66, name: 'Arpeggio über zwei Oktaven', sig: '4/4', grid: 4, s: ['1A', '5', '8', 'T', 'Q', 'T', '8', '5', '1', '5', '8', 'T', 'Q', 'T', '8', '5'], acc: [0, 8], ped: true,
+  { id: 'p-arp16', lvl: 5, bpm: 66, name: 'Arpeggio bis zur Duodezime', sig: '4/4', grid: 4, s: ['1A', '5', '8', 'T', 'Q', 'T', '8', '5', '1', '5', '8', 'T', 'Q', 'T', '8', '5'], acc: [0, 8], ped: true,
     tip: 'Links in Sechzehnteln bis zur Duodezime und zurück. Die Hand wandert, der Daumen untersetzt nach der Oktave.' },
   // Dec 2026: more syncopation, Latin and swing
   { id: 'p-push', lvl: 4, name: 'Vorgezogen', sig: '4/4', grid: 2, s: ['BA', '', '', 'A', '', 'A', '', ''], acc: [3, 5],
@@ -10751,6 +10890,15 @@ const PNP = [
   { id: 'p-shuffle', lvl: 7, bpm: 104, name: 'Blues-Shuffle', sig: '4/4', grid: 2, s: ['15', '15', '16K', '16', '15', '15', '16K', '16'], swing: true, acc: [2, 6],
     tip: 'Links pendelt die Hand zwischen Quinte und Sexte über dem Grundton, lang-kurz geswingt. Rechts kurze Akkorde auf 2 und 4.' },
 ];
+// A short path for accompanying songs. Keep specialist styles in the full library.
+const PNP_CORE = ['whole','prayer','quarter','altbass','waltz','hymn','gospel68','pendel','worship','ballad','arp68','sync'].map(id => 'p-' + id);
+if (ST.ppat === 'p-stride') {
+  ST.ppat = 'p-altbass';
+  if (ST.best['p-stride']) ST.best[ST.ppat] = Math.max(ST.best[ST.ppat] || 0, ST.best['p-stride']);
+}
+if (!PNP.some(p => p.id === ST.ppat)) ST.ppat = 'p-whole';
+if (!PNP_CORE.includes(ST.ppat)) ST.fullPiano = true;
+const pnpList = () => ST.fullPiano ? PNP : PNP_CORE.map(id => PNP.find(p => p.id === id));
 const PNP_DIGIT = { 1: '1', 3: '3', 5: '5', 6: '6', 7: '7', 8: '8', T: '10', Q: '12' };
 const stPiano = () => ST.inst === 'piano' && !T.preview;
 // Lernweg: left hand alone, right hand alone, together slowly, at tempo (the app plays what is chosen)
@@ -10773,11 +10921,13 @@ function pnpShape(root, iv, inv, lo) {
 // where the hands lie for one chord: root position at first, then "kurze Wege" to the chord before
 function pnpVoice(chord, prev, p) {
   const iv = pnpIv(chord.type), root = chord.root;
+  // Fold ninths into the hand. For a ninth chord the bass supplies the root.
+  const close = iv.filter(i => iv.length <= 4 || i !== 0).map(i => i % 12).sort((a,b) => a - b);
   let rh = null;
   if (!p.root && prev) {
     let best = null;
-    for (let inv = 0; inv < iv.length; inv++) for (const lo of [48, 60]) {
-      const sh = pnpShape(root, iv, inv, lo);
+    for (let inv = 0; inv < close.length; inv++) for (const lo of [48, 60]) {
+      const sh = pnpShape(root, close, inv, lo);
       if (sh[0] < 53 || sh[sh.length - 1] > 76) continue;
       let cost = 0;
       for (const m of sh) cost += Math.min(...prev.rh.map((q) => Math.abs(q - m)));
@@ -10787,13 +10937,35 @@ function pnpVoice(chord, prev, p) {
     }
     if (best) rh = best.sh;
   }
-  if (!rh) rh = pnpShape(root, iv, 0, 55);
+  if (!rh || p.arp === 'R') rh = pnpShape(root, close, 0, 55);
   // slash chord (D/F#): the written bass at the bottom, the left hand's other chord tones from the root above it
-  const sl = chBassOf(chord), bass = pnpAt((sl === null ? root : sl) % 12, 40);
-  return { rh, bass, lb: bass + ((root - bass) % 12 + 12) % 12, top: pnpAt(root % 12, 55), iv, root, type: chord.type };
+  const sl = chBassOf(chord);
+  let bass = pnpAt(sl ?? root, 40);
+  // Keep the left hand below the right even when it rolls up to the tenth.
+  const all = p.s.join(''), top = pnpAt(root, 55);
+  const reach = p.arp !== 'R' && all.includes('Q') ? 12 + iv[2] :
+    p.arp !== 'R' && all.includes('T') ? 12 + iv[1] :
+    all.includes('O') || (p.arp !== 'R' && all.includes('8')) ? 12 :
+    p.arp !== 'R' && all.includes('6') ? 9 : all.includes('F') || (p.arp !== 'R' && all.includes('5')) ? iv[2] : 0;
+  if (bass + reach >= (p.arp === 'R' ? top : rh[0])) {
+    if (bass >= 48) bass -= 12;
+    else if (p.arp !== 'R') rh = rh.map(m => m + 12);
+  }
+  // With a slash bass use the closest chord tones above it.
+  const lb = sl === null ? bass : pnpAt(root, bass - iv[2] + 1);
+  return { rh, bass, lb, top, iv, root, type: chord.type };
 }
 // a left-hand tone of a pattern; in a slash chord the 1 is the written bass
-function pnpLeft(tok, v) { return tok === '1' ? v.bass : pnpTone(tok, v.lb ?? v.bass, v.iv); }
+function pnpLeft(tok, v) {
+  if (tok === '1') return v.bass;
+  if (tok === '8') return v.bass + 12;
+  const m = pnpTone(tok, v.lb, v.iv);
+  return m <= v.bass ? m + 12 : m;
+}
+function pnpRight(tok, v) {
+  // For a four-note chord use all four notes, including the seventh or ninth.
+  return v.rh.length === 4 ? v.rh['1358'.indexOf(tok)] : pnpTone(tok, v.top, v.iv);
+}
 function pnpHands(tok, p) {
   let r = false, l = false;
   for (const ch of tok || '') {
@@ -10809,6 +10981,24 @@ function pnpNext(p, i, hand) {
   for (let d = 1; d < n; d++) if (pnpHands(p.s[(i + d) % n], p)[hand]) return d;
   return n;
 }
+// The silent practice sheet and audio share the same pitches and articulation.
+function pnpNotes(p, i, v, nextChord) {
+  const tok = p.s[i], notes = [];
+  const play = (m, vv, hand, short = false) => notes.push({ m, vv, hand, short });
+  for (const ch of tok) {
+    if (ch === 'A' || ch === 'K') v.rh.forEach((m) => play(m, (0.5 - v.rh.length * 0.02), 'r', ch === 'K'));
+    else if (ch === 'B') play(v.bass, 0.52, 'l');
+    else if (ch === 'F') play((v.lb ?? v.bass) + v.iv[2], 0.48, 'l');
+    else if (ch === 'O') { play(v.bass, 0.48, 'l'); play(v.bass + 12, 0.4, 'l'); }
+    else if (ch === 'N') {
+      const target = nextChord ? pnpAt((chBassOf(nextChord) ?? nextChord.root) % 12, 40) : v.bass;
+      const lead = target > v.bass ? target - 1 : target + 1;
+      play(lead, 0.58, 'l');
+    }
+    else if (PNP_DIGIT[ch]) { const r = p.arp === 'R'; play(r ? pnpRight(ch, v) : pnpLeft(ch, v), (r ? 0.58 : 0.45), r ? 'r' : 'l'); }
+  }
+  return notes;
+}
 // one step on the piano; returns the keys pressed and how long the finger stays down (for the picture)
 function pnpStep(t, i, v, stepDur, p, vel, nextChord) {
   const tok = p.s[i], keys = [];
@@ -10816,25 +11006,14 @@ function pnpStep(t, i, v, stepDur, p, vel, nextChord) {
   const when = Math.max(0, t - ctx.currentTime - 0.005), n = p.s.length;
   const play = (m, vv, hand, short) => {
     const down = short ? Math.min(0.2, stepDur * 0.5) : pnpNext(p, i, hand) * stepDur;
-    const ring = short ? down : p.ped ? Math.max(down, (n - i) * stepDur) : down;   // the pedal holds to the end of the bar
+    const ring = Math.min((n - i) * stepDur, p.ped && !short ? Infinity : down);   // the pedal holds to the end of the bar
     const x = pnNote(m, when, Math.min(0.95, vv), ring);
     if (x) T.pending.push({ o: x.src, t });
     keys.push({ m, t, end: t + down * 0.94 });
   };
   const sel = T.on || stStepActive ? stHandSel() : 'b';
-  for (const ch of tok) {
-    const hand = ch === 'A' || ch === 'K' || (PNP_DIGIT[ch] && p.arp === 'R') ? 'r' : 'l';
-    if (sel !== 'b' && sel !== hand) continue;
-    if (ch === 'A' || ch === 'K') v.rh.forEach((m) => play(m, (0.5 - v.rh.length * 0.02) * vel, 'r', ch === 'K'));
-    else if (ch === 'B') play(v.bass, 0.66 * vel, 'l');
-    else if (ch === 'F') play((v.lb ?? v.bass) + v.iv[2], 0.6 * vel, 'l');
-    else if (ch === 'O') { play(v.bass, 0.62 * vel, 'l'); play(v.bass + 12, 0.5 * vel, 'l'); }
-    else if (ch === 'N') {
-      const target = nextChord ? pnpAt((chBassOf(nextChord) ?? nextChord.root) % 12, 40) : v.bass;
-      const lead = target > v.bass ? target - 1 : target + 1;
-      play(lead, 0.58 * vel, 'l');
-    }
-    else if (PNP_DIGIT[ch]) { const r = p.arp === 'R'; play(r ? pnpTone(ch, v.top, v.iv) : pnpLeft(ch, v), (r ? 0.58 : 0.55) * vel, r ? 'r' : 'l'); }
+  for (const note of pnpNotes(p, i, v, nextChord)) {
+    if (sel === 'b' || sel === note.hand) play(note.m, note.vv * vel, note.hand, note.short);
   }
   return keys;
 }
@@ -10885,7 +11064,7 @@ function stKeysRange(p, list) {
     for (const tok of p.s) for (const ch of tok) {
       if (ch === 'F') add((v.lb ?? v.bass) + v.iv[2]); else if (ch === 'O') add(v.bass + 12);
       else if (ch === 'N') { add(v.bass - 1); add(v.bass + 1); }
-      else if (PNP_DIGIT[ch]) add(p.arp === 'R' ? pnpTone(ch, v.top, v.iv) : pnpLeft(ch, v));
+      else if (PNP_DIGIT[ch]) add(p.arp === 'R' ? pnpRight(ch, v) : pnpLeft(ch, v));
     }
   }
   lo -= 2; hi += 2;
@@ -10897,7 +11076,8 @@ function stKeysRange(p, list) {
   const wide = stWide.matches && box && box.clientWidth > 300;
   const innerW = box ? box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : 0;
   // tablet: a little larger than on the phone (about 24 px per white key), the extra width shows some more octaves, not all
-  const need = wide ? Math.min(36, Math.max(15, Math.floor(innerW / 24))) : Math.min(40, Math.max(15, Math.floor(asp * SK_T / 10)));
+  const need = $('viewStrum').classList.contains('reading') ? (wide ? 23 : 18) :
+    wide ? Math.min(36, Math.max(15, Math.floor(innerW / 24))) : Math.min(40, Math.max(15, Math.floor(asp * SK_T / 10)));
   for (let k = 0; whites < need; k++) { if (k % 2) { do lo--; while (!skWhite(lo)); } else { do hi++; while (!skWhite(hi)); } whites++; }
   stKeysBuild(lo, hi);
   if (box) box.style.height = wide ? Math.round(innerW / whites * SK_T / 10 + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) + 'px' : '';
@@ -10938,7 +11118,11 @@ function stKeysChord(v) {
     h += `<circle class="mk${cls}" cx="${skX(m)}" cy="${cy}" r="${black ? 2.3 : 2.7}"/>`;
     if (v) h += `<text class="nm" x="${skX(m)}" y="${SK_Y + (black ? SK_H * 0.6 - 8.6 : SK_H - 15)}" text-anchor="middle">${pnpName(m, v)}</text>`;
   };
-  if (v) { v.rh.forEach((m) => dot(m, '')); dot(v.bass, ' lh'); }
+  if (v) {
+    const hand = $('viewStrum').classList.contains('reading') ? psHand : 'both';
+    if (hand !== 'l' && pnpUses(stPat(),'r')) v.rh.forEach(m => dot(m,''));
+    if (hand !== 'r') dot(v.bass,' lh');
+  }
   g.innerHTML = h;
 }
 // which finger lies on which key (1 = thumb … 5 = little finger)
@@ -10949,7 +11133,7 @@ function pnpFingers(p, v, i) {
   if (p.arp !== 'R' && /[TQ]/.test(tok)) l = { 3: b + 12, 2: b + 12 + iv[1], 1: b + 12 + iv[2] };   // the hand has moved up
   else if (wide) l = { 5: v.bass, 3: b + iv[1], 2: b + iv[2], 1: b + 12 };
   else l = { 5: v.bass, 3: b + iv[1], 1: b + iv[2] };
-  if (p.arp === 'R') r = { 1: v.top, 2: v.top + iv[1], 3: v.top + iv[2], 5: v.top + 12 };
+  if (p.arp === 'R' && v.rh.length === 3) r = { 1: v.top, 2: v.top + iv[1], 3: v.top + iv[2], 5: v.top + 12 };
   else if (v.rh.length >= 4) r = { 1: v.rh[0], 2: v.rh[1], 3: v.rh[2], 5: v.rh[3] };
   else r = { 1: v.rh[0], 3: v.rh[1], 5: v.rh[2] };
   return { l: pnpUses(p, 'l') ? l : null, r: pnpUses(p, 'r') ? r : null };
@@ -10993,7 +11177,7 @@ const stHandSvg = (fm, right, off) => handSvg(fm, right, off, skX, (m) => skLive
 function stHands() {
   const g = $('stHandsG'); if (!g) return;
   if (!stFing || !stPiano()) { g.innerHTML = ''; return; }
-  const sel = stHandSel();
+  const sel = $('viewStrum').classList.contains('reading') ? psHand : stHandSel();
   g.innerHTML = (stFing.l ? stHandSvg(stFing.l, false, sel === 'r') : '') + (stFing.r ? stHandSvg(stFing.r, true, sel === 'l') : '');
 }
 const pnpName = (m, v) => { const pc = ((m - v.root) % 12 + 12) % 12, x = v.iv.find((y) => y % 12 === pc); return chSpell(v.root, v.type, x ?? pc); };
@@ -11006,7 +11190,7 @@ function pnpFingerText(p, v, hand) {
     if (ch === 'A' || ch === 'K') v.rh.forEach((m) => used.add(m));
     else if (ch === 'B') used.add(v.bass); else if (ch === 'F') used.add((v.lb ?? v.bass) + v.iv[2]);
     else if (ch === 'O') { used.add(v.bass); used.add(v.bass + 12); }
-    else if (PNP_DIGIT[ch] && !/[TQ]/.test(ch)) used.add(r ? pnpTone(ch, v.top, v.iv) : pnpLeft(ch, v));
+    else if (PNP_DIGIT[ch] && !/[TQ]/.test(ch)) used.add(r ? pnpRight(ch, v) : pnpLeft(ch, v));
   }
   const fm = pnpFingers(p, v, 0)[hand] || {};
   const parts = Object.keys(fm).map(Number).filter((f) => used.has(fm[f])).sort((a, b) => hand === 'l' ? b - a : a - b).map((f) => `${f} auf ${pnpName(fm[f], v)}`);
@@ -11072,8 +11256,10 @@ const stStepReset = () => { const was = stStepActive; stStepI = -1; stStepBar = 
 // one step at a time, as slowly as you like: the keys stay lit until the next tap
 async function stStepOnce() {
   if (T.on) strumStop();
+  const request = ++stRequest;
   if (!audioContext()) return;
   if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))]); } catch (e) {} }
+  if (request !== stRequest) return;
   const p = stPat(), n = p.s.length, list = stChords();
   if (!stPiano()) {
     stStepActive = true;
@@ -11092,6 +11278,7 @@ async function stStepOnce() {
   }
   const ld = loadPiano();
   if (ld && Object.keys(pnBufs).length < PIANO_SAMPLES.length) await Promise.race([ld, new Promise((r) => setTimeout(r, 5000))]);
+  if (request !== stRequest) return;
   const sel = stHandSel();
   stKeysRange(p, list);
   const has = (tok) => !!tok && (sel === 'b' || pnpHands(tok, p)[sel]);
@@ -11120,6 +11307,7 @@ function stChordsOf(src, piano) {
   else list = [{ root: CH.root, type: CH.type, v: CH.v, bass: chBassOf(CH) }];
   const out = [], cap = ST_PRESETS[src] || piano ? 0 : chCapo();   // with the song's capo: grip the shapes (the piano plays what sounds)
   for (const c of list) {
+    if (piano) { out.push({ ...c, name: chNameOf(c), cap: 0 }); continue; }
     const b = chBassOf(c), vs = chVoicings((c.root - cap + 12) % 12, c.type, b === null ? null : (b - cap + 12) % 12); if (!vs.length) continue;
     const v = vs[Math.min(c.v, vs.length - 1)];
     out.push({ root: c.root, type: c.type, bass: b, name: cap ? chShapeName(c, cap) : chNameOf(c), cap, voicing: cap ? { ...v, cap } : v });
@@ -11229,12 +11417,14 @@ function stSchedule() {
   if (!T.on) return;
   const p = stPat(), n = p.s.length, beats = stBeats(p);
   while (T.nextT < ctx.currentTime + 0.12) {
-    const beatDur = 60 / M.bpm, stepDur = beatDur / p.grid;
+    // Piano 6/8 counts two dotted quarters, each with three eighths.
+    const compound = T.piano && p.sig === '6/8';
+    const beatDur = 60 / M.bpm / (compound ? 3 : 1), stepDur = beatDur / p.grid;
     if (T.count > 0) {   // count-in: one bar of clicks
-      const b = beats - T.count;
+      const b = (compound ? 2 : beats) - T.count;
       stClick(T.nextT, b === 0 ? 'accent' : 'beat');
       T.queue.push({ t: T.nextT, count: b + 1 });
-      T.count--; T.nextT += beatDur;
+      T.count--; T.nextT += beatDur * (compound ? 3 : 1);
       continue;
     }
     if (T.step >= n) { T.step = 0; T.bar++; }
@@ -11255,7 +11445,7 @@ function stSchedule() {
     // tempo-adaptive swing: matches metronome swingFrac() across tempi
     const sf = typeof swingFrac === 'function' ? swingFrac() : 2 / 3;
     const t = T.nextT + (p.swing && i % 2 ? beatDur * (sf - 0.5) : 0);
-    if (ST.click && !T.preview && i % p.grid === 0) {
+    if (ST.click && !T.preview && i % p.grid === 0 && (!compound || i % 3 === 0)) {
       const b = i / p.grid;
       stClick(T.nextT, b === 0 ? 'accent' : (p.sig === '6/8' && b === 3) ? 'mid' : 'beat');
     }
@@ -11273,10 +11463,13 @@ function stSchedule() {
   }
   while (T.pending.length && T.pending[0].t < ctx.currentTime - 0.3) T.pending.shift();
 }
+let stRequest = 0;
 async function strumStart(preview) {
+  const request = ++stRequest;
   if (!audioContext()) return;
   try { if (navigator.audioSession && !(stream && stream.active)) navigator.audioSession.type = 'playback'; } catch (e) {}
   if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))]); } catch (e) {} }
+  if (request !== stRequest) return;
   metroStop(); stopTone(); chStopSound();
   T.preview = !!preview;
   T.piano = stPiano();
@@ -11286,14 +11479,15 @@ async function strumStart(preview) {
   if (T.piano) {   // the piano recordings must be there before the first bar
     const ld = loadPiano();
     if (ld && Object.keys(pnBufs).length < PIANO_SAMPLES.length) await Promise.race([ld, new Promise((r) => setTimeout(r, 5000))]);
-    if (!Object.keys(pnBufs).length) toast('Der Klavierklang ist noch nicht geladen. Bitte gleich noch einmal.');
+    if (request !== stRequest) return;
+    if (!Object.keys(pnBufs).length) return toast('Der Klavierklang ist noch nicht geladen. Bitte gleich noch einmal.');
   } else {
     // render the string samples before the clock starts, so the first bars don't stutter
     for (const ch of T.chords) for (const m of stMidi(ch.voicing)) if (m !== null) { const fr = A4 * Math.pow(2, (m - 69) / 12); stringBuf(fr, 3, 0.5); stringBuf(fr, 3, 0.62); stringBuf(fr, 3, 0.45); stringBuf(fr, 3, 0.25); }
   }
   T.pv = null; T.pci = -1;
   T.on = true; T.step = 0; T.bar = 0; T.lastBar = -1; T.bassAlt = 0; T.queue.length = 0; T.voices = [];
-  T.count = (!T.preview && ST.count) ? stBeats(stPat()) : 0;
+  T.count = (!T.preview && ST.count) ? (T.piano && stPat().sig === '6/8' ? 2 : stBeats(stPat())) : 0;
   T.nextT = ctx.currentTime + 0.08;
   snBegin();
   stSchedule();
@@ -11301,7 +11495,8 @@ async function strumStart(preview) {
   lockScreen(); stRenderPlay();
 }
 function strumStop() {
-  if (!T.on) return;
+  stRequest++;
+  if (!T.on) { if (stStepActive && stPiano()) pnSilence(); return; }
   T.on = false; T.preview = false; clearInterval(T.timer); T.timer = null;
   if (ctx) {
     const now = ctx.currentTime;
@@ -11319,6 +11514,7 @@ function strumStop() {
 function strumRestart() {
   if (!T.on) return;
   const now = ctx.currentTime;
+  if (T.piano) { pnSilence(); stKeysClear(); }
   for (const x of T.pending) if (x.t > now) { try { x.o.stop(0); } catch (e) {} }
   T.pending.length = 0; T.queue.length = 0;
   T.step = 0; T.bar = 0; T.lastBar = -1; T.count = 0; T.nextT = now + 0.06; T.pv = null; T.pci = -1;
@@ -11533,12 +11729,191 @@ function strumVisual() {
   if (ev.pv && ev.pv !== stKeysPv) { stKeysPv = ev.pv; stKeysChord(ev.pv); $('stTip').textContent = stLearnText(stPat(), ev.pv); }
   if (ev.fing) stHands();
 }
+// Spielblatt: no timers, microphone or playback. Chord names can come from saved songs.
+let psListen = false, psHand = 'both';
+function psPitch(m, name) {
+  return '<span>' + name + '<sub>' + (Math.floor(m / 12) - 1) + '</sub></span>';
+}
+function psKeyboard(lh,rh,range) {
+  const keys = [...lh,...rh];
+  const [lo,hi] = range || pyRange([{lh:[Math.min(...keys)-1],rh:[Math.max(...keys)+1]}]);
+  const k = pyKeysSvg({lh,rh},lo,hi,{ labels:true, pal:{
+    w:'#fffdf8', b:'#20252b', line:'#868b90', l:'#efbc6a', r:'#106970', on:'#fff'
+  }});
+  return '<svg class="ps-keyboard" aria-hidden="true" viewBox="0 0 '+k.width+' '+k.height+'">'+k.s+'</svg>';
+}
+let psSteps = [], psPosition = -1;
+$('psStep').onclick = () => {
+  if (!psSteps.length) return;
+  psPosition = (psPosition + 1) % psSteps.length;
+  const {v,notes,i,ci,cells} = psSteps[psPosition];
+  $('psScore').querySelectorAll('.current').forEach(el => el.classList.remove('current'));
+  cells.forEach(el => el.classList.add('current'));
+  stShowChord(ci);
+  stKeysClear(); stKeysPv = v; stKeysChord(v);
+  stFing = pnpFingers(stPat(),v,i);
+  stKeysHit(notes.map(note=>({m:note.m,end:Infinity})));
+  const beat = Math.floor(i / stPat().grid) + 1;
+  const names = ['l','r'].map(h => {
+    const keys = notes.filter(n => n.hand === h).map(n => pnpName(n.m,v) + pnOct(n.m));
+    return keys.length ? h.toUpperCase() + ' ' + keys.join(' ') : '';
+  }).filter(Boolean);
+  $('psCue').textContent = stChords()[ci].name + ' · ' + (i % stPat().grid ? beat + ' ' : '') +
+    stLabel(stPat(),i) + ' · ' + names.join(' · ');
+};
+function psBar(p, v, next, hand) {
+  const size = p.s.length > 8 ? p.s.length / 2 : p.s.length;
+  const notes = p.s.map((_, i) => pnpNotes(p, i, v, next));
+  const held = { r: false, l: false };
+  let out = '';
+  for (let start = 0; start < notes.length; start += size) {
+    out += '<div class="ps-grid" style="--cols:' + size + '"><small>#</small>';
+    for (let i = start; i < start + size; i++) {
+      const strong = p.sig === '6/8' ? i % 3 === 0 : i % p.grid === 0;
+      out += '<small class="' + (strong ? 'strong' : '') + '">' + stLabel(p, i) + (stAcc(p,i) ? '›' : '') + '</small>';
+    }
+    for (const h of ['r','l']) {
+      if (!pnpUses(p,h) || (hand !== 'both' && h !== hand)) continue;
+      out += '<small>' + h.toUpperCase() + '</small>';
+      for (let i = start; i < start + size; i++) {
+        const keys = notes[i].filter(note => note.hand === h).sort((a,b) => b.m - a.m);
+        let text = held[h] ? '–' : '·';
+        if (keys.length) {
+          held[h] = !keys[0].short;
+          text = keys.map(k => psPitch(k.m, pnpName(k.m,v))).join('');
+        }
+        out += '<div class="' + (h === 'r' ? 'right' : 'left') +
+          (!keys.length ? ' rest' : keys[0].short ? ' short' : '') + '">' + text + '</div>';
+      }
+    }
+    out += '</div>';
+  }
+  return out;
+}
+function psSheet() {
+  const p = stPat(), chords = stChords();
+  if (psHand !== 'both' && !pnpUses(p,psHand)) psHand = 'both';
+  for (const b of $('psHands').children) {
+    b.disabled = b.dataset.v !== 'both' && !pnpUses(p,b.dataset.v);
+    b.setAttribute('aria-checked', String(b.dataset.v === psHand));
+  }
+  psSteps = []; psPosition = -1; $('psCue').textContent = ''; stKeysClear();
+  const sheet = $('psScore');
+  sheet.replaceChildren();
+  const line = (cls, text) => {
+    const el = document.createElement('p'); el.className = cls; el.textContent = text; sheet.append(el);
+  };
+  const time = p.sig === '6/8' ? 'Zähle 1 2 3 · 4 5 6' : p.swing ? 'Swing · „und“ spät spielen' : 'Laut mitzählen';
+  line('ps-meta', p.sig + ' · ' + time + ' · ' + (ST.every === 2 ? '2 Takte' : '1 Takt') + ' je Akkord');
+  const bars = document.createElement('div'); bars.className = 'ps-bars'; sheet.append(bars);
+  let prev = null;
+  chords.forEach((c, i) => {
+    const v = pnpVoice(c, prev, p); prev = v;
+    const block = document.createElement('article'); block.className = 'ps-block';
+    const title = document.createElement('h3'); title.textContent = c.name; block.append(title);
+    const next = chords[(i + 1) % chords.length];
+    const targets = ST.every === 2 && p.s.includes('N') ? [c,next] : [next];
+    const rows = targets.map(target => p.s.map((_,j)=>pnpNotes(p,j,v,target).filter(note=>psHand === 'both' || note.hand === psHand)));
+    const tones = h => [...new Set(rows.flat(2).filter(n=>n.hand===h).map(n=>n.m))];
+    block.insertAdjacentHTML('beforeend', psKeyboard(tones('l'),tones('r')));
+    targets.forEach((target,k) => {
+      const first = block.children.length;
+      block.insertAdjacentHTML('beforeend',psBar(p,v,target,psHand));
+      const size = p.s.length > 8 ? p.s.length / 2 : p.s.length;
+      rows[k].forEach((notes,j) => {
+        if (!notes.length) return;
+        const grid = block.children[first + Math.floor(j/size)];
+        const cells = [...grid.children].filter((_,col)=>col%(size+1)===1+j%size);
+        psSteps.push({v,notes,i:j,ci:i,cells});
+      });
+    });
+    bars.append(block);
+  });
+  line('ps-legend','R rechts · L links · C4 mittleres C · Töne übereinander zusammen spielen. Strich halten, Punkt Pause.' +
+    (p.s.some(t => t.includes('K')) ? ' Gepunktete Linie kurz spielen.' : '') +
+    (p.acc != null ? ' › betonen.' : '') + (p.ped ? ' Pedal beim Wechsel lösen.' : ''));
+  line('ps-meta', p.tip);
+  const exercise = psHand === 'l' ? 'Spiele den Bass viermal gleichmäßig. Zähle die freien Schläge laut mit.' :
+    psHand === 'r' ? 'Spiele rechts zweimal langsam. Bereite den nächsten Griff schon auf dem letzten Schlag vor.' :
+    chords.length > 1 ? 'Übe erst den letzten Schlag und die nächste Eins im Wechsel. Spiele dann die ganze Folge zweimal ohne Pause.' :
+    'Spiele vier Takte. Wähle dann unter „Akkorde“ eine Folge und übe den ersten Wechsel.';
+  line('ps-meta','Übung · ' + exercise);
+}
+function psSync() {
+  const piano = stPiano(), reading = piano && !psListen;
+  $('viewStrum').classList.toggle('reading',reading);
+  $('psTools').hidden = !piano; $('psMusic').hidden = !reading;
+  for (const b of $('psMode').children) b.setAttribute('aria-checked',String((b.dataset.v === 'listen') === psListen));
+  if (reading) { psSheet(); stHands(); }
+}
+segButtons($('psHands'), {both:'Beide', l:'Links', r:'Rechts'}, key => { psHand = key; psSheet(); stShowChord(0,true); });
+segButtons($('psMode'), {read:'Spielblatt', listen:'Vorspielen'}, key => {
+  psListen = key === 'listen';
+  strumStop(); stStepReset(); pnSilence();
+  stSync(); stShowChord(0,true);
+});
+
+// Free accompaniment under speech. One static chart, no bars or automatic changes.
+// Each inner array is one attack. Index 0 is the lowest key of the hand.
+const PS_ALTAR = [
+  { name:'Fläche', hint:'Beide Hände weich zusammen anschlagen. Lass den Klang stehen, solange gesprochen wird. Beim Wechsel das Pedal lösen.',
+    play: n => [[[0]], [n]] },
+  { name:'Nachklang', hint:'Spiele den Bass mit den unteren Tönen rechts. Lass eine Sprechpause frei und antworte dann nur mit dem höchsten Ton.',
+    play: n => [[[0]], [n.slice(0,-1), n.slice(-1)]] },
+  { name:'Offene Quinte', hint:'Beginne links mit dem Bass, dann der Quinte. Setze rechts die beiden oberen Töne zusammen dazu. Danach ausklingen lassen.',
+    play: n => [[[0],[1]], [n.slice(-2)]] },
+  { name:'Zwei Stimmen', hint:'Halte den Bass links. Spiele rechts erst das untere Tonpaar und dann das obere. Lass zwischen beiden Griffen Platz.',
+    play: n => [[[0]], [n.slice(0,2), n.slice(-2)]] },
+  { name:'Welle', hint:'Halte links den Bass. Spiele rechts langsam von unten nach oben und einen Ton zurück. Lass die Bewegung vor dem nächsten Satz enden.',
+    play: n => [[[0]], [...n,n[n.length-2]].map(i => [i])] },
+  { name:'Wiegen · 6/8', hint:'Zähle 1 2 3 · 4 5 6. Links Bass auf 1, Quinte auf 2. Rechts vier einzelne Töne ab 3, den zweiten auf 4 leicht betonen.',
+    play: n => [[[0],[1]], [[0],[1],[n.length-1],[n.length-2]]] }
+];
+function psAltar() {
+  const data = pyData(), pattern = PS_ALTAR[$('psPattern').selectedIndex];
+  $('psHint').textContent = pattern.hint;
+  const cards = $('psCards'); cards.replaceChildren();
+  data.chs.forEach((chord,i) => {
+    const {lh,rh} = data.vs[i], [left,right] = pattern.play(rh.map((_,j) => j));
+    const phrase = (keys,groups) => groups.map(group => group.map(j =>
+      psPitch(keys[j],pyPc(keys[j]))).join(' ')).join('<i>→</i>');
+    const card = document.createElement('article');
+    const active = (keys,groups) => [...new Set(groups.flat().map(j => keys[j]))];
+    card.innerHTML = '<h3></h3>' + psKeyboard(active(lh,left),active(rh,right),data.range) + '<p><b>R</b>' + phrase(rh,right) + '</p><p><b>L</b>' + phrase(lh,left) + '</p>';
+    card.firstChild.textContent = chord.name;
+    cards.append(card);
+  });
+}
+PS_ALTAR.forEach(p => $('psPattern').add(new Option(p.name)));
+$('psPattern').onchange = psAltar;
+function psOpen(altar) {
+  $('psTitle').textContent = altar ? pyData().title : stPat().name;
+  $('psPage').classList.toggle('altar',altar);
+  $('psDesk').classList.toggle('altar',altar);
+  $('psFree').hidden = !altar;
+  $('psCopy').replaceChildren();
+  if (altar) { pyStop(); psAltar(); }
+  else {
+    strumStop(); stStepReset(); pnSilence(); psSheet(); stShowChord(0,true);
+    const sheet = $('psScore').cloneNode(true); sheet.removeAttribute('id');
+    $('psCopy').append(sheet);
+  }
+  $('psDesk').showModal(); $('psPage').scrollTop = 0;
+  lockScreen();
+}
+$('psOpen').onclick = () => psOpen(false);
+$('pyStand').onclick = () => psOpen(true);
+$('psClose').onclick = () => $('psDesk').close();
+$('psPrint').onclick = () => window.print();
+
 function stSync() {
+  psSync();
   const p = stPat(), piano = stPiano();
   $('viewStrum').classList.toggle('piano', piano);
   $('viewStrum').setAttribute('aria-label', piano ? 'Klavier-Begleitmuster' : 'Schlagmuster');
   for (const b of $('stInst').children) b.setAttribute('aria-checked', b.dataset.inst === ST.inst ? 'true' : 'false');
   $('stKeys').hidden = !piano;
+  $('stBpm').nextElementSibling.textContent = piano && p.sig === '6/8' ? 'BPM · 1 und 4' : 'BPM';
   $('stLearn').hidden = false; $('stStepBtn').hidden = false;
   $('stLearn').setAttribute('aria-label', piano ? 'Lernweg: Schritt für Schritt vorspielen lassen' : 'Lernweg Gitarre: Schritt für Schritt üben');
   $('stCard').classList.toggle('only-l', piano && stHandSel() === 'l');
@@ -11557,7 +11932,7 @@ function stSync() {
   $('stPrev').setAttribute('aria-label', piano ? 'Vorheriges Begleitmuster' : 'Vorheriges Schlagmuster');
   $('stNext').setAttribute('aria-label', piano ? 'Nächstes Begleitmuster' : 'Nächstes Schlagmuster');
   $('stName').textContent = p.name;
-  { const all = stAll(); $('stMore').textContent = `${all.findIndex((x) => x.id === p.id) + 1} von ${all.length} · Alle Muster`; }
+  { const all = stAll(); $('stMore').textContent = `${all.findIndex((x) => x.id === p.id) + 1} von ${all.length} · ${piano && !ST.fullPiano ? 'Auswahl' : 'Alle Muster'}`; }
   $('stOpen').setAttribute('aria-label', `${piano ? 'Begleitmuster' : 'Schlagmuster'} ${p.name}. Alle Muster zeigen`);
   $('stMeta').textContent = (p.custom ? 'Eigenes' : `Stufe ${p.lvl}`) + ` · ${p.sig} · ${piano ? stGridName(p) : p.grid === 4 ? 'Sechzehntel' : 'Achtel'}` + (p.swing ? ' · Swing' : '') + (p.pick ? ' · Zupfen' : '') + (p.palm ? ' · Palm Mute' : '') + (p.ped ? ' · Pedal' : '');
   $('stTip').textContent = stLearnText(p, stKeysPv);
@@ -11569,7 +11944,11 @@ function stSync() {
   if (!piano) $('chPattern').setAttribute('aria-label', `Mit Schlagmuster ${p.name} anschlagen`);
 }
 function stChoose(id) {
-  if (stPiano()) ST.ppat = id; else ST.pat = id;
+  if (stPiano()) {
+    if (stStepActive) pnSilence();
+    ST.ppat = id;
+    if (ST.pstage === 1 && !pnpUses(stPat(),'r')) ST.pstage = 0;
+  } else ST.pat = id;
   stStepReset();
   saveST(); stBuild(); stSync(); stShownChord = -1; stShowChord(0, true);
   if (T.on && !T.preview) strumRestart();
@@ -11580,7 +11959,7 @@ function stStep(d) {
 }
 
 /* ---------- controls ---------- */
-$('stPlay').addEventListener('click', () => { if (T.on && !T.preview) strumStop(); else { strumStop(); if (ST.sensor) snAsk(); strumStart(false); } });
+$('stPlay').addEventListener('click', () => { if (T.on && !T.preview) strumStop(); else { strumStop(); if (ST.sensor && !stPiano()) snAsk(); strumStart(false); } });
 $('stTSensor').addEventListener('click', () => {
   if (ST.sensor) { ST.sensor = false; saveST(); snEnd(); snListen(false); stSync(); return; }
   if (!('DeviceMotionEvent' in window)) { toast('Dieses Gerät hat keinen Bewegungssensor.'); return; }
@@ -11595,7 +11974,7 @@ $('stInst').addEventListener('click', (e) => {
   ST.inst = b.dataset.inst; saveST(); stStepReset();
   if (ST.inst === 'piano' && PN_READY) loadPiano();
   stBuild(); stSync(); stShownChord = -1; stShowChord(0, true);
-  if (was) strumStart(false);
+  if (was && !stPiano()) strumStart(false);
 });
 $('stPrev').addEventListener('click', () => stStep(-1));
 $('stStepBtn').addEventListener('click', () => stStepOnce());
@@ -11642,6 +12021,22 @@ function stGlyphs(p) {
 function stRenderList(into) {
   const box = into || $('stList'); box.textContent = '';
   const piano = stPiano(), cur = stPat().id;
+  if (piano) {
+    const scope = document.createElement('button');
+    scope.className = 'ps-scope'; scope.type = 'button';
+    scope.textContent = ST.fullPiano ? 'Zurück zur Auswahl · 12 Muster' : 'Alle ' + PNP.length + ' Muster anzeigen';
+    scope.onclick = () => {
+      ST.fullPiano = !ST.fullPiano;
+      if (!ST.fullPiano && !PNP_CORE.includes(ST.ppat)) {
+        const first = pnpList().find(p => ST.filter === 'all' || p.sig === ST.filter);
+        stChoose(first.id);
+      } else { saveST(); stSync(); }
+      stRenderList();
+      const menu = into || $('stList');
+      menu.querySelector('.ps-scope').focus();
+    };
+    box.append(scope);
+  }
   const show = (p) => ST.filter === 'all' || p.sig === ST.filter;
   const add = (p) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'st-item' + (p.id === cur ? ' cur' : '');
@@ -11652,7 +12047,7 @@ function stRenderList(into) {
     box.appendChild(b);
   };
   (piano ? PNP_LEVELS : ST_LEVELS).forEach((lv, k) => {
-    const ps = (piano ? PNP : ST_PATTERNS).filter((p) => p.lvl === k + 1 && show(p)); if (!ps.length) return;
+    const ps = (piano ? pnpList() : ST_PATTERNS).filter((p) => p.lvl === k + 1 && show(p)); if (!ps.length) return;
     const h = document.createElement('h3'); h.textContent = `Stufe ${k + 1} · ${lv}`; box.appendChild(h);
     ps.forEach(add);
   });
@@ -11660,7 +12055,7 @@ function stRenderList(into) {
   if (!piano && (show(cu) || ST.filter !== 'all')) { const h = document.createElement('h3'); h.textContent = 'Selbst gebaut'; box.appendChild(h); add(cu); }
   for (const b of $('stFilter').children) b.setAttribute('aria-checked', b.dataset.v === ST.filter ? 'true' : 'false');
 }
-segButtons($('stFilter'), { all: 'Alle', '4/4': '4/4', '3/4': '3/4', '6/8': '6/8' }, (v) => { ST.filter = v; saveST(); stRenderList(); });
+segButtons($('stFilter'), { all: 'Alle', '4/4': '4/4', '3/4': '3/4', '6/8': '6/8' }, (v) => { ST.filter = v; saveST(); stRenderList(); if (stPiano() && stWide.matches) stRenderList($('stSideList')); });
 $('stOpen').addEventListener('click', () => {
   stRenderList(); $('stPatSheet').hidden = false;
   const cur = $('stList').querySelector('.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
@@ -11683,17 +12078,19 @@ function stRenderSrc() {
   }
   for (const b of $('stEvery').children) b.setAttribute('aria-checked', +b.dataset.v === ST.every ? 'true' : 'false');
 }
-segButtons($('stEvery'), { 1: 'Jeden Takt', 2: 'Alle 2 Takte' }, (v) => { ST.every = +v; saveST(); stRenderSrc(); stShowChord(stShownChord, true); });
+segButtons($('stEvery'), { 1: 'Jeden Takt', 2: 'Alle 2 Takte' }, (v) => { ST.every = +v; saveST(); stRenderSrc(); psSync(); stShowChord(stShownChord, true); });
 $('stChordBtn').addEventListener('click', () => { stRenderSrc(); $('stChordSheet').hidden = false; });
 $('stChordClose').addEventListener('click', () => { $('stChordSheet').hidden = true; });
 $('stChordSheet').addEventListener('click', (e) => { if (e.target === $('stChordSheet')) $('stChordSheet').hidden = true; });
 // Space starts and stops in this view
 addEventListener('keydown', (e) => {
+  if ($('psDesk').open || $('viewStrum').classList.contains('reading')) return;
   if (view !== 'strum' || e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target;
   if ((t.closest && t.closest('button, input, select, textarea')) || !$('stPatSheet').hidden || !$('stChordSheet').hidden || !$('themeSheet').hidden) return;
   e.preventDefault(); $('stPlay').click();
 });
+stWide.addEventListener('change', () => { if (view === 'strum') stSync(); });
 stBuild(); stSync(); stCustomSegs(); stShowChord(0, true); stRenderPlay();
 
 /* ================================================================
@@ -11747,7 +12144,9 @@ function pnOut() {
 const pnVoices = new Map();   // midi → sounding voice
 let pnAll = [];
 function pnDamp(v, t, tc) {
-  if (v.damped) return; v.damped = true;
+  // A scheduled release may still be shortened by a repeated key or Stop.
+  if (v.release <= t) return;
+  v.release = t;
   try { v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.setTargetAtTime(0, t, tc); v.src.stop(t + tc * 9); } catch (e) {}
 }
 // one note; ring = seconds until the damper falls (null: until the key is let go)
@@ -11771,12 +12170,12 @@ function pnNote(midi, when = 0, vel = 0.8, ring = null, output = null) {
   node.connect(g);
   if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.35, Math.min(0.35, (midi - 64) / 70)); g.connect(p); p.connect(output || pnOut()); } else g.connect(output || pnOut());
   src.start(t); src.stop(t + b.duration / rate + 0.05);
-  const v = { src, g, midi, t, held: ring === null, damped: false };
+  const v = { src, g, midi, t, held: ring === null, release: Infinity };
   src.onended = () => { pnAll = pnAll.filter((x) => x !== v); if (pnVoices.get(midi) === v) pnVoices.delete(midi); };
   pnVoices.set(midi, v); pnAll.push(v);
-  if (ring !== null && !pnOpt('pedal') && midi < 89) pnDamp(v, t + ring, 0.12);   // the top keys have no dampers
+  if (ring !== null && midi < 89) pnDamp(v, t + ring, ring <= 0.21 ? 0.035 : 0.09);   // the top keys have no dampers
   // at most 28 voices: the oldest fade out
-  const live = pnAll.filter((x) => !x.damped);
+  const live = pnAll.filter((x) => x.release > ctx.currentTime);
   if (live.length > 28) pnDamp(live[0], ctx.currentTime, 0.05);
   return v;
 }
@@ -12417,7 +12816,7 @@ function prSyncInst() {
   prFilter();
   const pn = PR.inst === 'piano';
   $('prStrumT').textContent = pn ? 'Begleitmuster' : 'Anschlag';
-  $('prStrumS').textContent = pn ? 'Rhythmen und gebrochene Akkorde, Schritt für Schritt.' : 'Schlag- und Zupfmuster.';
+  $('prStrumS').textContent = pn ? 'Selbst spielen mit Zählzeiten, beiden Händen und Pultansicht.' : 'Schlag- und Zupfmuster.';
 }
 // Anschlag (Schlagmuster, Klavier-Begleitmuster) is an exercise in Üben; it keeps its own screen
 function goStrum(inst) {
@@ -13443,7 +13842,8 @@ function pyKeysSvg(v, lo, hi, o = {}) {
   const isW = (m) => [0, 2, 4, 5, 7, 9, 11].includes(((m % 12) + 12) % 12), W = 10, H = 46;
   const whites = []; for (let m = lo; m <= hi; m++) if (isW(m)) whites.push(m);
   const xOf = (m) => whites.indexOf(m) * W;
-  const rh = new Map(v.rh.map((m, i) => [m, (PY_FING_R[v.rh.length] || [])[i]])), lh = new Map(v.lh.map((m, i) => [m, (PY_FING_L[v.lh.length] || [])[i]]));
+  const rh = new Map(v.rh.map((m, i) => [m, o.labels ? 'R' : (PY_FING_R[v.rh.length] || [])[i]]));
+  const lh = new Map(v.lh.map((m, i) => [m, o.labels ? 'L' : (PY_FING_L[v.lh.length] || [])[i]]));
   const width = whites.length * W;
   let s = '';
   for (const m of whites) {
@@ -13455,11 +13855,11 @@ function pyKeysSvg(v, lo, hi, o = {}) {
     const x = xOf(m - 1) + W * 0.68, on = rh.has(m) ? pal.r : lh.has(m) ? pal.l : pal.b;
     s += `<rect x="${x}" y="0.5" width="${W * 0.64}" height="${H * 0.6}" rx="1.2" fill="${on}"${on !== pal.b ? ` stroke="${pal.b}" stroke-width="0.6"` : ''}/>`;
   }
-  if (o.fingers) {
+  if (o.fingers || o.labels) {
     for (const [mp, fg] of [...rh, ...lh]) {
       if (!fg) continue;
       const w = isW(mp), cx = w ? xOf(mp) + W / 2 : xOf(mp - 1) + W * 1.0, cy = w ? H - 7 : H * 0.6 - 6;
-      s += `<text x="${cx}" y="${cy + 2.6}" text-anchor="middle" font-size="7.2" font-weight="800" fill="${w && lh.has(mp) && !rh.has(mp) ? pal.b : pal.on}">${fg}</text>`;
+      s += `<text x="${cx}" y="${cy + 2.6}" text-anchor="middle" font-size="7.2" font-weight="800" fill="${(w || o.labels) && lh.has(mp) && !rh.has(mp) ? pal.b : pal.on}">${fg}</text>`;
     }
   }
   return { s, width, height: H + 1 };
@@ -13524,7 +13924,7 @@ function pyBuild() {
   });
   $('pyStart').addEventListener('click', () => (PYS.on || PYS.loading ? pyStop() : pyStart()));
   $('pyDiagram').onclick = () => {
-    PYS.diagrams = !PYS.diagrams;
+    PYS.diagrams = !(PYS.diagrams ?? pyPiano());
     pyControls();
   };
   $('pyAltar').onclick = pick(() => pyChoose('altar'));
@@ -13570,7 +13970,7 @@ function pySetKey(f, k) {
 function pyChoose(id) {
   PY.prog = id;
   if (id === 'altar') {
-    PYS.diagrams = false;
+    PYS.diagrams = undefined;
     Object.assign(PY, { bpm: 56, bars: 2, style: 'pad' });
   }
   PYS.sel = 0; PYS.touched = false;
@@ -13592,7 +13992,7 @@ function pyListRender(D) {
   }
 }
 function pyTipsMode() { const d = $('pyTips'); if (mqWide.matches) d.open = true; }
-function pyOpen() { pyBuild(); pyTipsMode(); pyRender(); }
+function pyOpen() { PYS.diagrams = undefined; pyBuild(); pyTipsMode(); pyRender(); }
 function pyRender() {
   const D = pyData(), pn = pyPiano();
   $('prPray').classList.toggle('mod', D.mod);
@@ -13615,7 +14015,7 @@ function pyRender() {
   if (chSure) { const k = chCapoKey(); sk.textContent = 'Tonart vom Lied: ' + (k.minor ? chPcName(k.t, true, chKeyFifths(k)) + 'm' : chPcName(k.t, false, chKeyFifths(k))); }
   const modUp = D.mod ? (PY.to - PY.from + 12) % 12 : 0;
   const modCapoHint = (!pn && D.mod && modUp >= 1 && modUp <= 5) ? ` Live-Tipp: Kapo ${modUp} versetzt offene ${pyKeyName(PY.from)}-Griffe nach ${pyKeyName(PY.to)}.` : '';
-  $('pyWhat').textContent = D.p.w + (!pn && D.cap ? ` Gitarre: Kapo ${D.cap}, Griffe wie in ${chPcName((pyKey() - D.cap + 12) % 12, false, chKeyFifths({ t: (pyKey() - D.cap + 12) % 12, minor: false }))}.` : '') + modCapoHint;
+  $('pyWhat').textContent = pn && D.p.id === 'altar' ? 'Unter „Selbst spielen“ bleiben alle vier Klaviaturen stehen. Wähle dort ein Muster für beide Hände.' : D.p.w + (!pn && D.cap ? ` Gitarre: Kapo ${D.cap}, Griffe wie in ${chPcName((pyKey() - D.cap + 12) % 12, false, chKeyFifths({ t: (pyKey() - D.cap + 12) % 12, minor: false }))}.` : '') + modCapoHint;
   const sheet = $('pySheet'); sheet.textContent = '';
   sheet.classList.toggle('gtr', !pn); sheet.dataset.n = D.chs.length;
   D.chs.forEach((c, i) => {
@@ -13677,10 +14077,12 @@ function pyPianoNote(midi, when, vel, ring) {
 function pyControls() {
   const active = PYS.on || PY.pad;
   const altar = PY.mode === 'loop' && PY.prog === 'altar';
-  const compact = altar && !PYS.diagrams;
+  const compact = altar && !(PYS.diagrams ?? pyPiano());
   $('prPray').classList.toggle('compact', compact);
   $('pyQuick').hidden = PY.mode !== 'loop' || (active && !altar) || !!PYS.loading;
   $('pyAltar').hidden = altar;
+  $('pyAltar').textContent = pyPiano() ? 'Altar Call · Klavier & Keys' : 'Altar Call · 56 BPM · 2 Takte';
+  $('pyStand').hidden = !altar || !pyPiano();
   $('pyDiagram').hidden = !altar;
   $('pyDiagram').setAttribute('aria-pressed', String(!compact));
   $('pyDiagram').textContent = compact ? (pyPiano() ? 'Tasten zeigen' : 'Griffbilder zeigen') : 'Nur Akkorde';
