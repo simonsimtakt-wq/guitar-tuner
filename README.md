@@ -180,10 +180,22 @@ Im Spielblatt zeigt „Schritt“ stumm die neu anzuschlagenden Tasten und in Go
 
 Die rechte Hand nimmt bei Arpeggien nahe Umkehrungen. Im Modus „Vorspielen“ steht ↓ für die unteren Grifftöne zusammen und ↑ für den höchsten Ton allein.
 
+## Neu in v139
+
+Unter „Üben“ → „Klavier“ → „Begleitmuster“ gibt es drei Ansichten.
+
+- **Lernen** führt mit „Schritt“ lautlos durch das Muster. Orange steht für links, Blau für rechts. Gold umrandete Tasten bleiben liegen. Den Fingersatz kannst du ausblenden. Unter „Akkordwechsel üben“ wählst du zwei Griffe aus.
+- **Üben** zeigt die Anschläge im eingestellten Tempo. Wähle eine Hand oder beide und schalte Klavier und Klick unabhängig voneinander ein oder aus.
+- **Spielen** zeigt die Griffe gleichzeitig und blättert nie von selbst weiter. Über jeder Klaviatur steht nur der Akkordname. Zahlen auf den Tasten geben die Reihenfolge je Hand an. Rauten markieren gemeinsame Töne der rechten Hand mit dem nächsten Griff. „Takt“ blendet bei Bedarf das gemeinsame Rhythmusraster ein.
+
+In „Untermalung & Übergänge“ → „Altar Call“ → „Selbst spielen“ gibt es acht Muster für sieben Stimmungen. Lass den aktuellen Griff so lange stehen, wie du möchtest. Mit „Pad“ kannst du die Fläche einschalten und durch Antippen eines Akkords wechseln.
+
+Im Liederbuch setzt das Klavier jetzt auch nach länger geöffneter App im Takt ein. Bei „Beides“ klingt das Pad leiser, damit die gespielten Anschläge hörbar bleiben.
+
 ### Tests im Browser
 
-`node tests/piano.cjs` prüft die Klaviaturen, die stumme Schrittfolge, die Pultansichten, den Druck und den Audiopegel nach Stopp. `node --test tests/*.test.cjs` prüft unter anderem die Griffweiten und die Tonzuordnung.
+`node tests/piano.cjs` prüft die Klaviaturen, die stumme Schrittfolge, die Spielansichten, den Bildexport, den Druck und den Audiopegel nach Stopp. `node --test tests/*.test.cjs` prüft unter anderem die Griffweiten und die Tonzuordnung.
 
 `node tests/rhythm.cjs` prüft die Zeitkorrektur mit simulierten Eingaben, die Wiederholung der 6/8-Ballade, eine verspätete Mikrofonfreigabe, die Sicherung und den Altar Call mit Audiopegelmessung.
 
-Mit installiertem Chrome und dem optionalen Node-Paket Playwright laufen `node tests/browser.cjs` und `node tests/offline.cjs` im Projektordner. Die App selbst braucht keine Node-Pakete. Der erste Test verwendet erzeugte Audiosignale und zwei Browserprofile mit einem lokalen Live-Dienst. Mit `node tests/demo.cjs` lässt sich die Vorführung für alle drei Übungspläne mit verkürzten Pausen abspielen. Der Offline-Test benötigt den Git-Stand `673286b` als Ausgangspunkt und prüft ein unvollständiges Update, die erfolgreiche Aktualisierung, sieben Bildschirmgrößen sowie den Wechsel vom Gastzugang zur Vollversion.
+Mit installiertem Chrome und dem optionalen Node-Paket Playwright laufen `node tests/browser.cjs` und `node tests/offline.cjs` im Projektordner. Die App selbst braucht keine Node-Pakete. Der erste Test misst die Einsätze der Liedbegleitung und verwendet erzeugte Audiosignale und zwei Browserprofile mit einem lokalen Live-Dienst. Mit `node tests/demo.cjs` lässt sich die Vorführung für alle drei Übungspläne mit verkürzten Pausen abspielen. Der Offline-Test benötigt den Git-Stand `673286b` als Ausgangspunkt und prüft ein unvollständiges Update, die erfolgreiche Aktualisierung, sieben Bildschirmgrößen sowie den Wechsel vom Gastzugang zur Vollversion.

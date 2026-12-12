@@ -51,17 +51,20 @@ test('altar patterns have distinct gestures and reachable keys across all twelve
   for(let key=0;key<12;key++) {
     const chords=['add9','add9','m7','sus4'].map((type,i)=>({type,bass:null,root:(key+[0,5,9,7][i])%12}));
     const voices=pyVoices(chords);
-    for(const [index,{lh,rh}] of voices.entries()) {
+    for(const [index,voice] of voices.entries()) {
       const shapes=new Set();
       for(const pattern of PS_ALTAR) {
+        const {lh,rh}=scope.psAltarGrip(pattern,voice,voices[0]);
+        if(pattern.octave)assert.equal(lh[1]-lh[0],12);
         const hands=pattern.play(rh.map((_,j)=>j),index);
         shapes.add(JSON.stringify(hands));
-        // All six ways of playing must actually spell the named chord.
+        // Every variant must actually spell the named chord.
         const sounding = hands.flatMap((groups,h) => groups.flat().map(j => [lh,rh][h][j]%12));
         const required = [[0,2,4,7],[0,2,4,7],[0,3,7,10],[0,5,7]][index];
         assert.deepEqual(new Set(sounding),new Set(required.map(x=>(chords[index].root+x)%12)),pattern.name);
         assert.equal(rh.at(-1), voices[0].rh.at(-1));
-        assert.ok(Math.abs(lh[0]-voices[(index+1)%4].lh[0])<=7);
+        const next=scope.psAltarGrip(pattern,voices[(index+1)%4],voices[0]);
+        assert.ok(Math.abs(lh[0]-next.lh[0])<=7);
         hands.forEach((groups,h)=>groups.forEach(group=>{
           const notes=group.map(i=>[lh,rh][h][i]);
           assert.ok(notes.length && notes.every(Number.isInteger),pattern.name);
@@ -78,7 +81,7 @@ test('6/8 gives two clicks per bar and a two-pulse count in', () => {
   const pattern=PNP.find(p=>p.id==='p-gospel68'), hits=[];
   const clock={currentTime:3.88};
   const T={on:true,piano:true,count:2,nextT:0,queue:[],pending:[],step:0,bar:0};
-  const player={T,ctx:clock,M:{bpm:60},ST:{click:true,every:1},
+  const player={T,ctx:clock,M:{bpm:60},ST:{pianoClick:true,pianoTone:false,every:1},pnpStep:()=>[],stVel:()=>1,
     stPat:()=>pattern, stBeats:()=>6, stClick:t=>hits.push(t),
     stChords:()=>[{root:0,type:'maj'}], pnpVoice:()=>({}),pnpFingers:()=>({})};
   vm.runInNewContext(section('function stSchedule()', 'let stRequest ='),player);

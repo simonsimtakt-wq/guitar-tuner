@@ -36,6 +36,10 @@ const shot=async name=>{if(process.env.PS_SHOTS)await p.screenshot({path:process
 await p.reload();
 await p.waitForSelector('#stKeysSvg');
 await shot('start');
+assert.equal(await p.innerText('#psMode [data-v=read]'),'Lernen');
+assert.equal(await p.isVisible('#psScore'),false);
+await click('#psFingers');assert.equal(await p.isVisible('#stHandsG .f'),false);
+await click('#psFingers');
 assert.ok(await p.isVisible('#stKeysSvg'));
 await click('#psStep');
 assert.ok(await p.locator('#stKeysSvg .hit').count()>0);
@@ -54,6 +58,12 @@ await p.evaluate(()=>{
   document.querySelectorAll('#stList .st-item')[i].click();
   document.querySelector('#psStep').click();
   if(!document.querySelector('#stKeys .hit') || document.querySelector('#psScore').textContent.includes('undefined')) throw Error('Pattern '+i);
+  document.querySelector('#psOpen').click();
+  const cards=[...document.querySelectorAll('#psCopy article')];
+  if (!cards.length || cards.some(card=>card.childNodes.length!==2 ||
+      !card.querySelector(':scope > h3:only-of-type + svg.ps-keyboard:last-child')) ||
+      document.querySelector('#psCopy footer').offsetHeight) throw Error('Spielen '+i);
+  document.querySelector('#psClose').click();
   document.querySelector('#stOpen').click();
  }
 });
@@ -69,11 +79,11 @@ const choosePiano=async name=>{
 };
 await choosePiano('Glockenton');
 const keysOn=async cls=>p.locator('#stKeysSvg rect.'+cls).evaluateAll(els=>els.map(el=>Number(el.dataset.m)).sort((a,b)=>a-b));
-await p.locator('#psScore .ps-repeat').nth(1).click();
+await click('#psDetails summary');await p.locator('#psScore .ps-repeat').nth(1).click();
 assert.match(await p.innerText('#psCue'),/^Gadd9 · Takt 1/);
 assert.deepEqual(await keysOn('hit'),[43,59,62,67]);
 await click('#psStep');
-assert.match(await p.innerText('#psCue'),/2 \+ · R A4 · L halten/);
+assert.match(await p.innerText('#psCue'),/2 \+ · Links halten$/);
 assert.deepEqual(await keysOn('held'),[43]);
 assert.deepEqual(await keysOn('hit'),[43,69]);
 await shot('glockenton');
@@ -94,7 +104,7 @@ assert.deepEqual(await keysOn('hit'),[47]);
 await click('#psHands [data-v=both]');
 await click('#psResume');
 assert.equal(await p.isVisible('#psResume'),false);
-await p.locator('#psScore .ps-repeat').last().click();
+await click('#psDetails summary');await p.locator('#psScore .ps-repeat').last().click();
 for(let i=0;i<4;i++)await click('#psStep');
 assert.match(await p.innerText('#psCue'),/^Dadd9 · Takt 2/);
 for(let i=0;i<4;i++)await click('#psStep');
@@ -102,9 +112,9 @@ assert.match(await p.innerText('#psCue'),/^Asus4 · Takt 1/);
 await choosePiano('Handwechsel');
 assert.equal(await p.isVisible('#psResume'),false);
 for(let i=0;i<4;i++)await click('#psStep');
-assert.match(await p.innerText('#psCue'),/4 · R .*L halten/);
+assert.match(await p.innerText('#psCue'),/4 · Links halten$/);
 assert.deepEqual(await keysOn('held'),[50]);
-await click('#psStep');assert.match(await p.innerText('#psCue'),/6 · R A4/);
+await click('#psStep');assert.match(await p.innerText('#psCue'),/6 · Links halten$/);
 assert.deepEqual(await keysOn('hit'),[50,69]);
 await click('#psHands [data-v=r]');await click('#psStep');
 assert.deepEqual(await keysOn('held'),[]);
@@ -122,12 +132,43 @@ await p.setViewportSize({width:375,height:667});
 assert.equal(await p.evaluate(()=>window.peak?.()||0),0);
 await choosePiano('Lobpreis · offene Quinte');
 await click('#psHands [data-v=l]');
-assert.equal(await p.locator('#psScore .right').count(),0);
+assert.equal(await p.locator('#psPulse .ps-right').count(),0);
 await click('#psHands [data-v=both]');
 await click('#psOpen');
 assert.equal(await p.locator('#psCopy .ps-block').count(),4);
 assert.equal(await p.locator('#psCopy button').count(),0);
 await shot('pult');
+assert.deepEqual(await p.locator('#psCopy h3').allTextContents(),['Dadd9','Gadd9','Hm7','Asus4']);
+assert.equal(await p.isVisible('#psCopy footer'),false);
+await click('#psTiming');
+assert.deepEqual(await p.locator('#psCopy .ps-pulse .ps-left').allTextContents(),['L','●','–','●','●','–','●','–','–']);
+await click('#psTiming');
+const checkCards=async selector=>{
+ const bad=await p.locator(selector).evaluateAll(cards=>cards.filter(card=>{
+   const keys=card.querySelector('svg'), title=card.querySelector('h3');
+   const b=card.getBoundingClientRect(), k=keys.getBoundingClientRect(), t=title.getBoundingClientRect();
+   const overlap=[...keys.querySelectorAll('circle[data-order]')].some(c=>
+     Number(c.getAttribute('cy'))-Number(c.getAttribute('r')) < (c.dataset.white==='true'?Number(c.dataset.edge)+.5:0));
+   return overlap || t.bottom>k.top+1 || k.bottom>b.bottom+1 || k.width<b.width*.85 ||
+     card.children.length!==2 || title.querySelector('span') || card.scrollWidth>card.clientWidth+1;
+ }).map(card=>card.querySelector('h3').textContent));
+ assert.deepEqual(bad,[],selector+' at '+p.viewportSize().width);
+};
+await checkCards('#psCopy article');
+for(const [width,height] of [[320,568],[667,375],[375,667]]){
+ await p.setViewportSize({width,height});await p.waitForTimeout(100);
+ await shot('spiel'+width);
+ await checkCards('#psCopy article');
+ const numbers=await p.locator('#psCopy article').evaluateAll(cards=>cards.map(c=>[...c.querySelectorAll('[data-order]')].map(e=>Number(e.dataset.order)).sort().join('')));
+ assert.deepEqual(numbers,Array(4).fill('1234'));
+ const fits=await p.locator('#psPage').evaluate(el=>{
+   const box=el.getBoundingClientRect();
+   const keys=[...el.querySelectorAll('.ps-keyboard')];
+   return keys.length===4 && keys.every(k=>k.getBoundingClientRect().height>25 && k.getBoundingClientRect().bottom<=box.bottom) &&
+     el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1;
+ });
+ assert.ok(fits,'stand '+width);
+}
 await p.setViewportSize({width:1024,height:768});
 await p.waitForTimeout(300);
 await shot('tablet');
@@ -149,6 +190,21 @@ await click('#stOpen');
 await p.locator('#stList .st-item').first().click();
 await click('#stTCount');
 await click('#stTClick');
+await click('#stTGuitar');
+assert.equal(await p.innerText('#psSound'),'Lautlos');
+await click('#stTCount');
+await click('#stPlay');
+await p.waitForSelector('#stKeys .hit');
+await shot('lautlos');
+assert.equal(await p.evaluate(()=>window.peak?.()||0),0);
+await click('#stPlay');
+await click('#stTCount');
+await click('#stTClick');
+assert.equal(await p.innerText('#psSound'),'Nur Klick');
+await click('#stPlay');
+await p.waitForFunction(()=>window.peak?.()>0.001);
+await p.waitForSelector('#stKeys .hit');
+await click('#stPlay');await click('#stTClick');await click('#stTGuitar');
 await click('#stPlay');
 await p.waitForFunction(()=>window.peak?.()>0.03);
 await click('#stPlay');
@@ -162,18 +218,41 @@ await click('#prList [data-go=pray]');
 await click('#pyAltar');
 assert.ok(await p.isVisible('#pySheet .py-fig'));
 await shot('alstart');
+assert.equal(await p.locator('#pySheet .py-hand:visible').count(),0);
+assert.equal(await p.innerText('#pyStand'),'Selbst spielen · 8 Muster');
+// Inspect the actual sheet sent to the PNG encoder, including rows below the keys.
+await p.evaluate(()=>{
+ const draw=CanvasRenderingContext2D.prototype.drawImage;
+ CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
+  if (img.src?.startsWith('data:image/svg+xml')) window.sheet=decodeURIComponent(img.src.split(',')[1]);
+  return draw.call(this,img,...args);
+ };
+});
+const [download]=await Promise.all([p.waitForEvent('download'),click('#pyShare')]);
+assert.equal(await download.failure(),null);
+const sheet=await p.evaluate(()=>window.sheet);
+assert.equal((sheet.match(/<svg x=/g)||[]).length,4);
+assert.doesNotMatch(sheet,/<\/svg>\s*<text[^>]+>\s*(links|rechts) /i);
 await click('#pyStand');
 for(const [width,height] of [[320,568],[375,667],[667,375],[1024,768]]){
  await p.setViewportSize({width,height});
- for(let i=0;i<6;i++){
+ for(let i=0;i<8;i++){
   await p.selectOption('#psPattern',{index:i});
   if(i===4) await shot('altar'+width);
   assert.equal(await p.locator('#psCards .ps-keyboard').count(),4);
   assert.equal(await p.locator('#psCards article').count(),4);
+  await checkCards('#psCards article');
   const size=await p.locator('#psPage').evaluate(el=>[el.clientWidth,el.scrollWidth,el.clientHeight,el.scrollHeight]);
   assert.equal(size[0],size[1]);assert.equal(size[2],size[3]);
  }
 }
+await click('#psPad');
+await p.waitForFunction(()=>window.peak?.()>0.001);
+await p.locator('#psCards article').nth(2).click();
+await p.selectOption('#psPattern',{index:5});
+assert.equal(await p.locator('#psCards article').nth(2).getAttribute('aria-pressed'),'true');
+await shot('intensitaet');
+await click('#psPad');
 await print('altar');
 await click('#psClose');
 assert.deepEqual(errors,[]);

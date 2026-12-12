@@ -242,7 +242,7 @@ test('five open chords in synthetic guitar spectra', () => {
 test('mix scales the three parts independently without shifting beats', () => {
   const events = [];
   const mix = { piano: 100, bass: 100, drums: 100 };
-  const ctx = { mix, PN_READY: true, SBA: { snd: 'piano', drum: true, meter: { n: 4, grp: 1 } },
+  const ctx = { ctx:{currentTime:1.75}, mix, PN_READY: true, SBA: { snd: 'piano', drum: true, meter: { n: 4, grp: 1 } },
     pnNote: (...args) => events.push(args), drumHit: (...args) => events.push(args) };
   vm.runInNewContext(fs.readFileSync('band.js', 'utf8') + section('function sbaPlay(', 'function sbaName('), ctx);
   function bar() {
