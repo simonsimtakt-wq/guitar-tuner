@@ -22,8 +22,8 @@ const {PNP,CH_TYPES,PS_ALTAR,pyVoices,pnpVoice,pnpNotes} = scope;
 test('practice selection, legacy pattern and complete measures', () => {
   assert.equal(scope.ST.ppat,'p-altbass');
   assert.equal(scope.ST.best['p-altbass'],88);
-  assert.equal(scope.pnpList().length,12);
-  assert.equal(new Set(PNP.map(p=>p.id)).size,34);
+  assert.equal(scope.pnpList().length,14);
+  assert.equal(new Set(PNP.map(p=>p.id)).size,36);
   for(const p of PNP) assert.equal(p.s.length,parseInt(p.sig)*p.grid,p.id);
 });
 
@@ -161,4 +161,65 @@ test('manual chord change clears only the previous non-common piano tones', () =
   vm.runInNewContext(section('function pyChangePedal(', 'function pyControls('),player);
   player.pyChangePedal({lh:[50],rh:[62,66,69]},1.2);
   assert.deepEqual(damped,[[60,1.2]]);
+});
+
+test('both accompaniment gestures put each hand on its intended pulse, with the same keys in audio and silent practice',()=>{
+  const played=[];
+  const player={...scope,T:{on:true,pending:[]},ctx:{currentTime:0},stHandSel:()=> 'b',
+    pnNote:(m,_when,vel,ring)=>{played.push([m,vel,ring]);}};
+  vm.runInNewContext(section('function pnpStep(', 'const PNP_WORD')+
+    section('function pnpHeld(', 'function stShowAttack(')+section('function stVel(', '/* ---------- scheduler'),player);
+  for(const [id,pulses] of [
+    ['p-bell',[[50,62,64,66],[],[],[69],[62,64,66],[],[69],[]]],
+    ['p-relay68',[[38],[45],[50],[62,64,66],[],[69]]]
+  ]) {
+    const p=PNP.find(q=>q.id===id);
+    const line=scope.pnpArrange([[2,'add9'],[7,'add9'],[11,'m7'],[9,'sus4']].map(([root,type])=>({root,type})),p);
+    const v=pnpVoice(line[0],null,p);
+    const stepDur=60/p.bpm/(p.sig==='6/8'?3:p.grid);
+    const volume=[];
+    for (let i=0;i<p.s.length;i++) {
+      played.length=0;
+      const keys=player.pnpStep(i*stepDur,i,v,stepDur,p,player.stVel(p,i),line[1]);
+      assert.deepEqual(played.map(n=>n[0]),pulses[i]);
+      assert.deepEqual(Array.from(keys,n=>n.m),pulses[i]);
+      assert.deepEqual(Array.from(pnpNotes(p,i,v,line[1]),n=>n.m),pulses[i]);
+      for(const [,vel,ring] of played) {
+        assert.ok(vel>0 && vel<.6);
+        assert.ok(Math.abs((p.s.length-i)*stepDur-ring)<1e-8);
+      }
+      volume.push(played[0]?.[1]);
+    }
+    assert.ok(volume[0]>volume.filter(Number.isFinite).at(-1));
+    const i=id==='p-bell'?3:5;
+    assert.deepEqual(Array.from(player.pnpHeld(p,i,v,line[1],'both'),n=>n.m),[50]);
+    assert.deepEqual(Array.from(player.pnpHeld(p,i,v,line[1],'r')),[]);
+  }
+});
+
+test('held keys stop at releases, repeated attacks and bar lines in all 36 patterns',()=>{
+  vm.runInNewContext(section('function pnpHeld(', 'function stShowAttack('),scope);
+  for (const p of PNP) {
+    const chord={root:0,type:'maj'},v=pnpVoice(chord,null,p);
+    const held={l:[],r:[]};
+    for(let i=0;i<p.s.length;i++){
+      const now=pnpNotes(p,i,v,chord);
+      const continued=scope.pnpHeld(p,i,v,chord,'both');
+      for(const hand of ['l','r']){
+        const attacks=Array.from(now).filter(n=>n.hand===hand);
+        assert.deepEqual(Array.from(continued).filter(n=>n.hand===hand).map(n=>n.m),attacks.length?[]:held[hand],p.id+' '+i);
+        if(attacks.length) held[hand]=attacks.filter(n=>!n.short).map(n=>n.m);
+      }
+    }
+  }
+});
+
+test('bell keeps the same upper A throughout the praise progression, and four-note arpeggios use the closest inversion',()=>{
+  for(const id of ['p-bell','p-ballad','p-arpr']){
+    const p=PNP.find(p=>p.id===id);
+    const line=scope.pnpArrange([[2,'add9'],[7,'add9'],[11,'m7'],[9,'sus4']].map(([root,type])=>({root,type})),p);
+    let v=null;
+    const grips=line.map(ch=>Array.from((v=pnpVoice(ch,v,p)).rh));
+    assert.deepEqual(grips,[[62,64,66,69],[59,62,67,69],[59,62,66,69],[62,64,69]]);
+  }
 });
