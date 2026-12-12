@@ -13,9 +13,12 @@ function run(api, y, o) {
     if (s >= N && t - last >= o.gap) {
       last = t;
       buf.set(y.subarray(s - N, s));
-      const r = api.detectBest(buf, o.fs, work, half, false, api.gateFor(floorRms), lp);
+      const tk = api.track, ringing = tk.cur !== null && t - tk.lastGood < 450;
+      const r = api.detectBest(buf, o.fs, work, half, false, api.gateFor(floorRms), lp, ringing && !o.noTail ? 440 * Math.pow(2, (tk.cur - 69) / 12) / k : 0);
+      if (r.freq && o.drop && r.rms < o.dropBelow && ((Math.sin(t * 12.9898) * 43758.5453) % 1 + 1) % 1 < o.drop) r.freq = null;   // phone: readings come and go at the end
+      api.trackLevel(r.rms, t);
       if (r.freq) api.onPitch(r.freq * k, t, r);
-      else { floorRms = api.trackNoise(floorRms, r.rms); if (api.ex && api.ex.miss) api.ex.miss(t); }
+      else floorRms = !o.noTail && t - tk.lastGood < 1500 ? Math.min(floorRms, api.trackNoise(floorRms, r.rms)) : api.trackNoise(floorRms, r.rms);
     }
     const tr = api.track;
     const live = tr.cur !== null && t - tr.lastGood < api.HOLD_MS;
