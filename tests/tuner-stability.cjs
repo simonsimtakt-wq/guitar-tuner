@@ -43,3 +43,22 @@ test('a pluck sliding through the zone does not light up green', () => {
     assert.ok(!r.some((q) => q.good), `string ${m}`);
   }
 });
+test('a fading note stays on screen longer with the tolerant tail look, and its pitch is not moved by it', () => {
+  let longer = 0;
+  for (let i = 0; i < 6; i++) {
+    const quiet = { gain: 0.15, noise: 0.002, fc: 200 };
+    S.setSeed(10 + i);
+    const x = S.pluck(440 * Math.pow(2, (MIDI[i] - 69) / 12), { dur: 5 });
+    const y = S.phone(x, quiet);
+    const last = (rec) => { const l = rec.filter((q) => q.live); return l.length ? l[l.length - 1].t : 0; };
+    const strict = run(api, y, { off: 0, noTail: true }), tail = run(api, y, { off: 0 });
+    if (last(tail) > last(strict) + 0.05) longer++;
+    assert.ok(last(tail) >= last(strict) - 0.05, `string ${MIDI[i]}`);
+    assert.ok(tail.filter((q) => q.live).every((q) => q.str === MIDI[i] && Math.abs(q.cents) < 15), `string ${MIDI[i]} pitch`);
+  }
+  assert.ok(longer >= 3, `longer on ${longer} of 6 strings`);
+});
+test('room hiss alone never shows a note', () => {
+  const y = S.phone(new Float32Array(48000 * 4), { noise: 0.004, hum: 0 });
+  assert.ok(!run(api, y, { off: 0 }).some((q) => q.live));
+});
