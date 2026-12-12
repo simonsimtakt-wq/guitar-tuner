@@ -4489,7 +4489,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       <div class="sb-shlist" id="sbShFound" role="group" aria-label="Gefundene Lieder"></div>
     </details>
     <section id="sbLiveAccess" hidden>
-      <button class="sb-golive" id="sbGoLive" type="button" aria-expanded="false" aria-controls="sbLiveGate"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Gemeinsam singen (live)<small>Bis zu 12 Stunden · Texte verschlüsselt bei Cloudflare</small></span></button>
+      <button class="sb-golive" id="sbGoLive" type="button" aria-expanded="false" aria-controls="sbLiveGate"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Gemeinsam singen (live)<small>Bis zu 24 Stunden · Texte verschlüsselt bei Cloudflare</small></span></button>
       <form class="sb-shgrp" id="sbLiveGate" hidden>
         <label for="sbLiveCode">Gemeindecode für die Leitung</label>
         <input id="sbLiveCode" type="password" maxlength="160" autocomplete="off" required aria-describedby="sbLiveHelp">
@@ -19767,7 +19767,7 @@ $('sbShLic').addEventListener('change', () => { const v = $('sbShLic').value.rep
 $('sbMSing').addEventListener('click', () => { const V = sbView(SB.st.cur); if (V) sbShareOpen(V.P.meta.title || 'Lied', [SB.st.cur]); });
 /* ---------- Gemeinsam singen (live, Stufe 2): you lead, every phone follows ----------
    Only the per-room credential is needed to resume a running session. */
-const SB_LIVE_H = 12;
+const SB_LIVE_H = 24;
 let sbLiveStarting = false;
 var SBL = null, sbLiveSongs = [], sbLiveOk = true, sbLiveQ = Promise.resolve(), sbLiveEndArm = 0;
 try { SBL = JSON.parse(localStorage.getItem('live.session') || 'null'); } catch (e) { SBL = null; }
@@ -19922,11 +19922,11 @@ function sbLiveOpen() {
 }
 function sbLiveHead() {
   $('sbLiveTitle').textContent = 'Live: ' + SBL.name;
-  const end = new Date(SBL.exp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  const end = sbShUntil(SBL.exp);
   const sub = $('sbLiveSub');
   const message = !navigator.onLine ? 'Offline · Änderungen werden nach der Verbindung übertragen.'
     : !sbLiveOk ? 'Übertragung ausstehend. Die aktuelle Position wird erneut gesendet.'
-    : `${sbLiveSongs.length} ${sbLiveSongs.length === 1 ? 'Lied' : 'Lieder'} · Tippe einen Teil an, alle Handys springen mit · endet ${end} Uhr`;
+    : `${sbLiveSongs.length} ${sbLiveSongs.length === 1 ? 'Lied' : 'Lieder'} · Tippe einen Teil an, alle Handys springen mit · endet ${end}`;
   if (sub.textContent === message) return;
   const dot = document.createElement('i');
   dot.className = 'sb-livedot' + (sbLiveOk && navigator.onLine ? '' : ' off');

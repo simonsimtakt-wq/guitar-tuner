@@ -196,6 +196,10 @@ Im Liederbuch setzt das Klavier jetzt auch nach länger geöffneter App im Takt 
 
 Unter „Lieder“ → „Mehr zum Lied“ → „Zum Mitsingen teilen“ → „Gemeinsam singen (live)“ lassen sich die Liedtexte auf mehreren Geräten gleichzeitig weiterschalten. Für eigene Installationen gibt es eine [Anleitung zum Cloudflare-Dienst](live/EINRICHTUNG.md). Eine Leitung startet mit dem Gemeindecode eine eigene Sitzung. Sie kann die Freigabe für 90 Tage auf diesem Gerät speichern. Gäste brauchen nur den Live-Link oder QR-Code. Sie können die Schriftgröße ändern und selbst entscheiden, ob sie den Wechseln der Leitung folgen. Mit „QR-Code zeigen“ öffnet die Leitung den Live-Link für alle. Nach dem Schließen des Codes kann sie direkt weiterblättern. Der normale Mitsing-Link bleibt unabhängig davon verfügbar.
 
+## Neu in v144 · 24 Stunden für Live-Sitzungen
+
+Neue Live-Sitzungen laufen bis zu 24 Stunden ab dem Start. Die Leitung sieht das Enddatum mit Uhrzeit und kann die Sitzung jederzeit früher beenden. Bereits laufende Sitzungen behalten ihr ursprüngliches Ende.
+
 ## Neu in v143 · Einklang
 
 Beim ersten Öffnen von Einklang zeigt eine interaktive Funktionsdemo die Suche, die Schriftgröße, die Akkorde und den Wechsel zwischen Strophe und Refrain. Sie läuft auch offline und verwendet ein Beispiellied. Du kannst sie überspringen oder über „Mehr“ → „Funktionsdemo“ erneut starten. Die Demo merkt sich den Abschluss oder das Überspringen lokal im Browser.
