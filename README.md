@@ -196,6 +196,10 @@ Im Liederbuch setzt das Klavier jetzt auch nach länger geöffneter App im Takt 
 
 Unter „Lieder“ → „Mehr zum Lied“ → „Zum Mitsingen teilen“ → „Gemeinsam singen (live)“ lassen sich die Liedtexte auf mehreren Geräten gleichzeitig weiterschalten. Für eigene Installationen gibt es eine [Anleitung zum Cloudflare-Dienst](live/EINRICHTUNG.md). Eine Leitung startet mit dem Gemeindecode eine eigene Sitzung. Sie kann die Freigabe für 90 Tage auf diesem Gerät speichern. Gäste brauchen nur den Live-Link oder QR-Code. Sie können die Schriftgröße ändern und selbst entscheiden, ob sie den Wechseln der Leitung folgen. Mit „QR-Code zeigen“ öffnet die Leitung den Live-Link für alle. Nach dem Schließen des Codes kann sie direkt weiterblättern. Der normale Mitsing-Link bleibt unabhängig davon verfügbar.
 
+## Neu in v148 · Lernweg und Metronom im Lernen
+
+- In der Lernansicht der Begleitmuster stehen unter dem Raster wieder der Lernweg (Links, Rechts, Zusammen langsam, Im Tempo), das Tempo und die Schalter Klavier, Klick, Einzählen und Steigern. Die Stufe bestimmt die Hand und das Tempo, für „Spielen“ und für „Schritt“. Ist „Klavier“ aus, bleibt es auch im Lernen stumm.
+
 ## Neu in v147 · Begleitmuster hören
 
 - Unter „Üben“ → „Klavier“ → „Begleitmuster“ spielt „Spielen“ das Muster direkt in der Lernansicht vor. Klaviatur, Hände und Raster bleiben stehen, im Raster läuft der aktuelle Schlag mit. Das Tempo lässt sich darunter einstellen. Die Hände-Auswahl (Beide, Links, Rechts) gilt auch beim Vorspielen.
