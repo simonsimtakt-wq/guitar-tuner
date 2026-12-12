@@ -4288,7 +4288,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       <div class="sb-shlist" id="sbShFound" role="group" aria-label="Gefundene Lieder"></div>
     </details>
     <section id="sbLiveAccess" hidden>
-      <button class="sb-golive" id="sbGoLive" type="button" aria-expanded="false" aria-controls="sbLiveGate"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Gemeinsam singen (live)<small>Du blätterst für alle weiter · bis zu 12 Stunden</small></span></button>
+      <button class="sb-golive" id="sbGoLive" type="button" aria-expanded="false" aria-controls="sbLiveGate"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Gemeinsam singen (live)<small>Bis zu 12 Stunden · Texte verschlüsselt bei Cloudflare</small></span></button>
       <form class="sb-shgrp" id="sbLiveGate" hidden>
         <label for="sbLiveCode">Gemeindecode für die Leitung</label>
         <input id="sbLiveCode" type="password" maxlength="160" autocomplete="off" required aria-describedby="sbLiveHelp">
@@ -4315,15 +4315,8 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <div class="sb-shgrp"><label for="sbShName">Überschrift auf den Handys</label><input id="sbShName" type="text" maxlength="40" autocomplete="off" placeholder="z. B. Taufe"></div>
     <div class="sb-shgrp"><label id="sbShDaysL">Gültig für</label><div class="sb-pick" id="sbShDays" role="radiogroup" aria-labelledby="sbShDaysL"></div></div>
     <div class="sb-shgrp"><label for="sbShLic">CCLI-Lizenznummer eurer Gemeinde (steht unter jedem Lied)</label><input id="sbShLic" type="text" inputmode="numeric" maxlength="12" placeholder="z. B. 1234567" autocomplete="off"></div>
-    <p class="sb-shnote">Nur der Text, ohne Akkorde. Die Lieder stecken im Link selbst, nichts liegt auf einem Server. Nach Ablauf zeigt die Seite nichts mehr an. Das ist eine Hürde, kein Schutz: Geschützte Lieder bitte nur im Rahmen eurer Lizenz teilen.</p>
+    <p class="sb-shnote">Beim Teilen ohne Live-Steuerung stecken die Texte direkt im Link. Nach Ablauf zeigt die Seite nichts mehr an. Das ist eine Hürde, kein Schutz: Geschützte Lieder bitte nur im Rahmen eurer Lizenz teilen.</p>
   </div>
-</div>
-<div class="sheet-bg sb-qrbig" id="sbQrBig" hidden role="dialog" aria-modal="true" aria-labelledby="sbQrBigT">
-  <button class="icon-btn" id="sbQrBigClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
-  <b id="sbQrBigT"></b>
-  <canvas id="sbQrBigCanvas" role="img" aria-label="QR-Code mit dem Link"></canvas>
-  <p id="sbQrBigCap"></p>
-  <div class="sb-qrparts" id="sbQrBigParts" hidden><button type="button" id="sbQrBigPrev" aria-label="Voriger QR-Code"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><span id="sbQrBigPart"></span><button type="button" id="sbQrBigNext" aria-label="Nächster QR-Code"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
 </div>
 <div class="sheet-bg" id="sbLiveSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sbLiveTitle">
@@ -4342,6 +4335,13 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <input class="sb-search" id="sbLivePickQ" type="search" placeholder="Lied suchen" autocomplete="off" aria-label="Lied suchen">
     <div id="sbLivePickItems"></div>
   </div>
+</div>
+<div class="sheet-bg sb-qrbig" id="sbQrBig" hidden role="dialog" aria-modal="true" aria-labelledby="sbQrBigT">
+  <button class="icon-btn" id="sbQrBigClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+  <b id="sbQrBigT"></b>
+  <canvas id="sbQrBigCanvas" role="img" aria-label="QR-Code mit dem Link"></canvas>
+  <p id="sbQrBigCap"></p>
+  <div class="sb-qrparts" id="sbQrBigParts" hidden><button type="button" id="sbQrBigPrev" aria-label="Voriger QR-Code"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><span id="sbQrBigPart"></span><button type="button" id="sbQrBigNext" aria-label="Nächster QR-Code"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
 </div>
 <div class="sheet-bg" id="sbEditSheet" hidden>
   <div class="sheet sb-edit" role="dialog" aria-modal="true" aria-label="Lied bearbeiten">
@@ -19393,6 +19393,8 @@ function sbScheduleExpiry() {
     if (Date.now() < SBL.exp) return sbScheduleExpiry();
     SBL = null;
     sbLiveSave();
+    $('sbLivePick').hidden = true;
+    if (sbSh?.url?.includes('#live/')) $('sbQrBig').hidden = true;
     $('sbLiveSheet').hidden = true;
     if (SB_READY) sbRenderList();
     toast('Die Live-Sitzung ist abgelaufen.');
