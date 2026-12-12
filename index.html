@@ -7031,7 +7031,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 setInterval(checkExpiry, 60000);
 // once opened, the page stays available offline: a light service worker (page only, no sounds) for people who don't use the app
 try {
-  if (!window.__DEMO && 'serviceWorker' in navigator && window.isSecureContext && !navigator.serviceWorker.controller) navigator.serviceWorker.register('sw.js?lite=1', { updateViaCache: 'none' }).catch(() => {});
+  if (!window.__DEMO && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) && 'serviceWorker' in navigator && window.isSecureContext && !navigator.serviceWorker.controller) navigator.serviceWorker.register('sw.js?lite=1', { updateViaCache: 'none' }).catch(() => {});
 } catch (e) {}
 /* ---------- live guest: the texts and the leader's place come from the session ---------- */
 function liveBar() {
@@ -7517,6 +7517,10 @@ const STRING_WINDOW = 3.5;   // semitones: closer than this to a string counts a
 const HOLD_MS = 650;
 
 const $ = (id) => document.getElementById(id);
+// Inside the iOS app (Capacitor, see ios-app/) the files come from the app itself (always offline,
+// no service worker) and the page address is capacitor://localhost: shared links must use the web address.
+const NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+const WEB_BASE = NATIVE ? 'https://simonsimtakt-wq.github.io/guitar-tuner/' : location.origin + location.pathname;
 // Read saved settings into `into`, keeping only values whose type fits the default:
 // a wrong or stale value in storage (older version, hand edit) must never stop the app.
 function loadSaved(key, into) {
@@ -7899,6 +7903,7 @@ function hideGate() { gate.hidden = true; }
 function micHelp() {
   const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (NATIVE) return 'So geht’s: iPhone-Einstellungen › Apps › Musikwerkzeug › Mikrofon einschalten. Dann die App neu öffnen.';
   if (ios) return standalone
     ? 'So geht’s: iPhone-Einstellungen › Datenschutz & Sicherheit › Mikrofon, bzw. Einstellungen › Safari › Mikrofon › „Erlauben“. Dann die App neu öffnen.'
     : 'So geht’s: In Safari links in der Adressleiste auf „aA“ tippen › Website-Einstellungen › Mikrofon › „Erlauben“.';
@@ -7984,7 +7989,7 @@ try { keepAwake = localStorage.getItem('app.awake') !== '0'; } catch (e) {}
 const IOS = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let wakeVid = null;
 function wakeVideo(on) {
-  if (!IOS) return;
+  if (!IOS || NATIVE) return;
   if (on) {
     if (!wakeVid) {
       wakeVid = document.createElement('video');
@@ -8014,6 +8019,7 @@ function unlockScreen() {
 function setKeepAwake(on) {
   keepAwake = on;
   try { localStorage.setItem('app.awake', on ? '1' : '0'); } catch (e) {}
+  if (NATIVE && window.Capacitor.nativePromise) window.Capacitor.nativePromise('Awake', 'set', { on }).catch(() => {});
   for (const b of document.querySelectorAll('#awakeSeg button')) b.setAttribute('aria-checked', (b.dataset.awake === '1') === on ? 'true' : 'false');
   on ? lockScreen() : unlockScreen();
 }
@@ -8863,7 +8869,7 @@ try { const v = +localStorage.getItem('tuner.ref'); if (v) setReference(v, false
    Progressive web app: offline-first, with "tap to update"
    ================================================================ */
 (function setupServiceWorker() {
-  if (window.__DEMO || !('serviceWorker' in navigator) || !window.isSecureContext) return;
+  if (window.__DEMO || NATIVE || !('serviceWorker' in navigator) || !window.isSecureContext) return;
   const btn = $('update');
   let worker = null, accepted = false;
   function offerUpdate(w) { worker = w; btn.hidden = false; }
@@ -9004,7 +9010,8 @@ function offlineToast() {
   hd.textContent = '✓ Offline bereit'; hd.classList.add('hd-note');
   setTimeout(() => { hd.textContent = orig; hd.classList.remove('hd-note'); }, 4500);
 }
-if (!('serviceWorker' in navigator) || !window.isSecureContext) showOffline(false);
+if (NATIVE) showOffline(true);
+else if (!('serviceWorker' in navigator) || !window.isSecureContext) showOffline(false);
 
 
 /* ================================================================
@@ -19804,7 +19811,7 @@ function sbShChanged() { sbShPick(); sbShRenderSel(); clearTimeout(sbShTimer); s
 let sbShRun = 0;
 async function sbShBuild() {
   const run = ++sbShRun, S = sbSh; if (!S) return;
-  const exp = Date.now() + SB_SH.days * 864e5, base = location.origin + location.pathname;
+  const exp = Date.now() + SB_SH.days * 864e5, base = WEB_BASE;
   const pack = (songs, name) => MWSING.pack({ name, exp, lic: SB_SH.lic, songs }, base);
   const none = !S.songs.length;
   for (const id of ['sbShareLink', 'sbShareBig', 'sbShareImg', 'sbShareCopy', 'sbSharePrev', 'sbGoLive']) $(id).disabled = none;
@@ -19974,7 +19981,7 @@ function sbScheduleExpiry() {
 }
 if (SBL) sbScheduleExpiry(); else sbLiveSave();
 if (SBL && SB_READY) sbRenderList();
-function sbLiveUrl() { return MWSING.live.link(location.origin + location.pathname, SBL.room, SBL.key); }
+function sbLiveUrl() { return MWSING.live.link(WEB_BASE, SBL.room, SBL.key); }
 function sbLiveData(session=SBL) {
   sbLiveSongs = session.ids.map((id) => sbSingSong(id)).filter(Boolean);
   for (const s of sbLiveSongs) s.blocks = MWSING.blocks(s.x);

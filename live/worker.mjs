@@ -47,11 +47,14 @@ async function route(req, env) {
 
 export default {
   async fetch(req,env) {
-    if (!env.APP_ORIGIN || req.headers.get('Origin') !== env.APP_ORIGIN) return fail(403);
+    // APP_ORIGIN: one origin or several, comma-separated (web app, iOS app capacitor://localhost)
+    const origin = req.headers.get('Origin');
+    const allowed = String(env.APP_ORIGIN || '').split(',').map((o) => o.trim()).filter(Boolean);
+    if (!origin || !allowed.includes(origin)) return fail(403);
     const res = await route(req,env);
     if (res.status === 101) return res;
     return new Response(res.body,{status:res.status,headers:{
-      'Access-Control-Allow-Origin':env.APP_ORIGIN,
+      'Access-Control-Allow-Origin':origin, 'Vary':'Origin',
       'Access-Control-Allow-Headers':'Authorization, Content-Type',
       'Access-Control-Allow-Methods':'POST, PATCH, DELETE, OPTIONS',
       'Cache-Control':'no-store', 'Content-Type':'application/json'
