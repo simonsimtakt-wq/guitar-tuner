@@ -162,10 +162,17 @@ Automatische Prüfungen laufen mit `node --test tests/reliability.test.cjs`.
 - Für eine reine Fläche „Pad“ einschalten und die Akkorde von Hand wechseln. Die App hält den gewählten Akkord, während du am Instrument spielst. „Vorspielen“ ergänzt bei Bedarf das Klavierbeispiel.
 - Die Gitarre behält ihre übrigen Begleitungen und Übergänge. Die App merkt sich die ausgewählte Akkordfolge für Gitarre und Klavier getrennt.
 
+## Neu in v137
+
+- Unter „Rhythmus“ → „Cajon“ → „Grooves“ erkennt der Lerncoach beim Mitspielen, wenn dieselbe Stelle in zwei aufeinanderfolgenden Takten Schwierigkeiten bereitet. Die Markierung zeigt die Zählzeit, der Hinweis nennt bei einem fehlenden oder verwechselten Schlag die Schlagart und die Hand. Auch ein zusätzlicher Schlag in einer Pause zählt. Ghostnotes bleiben freiwillig.
+- „Takt wiederholen“ übt den ganzen Groove rund 20 % langsamer, mindestens bei 40 BPM. Nach zwei sicheren Takten kannst du zum gemerkten Tempo zurückkehren. Dort müssen die markierte Stelle und der Takt zweimal hintereinander gelingen. Die gespeicherten Stellen bleiben auch beim Wechsel des Grooves erhalten. Reines Zuhören erzeugt keine Aufgaben.
+- Unter „Rhythmus“ → „Rhythmustrainer“ → „Bausteine“ oder „Takte“ die „Latenzkorrektur“ öffnen. Zum Einmessen vier Klicks zuhören und achtmal im Puls auf die Fläche oder die Leertaste tippen. Bei zu wenigen gleichmäßigen Schlägen bleibt der bisherige Wert erhalten. Alternativ von −250 bis +250 ms einstellen. Positive Werte korrigieren systematisch spät registrierte Eingaben.
+- Die Messung erfasst auch das persönliche Timing. Sie betrifft die Bewertung der Klopfeingaben im Rhythmustrainer und bleibt im aktuellen Browserprofil. Nach einem Wechsel der Audioausgabe erneut messen. Die separate Mikrofoneinmessung der Cajón unterscheidet Bass und Slap.
+
 ### Tests im Browser
 
 `node tests/piano.cjs` prüft die Klaviaturen, die stumme Schrittfolge, die Pultansichten, den Druck und den Audiopegel nach Stopp. `node --test tests/*.test.cjs` prüft unter anderem die Griffweiten und die Tonzuordnung.
 
-`node tests/rhythm.cjs` prüft die beiden Trainer, eine verspätete Mikrofonfreigabe, die Sicherung und den Altar Call mit Audiopegelmessung.
+`node tests/rhythm.cjs` prüft die Zeitkorrektur mit simulierten Eingaben, die Wiederholung der 6/8-Ballade, eine verspätete Mikrofonfreigabe, die Sicherung und den Altar Call mit Audiopegelmessung.
 
 Mit installiertem Chrome und dem optionalen Node-Paket Playwright laufen `node tests/browser.cjs` und `node tests/offline.cjs` im Projektordner. Die App selbst braucht keine Node-Pakete. Der erste Test verwendet erzeugte Audiosignale und zwei Browserprofile mit einem lokalen Live-Dienst. Mit `node tests/demo.cjs` lässt sich die Vorführung für alle drei Übungspläne mit verkürzten Pausen abspielen. Der Offline-Test benötigt den Git-Stand `673286b` als Ausgangspunkt und prüft ein unvollständiges Update, die erfolgreiche Aktualisierung, sieben Bildschirmgrößen sowie den Wechsel vom Gastzugang zur Vollversion.

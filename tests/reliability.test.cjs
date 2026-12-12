@@ -376,3 +376,58 @@ test('manual chord changes respect the pulse, then hold and resume in both meter
     assert.equal(played.at(-1), 3);
   }
 });
+
+test('device timing ignores outliers, rejects unstable or incomplete calibration and replaces previous bias', () => {
+  const scope = {};
+  vm.runInNewContext(section('function rhEstimate(', 'function rhEndMeasure('),scope);
+  assert.equal(scope.rhEstimate([80,81,91,79,80,81,-170,269]),81);
+  assert.equal(scope.rhEstimate([-101,-99,-100,-105,-90]),-100);
+  assert.equal(scope.rhEstimate([10,11,12,13]),null);
+  assert.equal(scope.rhEstimate([-180,-160,-30,10,145,204]),null);
+  assert.equal(scope.rhEstimate(Array(8).fill(270)),null);
+  assert.equal(scope.rhEstimate(Array(8).fill(0)),0);
+});
+
+test('positive and negative offsets match taps to the right sixteenth across bar boundaries', () => {
+  for (const ms of [220,-220,0]) {
+    const event={t:2,slot:0.1,r:''}, bar={k:'you',t:2,end:3,exp:[event],taps:0,extra:0};
+    const scope={ctx:{state:'running',currentTime:2+0.02+0.012+ms/1000},rhTiming:{ms},
+      RHS:{on:true,bars:[bar]},audioContext:()=>true,rhLat:()=>.02,drumHit(){},setTimeout(){},
+      $:()=>({classList:{add(){}}})};
+    vm.runInNewContext(section('function rhInputTime()', 'function rhEstimate(')+section('function rhTap()', 'function rhJudge('),scope);
+    scope.rhTap();
+    assert.equal(event.r,'ok');assert.equal(bar.taps,1);
+    scope.rhTap();assert.equal(bar.extra,1);
+  }
+});
+
+test('coach checks all 68 groove steps, skips silence and ghosts, requires the weak spot at the target tempo', () => {
+  const CJ={mode:'grooves',drills:{},done:{}}, CJS={};
+  const scope={CJ,CJS,CJM:{on:false},cjSave(){},cjCoachRender(){},cjRowMarks(){},$:()=>({}),
+    cjStepsRender(){},cjListRender(){},toast(){},cjCur:()=>CJS.G};
+  vm.runInNewContext(section('const CJ_ST =', 'const CJ_VIEWS =')+
+    section('function cjHand(', 'function cjBpmFor(')+section('function cjCount(', 'function cjCoachRender(')+
+    section('function cjLearn(', 'async function cjStart(')+section('function cjExpected(', 'function cjInput(')+
+    section('function cjJudge(', '// ---- notation row ----')+'\nthis.grooves=CJ_GR;',scope);
+  assert.equal(scope.grooves.length,17);
+  for (const G of scope.grooves) for (let step=0;step<4;step++) {
+    assert.equal(G.s.length,G.beats*G.g);
+    Object.assign(CJ,{gr:G.id,step,bpm:G.bpm,drills:{}});
+    Object.assign(CJS,{G,t0:0,sd:.2,good:0,previous:[],slow:false,ready:false,awarded:false,stat:{ok:0,n:0},taps:[]});
+    const play=(b,bad=false)=>{
+      CJS.taps=scope.cjExpected(b).filter(e=>e.k!=='g');
+      if(bad) CJS.taps[0].k=CJS.taps[0].k==='S'?'B':'S';
+      scope.cjJudge(b);
+    };
+    const key=scope.cjDrillKey();
+    play(0,true);scope.cjJudge(1);play(2,true);
+    assert.equal(CJ.drills[key],undefined);
+    play(3,true);
+    assert.ok(scope.cjValidDrill(key,CJ.drills[key]));
+    assert.match(scope.cjAdvice(G,CJ.drills[key]),/Schlagart/);
+    CJS.slow=true;play(4);play(5);
+    assert.ok(CJS.ready);assert.ok(CJ.drills[key]);assert.equal(CJS.awarded,false);
+    CJS.slow=false;CJS.good=0;play(6);assert.ok(CJ.drills[key]);
+    play(7);assert.equal(CJ.drills[key],undefined);assert.equal(CJS.awarded,true);
+  }
+});
