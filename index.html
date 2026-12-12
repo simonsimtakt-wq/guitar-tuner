@@ -2697,6 +2697,25 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   .rh-pad { grid-row: 1 / span 2; min-height: 80px; max-height: 150px; }
 }
 .rh-share[hidden] { display: none; }
+.rh-adjust, .cj-coach { grid-column: 1 / -1; width: 100%; padding: 0 12px; background: var(--card); border-radius: 16px; font-size: 14px; line-height: 1.4; }
+.rh-adjust summary { padding: 13px 0; cursor: pointer; font-weight: 700; }
+.rh-adjust output { float: right; color: var(--accent); font-variant-numeric: tabular-nums; }
+.rh-adjust p, .cj-coach p { color: var(--muted); }
+.rh-adjust input { width: 100%; margin: 0; height: 40px; accent-color: var(--accent); }
+.rh-adjust .rh-pad[hidden] { display: none; }
+.rh-adjust .rh-pad { min-height: 80px; margin: 8px 0; }
+.rh-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+.rh-actions button, .cj-coach button { min-height: 44px; padding: 8px 12px; background: var(--accent-soft); color: var(--fg); border-radius: 12px; font-weight: 700; }
+.rh-actions button:last-child { background: var(--soft); }
+.cj-coach { padding: 12px; text-align: center; }
+.cj-coach button { width: 100%; margin-top: 8px; }
+#cjRow { scroll-margin-top: 48px; }
+.cj-cell.focus { box-shadow: inset 0 0 0 2px var(--accent); }
+@media (max-width: 380px) {
+  .cj-row.dense .cj-cell .cj-k:not(.rest) { width: 100%; max-width: 19px; }
+  .cj-row.dense .cj-cell { min-width: 0; }
+  .cj-row.dense .cj-beat { min-width: 0; padding: 0; }
+}
 /* ---- Üben › Cajon ---- */
 #viewPractice:has(#prCajon:not([hidden])) { max-width: 1100px; }
 .cj-mode { width: 100%; }
@@ -3790,7 +3809,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
         <div class="rh-barv" id="rhBar"></div>
       </div>
       <p class="pr-status" id="rhStatus" role="status"></p>
-      <button class="rh-pad" id="rhPad" type="button" aria-label="Hier klopfen"><span>Hier klopfen</span><small>oder klatschen und sprechen</small></button>
+      <button class="rh-pad" id="rhPad" type="button" aria-label="Hier klopfen"><span>Hier klopfen</span><small>oder Leertaste drücken</small></button>
       <div class="pr-ctl">
         <button class="icon-btn" id="rhSlower" type="button" aria-label="Langsamer">−</button>
         <span class="pr-bpm"><b id="rhBpm">70</b><small>BPM</small></span>
@@ -3802,6 +3821,17 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
         <button class="st-tog" id="rhTRamp" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-up"/></svg>Steigern</button>
         <button class="st-tog" id="rhTSyl" type="button" aria-label="Silben wechseln"><svg aria-hidden="true"><use href="#i-count"/></svg><span id="rhSylLbl">Gordon</span></button>
       </div>
+      <details class="rh-adjust" id="rhAdjust">
+        <summary>Latenzkorrektur <output id="rhMs" for="rhOffset">0 ms</output></summary>
+        <p>Wird dein Klopfen immer zu spät gewertet, schiebe nach rechts. Bei „zu früh“ nach links. Nach einem Kopfhörerwechsel neu einmessen.</p>
+        <input type="range" min="-250" max="250" step="1" value="0" id="rhOffset" aria-label="Zeitkorrektur in Millisekunden">
+        <div class="rh-actions">
+          <button type="button" id="rhMeasure">Einmessen</button>
+          <button type="button" id="rhReset">Zurücksetzen</button>
+        </div>
+        <button class="rh-pad" type="button" id="rhMeasurePad" hidden><span>Zum Klick klopfen</span><small>Fläche oder Leertaste</small></button>
+        <p id="rhResult" role="status"></p>
+      </details>
     </div>
   </div>
   <div class="pr-panel" id="prCajon" hidden>
@@ -3861,6 +3891,11 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
             <button class="st-tog" id="cjTClick" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-count"/></svg>Klick</button>
             <button class="st-tog" id="cjTMic" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mic"/></svg>Echtes Cajon</button>
           </div>
+          <section class="cj-coach" aria-label="Cajón-Lerncoach">
+            <b>Lerncoach</b>
+            <p id="cjHint" role="status"></p>
+            <div id="cjDrills"></div>
+          </section>
         </div>
       </div>
     </div>
@@ -15218,7 +15253,7 @@ function rhPreview(card) {
 }
 
 // ---- Training: Bausteine / Takte ----
-const RHS = { on: false, timer: 0, raf: 0, next: 0, queue: [], bars: [], cur: null, hi: [], blk: 0, rep: 0, taps: [], stat: { ok: 0, n: 0 } };
+const RHS = { request: 0, on: false, timer: 0, raf: 0, next: 0, queue: [], bars: [], cur: null, hi: [], blk: 0, rep: 0, taps: [], stat: { ok: 0, n: 0 } };
 function rhLat() { return ctx ? Math.min(0.25, (ctx.outputLatency || ctx.baseLatency || 0.02)) : 0; }
 function rhClick(t, acc) {
   const snd = CLICK_SRC[M.sound] ? M.sound : 'wood';
@@ -15226,6 +15261,95 @@ function rhClick(t, acc) {
   const g = ctx.createGain(); g.gain.value = (snd === 'bell' ? 0.12 : 0.2) * (acc ? 1 : 0.7);
   src.connect(g); g.connect(master()); src.start(t); src.stop(t + src.buffer.duration); pending.push({ o: src, t });
 }
+// The device offset is separate from portable practice scores. Both calibration
+// and training use the same audio clock and the same baseline input estimate.
+const rhTiming = loadSaved('rhythm.device', { ms: 0 });
+let rhMeasurement = null;
+function rhSetOffset(ms, save = true) {
+  rhTiming.ms = Math.max(-250, Math.min(250, Math.round(ms)));
+  const label = (rhTiming.ms > 0 ? '+' : '') + rhTiming.ms + ' ms';
+  $('rhMs').textContent = label;
+  $('rhOffset').value = rhTiming.ms;
+  $('rhOffset').setAttribute('aria-valuetext', label);
+  if (save) saveEntries([['rhythm.device', JSON.stringify(rhTiming)]]);
+}
+function rhInputTime() { return ctx.currentTime - rhLat() - 0.012; }
+function rhEstimate(samples) {
+  const values = samples.filter(Number.isFinite).sort((a, b) => a - b);
+  const median = a => (a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2;
+  if (values.length < 5) return null;
+  const mid = median(values);
+  const stable = values.filter(v => Math.abs(v - mid) <= 55);
+  if (stable.length < 5) return null;
+  const ms = Math.round(median(stable));
+  return Math.abs(ms) <= 250 ? ms : null;
+}
+function rhEndMeasure(finish = false) {
+  const m = rhMeasurement;
+  if (!m) return;
+  rhMeasurement = null;
+  clearInterval(m.timer); stopPreview(m.notes);
+  if (document.activeElement === $('rhMeasurePad')) $('rhMeasure').focus({ preventScroll: true });
+  $('rhMeasurePad').hidden = true;
+  $('rhMeasure').textContent = 'Einmessen';
+  $('rhResult').textContent = '';
+  if (!finish) return;
+  const ms = rhEstimate(m.samples);
+  if (ms === null) {
+    $('rhResult').textContent = 'Zu wenige gleichmäßige Schläge. Bisheriger Wert bleibt erhalten.';
+  } else {
+    rhSetOffset(ms);
+    $('rhResult').textContent = 'Korrektur für dieses Gerät übernommen. Spiele zur Kontrolle einen Takt.';
+  }
+}
+function rhMeasureTap() {
+  const m = rhMeasurement;
+  if (!m || !m.first) return;
+  const t = rhInputTime() - m.first, i = Math.round(t / 0.75);
+  const delta = t - i * 0.75;
+  if (i < 0 || i >= 8 || Math.abs(delta) > 0.30 || m.samples[i] !== undefined) return;
+  m.samples[i] = delta * 1000;
+  $('rhMeasurePad').querySelector('small').textContent = m.samples.filter(Number.isFinite).length + ' von 8 erfasst';
+}
+async function rhBeginMeasure() {
+  if (rhMeasurement) { rhEndMeasure(); return; }
+  rhStop(); metroStop(); stopTone();
+  if (!audioContext()) return;
+  $('rhResult').textContent = '';
+  const m = rhMeasurement = { samples: [], notes: [] };
+  $('rhMeasure').textContent = 'Abbrechen';
+  try { if (ctx.state !== 'running') await ctx.resume(); }
+  catch { if (m === rhMeasurement) rhEndMeasure(); return; }
+  if (m !== rhMeasurement) return;
+  const pad = $('rhMeasurePad');
+  pad.hidden = false;
+  pad.querySelector('small').textContent = '4 Klicks zuhören, dann 8-mal mitklopfen';
+  pad.focus({ preventScroll: true });
+  pad.scrollIntoView({ block: 'center' });
+  const start = ctx.currentTime + 0.4, from = pending.length;
+  m.first = start + 4 * 0.75;
+  for (let i = 0; i < 12; i++) rhClick(start + i * 0.75, i % 4 === 0);
+  m.notes = pending.splice(from);
+  m.timer = setInterval(() => {
+    const t = rhInputTime() - m.first;
+    if (t >= 7 * 0.75 + 0.32) rhEndMeasure(true);
+    else if (t >= -0.30 && !m.started) {
+      m.started = true;
+      if (!m.samples.length) pad.querySelector('small').textContent = 'Jetzt 8-mal im Puls';
+    }
+  }, 40);
+}
+rhSetOffset(rhTiming.ms, false);
+$('rhMeasure').addEventListener('click', rhBeginMeasure);
+$('rhMeasurePad').addEventListener('pointerdown', e => { e.preventDefault(); rhMeasureTap(); });
+$('rhAdjust').addEventListener('toggle', () => { if (!$('rhAdjust').open) rhEndMeasure(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) rhEndMeasure(); });
+function rhManualOffset(ms) {
+  rhStop(); rhSetOffset(ms);
+  $('rhResult').textContent = '';
+}
+$('rhOffset').addEventListener('input', e => rhManualOffset(+e.target.value));
+$('rhReset').addEventListener('click', () => rhManualOffset(0));
 function rhPool() { const p = []; for (let i = 0; i <= RH.upto; i++) p.push(...RH_LVLS[i].b); return p; }
 function rhRandBar() {
   const pool = rhPool(), top = RH_LVLS[RH.upto].b, pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -15252,7 +15376,7 @@ function rhCycle() {   // the next bar to learn: 4 beats
 function rhTick() {
   if (!RHS.on) return;
   while (pending.length && pending[0].t < ctx.currentTime - 0.3) pending.shift();
-  const ahead = ctx.currentTime + 0.3;
+  const ahead = ctx.currentTime + 0.3 + Math.max(0, -rhTiming.ms / 1000);
   while (RHS.next < ahead) {
     if (!RHS.queue.length) rhCycle();
     const b = RHS.queue.shift(), bd = 60 / RH.bpm;
@@ -15298,7 +15422,7 @@ function rhFrame() {
   if (!RHS.on) return;
   RHS.raf = requestAnimationFrame(rhFrame);
   const now = ctx.currentTime - rhLat();
-  for (const b of RHS.bars) if (b.k === 'you' && !b.done && now >= b.end - 0.45 * Math.min(...b.exp.map((e) => e.slot), b.bd)) rhJudge(b);
+  for (const b of RHS.bars) if (b.k === 'you' && !b.done && now >= b.end + Math.max(0, rhTiming.ms / 1000) + 0.012) rhJudge(b);
   while (RHS.bars.length > 4 && RHS.bars[0].end < now - 1) RHS.bars.shift();
   const b = RHS.bars.find((x) => now >= x.t && now < x.end);
   if (!b) return;
@@ -15314,7 +15438,7 @@ function rhTap() {
   if (ctx.state !== 'running') ctx.resume();
   drumHit('rim', ctx.currentTime, 0.8);
   if (!RHS.on) return;
-  const t = ctx.currentTime - rhLat() - 0.012;   // what was heard when the finger came down
+  const t = rhInputTime() - rhTiming.ms / 1000;
   let best = null, bd = Infinity, bar = null;
   for (const b of RHS.bars) {
     if (b.k !== 'you' || b.done) continue;
@@ -15348,9 +15472,12 @@ function rhJudge(b) {
   if (RHS.stat.n >= 12 && pct > (RH.best[key] || 0)) { RH.best[key] = pct; rhSave(); rhLvlsRender(); }
 }
 async function rhStart() {
+  rhEndMeasure();
   if (RHS.on) return;
   if (!audioContext()) return;
-  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  const request = ++RHS.request;
+  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) { return; } }
+  if (request !== RHS.request) return;
   for (const t of rhPrevT) clearTimeout(t);
   loadKit(); stopTone(); metroStop();
   const first = RH.mode === 'bars' ? RHS.lastC : null;
@@ -15359,11 +15486,14 @@ async function rhStart() {
   RHS.queue.unshift({ k: 'count', c: RHS.queue[0].c });
   RHS.next = ctx.currentTime + 0.15;
   $('rhStatus').textContent = '';
+  if (document.activeElement === $('rhStart')) $('rhPad').focus({ preventScroll: true });
   rhTick(); RHS.timer = setInterval(rhTick, 25); RHS.raf = requestAnimationFrame(rhFrame);
   const s = $('rhStart'); s.classList.add('on'); s.querySelector('span').textContent = 'Stopp'; s.querySelector('use').setAttribute('href', '#i-stop');
   lockScreen();
 }
 function rhStop() {
+  RHS.request++;
+  rhEndMeasure();
   stopPreview(rhPreviewNotes);
   for (const c of document.querySelectorAll('.rh-card.rh-go')) {
     c.classList.remove('rh-go');
@@ -15435,6 +15565,9 @@ $('rhTSyl').addEventListener('click', () => {
 $('rhPad').addEventListener('pointerdown', (e) => { e.preventDefault(); rhTap(); });
 $('rhPad').addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); rhTap(); } });
 document.addEventListener('keydown', (e) => {
+  if (rhMeasurement && (e.key === ' ' || e.key === 'Enter') && e.target === $('rhMeasurePad')) {
+    e.preventDefault(); if (!e.repeat) rhMeasureTap(); return;
+  }
   if (e.key !== ' ' || e.repeat || !RHS.on || $('prRhythm').hidden || e.target.closest('input, textarea, button')) return;
   e.preventDefault(); rhTap();
 });
@@ -15539,13 +15672,13 @@ const CJ_GR = [
   { id: 'ball', l: 1, n: 'Worship-Ballade', g: 4, beats: 4, s: 'B--gS--gB-BgS--g', bpm: 68, tip: 'Ruhig und weit. Viel Platz lassen, Slap nicht zu hart, damit der Gesang vorn bleibt.' },
   { id: 'six', l: 2, n: 'Sechzehntel-Pop', g: 4, beats: 4, s: 'BgggSgggBgggSggg', bpm: 84, tip: 'Durchgehende Sechzehntel, rechts und links im Wechsel. Akzente laut, alles andere flüstern.' },
   { id: 'funk', l: 2, n: 'Funk', g: 4, beats: 4, s: 'Bg-gS-gB-gB-Sg-g', bpm: 92, tip: 'Die Lücken sind der Groove. Hände laufen weiter in Sechzehnteln, auch wenn sie nicht treffen.' },
-  { id: 'ghost', l: 2, n: 'Ghost-Groove', g: 4, beats: 4, s: 'BgggSgBgggBgSggg', bpm: 88, tip: 'Der Bass auf 2a und 3+ springt zwischen die Ghostnotes. Langsam anfangen.' },
+  { id: 'ghost', l: 2, n: 'Ghost-Groove', g: 4, beats: 4, s: 'BgggSgBgggBgSggg', bpm: 88, tip: 'Der Bass auf 2+ und 3+ springt zwischen die Ghostnotes. Langsam anfangen.' },
   { id: 'reg', l: 3, n: 'Reggae', g: 2, beats: 4, s: 'gSgSBSgS', bpm: 76, tip: 'Slaps auf den Offbeats, der Bass fällt erst auf die 3 (One Drop). Entspannt hinter dem Schlag bleiben.' },
   { id: 'bossa', l: 3, n: 'Bossa Nova', g: 4, beats: 4, s: 'B-gSg-BgB-SggSBg', bpm: 110, tip: 'Bass punktiert (1, 2+, 3, 4+), Slaps auf den Clave-Stellen. Weich und leise spielen.' },
   { id: 'rumba', l: 3, n: 'Rumba', g: 4, beats: 4, s: 'B-gSg-S-B-gSg-S-', bpm: 104, tip: 'Latin-Gefühl: der Slap auf 1a und 2+ treibt. Bass rund und kurz.' },
   { id: 'shuf', l: 4, n: 'Shuffle', g: 3, beats: 4, s: 'B-gS-gB-gS-g', bpm: 92, tip: 'Triolen: Schlag, Pause, Ghost. Das gibt den Shuffle-Schwung, „lang-kurz“.' },
   { id: 'six8', l: 4, n: '6/8-Ballade', g: 3, beats: 2, s: 'BggSgg', bpm: 52, tip: 'Zwei Schläge pro Takt, je drei Achtel. Bass auf 1, Slap auf 4. Wiegend spielen.' },
-  { id: 'blues', l: 4, n: '12/8-Blues', g: 3, beats: 4, s: 'BggSggBgBSgg', bpm: 60, tip: 'Langsamer Blues: Bass auf 1 und 3, ein Extra-Bass auf der letzten Triole vor der 3.' },
+  { id: 'blues', l: 4, n: '12/8-Blues', g: 3, beats: 4, s: 'BggSggBgBSgg', bpm: 60, tip: 'Langsamer Blues: Bass auf 1 und 3, ein Extra-Bass auf der letzten Triole vor der 4.' },
 ];
 const CJ_STEPS = [
   { n: 'Nur Bass', ks: 'BF', slow: true },
@@ -15559,7 +15692,7 @@ const CJ_VIEWS = {
   side: { yaw: 90, pitch: 6, dist: 160, ty: 29, tz: 12 },
   player: { yaw: 180, pitch: 66, dist: 135, ty: 34, tz: 12 },   // from above and behind, as the player sees it
 };
-const CJ = loadSaved('cajon.prefs', { mode: 'strokes', view: 'angle', lvl: 1, gr: 'pop', step: 0, bpm: 0, play: false, guide: true, click: false, sel: 'B', done: {}, cal: {} });
+const CJ = loadSaved('cajon.prefs', { mode: 'strokes', view: 'angle', lvl: 1, gr: 'pop', step: 0, bpm: 0, play: false, guide: true, click: false, sel: 'B', done: {}, cal: {}, drills: {} });
 if (!['strokes', 'grooves'].includes(CJ.mode)) CJ.mode = 'strokes';
 if (!CJ_VIEWS[CJ.view]) CJ.view = 'angle';
 if (!CJ_GR.some((g) => g.id === CJ.gr)) CJ.gr = 'pop';
@@ -15886,13 +16019,108 @@ async function cjDemo(k) {   // four strokes, hands in turn, with time to see th
 }
 
 // ---- grooves: play, count in, judge ----
-const CJS = { on: false, G: null, sd: 0.25, t0: 0, next: 0, j: 0, timer: 0, taps: [], judged: -1, marks: {}, good: 0, stat: { ok: 0, n: 0 }, hiKey: '' };
-async function cjStart() {
+const CJS = { request: 0, on: false, G: null, sd: 0.25, t0: 0, next: 0, j: 0, timer: 0, taps: [], judged: -1, marks: {}, good: 0, stat: { ok: 0, n: 0 }, hiKey: '' };
+// One complete bar per groove and step. Save recurring weak spots, not raw taps.
+function cjCount(G, i) {
+  if (G.id === 'six8') return String(i + 1);
+  const suffix = { 2: ['', '+'], 3: ['', 'tri', 'ol'], 4: ['', 'e', '+', 'a'] };
+  return (1 + Math.floor(i / G.g)) + suffix[G.g][i % G.g];
+}
+function cjDrillKey() { return CJ.gr + ':' + CJ.step; }
+function cjDrillTempo(bpm) { return Math.max(40, Math.round(bpm * 0.8)); }
+function cjValidDrill(key, d) {
+  if (!Number.isInteger(d?.step) || !CJ_STEPS[d.step]) return false;
+  const G = CJ_GR.find(g => key === g.id + ':' + d.step);
+  return G &&
+    Number.isInteger(d.i) && d.i >= 0 && d.i < G.s.length &&
+    Number.isInteger(d.bpm) && d.bpm >= 40 && d.bpm <= 200 &&
+    ['wrong','miss','early','late','extra'].includes(d.reason) &&
+    (d.reason === 'extra' || (G.s[d.i] !== 'g' && CJ_STEPS[d.step].ks.includes(G.s[d.i])));
+}
+for (const [key, d] of Object.entries(CJ.drills)) if (!cjValidDrill(key, d)) delete CJ.drills[key];
+function cjAdvice(G, d) {
+  const count = cjCount(G, d.i);
+  const stroke = G.s[d.i];
+  if (d.reason === 'extra') {
+    if (stroke === 'g' && CJ_STEPS[d.step].ks.includes('g')) return count + ' · Ghostnote nur leicht antippen.';
+    return count + (CJ_STEPS[d.step].ks.includes(stroke) ? ' · Nur einmal anschlagen.' : ' · Pause lassen und weiterzählen.');
+  }
+  const action = { wrong: 'Schlagart beachten', miss: 'Schlag fehlt', early: 'etwas später', late: 'etwas früher' };
+  return count + ' · ' + CJ_ST[stroke].n + ' ' + (cjHand(G, d.i) === 'R' ? 'rechts' : 'links') + ' · ' + action[d.reason];
+}
+function cjCoachRender() {
+  const active = CJ.drills[cjDrillKey()], list = $('cjDrills');
+  const message = !CJ.play ? 'Aktiviere „Mitspielen“, um schwierige Stellen zu finden.' :
+    active ? (CJS.ready ? 'Bereit fürs Zieltempo.' : CJS.slow ? 'Spiele zwei sichere Takte am Stück.' :
+      'Triff die markierte Stelle zwei Takte in Folge bei ' + active.bpm + ' BPM.') :
+    'Wenn dieselbe Stelle zweimal hakt, kannst du den Takt hier langsamer üben.';
+  if ($('cjHint').textContent !== message) $('cjHint').textContent = message;
+  for (const cell of $('cjRow').querySelectorAll('.cj-cell')) {
+    cell.classList.toggle('focus', CJ.play && +cell.dataset.i === active?.i);
+  }
+  $('cjTip').textContent = active && CJ.play ? 'Fokus auf ' + cjAdvice(cjCur(), active) : cjCur().tip;
+  list.replaceChildren();
+  for (const [key, d] of Object.entries(CJ.drills)) {
+    const G = CJ_GR.find(g => key === g.id + ':' + d.step);
+    const current = key === cjDrillKey();
+    if (CJS.slow && !current) continue;
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.key = key;
+    b.textContent = current && (CJS.slow || CJS.ready) ? 'Zurück zu ' + d.bpm + ' BPM' :
+      (current ? 'Takt wiederholen' : G.n + ' · Schritt ' + (d.step + 1) + ' · ' + cjCount(G, d.i)) + ' · ' + cjDrillTempo(d.bpm) + ' BPM';
+    if (current) list.prepend(b); else list.append(b);
+  }
+}
+function cjRepeat(key) {
+  const d = CJ.drills[key];
+  if (!d || CJM.pending) return;
+  if (CJM.calStage) { toast('Bitte zuerst Bass und Slap einmessen.'); return; }
+  const slow = !CJS.slow && !(CJS.ready && key === cjDrillKey()) && cjDrillTempo(d.bpm) < d.bpm;
+  cjStop();
+  CJ.step = d.step; CJ.bpm = d.bpm; CJ.play = true;
+  CJ.gr = key.split(':')[0]; CJ.lvl = cjCur().l;
+  cjSave(); cjModeSet('grooves'); cjStart(slow);
+  $('cjRow').scrollIntoView({ block: 'start' });
+}
+$('cjDrills').addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (button) cjRepeat(button.dataset.key);
+});
+function cjLearn(errors, fine) {
+  const key = cjDrillKey(), current = CJ.drills[key];
+  const repeated = errors.find(e => CJS.previous.some(p => p.i === e.i));
+  CJS.previous = errors;
+  if (!current && repeated) {
+    CJ.drills[key] = { ...repeated, step: CJ.step, bpm: CJ.bpm };
+    cjSave(); cjCoachRender();
+  }
+  const target = CJ.drills[key];
+  const secure = fine && (!target || !errors.some(e => e.i === target.i));
+  CJS.good = secure ? CJS.good + 1 : 0;
+  if (CJS.good < 2) return false;
+  if (CJS.slow || (target && CJ.bpm < target.bpm)) {
+    if (!CJS.ready) {
+      CJS.ready = true; cjCoachRender();
+      $('cjStatus').textContent = 'Zwei sichere Takte. Unten zum Zieltempo zurückkehren.';
+    }
+    return false;
+  }
+  if (target) { delete CJ.drills[key]; cjSave(); cjCoachRender(); }
+  if (CJS.awarded) return false;
+  CJS.awarded = true;
+  return true;
+}
+async function cjStart(slow = false) {
   if (CJS.on || !audioContext()) return;
-  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  if (CJM.calStage) { toast('Bitte zuerst Bass und Slap einmessen.'); return; }
+  const request = ++CJS.request;
+  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) { return; } }
+  if (request !== CJS.request) return;
   cjLoad(); stopTone(); metroStop(); if (RH_OK) rhStop();
   const G = cjCur();
-  Object.assign(CJS, { on: true, G, sd: 60 / CJ.bpm / G.g, taps: [], judged: -1, marks: {}, good: 0, stat: { ok: 0, n: 0 } });
+  const bpm = slow ? cjDrillTempo(CJ.bpm) : CJ.bpm;
+  $('cjBpm').textContent = bpm;
+  Object.assign(CJS, { on: true, G, slow, ready: false, awarded: false, previous: [], sd: 60 / bpm / G.g, taps: [], judged: -1, marks: {}, good: 0, stat: { ok: 0, n: 0 } });
   const barLen = G.s.length * CJS.sd, beat = G.g * CJS.sd;
   const tc = ctx.currentTime + 0.25;
   for (let b = 0; b < G.beats; b++) cjClick(tc + b * beat, b === 0);   // one bar to count in
@@ -15901,10 +16129,11 @@ async function cjStart() {
   cjTick(); CJS.timer = setInterval(cjTick, 25);
   const s = $('cjStart'); s.classList.add('on'); s.querySelector('span').textContent = 'Stopp'; s.querySelector('use').setAttribute('href', '#i-stop');
   $('cjStatus').textContent = CJ.play ? (CJM.on ? 'Spiel auf deinem Cajon mit.' : 'Tipp unten Bass, oben Slap: auf dem Cajon oder den Flächen.') : '';
-  cjRowMarks();
+  cjRowMarks(); cjCoachRender();
   lockScreen(); cjLoop();
 }
 function cjStop() {
+  CJS.request++;
   cjPreviewId++;
   if (cjPreviewNotes.length) {
     stopPreview(cjPreviewNotes);
@@ -15912,6 +16141,7 @@ function cjStop() {
   }
   if (!CJS.on) return;
   CJS.on = false; clearInterval(CJS.timer);
+  CJS.slow = false; CJS.ready = false; $('cjBpm').textContent = CJ.bpm; cjCoachRender();
   for (const x of pending) if (ctx && x.t > ctx.currentTime) { try { x.o.stop(); } catch (e) {} }
   pending.length = 0;
   const s = $('cjStart'); s.classList.remove('on'); s.querySelector('span').textContent = 'Start'; s.querySelector('use').setAttribute('href', '#i-play');
@@ -15983,7 +16213,7 @@ function cjJudge(b) {
   const b0 = CJS.t0 + b * L * sd - sd * 0.5, b1 = b0 + L * sd;
   const taps = CJS.taps.filter((x) => x.t >= b0 && x.t < b1);
   CJS.taps = CJS.taps.filter(x => x.t >= b1);
-  if (!taps.length) { CJS.marks = {}; cjRowMarks(); $('cjStatus').textContent = CJM.on ? 'Ich höre nichts. Näher ans Handy oder neu einmessen.' : 'Mitspielen: unten tippen für Bass, oben für Slap.'; CJS.good = 0; return; }
+  if (!taps.length) { CJS.previous = []; CJS.marks = {}; cjRowMarks(); $('cjStatus').textContent = CJM.on ? 'Ich höre nichts. Näher ans Handy oder neu einmessen.' : 'Mitspielen: unten tippen für Bass, oben für Slap.'; CJS.good = 0; return; }
   const used = new Set(), marks = {}, c = { ok: 0, early: 0, late: 0, wrong: 0, miss: 0 };
   const win = Math.min(0.14, sd * 0.5), good = Math.max(0.04, Math.min(0.065, sd * 0.3));
   const must = ex.filter((e) => e.k !== 'g');
@@ -15997,8 +16227,14 @@ function cjJudge(b) {
     const r = Math.abs(d) <= good ? 'ok' : d < 0 ? 'early' : 'late';
     marks[e.i] = r; c[r]++;
   }
+  const errors = must.filter(e => marks[e.i] !== 'ok').map(e => ({ i: e.i, reason: marks[e.i] }));
   let extra = 0;
-  taps.forEach((x, n) => { if (used.has(n)) return; if (ex.some((e) => e.k === 'g' && Math.abs(x.t - e.t) < win)) return; extra++; });
+  taps.forEach((x, n) => {
+    if (used.has(n) || ex.some(e => e.k === 'g' && Math.abs(x.t - e.t) < win)) return;
+    extra++;
+    const i = Math.min(L - 1, Math.floor((x.t - b0) / sd));
+    errors.push({ i, reason: 'extra' });
+  });
   CJS.marks = marks; cjRowMarks();
   const n = must.length; CJS.stat.ok += c.ok; CJS.stat.n += n + extra;
   const parts = [];
@@ -16006,9 +16242,7 @@ function cjJudge(b) {
   if (c.wrong) parts.push(`${c.wrong} falscher Schlag`); if (c.miss) parts.push(`${c.miss} fehlt`); if (extra) parts.push(`${extra} zu viel`);
   $('cjStatus').textContent = !parts.length ? `Alles genau, ${n} von ${n}!` : `${c.ok} von ${n} genau, ` + parts.join(', ');
   const fine = !c.miss && !c.wrong && !extra && c.ok >= n * 0.8;
-  CJS.good = fine ? CJS.good + 1 : 0;
-  if (CJ.mode === 'grooves' && CJS.good >= 2) {
-    CJS.good = -99;   // once per run
+  if (CJ.mode === 'grooves' && cjLearn(errors, fine)) {
     const G2 = cjCur(), was = CJ.done[G2.id] || 0;
     if (CJ.step + 1 > was) { CJ.done[G2.id] = CJ.step + 1; cjSave(); cjStepsRender(); cjListRender(); }
     if (CJ.step < CJ_STEPS.length - 1) toast(`Schritt ${CJ.step + 1} sitzt!`, 'Weiter', () => cjStepSet(CJ.step + 1, true));
@@ -16018,13 +16252,12 @@ function cjJudge(b) {
 
 // ---- notation row ----
 function cjRowHtml(G) {
-  const cnt = G.g === 4 ? ['', 'e', '+', 'e'] : G.g === 2 ? ['', '+'] : ['', '·', '·'];
   let s = '';
   for (let b = 0; b < G.beats; b++) {
     s += '<span class="cj-beat">';
     for (let q = 0; q < G.g; q++) {
       const i = b * G.g + q, k = G.s[i], on = k !== '-' && cjOn(k);
-      s += `<span class="cj-cell${on ? '' : ' off'}" data-i="${i}"><small>${q === 0 ? b + 1 : cnt[q]}</small>`
+      s += `<span class="cj-cell${on ? '' : ' off'}" data-i="${i}"><small>${G.id === 'six8' || q === 0 ? cjCount(G, i) : cjCount(G, i).slice(1)}</small>`
         + (k === '-' ? '<i class="cj-k rest"></i>' : `<i class="cj-k k${k === 'g' ? 'g' : k}">${k === 'g' ? 'g' : k}</i>`)
         + `<em>${k === '-' ? '' : cjHand(G, i)}</em></span>`;
     }
@@ -16032,7 +16265,7 @@ function cjRowHtml(G) {
   }
   return s;
 }
-function cjRowRender() { const G = cjCur(); const r = $('cjRow'); r.innerHTML = cjRowHtml(G); r.classList.toggle('dense', G.s.length > 12); CJS.hiKey = ''; cjRowMarks(); }
+function cjRowRender() { const G = cjCur(); const r = $('cjRow'); r.innerHTML = cjRowHtml(G); r.classList.toggle('dense', G.s.length > 12); CJS.hiKey = ''; CJS.marks = {}; cjRowMarks(); cjCoachRender(); }
 function cjRowHi(i, pos) {
   const key = i + ':' + (pos == null ? -1 : pos); if (CJS.hiKey === key) return; CJS.hiKey = key;
   for (const e of $('cjRow').querySelectorAll('.cj-cell')) { const n = +e.dataset.i; e.classList.toggle('on', n === i); e.classList.toggle('now', n === pos); }
@@ -16048,7 +16281,7 @@ function cjModeSet(m) {
   CJ.mode = m; cjSave();
   for (const b of $('cjMode').children) b.setAttribute('aria-checked', b.dataset.m === m ? 'true' : 'false');
   $('cjStrokes').hidden = m !== 'strokes'; $('cjGrooves').hidden = m !== 'grooves';
-  if (m === 'strokes') cjStrokesRender(); else { cjLvlsRender(); cjListRender(); cjStepsRender(); cjRowRender(); cjTogsSync(); $('cjTip').textContent = cjCur().tip; }
+  if (m === 'strokes') cjStrokesRender(); else { cjLvlsRender(); cjListRender(); cjStepsRender(); cjRowRender(); cjTogsSync(); }
   cjDirty();
 }
 function cjStrokesRender() {
@@ -16069,24 +16302,25 @@ function cjListRender() {
 function cjStepsRender() {
   const G = cjCur(), d = CJ.done[G.id] || 0;
   $('cjSteps').innerHTML = CJ_STEPS.map((s, i) => `<button type="button" data-s="${i}" class="${i === CJ.step ? 'cur' : ''}${i < d ? ' ok' : ''}" aria-pressed="${i === CJ.step}"><b>${i + 1}</b><span>${s.n}</span></button>`).join('');
-  $('cjBpm').textContent = CJ.bpm;
+  $('cjBpm').textContent = CJS.slow ? cjDrillTempo(CJ.bpm) : CJ.bpm;
 }
 function cjGrooveSet(id) {
   CJ.gr = id; const G = cjCur(); CJ.step = Math.min(CJ.done[id] || 0, CJ_STEPS.length - 1); CJ.bpm = cjBpmFor(G, CJ.step); cjSave();
-  cjListRender(); cjStepsRender(); cjRowRender(); $('cjTip').textContent = G.tip; $('cjStatus').textContent = '';
+  cjListRender(); cjStepsRender(); cjRowRender(); $('cjStatus').textContent = '';
   cjRestart(); cjDirty();
 }
 function cjStepSet(i, go) {
   CJ.step = i; CJ.bpm = cjBpmFor(cjCur(), i); cjSave(); cjStepsRender(); cjRowRender();
-  if (CJS.on) cjRestart(); else if (go) cjStart();
+  if (CJS.on) cjRestart(); else if (go) cjStart(); else $('cjStatus').textContent = '';
 }
-function cjTempo(d) { CJ.bpm = Math.max(40, Math.min(200, CJ.bpm + d)); $('cjBpm').textContent = CJ.bpm; cjSave(); cjRestart(); }
+function cjTempo(d) { if (CJS.slow) { toast('Für Tempoänderungen erst die Wiederholung stoppen.'); return; } CJ.bpm = Math.max(40, Math.min(200, CJ.bpm + d)); $('cjBpm').textContent = CJ.bpm; cjSave(); cjRestart(); }
 function cjTogsSync() {
   $('cjTPlay').setAttribute('aria-pressed', CJ.play ? 'true' : 'false');
   $('cjTGuide').setAttribute('aria-pressed', CJ.guide && !CJM.on ? 'true' : 'false');
   $('cjTClick').setAttribute('aria-pressed', CJ.click ? 'true' : 'false');
   $('cjTMic').setAttribute('aria-pressed', CJM.on ? 'true' : 'false');
   $('cjPads').hidden = !CJ.play || CJM.on;
+  cjCoachRender();
 }
 function cjOpen() {
   if (!CJR.cv) {
@@ -16108,7 +16342,7 @@ $('cjSteps').addEventListener('click', (e) => { const b = e.target.closest('butt
 $('cjStart').addEventListener('click', () => (CJS.on ? cjStop() : cjStart()));
 $('cjSlower').addEventListener('click', () => cjTempo(-4));
 $('cjFaster').addEventListener('click', () => cjTempo(4));
-$('cjTPlay').addEventListener('click', () => { CJ.play = !CJ.play; if (!CJ.play && (CJM.on || CJM.pending)) cjMicOff(); cjSave(); cjTogsSync(); CJS.marks = {}; cjRowMarks(); $('cjStatus').textContent = CJ.play ? 'Tipp unten Bass, oben Slap: auf dem Cajon oder den Flächen.' : ''; cjDirty(); });
+$('cjTPlay').addEventListener('click', () => { CJ.play = !CJ.play; const resume = CJS.on; if (resume) cjStop(); if (!CJ.play && (CJM.on || CJM.pending)) cjMicOff(); cjSave(); cjTogsSync(); CJS.marks = {}; cjRowMarks(); $('cjStatus').textContent = CJ.play ? 'Tipp unten Bass, oben Slap: auf dem Cajon oder den Flächen.' : ''; if (resume) cjStart(); cjDirty(); });
 $('cjTGuide').addEventListener('click', () => { if (CJM.on) { toast('Mit Mikrofon spielt die App nur den Klick, sonst hört sie sich selbst.'); return; } CJ.guide = !CJ.guide; cjSave(); cjTogsSync(); });
 $('cjTClick').addEventListener('click', () => { CJ.click = !CJ.click; cjSave(); cjTogsSync(); });
 $('cjTMic').addEventListener('click', () => (CJM.on ? cjMicOff() : cjMicOn()));
