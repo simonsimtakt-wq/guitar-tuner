@@ -12,6 +12,11 @@ p.setDefaultTimeout(10000);p.on('pageerror',e=>{errors.push(e.message);console.l
 const click=sel=>p.click(sel);
 try{
 await p.addInitScript(()=>{
+ // Previous versions could save Altar Call while playing guitar.
+ if (!localStorage.getItem('pray.prefs')) localStorage.setItem('pray.prefs',JSON.stringify({prog:'altar',volume:63}));
+ window.samples=0;
+ const start=AudioBufferSourceNode.prototype.start;
+ AudioBufferSourceNode.prototype.start=function(...args){window.samples++;return start.apply(this,args)};
  const connect=AudioNode.prototype.connect;
  AudioNode.prototype.connect=function(dest,...args){
   if(dest===this.context.destination && this instanceof DynamicsCompressorNode){
@@ -51,7 +56,27 @@ const data=JSON.parse(fs.readFileSync(await file.path(),'utf8'));
 assert.equal(JSON.parse(data.keys['rhythm.prefs']).bpm,78);
 assert.equal(JSON.parse(data.keys['cajon.prefs']).step,3);
 console.log('Cajon, rhythm and backup OK');
-await click('#themeClose');await click('[data-view=practice]');await click('#prList [data-go=pray]');
+await click('#themeClose');await click('[data-view=practice]');
+const openPrayer=async inst=>{
+ await click('#prInst [data-inst='+inst+']');
+ await click('#prList [data-go=pray]');
+};
+const closePrayer=()=>click('#prPray [data-back]');
+const checkGuitar=async()=>{
+ assert.equal(await p.isVisible('#pyQuick'),false);
+ assert.equal(await p.locator('#pyProgs [data-p=altar],#pyChips [data-p=altar]').count(),0);
+ assert.equal(await p.isVisible('#pySheet.gtr'),true);
+};
+await openPrayer('guitar');
+await checkGuitar();
+assert.equal(await p.innerText('#pyProgName'),'Lobpreis-Schleife');
+assert.equal(await p.inputValue('#pyVolume'),'63');
+await click('#pyProgBtn');await click('#pyProgs [data-p=wiegen]');
+await click('#pyStart');await p.waitForSelector('#pyStart.on');
+await p.waitForFunction(()=>window.peak?.()>0.001);
+await click('#pyStart');await closePrayer();
+await openPrayer('piano');
+assert.equal(await p.innerText('#pyProgName'),'Altar Call');
 await click('#pyProgBtn');await click('#pyProgs [data-p=altar]');
 assert.equal(await p.textContent('#pyBpm'),'56');
 await click('#pyProgBtn');await click('#pyProgs [data-p=schleife]');
@@ -64,7 +89,14 @@ for(const [width,height] of [[320,568],[375,667],[667,375],[1024,768]]){
  assert.equal(await p.locator('#pySheet [data-i]').count(),4);
 }
 await p.setViewportSize({width:375,height:667});
-await click('#pyPadBtn');await click('#pyStart');await p.waitForSelector('#pyStart.on');
+await click('#pyPadBtn');
+await p.waitForFunction(()=>window.peak?.()>0.001);
+const before=await p.evaluate(()=>window.samples);
+await click('#pySheet [data-i="2"]');
+await p.waitForSelector('#pySheet [data-i="2"].cur');
+assert.match(await p.innerText('#pyNow'),/Nur das Pad/);
+assert.equal(await p.evaluate(()=>window.samples),before);
+await click('#pyStart');await p.waitForSelector('#pyStart.on');
 await p.waitForFunction(()=>window.peak?.()>0.001);
 await click('#pyHold');await click('#pySheet [data-i="2"]');
 await p.waitForSelector('#pySheet [data-i="2"].cur');
@@ -79,7 +111,12 @@ await p.waitForSelector('#pyStart.on',{state:'hidden',timeout:8500});
 assert.equal(await p.getAttribute('#pyPadBtn','aria-pressed'),'false');
 await p.waitForFunction(()=>window.peak()<0.0001);
 console.log('hold, fade, undo and stop OK');
-await click('#prPray [data-back]');await click('#prInst [data-inst=piano]');await click('#prList [data-go=pray]');
+await closePrayer();
+await openPrayer('guitar');
+await checkGuitar();
+assert.equal(await p.innerText('#pyProgName'),'Zwei Akkorde wiegen');
+await closePrayer();await openPrayer('piano');
+assert.equal(await p.innerText('#pyProgName'),'Altar Call');
 await click('#pyStart');await p.waitForSelector('#pyStart.on');await click('#pySheet [data-i="1"]');
 await p.waitForSelector('#pySheet [data-i="1"].cur');
 await p.waitForFunction(()=>window.peak()>0.001);

@@ -419,7 +419,7 @@ const AREAS = [
     'Anschlag: 24 Schlag- und Zupfmuster, Klavier-Begleitmuster, Mitspielen mit dem Bewegungssensor',
     'Mitspielen: Akkordfolgen mit Schlagzeug, die App hört über das Mikrofon zu',
     'Auswendig spielen: nur noch Akkordnamen, kein Griffbild',
-    'Untermalung und Übergänge für Gebet und Altar Call, in allen Tonarten, mit Pad',
+    'Altar Call für Klavier und Pad, dazu Übergänge in allen Tonarten',
     'Improvisieren: großes Griffbrett mit passenden Tönen, Skalen und Läufen zur Begleitung',
     'E-Gitarre: moderne Spielweisen, Effekte und wie man sie einstellt',
     'Vom Blatt singen mit Solmisation und Handzeichen, das Mikrofon prüft die Töne',
@@ -636,16 +636,20 @@ const SCENES = [
       await A.wait(400);
       await A.back();
     } },
-  { area: 'ueben', t: 'Untermalung für Gebet', d: 10000, s: true,
-    x: 'Leise Begleitung für Gebet und Altar Call, in allen Tonarten und mit warmem Pad. Dazu Übergänge zum Tonartwechsel und alles als Bild zum Mitnehmen.',
+  { area: 'ueben', t: 'Altar Call mit Klavier und Pad', d: 10000, s: true,
+    x: 'Spiele selbst am Klavier. Die vier Klaviaturen bleiben sichtbar. Das Pad hält den Klang, bis du den nächsten Akkord antippst.',
     async run(A) {
+      await A.tab('practice');
+      await A.tap('#prInst [data-inst="piano"]', { quick: true });
       await A.go('pray');
-      await A.wait(1000);
-      await A.tap('#pyStart');
-      await A.wait(8000);
-      await A.tap('#pyStart', { quick: true });
-      await A.wait(300);
+      if (A.visible('#pyAltar')) await A.tap('#pyAltar');
+      await A.tap('#pyPadBtn');
+      await A.wait(2500);
+      await A.tap('#pySheet [data-i="1"]');
+      await A.wait(2600);
+      await A.tap('#pyPadBtn', { quick: true });
       await A.back();
+      await A.tap('#prInst [data-inst="guitar"]', { quick: true });
     } },
   { area: 'ueben', t: 'Improvisieren und E-Gitarre', d: 13000, s: true,
     x: 'Ein großes Griffbrett zeigt zur laufenden Begleitung die passenden Töne, Skalen und Läufe zum Nachspielen. Für die E-Gitarre gibt es moderne Spielweisen und Effekte mit Einstellungen.',

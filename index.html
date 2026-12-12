@@ -3592,7 +3592,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       <button class="pr-item" type="button" data-go="strum"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-strum"/></svg></span><span><b id="prStrumT">Anschlag</b><small id="prStrumS">Schlag- und Zupfmuster.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="play"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span><b>Mitspielen</b><small>Mit Schlagzeug, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="memo"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-eye"/></svg></span><span><b>Auswendig spielen</b><small>Nur Akkordnamen, ohne Griffbild.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
-      <button class="pr-item" type="button" data-go="pray"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pray"/></svg></span><span><b>Untermalung &amp; Übergänge</b><small>Leise unter Gebet und Altar Call.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="pray"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-pray"/></svg></span><span><b>Untermalung &amp; Übergänge</b><small id="prPrayS">Akkordfolgen und Tonartwechsel für Gitarre.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <h3 class="pr-sec">Lernen</h3>
       <button class="pr-item" type="button" data-go="rhythm"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-drum"/></svg></span><span><b>Rhythmustrainer</b><small>Bausteine mit Silben: sprechen, klatschen, klopfen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="cajon"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-cajon"/></svg></span><span><b>Cajon</b><small>3D-Cajon mit Händen: Schläge und Grooves Schritt für Schritt.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -3690,7 +3690,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       <div class="py-keys py-wide" data-keys role="radiogroup" aria-label="Tonart"></div>
       <div class="py-chips py-wide" id="pyChips" role="radiogroup" aria-label="Akkordfolge"></div>
       <div class="py-live" id="pyQuick">
-        <button id="pyAltar" type="button">Altar Call · 56 BPM · 2 Takte</button>
+        <button id="pyAltar" type="button">Altar Call · Klavier &amp; Pad</button>
         <button id="pyStand" type="button" aria-haspopup="dialog" hidden>Selbst spielen · 6 Muster</button>
         <button id="pyDiagram" type="button" aria-pressed="false" hidden>Griffbilder zeigen</button>
       </div>
@@ -11953,6 +11953,7 @@ function psAltar() {
 PS_ALTAR.forEach(p => $('psPattern').add(new Option(p.name)));
 $('psPattern').onchange = psAltar;
 function psOpen(altar) {
+  if (altar && !pyIsAltar()) return;
   $('psTitle').textContent = altar ? pyData().title : stPat().name;
   $('psPage').classList.toggle('altar',altar);
   $('psDesk').classList.toggle('altar',altar);
@@ -12881,6 +12882,7 @@ function prSyncInst() {
   for (const b of $('prInst').children) b.setAttribute('aria-checked', b.dataset.inst === PRF ? 'true' : 'false');
   prFilter();
   const pn = PR.inst === 'piano';
+  $('prPrayS').textContent = pn ? 'Altar Call mit Klavier und Pad · Tonartwechsel.' : 'Akkordfolgen und Tonartwechsel für Gitarre.';
   $('prStrumT').textContent = pn ? 'Begleitmuster' : 'Anschlag';
   $('prStrumS').textContent = pn ? 'Selbst spielen mit Zählzeiten, beiden Händen und Pultansicht.' : 'Schlag- und Zupfmuster.';
 }
@@ -13721,7 +13723,7 @@ var PY_PROG = [
     w: 'Zum Ankommen, wenn das Gebet beginnt. Zwei Akkorde reichen völlig.',
     tips: ['Die None (add9) macht den Klang weich und offen. Nichts drängt.', 'Zur Vier wandern nur einzelne Finger, die anderen Töne bleiben liegen.'] },
   { id: 'altar', g: 'Ruhig anfangen', n: 'Altar Call', s: '1add9 4add9 6m7 5sus4',
-    w: 'Unter gesprochenen Worten. Tippe beim Spielen auf einen Akkord, um im Puls zu wechseln. „Halten“ wiederholt ihn.',
+    w: 'Klavier und Pad unter gesprochenen Worten. Mit „Pad“ wechselst du die Fläche selbst durch Antippen der Akkorde.',
     tips: ['Sehr leise beginnen. Lass Platz für die Stimme.', 'Öffne den Klang, ohne lauter zu werden.', 'Hier kannst du bleiben, solange gesprochen wird.', 'Zurück zur Eins oder auf der Eins sanft ausblenden.'] },
   { id: 'orgel', g: 'Ruhig anfangen', n: 'Liegender Bass', s: '1 4/1 5/1 4/1',
     w: 'Wenn frei gebetet wird: Der Grundton bleibt im Bass liegen, das gibt Ruhe.',
@@ -13780,12 +13782,15 @@ var PY_TIPS = {
 };
 var PY_DEG = [0, 2, 4, 5, 7, 9, 11];
 var PY_Q = { '': 'maj', m: 'min', m7: 'm7', sus4: 'sus4', sus2: 'sus2', add9: 'add9', maj7: 'maj7', '7': '7' };
-var PY = { v: 0, volume: 80, key: 2, prog: 'schleife', style: 'pad', bpm: 58, bars: 1, mode: 'loop', from: 7, to: 9, way: 'fuenf', pad: false };
+var PY = { v: 0, volume: 80, key: 2, prog: 'schleife', guitarProg: '', style: 'pad', bpm: 58, bars: 1, mode: 'loop', from: 7, to: 9, way: 'fuenf', pad: false };
 loadSaved('pray.prefs', PY);
 PY.volume = Math.max(0, Math.min(100, Math.round(PY.volume)));
 PY.pad = false;  // A sounding pad is a session action. Never restore an active indicator on reload.
 if (!(Number.isInteger(PY.key) && PY.key >= 0 && PY.key < 12)) PY.key = 2;
 if (!PY_PROG.some((p) => p.id === PY.prog)) PY.prog = 'schleife';
+// v135 shared the progression. Carry over a compatible selection on first use.
+if (!PY_PROG.some(p => p.id === PY.guitarProg && p.id !== 'altar'))
+  PY.guitarProg = PY.prog === 'altar' ? 'schleife' : PY.prog;
 if (!['pad', 'syn', 'puls', 'arp', 'grow'].includes(PY.style)) PY.style = 'pad';
 PY.bpm = Number.isFinite(PY.bpm) ? Math.max(36, Math.min(100, Math.round(PY.bpm))) : 58;
 if (PY.v < 2) { PY.v = 2; PY.bpm = Math.min(PY.bpm, 58); }   // the first default (66) was too fast for prayer
@@ -13795,7 +13800,12 @@ for (const k of ['from', 'to']) if (!(Number.isInteger(PY[k]) && PY[k] >= 0 && P
 if (PY.from === PY.to) PY.to = (PY.from + 2) % 12;
 var PYS = { on: false, timer: 0, nextT: 0, k: 0, sel: 0, cur: -1, gen: 0, gtr: [], built: false };
 function pySave() { return saveEntries([['pray.prefs', JSON.stringify(PY)]]); }
-function pyProg() { return PY_PROG.find((p) => p.id === PY.prog) || PY_PROG[0]; }
+function pyAvailable(p) { return p.id !== 'altar' || pyPiano(); }
+function pyProg() {
+  const id = pyPiano() ? PY.prog : PY.guitarProg;
+  return PY_PROG.find(p => p.id === id && pyAvailable(p)) || PY_PROG[0];
+}
+function pyIsAltar() { return pyPiano() && PY.mode === 'loop' && PY.prog === 'altar'; }
 function pyKey() { return PY.mode === 'mod' ? PY.to : PY.key; }
 function pyF() { return chKeyFifths({ t: pyKey(), minor: false }); }
 function pyPc(pc) { return chPcName(((pc % 12) + 12) % 12, false, pyF()); }
@@ -13997,11 +14007,18 @@ function pyBuild() {
       $('pyNow').textContent = 'Nächster Schlag · ' + PYS.D.chs[PYS.jump].name;
       return;
     }
-    PYS.sel = +b.dataset.i; if (!PYS.on) { pyHear(PYS.sel); pyMark(PYS.sel); if (PY.pad) pyPadUpdate(); }
+    PYS.sel = +b.dataset.i;
+    if (!PYS.on) {
+      // With the pad alone the player supplies the piano part.
+      if (pyIsAltar() && PY.pad) PYS.touched = true;
+      else pyHear(PYS.sel);
+      pyMark(PYS.sel);
+      if (PY.pad) pyPadUpdate();
+    }
   });
   $('pyStart').addEventListener('click', () => (PYS.on || PYS.loading ? pyStop() : pyStart()));
   $('pyDiagram').onclick = () => {
-    PYS.diagrams = !(PYS.diagrams ?? pyPiano());
+    PYS.diagrams = PYS.diagrams === false;
     pyControls();
   };
   $('pyAltar').onclick = pick(() => pyChoose('altar'));
@@ -14024,6 +14041,10 @@ function pyBuild() {
       if (ctx && ctx.state !== 'running') { try { ctx.resume(); } catch (e) {} }
       pyPadUpdate(true);
     } else pyPadStop();
+    if (pyIsAltar() && !PYS.on) {
+      if (PY.pad) pnSilence();
+      pyMark(PYS.sel);
+    }
     pyControls();
   });
   const tempo = (d) => { PY.bpm = Math.max(36, Math.min(100, PY.bpm + d)); $('pyBpm').textContent = PY.bpm; pySave(); };
@@ -14045,7 +14066,9 @@ function pySetKey(f, k) {
 }
 // the list in the sheet and the chips on a tablet: progressions, or the ways for this pair of keys
 function pyChoose(id) {
-  PY.prog = id;
+  if (!PY_PROG.some(p => p.id === id && pyAvailable(p))) return;
+  if (pyPiano()) PY.prog = id;
+  else PY.guitarProg = id;
   if (id === 'altar') {
     PYS.diagrams = undefined;
     Object.assign(PY, { bpm: 56, bars: 2, style: 'pad' });
@@ -14055,7 +14078,7 @@ function pyChoose(id) {
 function pyListRender(D) {
   const progs = $('pyProgs'), chips = $('pyChips'); progs.textContent = ''; chips.textContent = '';
   const items = D.mod ? pyModWays(PY.from, PY.to).map((w) => ({ id: w.id, n: w.n, w: w.w, r: w.chs.map((c) => c.name).join(' – '), g: '' }))
-    : PY_PROG.map((p) => ({ id: p.id, n: p.n, w: p.w, r: p.s.split(' ').join(' – '), g: p.g }));
+    : PY_PROG.filter(pyAvailable).map((p) => ({ id: p.id, n: p.n, w: p.w, r: p.s.split(' ').join(' – '), g: p.g }));
   let head = '';
   for (const it of items) {
     if (it.g && it.g !== head) { head = it.g; const h = document.createElement('h4'); h.textContent = it.g; progs.appendChild(h); }
@@ -14069,7 +14092,11 @@ function pyListRender(D) {
   }
 }
 function pyTipsMode() { const d = $('pyTips'); if (mqWide.matches) d.open = true; }
-function pyOpen() { PYS.diagrams = undefined; pyBuild(); pyTipsMode(); pyRender(); }
+function pyOpen() {
+  PYS.diagrams = undefined;
+  PYS.sel = 0; PYS.touched = false;
+  pyBuild(); pyTipsMode(); pyRender();
+}
 function pyRender() {
   const D = pyData(), pn = pyPiano();
   $('prPray').classList.toggle('mod', D.mod);
@@ -14129,11 +14156,13 @@ function pyTipsRender(D) {
 // highlight one step: card, step tip and the line under the cards
 function pyMark(i, round) {
   const D = pyData(), c = D.chs[i] || D.chs[0], idx = D.chs[i] ? i : 0;
-  [...$('pySheet').children].forEach((b, k) => b.classList.toggle('cur', k === idx && !!(PYS.on || PYS.touched)));
+  [...$('pySheet').children].forEach((b, k) => b.classList.toggle('cur', k === idx && !!(PYS.on || PYS.touched || (pyIsAltar() && PY.pad))));
   for (const li of $('pyTipBody').querySelectorAll('.py-steps li')) li.classList.toggle('cur', +li.dataset.i === idx && !!PYS.on);
   let t = `${c.name}: ${c.tip}`;
   if (PYS.on && !D.mod && PYS.hold) t = c.name + ' · Gehalten. Anderen Akkord antippen oder „Weiter“.';
   else if (PYS.on && PY.style === 'grow' && round !== undefined && !D.mod) t = pyStyleTip(round) + ' ' + t;
+  else if (!PYS.on && pyIsAltar() && PY.pad) t = c.name + ' · Nur das Pad klingt. Tippe den nächsten Akkord an, wenn du wechseln möchtest.';
+  else if (!PYS.on && pyIsAltar() && !PYS.touched) t = 'Spiele selbst am Klavier. Mit „Pad“ hältst du die Fläche, mit „Vorspielen“ hörst du ein Klavierbeispiel.';
   else if (!PYS.on && !PYS.touched) t = D.mod ? 'Tippe einen Akkord an, um ihn zu hören. „Vorspielen“ spielt den Übergang einmal langsam vor.' : 'Tippe einen Akkord an, um ihn zu hören. „Vorspielen“ spielt die Folge leise in Schleife.';
   $('pyNow').textContent = t;
 }
@@ -14163,16 +14192,15 @@ function pyChangePedal(v, t) {
 }
 function pyControls() {
   const active = PYS.on || PY.pad;
-  const altar = PY.mode === 'loop' && PY.prog === 'altar';
-  const compact = altar && !(PYS.diagrams ?? pyPiano());
+  const altar = pyIsAltar();
+  const compact = altar && PYS.diagrams === false;
   $('prPray').classList.toggle('compact', compact);
-  $('pyQuick').hidden = PY.mode !== 'loop' || (active && !altar) || !!PYS.loading;
-  $('pyAltar').hidden = altar;
-  $('pyAltar').textContent = pyPiano() ? 'Altar Call · Klavier & Keys' : 'Altar Call · 56 BPM · 2 Takte';
-  $('pyStand').hidden = !altar || !pyPiano();
+  $('pyQuick').hidden = !pyPiano() || PY.mode !== 'loop' || (active && !altar) || !!PYS.loading;
+  $('pyAltar').hidden = !pyPiano() || altar;
+  $('pyStand').hidden = !altar;
   $('pyDiagram').hidden = !altar;
   $('pyDiagram').setAttribute('aria-pressed', String(!compact));
-  $('pyDiagram').textContent = compact ? (pyPiano() ? 'Tasten zeigen' : 'Griffbilder zeigen') : 'Nur Akkorde';
+  $('pyDiagram').textContent = compact ? 'Tasten zeigen' : 'Nur Akkorde';
   $('pyWhat').hidden = compact && active;
   $('pyHold').hidden = !PYS.on || PY.mode !== 'loop';
   $('pyHold').setAttribute('aria-pressed', String(!!PYS.hold));
@@ -14557,6 +14585,7 @@ function pyStop(keepPad) {
   pyControls();
   for (const card of $('pySheet').children) card.classList.remove('queued');
   if (!playing) {
+    if (PYS.built && pyIsAltar() && !$('prPray').hidden) pyMark(PYS.sel);
     $('pyStart').querySelector('span').textContent = 'Vorspielen';
     PYS.gtr = [];
     return;
@@ -16313,7 +16342,7 @@ const EG_TECH = [
     pat: [3, 4, 5, 4, 3, 4, 5, 4].map((s, i) => ({ t: i * 2, s, v: i === 0 ? 0.85 : i % 2 ? 0.6 : 0.72, len: 3 })) },
   { id: 'swell', n: 'Swells', snd: 'pad', bpm: 64, key: 'D-Dur',
     ch: [['D', [null, null, 0, 7, 7, 5]], ['A', [null, 0, null, 6, 5, 5]], ['Hm', [null, 2, null, 7, 7, 7]], ['G', [3, null, null, 7, 8, 7]]],
-    when: 'Intro, ruhige Strophe, Gebet und Altar Call. Klingt wie eine Streicherfläche.',
+    when: 'Intro, ruhige Strophe und Übergänge. Klingt wie eine Streicherfläche.',
     how: 'Volumenpedal zurück, Akkord leise anschlagen, dann langsam aufdrehen. Mit Delay und viel Hall verschwimmen die Akkorde ineinander. Statt Pedal geht auch der Lautstärkeknopf der Gitarre mit dem kleinen Finger.',
     pat: [{ t: 0, st: 'D', v: 0.6 }] },
   { id: 'dyad', n: 'Zweiklänge', snd: 'dotted', bpm: 80, key: 'D-Dur',
@@ -19391,7 +19420,7 @@ const GD_ITEMS = [
   { id: 'settings', t: 'Einstellungen', s: 'Farbschema, Leiste sortieren und ausblenden, Bildschirm anlassen, Backup.', k: 'einstellungen farbe dunkel leiste backup sichern bildschirm midi', set: true },
 ];
 // words for the entries in Üben (they come from the page, so only search words here)
-const GD_PRK = { strum: 'schlagmuster zupfmuster anschlag begleitmuster rhythmus rechte hand', play: 'mitspielen schlagzeug lied begleiten', memo: 'auswendig', pray: 'gebet altar call untermalung übergang pad tonart wechsel lobpreis', rhythm: 'rhythmus noten klatschen silben', cajon: 'cajon trommel percussion groove', sing: 'singen solmisation do re mi handzeichen vom blatt', quiz: 'quiz akkord benennen', ear: 'gehör hören intervall dur moll', draw: 'zeichnen griff setzen', impro: 'improvisieren solo skala pentatonik tonleiter lauf griffbrett', egit: 'e-gitarre egitarre elektrische gitarre effekte pedal delay echo hall reverb overdrive verzerrung swell volumenpedal verstärker sound klang lobpreis worship' };
+const GD_PRK = { strum: 'schlagmuster zupfmuster anschlag begleitmuster rhythmus rechte hand', play: 'mitspielen schlagzeug lied begleiten', memo: 'auswendig', pray: 'gebet untermalung übergang pad tonart wechsel lobpreis', rhythm: 'rhythmus noten klatschen silben', cajon: 'cajon trommel percussion groove', sing: 'singen solmisation do re mi handzeichen vom blatt', quiz: 'quiz akkord benennen', ear: 'gehör hören intervall dur moll', draw: 'zeichnen griff setzen', impro: 'improvisieren solo skala pentatonik tonleiter lauf griffbrett', egit: 'e-gitarre egitarre elektrische gitarre effekte pedal delay echo hall reverb overdrive verzerrung swell volumenpedal verstärker sound klang lobpreis worship' };
 // what the first questions offer; path = steps (GD_ITEMS ids or 'pr:<data-go>')
 const GD_INST = [
   { k: 'guitar', t: 'Gitarre', ic: 'i-guitar' }, { k: 'piano', t: 'Klavier', ic: 'i-piano' },
