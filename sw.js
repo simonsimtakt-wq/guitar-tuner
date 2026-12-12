@@ -1,7 +1,7 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v139';
+const VERSION = 'app-v140';
 
 // The whole app shell. Every path here must exist, or install fails.
 // (Helpers are in music.js, practice.js and band.js, other JS and CSS are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
@@ -214,7 +214,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;   // the app makes no cross-origin requests
+  if (url.origin !== self.location.origin) return;   // Live sessions always use the network
 
   // The presentation demo/ is its own page (not the app): network first, a saved copy only when offline.
   if (req.mode === 'navigate' && /\/demo\/(index\.html)?$/.test(url.pathname)) {

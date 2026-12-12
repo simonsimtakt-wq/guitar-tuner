@@ -149,7 +149,7 @@ test('live reconnect forwards the latest section and the missing song list to th
     sbLiveNet(value) { ctx.connected = value; }, sbLiveSave() {}, sbLiveData: () => ['Test'],
     setTimeout() {}, clearTimeout() {}, addEventListener(event, handler) { ctx[event] = handler; },
     MWSING: { live: {
-      fresh: async () => ({}), sealSongs: async (_, songs) => JSON.stringify(songs),
+      sealSongs: async (_, songs) => JSON.stringify(songs),
       async write(room, token, update) {
         if (!ctx.navigator.onLine) throw Error('offline');
         Object.assign(guest, update);

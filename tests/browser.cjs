@@ -3,29 +3,15 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
-const clients = new Set();
-let room = null;
-const send = response => response.write('event: put\ndata: ' + JSON.stringify({path:'/', data:room}) + '\n\n');
+const startLive = require('./live-helper.cjs');
+let live;
 const server = http.createServer(async (req,res) => {
   const path = new URL(req.url,'http://localhost').pathname.slice(1) || 'index.html';
-  if (path === 'v1/accounts:signUp') return res.end(JSON.stringify({localId:'local',idToken:'local',expiresIn:3600}));
-  if (path.startsWith('r/')) {
-    if (req.method === 'GET') {
-      res.writeHead(200, {'Content-Type':'text/event-stream'});
-      clients.add(res);
-      res.on('close', () => clients.delete(res));
-      return send(res);
-    }
-    let body = '';
-    for await (const chunk of req) body += chunk;
-    room = req.method === 'DELETE' ? null : {...room, ...JSON.parse(body)};
-    clients.forEach(send);
-    return res.end('null');
-  }
   if (!/^(index.html|music.js|practice.js|band.js|manifest.webmanifest|(?:icons|sounds)\/[\w.-]+)$/.test(path) || !fs.existsSync(path)) {
     res.writeHead(404); res.end(); return;
   }
   res.setHeader('content-type',path.endsWith('.js')?'application/javascript':path.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream');
+  if (path==='index.html') return res.end(fs.readFileSync(path,'utf8').replace(/const LIVE_ORIGIN = '[^']*';/,'const LIVE_ORIGIN = '+JSON.stringify(live.base)+';'));
   res.end(fs.readFileSync(path));
 });
 server.listen(0,'127.0.0.1',async () => {
@@ -33,14 +19,14 @@ server.listen(0,'127.0.0.1',async () => {
   const errors = [];
   let browser;
   try {
+    live = await startLive(url);
     browser = await chromium.launch({ channel:'chrome', headless:true });
     async function client() {
       const p = await browser.newPage({serviceWorkers:'block', viewport:{width:375,height:667}});
-      await p.route('**/*', route => new URL(route.request().url()).origin === url ? route.continue() : route.abort());
+      await p.route('**/*', route => [url,live.base].includes(new URL(route.request().url()).origin) ? route.continue() : route.abort());
       p.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
       p.setDefaultTimeout(5000);
       await p.addInitScript(() => {
-        localStorage.setItem('live.cfg',JSON.stringify({apiKey:'local',db:location.origin,auth:location.origin,token:location.origin}));
         // Feed Web Audio through a stream, exercising the real analyser and recognition logic.
         navigator.mediaDevices.getUserMedia = async () => {
           const ac = new AudioContext();
@@ -88,6 +74,7 @@ server.listen(0,'127.0.0.1',async () => {
     await home.click('#gdBody [data-id="pr:coach"]');
     assert.equal(await home.locator('#coachLessons input').count(),5);
     await home.keyboard.press('Escape');
+    await home.waitForFunction(()=>!history.state?.mwBack);
     await home.reload();
     await home.waitForSelector('#gdSheet');
     await home.goBack();
@@ -207,28 +194,53 @@ server.listen(0,'127.0.0.1',async () => {
     await p.click('#sbAccPlay');
     await p.click('#sbAccClose');
     await p.click('#sbMore'); await p.click('#sbMSing'); await p.click('#sbGoLive');
+    if(process.env.PS_SHOTS)await p.screenshot({path:process.env.PS_SHOTS+'/gemeindecode.png'});
+    await p.fill('#sbLiveCode','wrong'); await p.click('#sbLiveSubmit');
+    await p.getByText(/Gemeindecode stimmt nicht/).waitFor();
+    assert.equal(await p.inputValue('#sbLiveCode'),'');
+    assert.equal(await p.evaluate(()=>localStorage.getItem('live.grant')),null);
+    if(process.env.PS_SHOTS)await p.screenshot({path:process.env.PS_SHOTS+'/code.png'});
+    await p.fill('#sbLiveCode',live.code); await p.click('#sbLiveSubmit');
     await p.waitForSelector('#sbLiveSheet');
+    assert.equal(await p.evaluate(code=>JSON.stringify(localStorage).includes(code),live.code),false);
+    assert.ok(await p.evaluate(()=>localStorage.getItem('live.grant')));
     const guest = await client();
     const link = await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('live.session'));return location.origin+'/#live/'+s.room+'.'+s.key;});
     await guest.goto(link);
     await guest.waitForSelector('.sg-blk.now[data-b="0"]');
+    await guest.getByRole('button',{name:'Schrift größer'}).click();
+    if(process.env.PS_SHOTS)await guest.screenshot({path:process.env.PS_SHOTS+'/gast.png'});
     await p.context().setOffline(true);
     await p.click('#sbLiveNext');
     await p.waitForFunction(()=>document.querySelector('#sbLiveSub').textContent.includes('Offline'));
-    assert.match(room.pos,/^0\.0\./);
+    assert.ok(await guest.isVisible('.sg-blk.now[data-b="0"]'));
     await p.context().setOffline(false);
     await guest.waitForSelector('.sg-blk.now[data-b="1"]');
     await guest.context().setOffline(true);
-    for(const response of clients) response.end();
+    await guest.evaluate(()=>window.dispatchEvent(new Event('offline')));
     await guest.waitForSelector('.sg-lstat[data-on="0"]');
+    assert.ok(await guest.isVisible('.sg-blk.now[data-b="1"]'));
     await p.click('#sbLivePrev');
     await guest.context().setOffline(false);
+    await guest.evaluate(()=>window.dispatchEvent(new Event('online')));
     await guest.waitForSelector('.sg-blk.now[data-b="0"]');
     await p.click('#sbLiveEnd'); await p.click('#sbLiveEnd');
     await guest.getByText('Die Sitzung ist beendet').waitFor();
-    assert.equal(room,null);
-    console.log('Live reconnect and session end');
+    assert.equal(await guest.evaluate(()=>localStorage.getItem('live.grant')),null);
+    await p.click('#sbMore'); await p.click('#sbMSing'); await p.click('#sbGoLive');
+    await p.waitForSelector('#sbLiveSheet');
+    await p.click('#sbLiveEnd'); await p.click('#sbLiveEnd');
+    await p.click('#sbMore'); await p.click('#sbMSing'); await p.click('#sbLiveForget');
+    assert.equal(await p.evaluate(()=>localStorage.getItem('live.grant')),null);
+    await p.click('#sbGoLive'); await p.waitForSelector('#sbLiveCode');
+    await p.uncheck('#sbLiveRemember');
+    await p.fill('#sbLiveCode',live.code);
+    await p.click('#sbLiveSubmit'); await p.waitForSelector('#sbLiveSheet');
+    assert.equal(await p.evaluate(()=>localStorage.getItem('live.grant')),null);
+    await p.click('#sbLiveEnd'); await p.click('#sbLiveEnd');
+    await p.waitForSelector('#sbLiveSheet',{state:'hidden'});
+    console.log('Live reconnect, remembered and one-time access, session end OK');
     assert.deepEqual(errors,[]);
   } catch(e) { console.error(e); process.exitCode = 1; }
-  finally { await browser?.close(); server.close(); }
+  finally { await browser?.close(); await live?.worker.dispose(); server.close(); }
 });

@@ -192,10 +192,14 @@ In „Untermalung & Übergänge“ → „Altar Call“ → „Selbst spielen“
 
 Im Liederbuch setzt das Klavier jetzt auch nach länger geöffneter App im Takt ein. Bei „Beides“ klingt das Pad leiser, damit die gespielten Anschläge hörbar bleiben.
 
+## Neu in v140 · Gemeinsam singen mit Gemeindecode
+
+Unter „Lieder“ → „Mehr zum Lied“ → „Zum Mitsingen teilen“ → „Gemeinsam singen (live)“ lassen sich die Liedtexte auf mehreren Geräten gleichzeitig weiterschalten. Für eigene Installationen gibt es eine [Anleitung zum Cloudflare-Dienst](live/EINRICHTUNG.md). Eine Leitung startet mit dem Gemeindecode eine eigene Sitzung. Sie kann die Freigabe für 90 Tage auf diesem Gerät speichern. Gäste brauchen nur den Live-Link oder QR-Code. Sie können die Schriftgröße ändern und selbst entscheiden, ob sie den Wechseln der Leitung folgen. Der normale Mitsing-Link bleibt unabhängig davon verfügbar.
+
 ### Tests im Browser
 
 `node tests/piano.cjs` prüft die Klaviaturen, die stumme Schrittfolge, die Spielansichten, den Bildexport, den Druck und den Audiopegel nach Stopp. `node --test tests/*.test.cjs` prüft unter anderem die Griffweiten und die Tonzuordnung.
 
 `node tests/rhythm.cjs` prüft die Zeitkorrektur mit simulierten Eingaben, die Wiederholung der 6/8-Ballade, eine verspätete Mikrofonfreigabe, die Sicherung und den Altar Call mit Audiopegelmessung.
 
-Mit installiertem Chrome und dem optionalen Node-Paket Playwright laufen `node tests/browser.cjs` und `node tests/offline.cjs` im Projektordner. Die App selbst braucht keine Node-Pakete. Der erste Test misst die Einsätze der Liedbegleitung und verwendet erzeugte Audiosignale und zwei Browserprofile mit einem lokalen Live-Dienst. Mit `node tests/demo.cjs` lässt sich die Vorführung für alle drei Übungspläne mit verkürzten Pausen abspielen. Der Offline-Test benötigt den Git-Stand `673286b` als Ausgangspunkt und prüft ein unvollständiges Update, die erfolgreiche Aktualisierung, sieben Bildschirmgrößen sowie den Wechsel vom Gastzugang zur Vollversion.
+Für die Browsertests werden Chrome und Playwright benötigt. Die Live-Tests in `node tests/browser.cjs` und `node tests/live.cjs` benötigen zusätzlich die [lokale Cloudflare-Testumgebung](live/EINRICHTUNG.md#tests-vom-projektordner-aus). Die App selbst braucht keine Node-Pakete. `node tests/browser.cjs` misst die Einsätze der Liedbegleitung und verwendet erzeugte Audiosignale und zwei Browserprofile mit einem lokalen Live-Dienst. Mit `node tests/demo.cjs` lässt sich die Vorführung für alle drei Übungspläne mit verkürzten Pausen abspielen. `node tests/offline.cjs` benötigt den Git-Stand `673286b` als Ausgangspunkt und prüft ein unvollständiges Update, die erfolgreiche Aktualisierung, sieben Bildschirmgrößen sowie den Wechsel vom Gastzugang zur Vollversion.
