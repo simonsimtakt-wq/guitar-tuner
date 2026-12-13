@@ -2466,6 +2466,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--
 .sb-jump:hover { background: var(--accent); color: var(--accent-ink); border-style: solid; }
 .bk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .bk-row:has(> :only-child) { grid-template-columns: 1fr; }
+a.bk-btn { text-decoration: none; }
 .bk-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 42px; padding: 8px 10px; border-radius: 12px;
@@ -4073,6 +4074,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
           <button type="button" data-lb-action="sbBackup"><svg aria-hidden="true"><use href="#i-book"/></svg>Eigene Lieder sichern</button>
           <button type="button" data-lb-action="themeOpen"><svg aria-hidden="true"><use href="#i-gear"/></svg>Einstellungen</button>
           <a href="./#musikwerkzeug"><svg aria-hidden="true"><use href="#i-ds"/></svg>Zum Musikwerkzeug<svg aria-hidden="true"><use href="#i-next"/></svg></a>
+          <a href="https://simonsimtakt-wq.github.io/guitar-tuner/hilfe.html" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-list"/></svg>Hilfe, Kontakt und Datenschutz<svg aria-hidden="true"><use href="#i-next"/></svg></a>
         </div>
       </section>
       <button class="lb-import" id="lbImport" type="button"><svg aria-hidden="true"><use href="#i-import"/></svg>Lieder importieren <small>ZIP, ChordPro, TXT</small></button>
@@ -4758,6 +4760,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Einstellungen">
     <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="themeClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="group"><label>Hilfe</label><div class="bk-row"><button type="button" class="bk-btn" id="gdSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-compass"/></svg>Wegweiser</button><button type="button" class="bk-btn" id="ovSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg>Wo finde ich was?</button><button type="button" class="bk-btn" id="mtSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-practice"/></svg>Einführung</button><button type="button" class="bk-btn" id="mtNewsSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-next"/></svg>Was ist neu?</button></div></div>
+    <div class="group"><label>Rechtliches</label><div class="bk-row"><a class="bk-btn" href="https://simonsimtakt-wq.github.io/guitar-tuner/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a><a class="bk-btn" href="https://simonsimtakt-wq.github.io/guitar-tuner/hilfe.html" target="_blank" rel="noopener">Hilfe und Kontakt</a></div></div>
     <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="group"><label>Kammerton</label><div class="refctl" data-refctl></div></div>
     <div class="group" id="lbEntry"><label>Liederbuch</label><a class="bk-btn" href="./#einklang"><svg aria-hidden="true"><use href="#i-book"/></svg>Einklang öffnen</a></div>
