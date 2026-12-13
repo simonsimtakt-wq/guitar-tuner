@@ -2884,20 +2884,25 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .eg-pmeta .eg-pname { font-size: 16px; font-weight: 800; color: var(--fg); margin-right: auto; white-space: nowrap; }
 .eg-pmeta button { height: 28px; padding: 0 9px; border-radius: 999px; background: var(--soft); font-size: 12px; font-weight: 700; color: var(--fg); white-space: nowrap; }
 .eg-pmeta button[hidden] { display: none; }
-.eg-wheel { position: relative; width: 100%; max-width: 300px; aspect-ratio: 2 / 0.76; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; border-radius: 10px; }
+.eg-wheel { position: relative; width: 100%; max-width: 300px; aspect-ratio: 2 / 0.78; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; border-radius: 10px; -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%); }
 .eg-wheel:active { cursor: grabbing; }
-.eg-wheel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eg-wheel:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .eg-wheel svg { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 1; overflow: visible; }
 .eg-wrot { transform-origin: 0 0; transition: transform .22s cubic-bezier(.22, .8, .3, 1); }
 .eg-wheel.drag .eg-wrot { transition: none; }
 .eg-wseg { cursor: pointer; }
-.eg-wseg path { fill: var(--soft); stroke: var(--card); stroke-width: 1.6; transition: fill .14s; }
-.eg-wseg.min path { fill: color-mix(in srgb, var(--soft) 72%, var(--card)); }
-.eg-wseg.rel path { fill: color-mix(in srgb, var(--accent) 16%, var(--soft)); }
-.eg-wseg.cur path { fill: var(--accent); }
-.eg-wseg text { fill: var(--fg); font-weight: 800; pointer-events: none; transition: fill .14s; }
-.eg-wseg.min text { fill: var(--muted); font-weight: 700; }
-.eg-wseg.cur text { fill: var(--accent-ink); }
+.eg-wseg path { fill: var(--soft); stroke: var(--card); stroke-width: 1.6; transition: fill .2s; }
+.eg-wseg text { fill: var(--muted); font-weight: 800; pointer-events: none; transition: fill .2s; }
+.eg-wseg .eg-wd { font-weight: 700; font-family: Georgia, "Times New Roman", serif; }
+.eg-wseg.fn-t { --fn: var(--fn-t); }
+.eg-wseg.fn-s { --fn: var(--fn-s); }
+.eg-wseg.fn-d { --fn: var(--fn-d); }
+.eg-wseg.dia.maj path { fill: color-mix(in srgb, var(--fn) 26%, var(--card)); }
+.eg-wseg.dia.min path { fill: color-mix(in srgb, var(--fn) 13%, var(--card)); }
+.eg-wseg.dia text { fill: var(--fg); }
+.eg-wseg.dia .eg-wd { fill: color-mix(in srgb, var(--fn) 70%, var(--fg)); }
+.eg-wseg.dia.cur path, .eg-wseg.cur path { fill: var(--fn-t); }
+.eg-wseg.dia.cur text, .eg-wseg.dia.cur .eg-wd, .eg-wseg.cur text, .eg-wseg.cur .eg-wd { fill: #fff; }
 .eg-wpin { fill: var(--fg); pointer-events: none; }
 .eg-ptypes { width: 100%; display: flex; flex-wrap: nowrap; justify-content: center; gap: 5px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .eg-ptypes::-webkit-scrollbar { display: none; }
@@ -18642,21 +18647,27 @@ function egWheelRender(C) {
   const isMin = egIsMinorType(C.type);
   const curHr = isMin ? EG_COF.indexOf((EG.croot + 3) % 12) : EG_COF.indexOf(EG.croot);
   const rot = -curHr * 30;
-  const nbr = (i) => ((i - curHr + 12) % 12 === 1 || (i - curHr + 12) % 12 === 11);
+  const DEG_MAJ = { maj: ['IV', 'I', 'V'], min: ['ii', 'vi', 'iii'] };
+  const DEG_MIN = { maj: ['VI', 'III', 'VII'], min: ['iv', 'i', 'v'] };
+  const DG = isMin ? DEG_MIN : DEG_MAJ, FN = ['fn-s', 'fn-t', 'fn-d'];
   let svg = `<svg viewBox="-104 -108 208 208" aria-hidden="false"><g class="eg-wrot" transform="rotate(${rot})">`;
   for (let i = 0; i < 12; i++) {
     const a0 = i * 30 - 15, a1 = i * 30 + 15, mid = (i * 30 - 90) * Math.PI / 180;
     const majPc = EG_COF[i], minPc = (majPc + 9) % 12;
+    const off = ((i - curHr + 18) % 12) - 6;
+    const dia = Math.abs(off) <= 1;
+    const fnCls = dia ? ' dia ' + FN[off + 1] : '';
     const majCur = !isMin && majPc === EG.croot;
     const minCur = isMin && minPc === EG.croot;
-    const majRel = !majCur && (nbr(i) || (isMin && i === curHr));
-    const minRel = !minCur && (nbr(i) || (!isMin && i === curHr));
+    const majDeg = dia ? DG.maj[off + 1] : '', minDeg = dia ? DG.min[off + 1] : '';
     const majLbl = (i === 6 && EG.enh === 'flat') ? 'G♭' : (i === 7 && EG.enh === 'sharp') ? 'C♯' : (i === 8 && EG.enh === 'sharp') ? 'G♯' : (i === 9 && EG.enh === 'sharp') ? 'D♯' : (i === 10 && EG.enh === 'sharp') ? 'A♯' : EG_COF_MAJ_LBL[i];
     const minLbl = (i === 6 && EG.enh === 'sharp') ? 'D♯m' : (i === 7 && EG.enh === 'sharp') ? 'A♯m' : (i === 3 && EG.enh === 'flat') ? 'G♭m' : (i === 4 && EG.enh === 'flat') ? 'D♭m' : (i === 5 && EG.enh === 'flat') ? 'A♭m' : EG_COF_MIN_LBL[i];
-    const mx = 84 * Math.cos(mid), my = 84 * Math.sin(mid);
-    const nx = 54 * Math.cos(mid), ny = 54 * Math.sin(mid);
-    svg += `<g class="eg-wseg maj${majCur ? ' cur' : (majRel ? ' rel' : '')}" data-r="${majPc}" data-ring="maj"><path d="${egWedgePath(69, 99, a0, a1)}"/><text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" transform="rotate(${-rot} ${mx.toFixed(1)} ${my.toFixed(1)})" dy="4.2" text-anchor="middle" font-size="${majLbl.length > 1 ? 11.5 : 13}">${majLbl}</text></g>`;
-    svg += `<g class="eg-wseg min${minCur ? ' cur' : (minRel ? ' rel' : '')}" data-r="${minPc}" data-ring="min"><path d="${egWedgePath(38, 68, a0, a1)}"/><text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" transform="rotate(${-rot} ${nx.toFixed(1)} ${ny.toFixed(1)})" dy="3.4" text-anchor="middle" font-size="${minLbl.length > 2 ? 8.5 : 9.6}">${minLbl}</text></g>`;
+    const mx = 85.5 * Math.cos(mid), my = 85.5 * Math.sin(mid);
+    const mdx = 73.5 * Math.cos(mid), mdy = 73.5 * Math.sin(mid);
+    const nx = 55.5 * Math.cos(mid), ny = 55.5 * Math.sin(mid);
+    const ndx = 45 * Math.cos(mid), ndy = 45 * Math.sin(mid);
+    svg += `<g class="eg-wseg maj${fnCls}${majCur ? ' cur' : ''}" data-r="${majPc}" data-ring="maj"><path d="${egWedgePath(67, 99, a0, a1)}"/><text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" transform="rotate(${-rot} ${mx.toFixed(1)} ${my.toFixed(1)})" dy="4" text-anchor="middle" font-size="${majLbl.length > 1 ? 11.5 : 13}">${majLbl}</text>${majDeg ? `<text class="eg-wd" x="${mdx.toFixed(1)}" y="${mdy.toFixed(1)}" transform="rotate(${-rot} ${mdx.toFixed(1)} ${mdy.toFixed(1)})" dy="2.5" text-anchor="middle" font-size="7.2">${majDeg}</text>` : ''}</g>`;
+    svg += `<g class="eg-wseg min${fnCls}${minCur ? ' cur' : ''}" data-r="${minPc}" data-ring="min"><path d="${egWedgePath(38, 66, a0, a1)}"/><text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" transform="rotate(${-rot} ${nx.toFixed(1)} ${ny.toFixed(1)})" dy="3.2" text-anchor="middle" font-size="${minLbl.length > 2 ? 8.5 : 9.6}">${minLbl}</text>${minDeg ? `<text class="eg-wd" x="${ndx.toFixed(1)}" y="${ndy.toFixed(1)}" transform="rotate(${-rot} ${ndx.toFixed(1)} ${ndy.toFixed(1)})" dy="2.2" text-anchor="middle" font-size="6.4">${minDeg}</text>` : ''}</g>`;
   }
   svg += '</g><polygon class="eg-wpin" points="0,-100 -4.5,-107 4.5,-107"/></svg>';
   $('egWheel').innerHTML = svg;
