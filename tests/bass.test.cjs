@@ -150,17 +150,18 @@ test('Practice.coach supports bass instrument with 15-minute daily plan across a
 // ---- Phase 2–4 ----
 const RIGS3 = ['4', '4d', '5'];
 
-test('All Stage 2 and Stage 3 lessons build playable events on every rig and key', () => {
+test('All Stage 2, Stage 3, and Stage 4 (Top 10 Riffs) lessons build playable events on every rig and key', () => {
   assert.equal(BassData.S2.length, 19);
   assert.equal(BassData.S3.length, 12);
-  assert.equal(BassData.ALL.length, BassData.LESSONS.length + 31);
+  assert.equal(BassData.RIFFS.length, 10);
+  assert.equal(BassData.ALL.length, BassData.LESSONS.length + 31 + 10);
   const ids = new Set();
   for (const lesson of BassData.ALL) {
     assert.ok(!ids.has(lesson.id), 'unique id ' + lesson.id); ids.add(lesson.id);
-    assert.ok([1, 2, 3].includes(lesson.stage), lesson.id + ' stage');
+    assert.ok([1, 2, 3, 4].includes(lesson.stage), lesson.id + ' stage');
     assert.ok(lesson.name && lesson.short && lesson.how, lesson.id + ' texts');
     const steps = lesson.steps || 16;
-    for (const rigId of RIGS3) for (const key of lesson.transposable === false ? [lesson.keyPc || 0] : [0, 5, 7, 10]) {
+    for (const rigId of RIGS3) for (const key of lesson.transposable === false ? [lesson.keyPc || 0] : [0, 3, 5, 6, 7, 10]) {
       const built = lesson.build(rigId, key, BassTheory);
       assert.ok(built.bars.length >= 1, `${lesson.id} bars`);
       for (const bar of built.bars) for (const ev of bar.events) {
@@ -179,8 +180,9 @@ test('All Stage 2 and Stage 3 lessons build playable events on every rig and key
 });
 
 test('Stages, grooves and the set arc are complete', () => {
-  assert.deepEqual(BassData.STAGES.map((s) => s.id), [1, 2, 3]);
-  for (const st of [1, 2, 3]) assert.ok(BassData.ALL.filter((l) => l.stage === st).length >= 7, 'stage ' + st);
+  assert.deepEqual(BassData.STAGES.map((s) => s.id), [1, 2, 3, 4]);
+  for (const st of [1, 2, 3, 4]) assert.ok(BassData.ALL.filter((l) => l.stage === st).length >= 7, 'stage ' + st);
+  for (const r of BassData.RIFFS) assert.equal(r.transposable, true, r.id + ' should be transposable');
   assert.equal(BassData.ARC.length, 8);
   for (const a of BassData.ARC) {
     if (a.lesson) assert.ok(BassData.ALL.some((l) => l.id === a.lesson), 'arc lesson ' + a.lesson);

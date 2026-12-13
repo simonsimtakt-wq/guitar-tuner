@@ -4606,6 +4606,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
           <button type="button" role="radio" data-st="1" aria-checked="true">Einstieg</button>
           <button type="button" role="radio" data-st="2" aria-checked="false">Mittelstufe</button>
           <button type="button" role="radio" data-st="3" aria-checked="false">Profi</button>
+          <button type="button" role="radio" data-st="4" aria-checked="false">Riffs</button>
         </div>
         <div class="bs-arc" id="bsArc" hidden aria-label="Worship Dynamic Arc: antippen spielt Stil, Lage und Klang vor"></div>
         <div class="pr-seq eg-list" id="bsLessons" aria-label="Lektionen"></div>
@@ -19273,7 +19274,7 @@ try { const savedRig = localStorage.getItem('bass.rig'); if (savedRig && BassThe
 if (!['play', 'sound', 'gear'].includes(BS.mode)) BS.mode = 'play';
 if (!BassTheory.RIGS[BS.rig]) BS.rig = '4';
 if (!BassData.ALL.some((l) => l.id === BS.lesson)) BS.lesson = BassData.LESSONS[0].id;
-BS.stage = [1, 2, 3].includes(+BS.stage) ? +BS.stage : (BassData.ALL.find((l) => l.id === BS.lesson) || { stage: 1 }).stage;
+BS.stage = [1, 2, 3, 4].includes(+BS.stage) ? +BS.stage : (BassData.ALL.find((l) => l.id === BS.lesson) || { stage: 1 }).stage;
 BS.piano = BS.piano === true || BS.piano === 'true';
 if (!['auto', 'sharp', 'flat'].includes(BS.enh)) BS.enh = 'auto';
 if (!['note', 'deg', 'finger'].includes(BS.lbl)) BS.lbl = 'note';
