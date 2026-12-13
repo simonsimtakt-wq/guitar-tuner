@@ -18675,34 +18675,83 @@ function egWedgePath(r0, r1, a0Deg, a1Deg) {
   const x3 = r0 * Math.cos(rad(a0Deg)), y3 = r0 * Math.sin(rad(a0Deg));
   return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r1} ${r1} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}A${r0} ${r0} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z`;
 }
-function egWheelRender(C) {
+const EGW = { built: false, pos: 0, drag: false, els: [] };
+function egWheelBuild() {
+  const host = $('egWheel'), ns = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs, parent) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+  host.textContent = '';
+  const svg = mk('svg', { viewBox: '-104 -108 208 208', 'aria-hidden': 'false' }, host);
+  const rot = mk('g', { class: 'eg-wrot' }, svg);
+  EGW.els = [];
+  for (let i = 0; i < 12; i++) {
+    const a0 = i * 30 - 15, a1 = i * 30 + 15, deg = i * 30;
+    const majPc = EG_COF[i], minPc = (majPc + 9) % 12;
+    const row = {};
+    for (const [ring, r0, r1, rn, rd, fs, df, pc] of [
+      ['maj', 67, 99, 85.5, 73.5, 13, 7.2, majPc],
+      ['min', 38, 66, 55.5, 45.2, 9.6, 6.4, minPc],
+    ]) {
+      const g = mk('g', { class: 'eg-wseg ' + ring, 'data-i': i, 'data-r': pc, 'data-ring': ring }, rot);
+      mk('path', { d: egWedgePath(r0, r1, a0, a1) }, g);
+      const n = mk('text', { class: 'eg-wn', 'text-anchor': 'middle', 'font-size': fs, transform: `rotate(${deg}) translate(0 ${(-rn + fs * 0.35).toFixed(2)})` }, g);
+      const d = mk('text', { class: 'eg-wd', 'text-anchor': 'middle', 'font-size': df, transform: `rotate(${deg}) translate(0 ${(-rd + df * 0.35).toFixed(2)})` }, g);
+      row[ring] = { g, n, d };
+    }
+    EGW.els.push(row);
+  }
+  mk('polygon', { class: 'eg-wpin', points: '0,-100 -4.5,-107 4.5,-107' }, svg);
+  EGW.svg = svg; EGW.rot = rot; EGW.built = true;
+}
+function egWheelApply(animate) {
+  if (!EGW.built) return;
+  EGW.rot.style.transition = animate && !reduceMotion ? 'transform .45s cubic-bezier(.3,1.25,.5,1)' : 'none';
+  EGW.rot.style.transform = `rotate(${(-EGW.pos * 30).toFixed(2)}deg)`;
+}
+function egWheelPaint(C) {
+  if (!EGW.built) egWheelBuild();
   const isMin = egIsMinorType(C.type);
-  const curHr = isMin ? EG_COF.indexOf((C.root + 3) % 12) : EG_COF.indexOf(C.root);
-  const rot = -curHr * 30;
+  const curHr = ((Math.round(EGW.pos) % 12) + 12) % 12;
   const DEG_MAJ = { maj: ['IV', 'I', 'V'], min: ['ii', 'vi', 'iii'] };
   const DEG_MIN = { maj: ['VI', 'III', 'VII'], min: ['iv', 'i', 'v'] };
   const DG = isMin ? DEG_MIN : DEG_MAJ, FN = ['fn-s', 'fn-t', 'fn-d'];
-  let svg = `<svg viewBox="-104 -108 208 208" aria-hidden="false"><g class="eg-wrot" transform="rotate(${rot})">`;
   for (let i = 0; i < 12; i++) {
-    const a0 = i * 30 - 15, a1 = i * 30 + 15, mid = (i * 30 - 90) * Math.PI / 180;
     const majPc = EG_COF[i], minPc = (majPc + 9) % 12;
     const off = ((i - curHr + 18) % 12) - 6;
     const dia = Math.abs(off) <= 1;
-    const fnCls = dia ? ' dia ' + FN[off + 1] : '';
-    const majCur = !isMin && majPc === C.root;
-    const minCur = isMin && minPc === C.root;
-    const majDeg = dia ? DG.maj[off + 1] : '', minDeg = dia ? DG.min[off + 1] : '';
     const majLbl = (i === 6 && C.enh === 'flat') ? 'G♭' : (i === 7 && C.enh === 'sharp') ? 'C♯' : (i === 8 && C.enh === 'sharp') ? 'G♯' : (i === 9 && C.enh === 'sharp') ? 'D♯' : (i === 10 && C.enh === 'sharp') ? 'A♯' : EG_COF_MAJ_LBL[i];
     const minLbl = (i === 6 && C.enh === 'sharp') ? 'D♯m' : (i === 7 && C.enh === 'sharp') ? 'A♯m' : (i === 3 && C.enh === 'flat') ? 'G♭m' : (i === 4 && C.enh === 'flat') ? 'D♭m' : (i === 5 && C.enh === 'flat') ? 'A♭m' : EG_COF_MIN_LBL[i];
-    const mx = 85.5 * Math.cos(mid), my = 85.5 * Math.sin(mid);
-    const mdx = 73.5 * Math.cos(mid), mdy = 73.5 * Math.sin(mid);
-    const nx = 55.5 * Math.cos(mid), ny = 55.5 * Math.sin(mid);
-    const ndx = 45 * Math.cos(mid), ndy = 45 * Math.sin(mid);
-    svg += `<g class="eg-wseg maj${fnCls}${majCur ? ' cur' : ''}" data-r="${majPc}" data-ring="maj"><path d="${egWedgePath(67, 99, a0, a1)}"/><text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" transform="rotate(${-rot} ${mx.toFixed(1)} ${my.toFixed(1)})" dy="4" text-anchor="middle" font-size="${majLbl.length > 1 ? 11.5 : 13}">${majLbl}</text>${majDeg ? `<text class="eg-wd" x="${mdx.toFixed(1)}" y="${mdy.toFixed(1)}" transform="rotate(${-rot} ${mdx.toFixed(1)} ${mdy.toFixed(1)})" dy="2.5" text-anchor="middle" font-size="7.2">${majDeg}</text>` : ''}</g>`;
-    svg += `<g class="eg-wseg min${fnCls}${minCur ? ' cur' : ''}" data-r="${minPc}" data-ring="min"><path d="${egWedgePath(38, 66, a0, a1)}"/><text x="${nx.toFixed(1)}" y="${ny.toFixed(1)}" transform="rotate(${-rot} ${nx.toFixed(1)} ${ny.toFixed(1)})" dy="3.2" text-anchor="middle" font-size="${minLbl.length > 2 ? 8.5 : 9.6}">${minLbl}</text>${minDeg ? `<text class="eg-wd" x="${ndx.toFixed(1)}" y="${ndy.toFixed(1)}" transform="rotate(${-rot} ${ndx.toFixed(1)} ${ndy.toFixed(1)})" dy="2.2" text-anchor="middle" font-size="6.4">${minDeg}</text>` : ''}</g>`;
+    for (const [ring, pc, lbl, deg] of [
+      ['maj', majPc, majLbl, dia ? DG.maj[off + 1] : ''],
+      ['min', minPc, minLbl, dia ? DG.min[off + 1] : ''],
+    ]) {
+      const { g, n, d } = EGW.els[i][ring];
+      const isCur = (ring === 'min') === isMin && pc === C.root;
+      g.classList.toggle('dia', dia);
+      g.classList.toggle('cur', isCur);
+      for (let k = 0; k < 3; k++) g.classList.toggle(FN[k], dia && off + 1 === k);
+      if (n.textContent !== lbl) {
+        n.textContent = lbl;
+        n.setAttribute('font-size', ring === 'maj' ? (lbl.length > 1 ? 11.5 : 13) : (lbl.length > 2 ? 8.5 : 9.6));
+      }
+      if (d.textContent !== deg) d.textContent = deg;
+    }
   }
-  svg += '</g><polygon class="eg-wpin" points="0,-100 -4.5,-107 4.5,-107"/></svg>';
-  $('egWheel').innerHTML = svg;
+}
+function egWheelRender(C) {
+  if (!EGW.built) egWheelBuild();
+  if (!EGW.drag) {
+    const isMin = egIsMinorType(C.type);
+    const target = isMin ? EG_COF.indexOf((C.root + 3) % 12) : EG_COF.indexOf(C.root);
+    const now = ((Math.round(EGW.pos) % 12) + 12) % 12;
+    const diff = ((target - now + 18) % 12) - 6;
+    if (diff !== 0 || Math.abs(EGW.pos - Math.round(EGW.pos)) > 0.01) {
+      EGW.pos = Math.round(EGW.pos) + diff;
+      egWheelApply(true);
+    } else {
+      egWheelApply(false);
+    }
+  }
+  egWheelPaint(C);
 }
 function egPickerRender() {
   const T = egTech(), slot = EGR.editSlot;
@@ -19048,60 +19097,91 @@ $('egPReset').addEventListener('click', () => {
 });
 (function egWheelInput() {
   const el = $('egWheel');
-  let st = null;
-  const stepFifth = (delta, play = false) => {
-    egSlotMutate((s, cur) => {
-      const isMin = egIsMinorType(cur.type);
-      const curHr = isMin ? EG_COF.indexOf((cur.root + 3) % 12) : EG_COF.indexOf(cur.root);
-      const nextHr = ((curHr + delta) % 12 + 12) % 12;
-      s.root = isMin ? (EG_COF[nextHr] + 9) % 12 : EG_COF[nextHr];
-      s.v = 0; s.enh = 'auto';
-    }, play);
-    try { if (navigator.vibrate) navigator.vibrate(4); } catch (e) {}
+  let st = null, inert = 0;
+  const angleOf = (e) => {
+    const r = (EGW.svg || el).getBoundingClientRect();
+    return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
+  };
+  const tick = () => { try { if (navigator.vibrate) navigator.vibrate(4); } catch (e) {} };
+  const settle = (fromHr) => {
+    EGW.drag = false;
+    el.classList.remove('drag');
+    const target = Math.round(EGW.pos);
+    EGW.pos = target;
+    egWheelApply(true);
+    const hr = ((target % 12) + 12) % 12;
+    if (hr !== fromHr) {
+      egSlotMutate((s, cur) => {
+        const isMin = egIsMinorType(cur.type);
+        s.root = isMin ? (EG_COF[hr] + 9) % 12 : EG_COF[hr];
+        s.v = 0; s.enh = 'auto';
+      }, true);
+    }
   };
   el.addEventListener('pointerdown', (e) => {
-    const seg = e.target.closest('.eg-wseg');
-    el.setPointerCapture(e.pointerId);
-    el.classList.add('drag');
-    st = { x0: e.clientX, acc: 0, moved: false, seg };
+    if (!EGW.built) egWheelBuild();
+    cancelAnimationFrame(inert);
+    const seg = e.target.closest && e.target.closest('.eg-wseg');
+    const startHr = ((Math.round(EGW.pos) % 12) + 12) % 12;
+    st = { seg, a: angleOf(e), x: e.clientX, y: e.clientY, moved: false, startHr, last: [[performance.now(), EGW.pos]], segIdx: Math.round(EGW.pos) };
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
   });
   el.addEventListener('pointermove', (e) => {
     if (!st) return;
-    const dx = e.clientX - st.x0;
-    st.x0 = e.clientX;
-    st.acc += dx;
-    if (Math.abs(st.acc) >= 30) {
-      const steps = -Math.trunc(st.acc / 30); // drag left -> rotate clockwise to next fifth
-      st.acc += steps * 30;
-      st.moved = true;
-      stepFifth(steps, false);
-    }
+    if (!st.moved && Math.hypot(e.clientX - st.x, e.clientY - st.y) < 7) return;
+    if (!st.moved) { st.moved = true; EGW.drag = true; el.classList.add('drag'); egWheelApply(false); }
+    const a = angleOf(e);
+    let d = a - st.a;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    st.a = a;
+    EGW.pos -= d / 30;
+    egWheelApply(false);
+    if (Math.round(EGW.pos) !== st.segIdx) { st.segIdx = Math.round(EGW.pos); tick(); }
+    st.last.push([performance.now(), EGW.pos]);
+    if (st.last.length > 6) st.last.shift();
   });
   const end = () => {
     if (!st) return;
-    el.classList.remove('drag');
-    const { moved, seg } = st;
-    st = null;
-    if (!moved && seg) {
-      egSlotMutate((s, cur, T) => {
-        const types = egTypesFor(T.id);
-        s.root = +seg.dataset.r;
-        s.v = 0; s.enh = 'auto';
-        if (seg.dataset.ring === 'min') {
-          if (!egIsMinorType(s.type) && types.includes('min')) s.type = 'min';
-        } else if (egIsMinorType(s.type) && types.includes('maj')) {
-          s.type = 'maj';
-        }
-      }, true);
-    } else if (moved && !EGS.on) {
-      egStrike(EGR.editSlot);
+    const s = st; st = null;
+    if (!s.moved) {
+      el.classList.remove('drag');
+      if (s.seg) {
+        egSlotMutate((sl, _cur, T) => {
+          const types = egTypesFor(T.id);
+          sl.root = +s.seg.dataset.r;
+          sl.v = 0; sl.enh = 'auto';
+          if (s.seg.dataset.ring === 'min') {
+            if (!egIsMinorType(sl.type) && types.includes('min')) sl.type = 'min';
+          } else if (egIsMinorType(sl.type) && types.includes('maj')) {
+            sl.type = 'maj';
+          }
+        }, true);
+      }
+      return;
     }
+    const [t0, p0] = s.last[0], [t1, p1] = s.last[s.last.length - 1];
+    let v = t1 > t0 ? (p1 - p0) / (t1 - t0) : 0;
+    if (reduceMotion || Math.abs(v) < 0.002) { settle(s.startHr); return; }
+    let prev = performance.now(), segIdx = Math.round(EGW.pos);
+    const step = (now) => {
+      const dt = Math.min(40, now - prev); prev = now;
+      EGW.pos += v * dt; v *= Math.pow(0.994, dt);
+      egWheelApply(false);
+      if (Math.round(EGW.pos) !== segIdx) { segIdx = Math.round(EGW.pos); tick(); }
+      if (Math.abs(v) > 0.0015) inert = requestAnimationFrame(step);
+      else settle(s.startHr);
+    };
+    inert = requestAnimationFrame(step);
   };
   el.addEventListener('pointerup', end);
-  el.addEventListener('pointercancel', end);
+  el.addEventListener('pointercancel', () => { if (st && st.moved) settle(st.startHr); st = null; });
   el.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); stepFifth(1, true); }
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); stepFifth(-1, true); }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const fromHr = ((Math.round(EGW.pos) % 12) + 12) % 12;
+    EGW.pos = Math.round(EGW.pos) + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1);
+    settle(fromHr);
   });
 })();
 $('egPEnh').addEventListener('click', () => {
