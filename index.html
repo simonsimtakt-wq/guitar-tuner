@@ -19056,7 +19056,7 @@ $('egMode').addEventListener('click', (e) => { const b = e.target.closest('butto
 $('egTechs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) egTechSet(b.dataset.t); });
 $('egArc').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { egTechSet(b.dataset.t); $('egHow').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }); } });
 $('egHow').addEventListener('click', (e) => { if (e.target.closest('.eg-snd')) egModeSet('sound'); });
-function egSlotMutate(fn, play = true) {
+function egSlotMutate(fn, play = false) {
   const T = egTech();
   const slot = Number.isInteger(EGR.editSlot) && EGR.editSlot >= 0 ? EGR.editSlot % T.ch.length : 0;
   EGR.editSlot = slot;
@@ -19073,13 +19073,11 @@ $('egChords').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const i = +b.dataset.i;
   if (EGR.editSlot === i) {
-    EGR.editSlot = -1;
-    egTechRender();
+    if (!EGS.on) egStrike(i);
     return;
   }
   EGR.editSlot = i;
   egTechRender();
-  if (!EGS.on) egStrike(i);
 });
 $('egPClose').addEventListener('click', () => {
   EGR.editSlot = -1;
@@ -19093,7 +19091,6 @@ $('egPReset').addEventListener('click', () => {
     if (!Object.keys(EG.slots[T.id]).length) delete EG.slots[T.id];
   }
   egSave(); egTechRender();
-  if (!EGS.on) egStrike(slot);
 });
 (function egWheelInput() {
   const el = $('egWheel');
@@ -19112,7 +19109,7 @@ $('egPReset').addEventListener('click', () => {
         const isMin = egIsMinorType(cur.type);
         s.root = isMin ? (EG_COF[hr] + 9) % 12 : EG_COF[hr];
         s.v = 0; s.enh = 'auto';
-      }, true);
+      }, false);
     }
   };
   el.addEventListener('pointerdown', (e) => {
@@ -19146,6 +19143,10 @@ $('egPReset').addEventListener('click', () => {
     if (!s.moved) {
       el.classList.remove('drag');
       if (s.seg) {
+        if (s.seg.classList.contains('cur')) {
+          if (!EGS.on) egStrike(EGR.editSlot);
+          return;
+        }
         egSlotMutate((sl, _cur, T) => {
           const types = egTypesFor(T.id);
           sl.root = +s.seg.dataset.r;
@@ -19155,7 +19156,7 @@ $('egPReset').addEventListener('click', () => {
           } else if (egIsMinorType(sl.type) && types.includes('maj')) {
             sl.type = 'maj';
           }
-        }, true);
+        }, false);
       }
       return;
     }
@@ -19188,10 +19189,14 @@ $('egPEnh').addEventListener('click', () => {
 });
 $('egPTypes').addEventListener('click', (e) => {
   const b = e.target.closest('[data-tp]'); if (!b) return;
-  egSlotMutate((s) => { s.type = b.dataset.tp; s.v = 0; }, true);
+  if (b.getAttribute('aria-checked') === 'true') {
+    if (!EGS.on) egStrike(EGR.editSlot);
+    return;
+  }
+  egSlotMutate((s) => { s.type = b.dataset.tp; s.v = 0; }, false);
 });
 $('egPVoice').addEventListener('click', () => {
-  egSlotMutate((s, cur) => { if (cur.count >= 2) s.v = (cur.idx + 1) % cur.count; }, true);
+  egSlotMutate((s, cur) => { if (cur.count >= 2) s.v = (cur.idx + 1) % cur.count; }, false);
 });
 $('egFromGriffe').addEventListener('click', () => {
   const srcRoot = typeof CH !== 'undefined' && Number.isInteger(CH.root) ? CH.root : 2;
@@ -19201,7 +19206,7 @@ $('egFromGriffe').addEventListener('click', () => {
     s.root = ((srcRoot % 12) + 12) % 12;
     s.type = types.includes(srcType) ? srcType : (types.includes(srcType.startsWith('m') && srcType !== 'maj7' ? 'min' : 'maj') ? (srcType.startsWith('m') && srcType !== 'maj7' ? 'min' : 'maj') : types[0]);
     s.v = 0; s.enh = 'auto';
-  }, true);
+  }, false);
 });
 $('egPres').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) egPreApply(b.dataset.pre); });
 $('egStart').addEventListener('click', () => (EGS.on ? egStop() : egStart()));
