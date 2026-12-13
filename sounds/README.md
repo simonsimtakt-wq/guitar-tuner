@@ -37,3 +37,12 @@ Bearbeitung: Mono, gekürzt (0,5 bis 0,9 s) mit kurzem Ausklang, Lautstärke wie
 Quelle: „FS Gibson Les Paul Electric Guitar Neck Pickup Direct In“ von Gary Campion (FlameStudios, 2008), in der SF3-Fassung aus [gdm-2112/electric-guitar-soundfonts](https://github.com/gdm-2112/electric-guitar-soundfonts) (`SF3/FlameStudios/std_muted_mod`). Lizenz **GNU GPL v3** (siehe `LIZENZ-GPL.txt`); die vollständige Quelle (SF2/SF3-Datei mit allen Aufnahmen) liegt unter dem Link oben.
 
 Bearbeitung: mittlere Anschlagstärke, Anfang auf den Anschlag geschnitten, 4,5 s (gedämpft 0,7 s) mit sanftem Ausklang, auf gleiche Lautheit gebracht, als MP3 gespeichert. Jeder Ton spielt die nächste Aufnahme (höchstens einen Halbton verschoben), die gemessene Stimmung jeder Aufnahme wird beim Abspielen ausgeglichen (`EG_CENTS` in index.html). Hals, Mitte und Steg sind Klangfilter über derselben Aufnahme.
+
+## E-Bass
+
+`bass-23.mp3` … `bass-56.mp3` (alle drei Halbtöne von tiefem H0 bis Gis3, Fingerstyle klingen lassen), `bass-m28.mp3`, `bass-m38.mp3` (kurz gedämpft/Staccato) und `bass-ghost.mp3` (gedämpfte Ghost-Note): Klänge für Üben › Bassgitarre.
+
+Quelle: „Black And Blue Basses“ (`darkblack` 5-Saiter Fingerstyle) von Karoryfer Samples, [sfzinstruments/karoryfer.black-and-blue-basses](https://github.com/sfzinstruments/karoryfer.black-and-blue-basses). Lizenz **CC0 1.0 Universal** (gemeinfrei — uneingeschränkt in Web, iOS App Store und Google Play Store enthalten).
+
+Bearbeitung: mittlere Anschlagstärke (`mf`), Anfang auf den Anschlag geschnitten, 3,6 s (Staccato 0,55 s, Ghost 0,30 s) mit sanftem Ausklang, Mono 44,1 kHz, auf −16 LUFS normalisiert, als MP3 (64 kbps) gespeichert. Klangformung (P-Bass, J-Bass, Humbucker, Palm-Mute, Slap) sowie der Moog-Worship-Synth-Bass und die Bass-Pedalkette laufen über Web Audio in `bass-audio.js`.
+

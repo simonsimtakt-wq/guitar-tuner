@@ -15,6 +15,11 @@ const Practice = (() => {
       if (legacy || stage === 2) return [['pr:ear', 3], ['pr:sing', 5], ['pr:rhythm', 3], ['songs', 4]];
       return [['tuner-voice', 2], ['pr:ear', 2], ['pr:sing', 5], ['pr:rhythm', 2], ['songs', 4]];
     }
+    if (inst === 'bass') {
+      if (stage === 1) return [['tuner-bass', 2], ['pr:bass', 5], ['pr:rhythm', 2], ['pr:ear', 2], ['songs', 4]];
+      if (stage === 2) return [['pr:bass', 5], ['pr:metro', 3], ['pr:ear', 3], ['songs', 4]];
+      return [['tuner-bass', 2], ['pr:bass', 6], ['pr:metro', 3], ['songs', 4]];
+    }
     const guitar = inst === 'guitar';
     if (stage === 1) return [[guitar ? 'chords' : 'piano-inv', 2], ['pr:play', 3],
       ['pr:quiz', 3], ['pr:ear', 3], ['songs', 4]];
@@ -31,7 +36,9 @@ const Practice = (() => {
     const done = saved.day === day && Array.isArray(saved.done) ? saved.done : [];
     const guidance = inst === 'voice'
       ? ['Halte einen bequemen Ton und singe ihn nach.', 'Übe kleine Tonsprünge langsam und mit Pausen.', 'Singe eine ganze Strophe im gleichmäßigen Puls.']
-      : ['Spiele zwei Akkorde langsam und sauber.', 'Wechsle die Akkorde alle vier Schläge ohne Pause.', 'Begleite eine Strophe und erhöhe das Tempo erst bei sicheren Wechseln.'];
+      : inst === 'bass'
+        ? ['Zupfe langsam im Wechselschlag (Z–M) und dämpfe ungespielte Saiten ab.', 'Spiele die Worship-Box mit sauberem Tonende auf Schlag 4.', 'Halte einen gleichmäßigen Achtel-Puls zusammen mit der Kick-Drum.']
+        : ['Spiele zwei Akkorde langsam und sauber.', 'Wechsle die Akkorde alle vier Schläge ohne Pause.', 'Begleite eine Strophe und erhöhe das Tempo erst bei sicheren Wechseln.'];
     function record(ids) {
       const selected = lessons.filter(([id]) => ids.includes(id));
       const minutes = selected.reduce((sum, [, length]) => sum + length, 0);
