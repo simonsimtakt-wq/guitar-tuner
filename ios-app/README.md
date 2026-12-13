@@ -52,6 +52,20 @@ In Xcode:
 3. Im Fenster „Organizer“ › **Distribute App** › **App Store Connect** › Upload. Nach 10 bis 30 Minuten ist der Build in App Store Connect unter **TestFlight** zu sehen.
 4. **Testen ohne eigenes iPhone:** Unter TestFlight eine Gruppe „Externe Tester“ anlegen, den Build hinzufügen und einen **öffentlichen Link** erzeugen (bis 10.000 Tester). Der erste Build einer Gruppe geht kurz durch Apples Beta-Prüfung (meist unter einem Tag). Tester installieren die App „TestFlight“ und öffnen den Link. Interne Tester (bis 100, Mitglieder deines Kontos) brauchen keine Prüfung.
 
+### Ohne eigenes iPhone archivieren
+
+Xcode meldet „Your team has no devices from which to generate a provisioning profile“, solange kein iPhone im Konto registriert ist. Für TestFlight und den App Store reicht das Verteilungsprofil. So geht es trotzdem (Team `322H7WQMJ7` steht schon im Projekt):
+
+```sh
+cd ios-app/ios/App
+xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+  -archivePath ~/Desktop/Musikwerkzeug.xcarchive CODE_SIGNING_ALLOWED=NO archive
+xcodebuild -exportArchive -archivePath ~/Desktop/Musikwerkzeug.xcarchive -exportPath ~/Desktop/Musikwerkzeug-export \
+  -exportOptionsPlist ../../scripts/ExportOptions.plist -allowProvisioningUpdates
+```
+
+`scripts/ExportOptions.plist` signiert mit „Apple Distribution“ für App Store Connect. Mit `destination` = `upload` statt `export` lädt derselbe Befehl direkt hoch (die App muss dafür in App Store Connect angelegt sein).
+
 ## In den App Store
 
 Texte, Altersfreigabe, Datenschutz-Angaben und Hinweise für die Prüfung stehen in [APP-STORE-TEXTE.md](APP-STORE-TEXTE.md). Bildschirmfotos in den verlangten Größen (iPhone 6,9″ 1320×2868, iPad 13″ 2064×2752) liegen im Projektordner unter `app-store/screenshots/` und lassen sich mit dem Testskript jederzeit neu machen.
