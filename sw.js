@@ -1,16 +1,17 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v152';
-const SOUNDS_VERSION = 'sounds-v1';
+const VERSION = 'app-v153';
+const SOUNDS_VERSION = 'sounds-v2';
 
 // App shell (re-fetched on every VERSION bump) and audio shell (cached separately in SOUNDS_VERSION
 // so code updates don't re-download ~6 MB of unchanged MP3s). Every path here must exist, or install fails.
-// (Helpers are in music.js, practice.js and band.js, other JS and CSS are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
+// (Helpers are in music.js, practice.js, band.js and bass-*.js, other JS and CSS are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
 const APP_SHELL = [
   './',                          // = manifest start_url
   './index.html',
   './music.js', './practice.js', './band.js',
+  './bass-theory.js', './bass-data.js', './bass-audio.js',
   './manifest.webmanifest', './liederbuch.webmanifest',
   './icons/liederbuch-32.png', './icons/liederbuch-180.png',
   './icons/liederbuch-192.png', './icons/liederbuch-512.png',
@@ -22,6 +23,12 @@ const APP_SHELL = [
   './icons/favicon-32.png',
 ];
 const SOUND_SHELL = [
+  // electric bass (CC0 1.0, Karoryfer Black And Blue Basses)
+  './sounds/bass-23.mp3', './sounds/bass-26.mp3', './sounds/bass-29.mp3',
+  './sounds/bass-32.mp3', './sounds/bass-35.mp3', './sounds/bass-38.mp3',
+  './sounds/bass-41.mp3', './sounds/bass-44.mp3', './sounds/bass-47.mp3',
+  './sounds/bass-50.mp3', './sounds/bass-53.mp3', './sounds/bass-56.mp3',
+  './sounds/bass-m28.mp3', './sounds/bass-m38.mp3', './sounds/bass-ghost.mp3',
   './sounds/violin-G3.mp3',       // real violin reference tones (CC0, VSCO 2 CE)
   './sounds/violin-D4.mp3',
   './sounds/violin-A4.mp3',

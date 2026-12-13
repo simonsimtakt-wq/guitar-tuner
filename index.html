@@ -2831,8 +2831,10 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 @media (orientation: landscape) and (max-height: 500px) { .cj-stage, .cj-wrap:has(.cj-grooves:not([hidden])) .cj-stage { height: calc(100vh - 120px); min-height: 220px; } .cj-drag { display: none; } }
 #prList .pr-off { display: none; }
 #prInst[hidden] { display: none; }
-#prInst button { white-space: nowrap; }
-#prInst [data-inst="voice"] { flex: 1.5; }
+#prInst button { white-space: nowrap; font-size: 13.5px; padding: 10px 4px; }
+#prInst [data-inst="voice"] { flex: 1.55; }
+#prInst [data-inst="bass"] { flex: 0.85; }
+@media (max-width: 380px) { #prInst button { font-size: 12.5px; padding: 10px 2px; } }
 /* ---- Üben › E-Gitarre ---- */
 #viewPractice:has(#prEgit:not([hidden])) { max-width: 1100px; }
 .eg-mode { width: 100%; }
@@ -2925,6 +2927,56 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 }
 @media (min-width: 900px) { .eg-board { grid-template-columns: repeat(3, 1fr); } }
 @media (orientation: landscape) and (max-height: 500px) { .eg-foot { position: static; flex-direction: row; background: none; } .eg-foot .pr-ctl { flex: 1.2; } .eg-togs { flex: 1; } }
+/* ---- Üben › Bassgitarre ---- */
+#viewPractice:has(#prBass:not([hidden])) { max-width: 1100px; }
+.bs-rig { width: 100%; }
+.bs-rig button { font-size: 13.5px; padding: 8px 4px; }
+.bs-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bs-row .segs { flex: 1; min-width: 190px; }
+.bs-keys { display: flex; gap: 5px; flex-wrap: wrap; }
+.bs-keys button { min-width: 36px; height: 34px; padding: 0 9px; border-radius: 10px; background: var(--soft); font-size: 13.5px; font-weight: 700; color: var(--muted); }
+.bs-keys button.cur { background: var(--fg); color: var(--bg); }
+.bs-keys[hidden] { display: none; }
+.bs-fb { width: 100%; padding: 10px 8px 6px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+.bs-fb svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.bs-dot { cursor: pointer; }
+.bs-dot circle { fill: var(--fg); transition: r .08s, fill .12s; }
+.bs-dot text { fill: var(--bg); font-weight: 800; pointer-events: none; }
+.bs-dot.open circle { fill: var(--card); stroke: var(--fg); stroke-width: 2.5; }
+.bs-dot.open text { fill: var(--fg); }
+.bs-dot.root circle { fill: var(--accent); stroke: none; }
+.bs-dot.root text { fill: var(--accent-ink); }
+.bs-dot.slash circle { fill: var(--ok); stroke: none; }
+.bs-dot.slash text { fill: #fff; }
+.bs-dot.ghost circle { fill: var(--soft); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.bs-dot.ghost text { fill: var(--muted); }
+.bs-dot.hit circle { r: 17; }
+.bs-hand { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+.bs-fingers { display: flex; gap: 6px; align-items: center; }
+.bs-fg { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: var(--muted); font-size: 15px; font-weight: 800; transition: transform .08s, background .1s, color .1s; }
+.bs-fg.on { background: var(--accent); color: var(--accent-ink); transform: scale(1.08); }
+.bs-fg.thumb { width: auto; padding: 0 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--soft); color: var(--fg); }
+.bs-hinfo { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.bs-hinfo small { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.bs-zones { display: flex; gap: 5px; }
+.bs-zones button { flex: 1; height: 30px; border-radius: 9px; background: var(--soft); font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.bs-zones button[aria-checked="true"] { background: var(--fg); color: var(--bg); }
+.bs-chords { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.bs-chords button { height: 46px; border-radius: 12px; background: var(--soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: var(--muted); transition: background .1s, color .1s; }
+.bs-chords button b { font-size: 15px; color: var(--fg); }
+.bs-chords button small { font-size: 11px; font-weight: 700; color: var(--muted); }
+.bs-chords button.cur { background: var(--card); box-shadow: var(--shadow), inset 0 0 0 2px var(--accent); }
+.bs-chords button.slash b { color: var(--ok); }
+.bs-mute-tip { margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: var(--card); font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.bs-mute-tip b { color: var(--fg); }
+.tuner-basstip { margin: 2px 0 0; font-size: 12px; line-height: 1.35; color: var(--muted); text-align: center; max-width: 420px; }
+.tuner-basstip[hidden] { display: none; }
+@media (min-width: 760px) and (min-height: 600px), (orientation: landscape) and (max-height: 500px) {
+  .bs-play { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 16px; align-items: start; }
+  .bs-play[hidden] { display: none; }
+  .bs-play > .eg-list, .bs-play > .bs-row, .bs-play > .bs-fb, .bs-play > .bs-chords { grid-column: 1; }
+  .bs-play > .bs-side { grid-column: 2; grid-row: 1 / span 4; display: flex; flex-direction: column; gap: 12px; }
+}
 /* ---------- Wegweiser: Einstieg beim ersten Öffnen und „Wo finde ich was?“ ---------- */
 .apphead .hd-guide { position: absolute; left: 6px; top: env(safe-area-inset-top); width: 44px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: var(--muted); }
 .apphead .hd-guide svg { width: 21px; height: 21px; color: inherit; }
@@ -3679,6 +3731,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   <div class="sub strtools" id="windTools" hidden>
     <button type="button" class="auto-sw" id="concertSw" role="switch" aria-checked="false" aria-label="Klingende Notennamen zeigen" title="Klingende Töne statt gegriffener zeigen (z. B. Posaunenchor)"><span>klingend</span><i aria-hidden="true"></i></button>
   </div>
+  <p class="tuner-basstip" id="tunerBassTip" hidden>Tipp fürs tiefe H / E: 12. Bund als Flageolett anspielen, falls das Handy-Mikrofon sehr tiefe Töne schwer hört.</p>
   </div>
 
   <section class="readout idle" aria-live="off">
@@ -3992,12 +4045,14 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <div class="segs pr-inst" id="prInst" role="radiogroup" aria-label="Instrument">
       <button type="button" role="radio" data-inst="guitar" aria-checked="true">Gitarre</button>
       <button type="button" role="radio" data-inst="piano" aria-checked="false">Klavier</button>
+      <button type="button" role="radio" data-inst="bass" aria-checked="false">Bass</button>
       <button type="button" role="radio" data-inst="voice" aria-checked="false">Singen &amp; Gehör</button>
     </div>
     <div class="pr-list" id="prList">
       <button class="pr-item" type="button" data-go="coach"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-list"/></svg></span><span><b>15 Minuten üben</b><small id="coachHint">Tagesplan mit Übungen zum Abhaken</small></span></button>
       <button class="pr-item" type="button" data-go="detect"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-mic"/></svg></span><span><b>Akkord erkennen</b><small>Spiele einen Dur- oder Mollgriff auf der Gitarre</small></span></button>
       <h3 class="pr-sec">Spielen</h3>
+      <button class="pr-item" type="button" data-go="bass"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-bass"/></svg></span><span><b>Bassgitarre · Studio</b><small>4-/5-Saiter Griffbrett, Zupfhand, Einstieg, Worship-Klang &amp; Pedale.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="strum"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-strum"/></svg></span><span><b id="prStrumT">Anschlag</b><small id="prStrumS">Schlag- und Zupfmuster.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="play"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span><b>Mitspielen</b><small>Mit Schlagzeug, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="memo"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-eye"/></svg></span><span><b>Auswendig spielen</b><small>Nur Akkordnamen, ohne Griffbild.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -4402,6 +4457,80 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
         <button class="st-tog" id="egStrike" type="button"><svg aria-hidden="true"><use href="#i-guitar"/></svg>Anschlagen</button>
         <button class="st-tog" id="egTDry" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-sliders"/></svg>Effekte</button>
         <button class="st-tog" id="egTDrums" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-drum"/></svg>Schlagzeug</button>
+      </div>
+    </div>
+  </div>
+  <div class="pr-panel" id="prBass" hidden>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Bassgitarre</b><span></span></div>
+    <div class="segs bs-rig" id="bsRig" role="radiogroup" aria-label="Bass-Stimmung">
+      <button type="button" role="radio" data-rig="4" aria-checked="true">4 Saiten</button>
+      <button type="button" role="radio" data-rig="4d" aria-checked="false">Drop D</button>
+      <button type="button" role="radio" data-rig="5" aria-checked="false">5 Saiten (H)</button>
+    </div>
+    <div class="segs eg-mode" id="bsMode" role="radiogroup" aria-label="Bereich im Bass-Studio">
+      <button type="button" role="radio" data-m="play" aria-checked="true">Einstieg &amp; Technik</button>
+      <button type="button" role="radio" data-m="sound" aria-checked="false">Klang &amp; Pedale</button>
+      <button type="button" role="radio" data-m="gear" aria-checked="false">Praxis &amp; Rig</button>
+    </div>
+    <div class="eg-wrap">
+      <div class="eg-play bs-play" id="bsPlay">
+        <div class="pr-seq eg-list" id="bsLessons" aria-label="Stufe 1 Lektionen"></div>
+        <div class="bs-row">
+          <div class="segs" id="bsLblMode" role="radiogroup" aria-label="Griffbrett-Beschriftung">
+            <button type="button" role="radio" data-l="note" aria-checked="true">Noten</button>
+            <button type="button" role="radio" data-l="deg" aria-checked="false">Stufen</button>
+            <button type="button" role="radio" data-l="finger" aria-checked="false">Finger</button>
+          </div>
+          <div class="bs-keys" id="bsKeys" role="radiogroup" aria-label="Tonart" hidden></div>
+        </div>
+        <div class="bs-fb" id="bsFb" role="group" aria-label="Bass-Griffbrett: antippen spielt den Ton"></div>
+        <div class="bs-chords" id="bsChords" aria-label="Takte der Übung: antippen spielt sie einzeln"></div>
+        <div class="bs-side">
+          <div class="bs-hand" id="bsHand" aria-label="Zupfhand und Abdämpfen">
+            <div class="bs-fingers">
+              <span class="bs-fg" id="bsFgZ" title="Zeigefinger">Z</span>
+              <span class="bs-fg" id="bsFgM" title="Mittelfinger">M</span>
+              <span class="bs-fg thumb" id="bsThumb">Daumen: Pickup</span>
+            </div>
+            <div class="bs-hinfo">
+              <small id="bsHandTxt">Wechselschlag Z–M · Anschlagzone wählen:</small>
+              <div class="bs-zones" id="bsZone" role="radiogroup" aria-label="Anschlagzone">
+                <button type="button" role="radio" data-z="neck" aria-checked="false">Hals</button>
+                <button type="button" role="radio" data-z="mid" aria-checked="true">Mitte</button>
+                <button type="button" role="radio" data-z="bridge" aria-checked="false">Steg</button>
+              </div>
+            </div>
+          </div>
+          <div class="eg-how" id="bsHow"></div>
+        </div>
+      </div>
+      <div class="eg-sound" id="bsSound" hidden>
+        <div class="pr-seq eg-list" id="bsPres" aria-label="Bass-Klang Presets"></div>
+        <div class="eg-recipe" id="bsRecipe"></div>
+        <div class="eg-pickrow"><small>Bass-Typ</small>
+          <div class="segs eg-pick" id="bsPick" role="radiogroup" aria-label="Bass-Tonabnehmer">
+            <button type="button" role="radio" data-p="pbass" aria-checked="true">P-Bass</button>
+            <button type="button" role="radio" data-p="jbass" aria-checked="false">J-Bass</button>
+            <button type="button" role="radio" data-p="humbucker" aria-checked="false">Humbucker</button>
+            <button type="button" role="radio" data-p="synth" aria-checked="false">Synth</button>
+          </div>
+        </div>
+        <p class="eg-chain">Bass → Stimmgerät → Kompressor → Octaver → Preamp / Drive (Clean-Blend) → Filter / Chorus → Amp / DI</p>
+        <div class="eg-board" id="bsBoard"></div>
+      </div>
+      <div class="eg-gear" id="bsGear" hidden></div>
+    </div>
+    <div class="eg-foot" id="bsFoot">
+      <div class="pr-ctl">
+        <button class="icon-btn" id="bsSlower" type="button" aria-label="Langsamer">−</button>
+        <span class="pr-bpm"><b id="bsBpm">70</b><small>BPM</small></span>
+        <button class="icon-btn" id="bsFaster" type="button" aria-label="Schneller">+</button>
+        <button class="pillbtn pr-start" id="bsStart" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Start</span></button>
+      </div>
+      <div class="st-togs eg-togs">
+        <button class="st-tog" id="bsStrike" type="button"><svg aria-hidden="true"><use href="#i-bass"/></svg>Anspielen</button>
+        <button class="st-tog" id="bsTFx" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-sliders"/></svg>Effekte</button>
+        <button class="st-tog" id="bsTDrums" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-drum"/></svg>Schlagzeug</button>
       </div>
     </div>
   </div>
@@ -7156,6 +7285,9 @@ function liveStart() {
 <script src="./music.js"></script>
 <script src="./practice.js"></script>
 <script src="./band.js"></script>
+<script src="./bass-theory.js"></script>
+<script src="./bass-data.js"></script>
+<script src="./bass-audio.js"></script>
 <script>
 (() => {
 'use strict';
@@ -7446,10 +7578,11 @@ const TUNINGS = {
     { k: 'opene',  n: 'Open E',         s: [40, 47, 52, 56, 59, 64], sp: '#' },
   ],
   bass4: [
-    { k: 'std',   n: 'Standard',       s: BASS[4] },
-    { k: 'dropd', n: 'Drop D',         s: [26, 33, 38, 43] },
-    { k: 'half',  n: 'Halbton tiefer', s: [27, 32, 37, 42], sp: 'b' },
-    { k: 'whole', n: 'Ganzton tiefer', s: [26, 31, 36, 41] },
+    { k: 'std',   n: 'Standard',        s: BASS[4] },
+    { k: 'dropd', n: 'Drop D',          s: [26, 33, 38, 43] },
+    { k: 'bead',  n: 'BEAD (tiefes H)', s: [23, 28, 33, 38] },
+    { k: 'half',  n: 'Halbton tiefer',  s: [27, 32, 37, 42], sp: 'b' },
+    { k: 'whole', n: 'Ganzton tiefer',  s: [26, 31, 36, 41] },
   ],
   bass5: [
     { k: 'std',   n: 'Standard',       s: BASS[5] },
@@ -7762,6 +7895,7 @@ function syncSwitches() {
   $('concertSw').setAttribute('aria-checked', concertMode ? 'true' : 'false');
   for (const b of $('bassType').children) b.setAttribute('aria-checked', b.dataset.bass === bassKey ? 'true' : 'false');
   $('bassType').hidden = instKey !== 'bass';
+  if ($('tunerBassTip')) $('tunerBassTip').hidden = instKey !== 'bass';
   for (const b of $('voiceType').children) b.setAttribute('aria-checked', b.dataset.vt === voiceKey ? 'true' : 'false');
   $('voiceType').hidden = !isVoice();
   // tunings + Auto switch: string instruments only; the tuning picker only when there is a choice
@@ -7790,6 +7924,7 @@ function syncSwitches() {
 function chooseTuning(k) {
   tuningSel[tuningSet()] = k; stopTone(); tuned.clear(); selIdx = Math.min(selIdx, stringsOf().length - 1);
   try { localStorage.setItem('tuner.tuning', JSON.stringify(tuningSel)); } catch (e) {}
+  if (instKey === 'bass' && typeof bsSyncFromTuner === 'function') bsSyncFromTuner(bassKey, k);
   syncSwitches(); buildRefs(); resetTrack();
 }
 $('tuning').addEventListener('change', (e) => chooseTuning(e.target.value));
@@ -7840,6 +7975,7 @@ $('concertSw').addEventListener('click', () => {
 function chooseBass(k) {
   bassKey = k; stopTone(); tuned.clear();
   try { localStorage.setItem('tuner.bass', k); } catch (e) {}
+  if (typeof bsSyncFromTuner === 'function') bsSyncFromTuner(k, tuningSel['bass' + k] || 'std');
   syncSwitches(); buildRefs();
 }
 $('bassType').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) chooseBass(b.dataset.bass); });
@@ -13783,6 +13919,7 @@ let prScreen = 'home';
 var RH_OK = false;   // var: the Rhythmus part runs further down
 var CJ_OK = false;   // same for Cajon
 var EG_OK = false;   // and E-Gitarre
+var BS_OK = false;   // and Bassgitarre
 var IM_OK = false;   // same for Improvisieren
 function prShow(s) {
   prScreen = s;
@@ -13797,16 +13934,18 @@ function prShow(s) {
   if (s !== 'cajon') { if (CJ_OK) { cjStop(); if (CJM.on || CJM.pending) cjMicOff(); } } else if (CJ_OK) cjOpen();
   $('prEgit').hidden = s !== 'egit';
   if (s !== 'egit') { if (EG_OK) egStop(); } else if (EG_OK) egOpen();
+  $('prBass').hidden = s !== 'bass';
+  if (s !== 'bass') { if (BS_OK) bsStop(); } else if (BS_OK) bsOpen();
   $('prImpro').hidden = s !== 'impro';
   if (s !== 'impro') { if (IM_OK) imClose(); } else if (IM_OK) imOpen();
   if (s !== 'drill') Q.cur = null;
   if (s !== 'play') prStop();
   if (s === 'play') prPlayRender();
 }
-var PRF = 'guitar';   // filter in Üben: guitar | piano | voice
-try { const f = localStorage.getItem('practice.filter'); if (f === 'guitar' || f === 'piano' || f === 'voice') PRF = f; } catch (e) {}
-// which list an entry belongs to: g Gitarre, p Klavier, v Singen & Gehör, r Rhythmus (new entries: Gitarre and Klavier)
-const PR_GRP = { coach: 'gpv', detect: 'g', strum: 'gp', play: 'gp', memo: 'gp', pray: 'gp', impro: 'g', egit: 'g', quiz: 'gp', ear: 'gpv', draw: 'gp', sing: 'v', rhythm: 'r', cajon: 'r', metro: 'r' };
+var PRF = 'guitar';   // filter in Üben: guitar | piano | bass | voice
+try { const f = localStorage.getItem('practice.filter'); if (f === 'guitar' || f === 'piano' || f === 'bass' || f === 'voice') PRF = f; } catch (e) {}
+// which list an entry belongs to: g Gitarre, p Klavier, b Bass, v Singen & Gehör, r Rhythmus
+const PR_GRP = { coach: 'gpbv', detect: 'g', bass: 'b', strum: 'gp', play: 'gp', memo: 'gp', pray: 'gp', impro: 'g', egit: 'g', quiz: 'gp', ear: 'gpbv', draw: 'gp', sing: 'v', rhythm: 'rb', cajon: 'r', metro: 'rb' };
 const PR_RSCR = ['rhythm', 'cajon'];   // screens that belong to Rhythmus
 function prGrpOf(go) { return PR_GRP[go] || 'gp'; }
 function prFilter() {
@@ -13829,9 +13968,9 @@ function prEnter() {
   if (prScreen !== 'home' && PR_RSCR.includes(prScreen) !== (view === 'rhythm')) prScreen = 'home';
   prShow(prScreen); prSyncInst();
 }
-function prLeave() { prStop(); pyStop(); sgStop(); if (RH_OK) rhStop(); if (CJ_OK) { cjStop(); if (CJM.on || CJM.pending) cjMicOff(); } if (IM_OK) imClose(); if (EG_OK) egStop(); if (PN_READY) pnSilence(); }
+function prLeave() { prStop(); pyStop(); sgStop(); if (RH_OK) rhStop(); if (CJ_OK) { cjStop(); if (CJM.on || CJM.pending) cjMicOff(); } if (IM_OK) imClose(); if (EG_OK) egStop(); if (BS_OK) bsStop(); if (PN_READY) pnSilence(); }
 function prSyncInst() {
-  if (PRF !== 'voice') PRF = PR.inst;
+  if (PRF !== 'voice' && PRF !== 'bass') PRF = PR.inst;
   for (const b of $('prInst').children) b.setAttribute('aria-checked', b.dataset.inst === PRF ? 'true' : 'false');
   prFilter();
   const pn = PR.inst === 'piano';
@@ -13864,7 +14003,7 @@ $('stBack').addEventListener('click', () => { if (NAV_STACK.length) navReturn(NA
 function goMoreName() { const n = chNameOf({ root: CH.root, type: CH.type }); for (const id of ['chMoreH', 'pnMoreH']) { const b = $(id).querySelector('b'); if (b.textContent !== n) b.textContent = n; } }
 $('chMore').addEventListener('click', (e) => { const b = e.target.closest('button[data-go]'); if (b) goMore(b.dataset.go, 'guitar'); });
 $('pnMore').addEventListener('click', (e) => { const b = e.target.closest('button[data-go]'); if (b) goMore(b.dataset.go, 'piano'); });
-$('prInst').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; PRF = b.dataset.inst; if (PRF !== 'voice') { PR.inst = PRF; prSave(); } try { localStorage.setItem('practice.filter', PRF); } catch (er) {} prSyncInst(); });
+$('prInst').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; PRF = b.dataset.inst; if (PRF !== 'voice' && PRF !== 'bass') { PR.inst = PRF; prSave(); } try { localStorage.setItem('practice.filter', PRF); } catch (er) {} prSyncInst(); });
 $('prList').addEventListener('click', (e) => {
   const b = e.target.closest('[data-go]'); if (!b) return;
   const go = b.dataset.go;
@@ -18084,6 +18223,466 @@ $('egBoard').addEventListener('keydown', (e) => {
   e.preventDefault(); egKnobSet(k, EG.fx[k.dataset.p][k.dataset.k] + d);
 });
 EG_OK = true;
+
+/* ================================================================ */
+/* Üben › Bassgitarre: 4-/5-Saiter Griffbrett, Zupfhand, Einstieg & Klang */
+const BS = loadSaved('bass.prefs', { mode: 'play', rig: '4', lesson: 'posture', keyPc: 7, lbl: 'note', zone: 'mid', pre: 'warm', pickup: 'pbass', bpm: 64, drums: true, fxOn: true, fx: {} });
+try { const savedRig = localStorage.getItem('bass.rig'); if (savedRig && BassTheory.RIGS[savedRig]) BS.rig = savedRig; } catch (e) {}
+if (!['play', 'sound', 'gear'].includes(BS.mode)) BS.mode = 'play';
+if (!BassTheory.RIGS[BS.rig]) BS.rig = '4';
+if (!BassData.LESSONS.some((l) => l.id === BS.lesson)) BS.lesson = BassData.LESSONS[0].id;
+if (!['note', 'deg', 'finger'].includes(BS.lbl)) BS.lbl = 'note';
+if (!['neck', 'mid', 'bridge'].includes(BS.zone)) BS.zone = 'mid';
+if (!['pbass', 'jbass', 'humbucker', 'synth'].includes(BS.pickup)) BS.pickup = 'pbass';
+BS.bpm = Math.max(40, Math.min(180, Math.round(BS.bpm) || 68));
+BS.drums = BS.drums !== false && BS.drums !== 'false';
+BS.fxOn = BS.fxOn !== false && BS.fxOn !== 'false';
+BS.fx = (function (saved) {
+  const fx = JSON.parse(JSON.stringify(BassData.BASE_FX));
+  for (const p in fx) for (const k in fx[p]) {
+    const v = saved && saved[p] ? saved[p][k] : undefined;
+    if (typeof fx[p][k] === 'boolean') { if (typeof v === 'boolean') fx[p][k] = v; }
+    else if (typeof v === 'number' && Number.isFinite(v)) fx[p][k] = Math.max(0, Math.min(1, v));
+  }
+  return fx;
+})(BS.fx);
+
+function bsSave() {
+  try {
+    localStorage.setItem('bass.prefs', JSON.stringify(BS));
+    localStorage.setItem('bass.rig', BS.rig);
+  } catch (e) {}
+}
+
+function bsSyncFromTuner(bk, tk) {
+  const want = bk === '5' ? '5' : (tk === 'dropd' ? '4d' : '4');
+  if (BS.rig !== want) {
+    BS.rig = want;
+    bsSave();
+    if (BS_OK && !$('prBass').hidden) { bsRigRender(); bsLessonRender(); }
+  }
+}
+
+function bsApplyRigToTuner(rigId) {
+  const r = BassTheory.getRig(rigId);
+  bassKey = r.tunerBass;
+  tuningSel['bass' + r.tunerBass] = r.tunerKey;
+  try {
+    localStorage.setItem('tuner.bass', bassKey);
+    localStorage.setItem('tuner.tuning', JSON.stringify(tuningSel));
+  } catch (e) {}
+  if (instKey === 'bass') { syncSwitches(); buildRefs(); }
+}
+
+const BSR = { on: false, timer: 0, raf: 0, t0: 0, step: 0, bar: 0, log: [], curBar: 0, lastHand: 'M', built: null };
+const bsLesson = () => BassData.LESSONS.find((l) => l.id === BS.lesson) || BassData.LESSONS[0];
+const bsCurPreset = () => BassData.PRESETS.find((p) => p.id === BS.pre) || null;
+function bsBuilt() {
+  const L = bsLesson();
+  const key = L.transposable ? BS.keyPc : L.keyPc;
+  BSR.built = L.build(BS.rig, key, BassTheory);
+  return BSR.built;
+}
+function bsActiveFx() {
+  if (BS.fxOn) return BS.fx;
+  const clean = JSON.parse(JSON.stringify(BassData.BASE_FX));
+  for (const p in clean) if ('on' in clean[p]) clean[p].on = false;
+  return clean;
+}
+function bsApplyAudio() {
+  BassAudio.setVoiceOpts({ pickup: BS.pickup, zone: BS.zone, fx: bsActiveFx() });
+}
+
+function bsRigRender() {
+  for (const b of $('bsRig').children) b.setAttribute('aria-checked', b.dataset.rig === BS.rig ? 'true' : 'false');
+}
+function bsHandUpdate(hand, sIdx) {
+  $('bsFgZ').classList.toggle('on', hand === 'Z');
+  $('bsFgM').classList.toggle('on', hand === 'M');
+  const rig = BassTheory.getRig(BS.rig);
+  const idx = Math.max(0, Math.min(rig.strings.length - 1, sIdx || 0));
+  const thumbTxt = idx === 0 ? 'Daumen: Pickup' : `Daumen: ${rig.names[idx - 1]}-Saite`;
+  $('bsThumb').textContent = thumbTxt;
+  const zTxt = BS.zone === 'neck' ? 'Hals (warm & rund)' : (BS.zone === 'bridge' ? 'Steg (knurrig & klar)' : 'Mitte (ausgewogen)');
+  $('bsHandTxt').textContent = `Wechselschlag Z–M · Zone: ${zTxt}`;
+  for (const b of $('bsZone').children) b.setAttribute('aria-checked', b.dataset.z === BS.zone ? 'true' : 'false');
+}
+
+function bsFbRender(bi) {
+  const rig = BassTheory.getRig(BS.rig);
+  const built = BSR.built || bsBuilt();
+  const bars = built.bars;
+  const cur = bars[bi] || bars[0];
+  const nStr = rig.strings.length;
+  const maxNoteFret = Math.max(7, ...bars.flatMap((b) => b.notes.map((n) => n.f)));
+  const maxFret = Math.min(12, Math.max(8, maxNoteFret + 1));
+  const L = bsLesson();
+  const keyPc = L.transposable ? BS.keyPc : L.keyPc;
+  const useFlats = BassTheory.FLAT_KEYS.has(BassTheory.normPc(keyPc));
+
+  const W = 520, padL = 46, padR = 16, padT = 22, padB = 26;
+  const spY = nStr === 5 ? 25 : 30;
+  const H = padT + (nStr - 1) * spY + padB;
+  const nutX = padL;
+  const fretW = (W - padL - padR) / maxFret;
+  const strY = (s) => padT + (nStr - 1 - s) * spY; // thick low string at bottom, G string at top
+  const fretX = (f) => f === 0 ? nutX - 18 : nutX + (f - 0.5) * fretW;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="false">`;
+  // Fretboard inlays (3, 5, 7, 9, 12)
+  for (const m of [3, 5, 7, 9, 12]) {
+    if (m <= maxFret) {
+      svg += `<circle cx="${fretX(m)}" cy="${padT + ((nStr - 1) * spY) / 2}" r="5" fill="var(--soft)"/>`;
+    }
+  }
+  // Nut & fret wires
+  svg += `<line x1="${nutX}" y1="${padT - 4}" x2="${nutX}" y2="${padT + (nStr - 1) * spY + 4}" stroke="var(--fg)" stroke-width="4.5" stroke-linecap="round"/>`;
+  for (let f = 1; f <= maxFret; f++) {
+    const x = nutX + f * fretW;
+    svg += `<line x1="${x}" y1="${padT - 2}" x2="${x}" y2="${padT + (nStr - 1) * spY + 2}" stroke="var(--tick)" stroke-width="1.5"/>`;
+    if ([1, 3, 5, 7, 9, 12].includes(f)) {
+      svg += `<text x="${fretX(f)}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">${f}</text>`;
+    }
+  }
+  // Strings with graduated thickness + names
+  for (let s = 0; s < nStr; s++) {
+    const y = strY(s);
+    const sw = (nStr === 5 ? [4.2, 3.4, 2.7, 2.1, 1.5] : [3.6, 2.8, 2.1, 1.5])[s];
+    svg += `<line x1="${nutX}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--muted)" stroke-opacity="0.55" stroke-width="${sw}"/>`;
+    svg += `<text x="12" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--muted)">${rig.names[s]}</text>`;
+  }
+
+  // Clickable hit targets across all strings & frets (0..maxFret)
+  for (let s = 0; s < nStr; s++) {
+    const y = strY(s);
+    for (let f = 0; f <= maxFret; f++) {
+      const x = f === 0 ? nutX - 28 : nutX + (f - 1) * fretW;
+      const w = f === 0 ? 28 : fretW;
+      svg += `<rect x="${x}" y="${y - spY / 2}" width="${w}" height="${spY}" fill="transparent" data-s="${s}" data-f="${f}" style="cursor:pointer"/>`;
+    }
+  }
+
+  // Ghost preview of other bars in the 4-bar lesson so the whole geometry is visible
+  const seen = new Set();
+  for (const b of bars) {
+    for (const n of b.notes) {
+      const k = n.s + ':' + n.f;
+      if (cur.notes.some((c) => c.s === n.s && c.f === n.f) || seen.has(k)) continue;
+      seen.add(k);
+      const lbl = BS.lbl === 'finger' ? (n.finger || '0') : (BS.lbl === 'deg' ? BassTheory.degreeName(n.midi, keyPc) : BassTheory.noteName(n.midi, useFlats));
+      svg += `<g class="bs-dot ghost" data-s="${n.s}" data-f="${n.f}"><circle cx="${fretX(n.f)}" cy="${strY(n.s)}" r="11"/><text x="${fretX(n.f)}" y="${strY(n.s) + 4}" text-anchor="middle" font-size="10.5">${lbl}</text></g>`;
+    }
+  }
+  // Active bar notes
+  for (const n of cur.notes) {
+    const cls = 'bs-dot ' + (n.f === 0 ? 'open' : (n.role === 'slash' ? 'slash' : 'root'));
+    const lbl = BS.lbl === 'finger' ? (n.finger || '0') : (BS.lbl === 'deg' ? BassTheory.degreeName(n.midi, keyPc) : BassTheory.noteName(n.midi, useFlats));
+    svg += `<g class="${cls}" data-s="${n.s}" data-f="${n.f}" data-cur="1"><circle cx="${fretX(n.f)}" cy="${strY(n.s)}" r="13.5"/><text x="${fretX(n.f)}" y="${strY(n.s) + 4.5}" text-anchor="middle" font-size="12">${lbl}</text></g>`;
+  }
+  svg += '</svg>';
+  $('bsFb').innerHTML = svg;
+
+  // Chords / bars row
+  $('bsChords').innerHTML = bars.map((b, i) => `<button type="button" data-i="${i}" class="${i === bi ? 'cur' : ''}${b.slash ? ' slash' : ''}"><b>${b.label}</b><small>${b.deg}</small></button>`).join('');
+  if (cur.notes[0]) bsHandUpdate(BSR.lastHand === 'Z' ? 'Z' : 'M', cur.notes[0].s);
+}
+
+function bsLessonRender() {
+  const L = bsLesson();
+  const built = bsBuilt();
+  $('bsLessons').innerHTML = BassData.LESSONS.map((x) => `<button type="button" data-l="${x.id}" class="${x.id === L.id ? 'cur' : ''}">${x.nr} ${x.name}</button>`).join('');
+  for (const b of $('bsLblMode').children) b.setAttribute('aria-checked', b.dataset.l === BS.lbl ? 'true' : 'false');
+  $('bsKeys').hidden = !L.transposable;
+  if (L.transposable) {
+    $('bsKeys').innerHTML = BassData.KEYS.map((k) => `<button type="button" data-k="${k.pc}" class="${k.pc === BS.keyPc ? 'cur' : ''}">${k.name}</button>`).join('');
+  }
+  const keyName = BassTheory.noteName(L.transposable ? BS.keyPc : L.keyPc, BassTheory.FLAT_KEYS.has(L.transposable ? BS.keyPc : L.keyPc));
+  const preset = BassData.PRESETS.find((p) => p.id === L.preset);
+  $('bsHow').innerHTML = `<b>${L.nr} · ${L.name}</b><span class="eg-key">${keyName}-Dur · ${BassTheory.getRig(BS.rig).short}</span>`
+    + `<p class="eg-when"><b>Wofür:</b> ${L.when}</p>`
+    + `<p>${L.how}</p>`
+    + `<div class="bs-mute-tip"><b>Muting &amp; Technik:</b> ${L.muteTip}</div>`
+    + (preset ? `<button type="button" class="eg-snd" id="bsGoSnd"><svg aria-hidden="true"><use href="#i-sliders"/></svg><span>Klang: ${preset.n}</span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>` : '');
+  const goSnd = $('bsGoSnd');
+  if (goSnd) goSnd.addEventListener('click', () => { bsPreApply(L.preset, true); bsModeSet('sound'); });
+  bsFbRender(Math.min(BSR.curBar, built.bars.length - 1));
+}
+
+function bsPreApply(id, quiet) {
+  const P = BassData.PRESETS.find((p) => p.id === id); if (!P) return;
+  BS.pre = id;
+  BS.pickup = P.pickup || 'pbass';
+  BS.fx = JSON.parse(JSON.stringify(BassData.BASE_FX));
+  for (const k in P.fx) Object.assign(BS.fx[k], P.fx[k]);
+  BS.fxOn = true;
+  bsSave();
+  bsApplyAudio();
+  bsPreRender();
+  bsPedalsRender();
+  bsCtlSync();
+  if (!quiet && !BSR.on) bsStrike();
+}
+
+function bsPreRender() {
+  const P = bsCurPreset();
+  $('bsPres').innerHTML = BassData.PRESETS.map((p) => `<button type="button" data-p="${p.id}" class="${p.id === BS.pre ? 'cur' : ''}">${p.n}</button>`).join('');
+  for (const b of $('bsPick').children) b.setAttribute('aria-checked', b.dataset.p === BS.pickup ? 'true' : 'false');
+  const active = BassData.PEDALS.filter((p) => p.fixed || BS.fx[p.id].on).map((p) => {
+    const ks = p.k.map(([k, l]) => `${l} ${egClock(BS.fx[p.id][k])}`).join(', ');
+    return `<li><b>${p.n}:</b> ${ks}</li>`;
+  }).join('');
+  $('bsRecipe').innerHTML = `<b>${P ? P.n : 'Eigene Einstellung'}</b><p>${P ? P.what : 'Angepasste Bass-Pedaleinstellungen.'}</p><div class="eg-rh" style="margin-top:8px">Einstellung als Startpunkt:</div><ul>${active}</ul>`;
+}
+
+function bsPedalsRender() {
+  $('bsBoard').innerHTML = BassData.PEDALS.map((p) => {
+    const on = p.fixed || BS.fx[p.id].on;
+    const knobs = p.k.map(([k, l]) => {
+      const v = BS.fx[p.id][k];
+      return `<div class="eg-knob" role="slider" tabindex="0" aria-label="${p.n} ${l}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v * 100)}" data-p="${p.id}" data-k="${k}">${egKnobSvg(v)}<b>${l}</b><small>${egClock(v)}</small></div>`;
+    }).join('');
+    return `<section class="eg-pd${on ? ' on' : ''}" data-p="${p.id}"><header><button type="button" class="eg-fs${p.fixed ? ' fixed' : ''}" ${p.fixed ? 'disabled' : `aria-pressed="${on}"`} data-p="${p.id}" aria-label="${p.n} ${on ? 'ausschalten' : 'einschalten'}"><i></i></button><div><b>${p.n}</b><small>${p.what}</small></div></header><div class="eg-knobs">${knobs}</div><details class="eg-pt"><summary>Wie stelle ich das ein?</summary><div>${p.tip}</div></details></section>`;
+  }).join('');
+}
+
+function bsKnobSet(el, v) {
+  v = Math.max(0, Math.min(1, v));
+  const p = el.dataset.p, k = el.dataset.k;
+  BS.fx[p][k] = v;
+  BS.pre = '';
+  bsSave();
+  bsApplyAudio();
+  const s = el.querySelector('svg');
+  if (s) s.outerHTML = egKnobSvg(v);
+  el.querySelector('small').textContent = egClock(v);
+  el.setAttribute('aria-valuenow', String(Math.round(v * 100)));
+  bsPreRender();
+}
+
+function bsGearRender() {
+  $('bsGear').innerHTML = BassData.GEAR.map((g) => `<details class="rh-tips"${g.open ? ' open' : ''}><summary>${g.title}</summary><div>${g.html}</div></details>`).join('')
+    + '<p class="eg-note">Der E-Bass nutzt echte gemeinfreie CC0-Aufnahmen eines 5-Saiters (Karoryfer Black And Blue Basses), kombiniert mit digitaler Klangformung, Bass-Pedalkette und einem Worship-Synth-Bass.</p>';
+}
+
+function bsCtlSync() {
+  $('bsBpm').textContent = String(BS.bpm);
+  $('bsStart').querySelector('span').textContent = BSR.on ? 'Stopp' : 'Start';
+  $('bsStart').querySelector('use').setAttribute('href', BSR.on ? '#i-stop' : '#i-play');
+  $('bsTFx').setAttribute('aria-pressed', BS.fxOn ? 'true' : 'false');
+  $('bsTDrums').setAttribute('aria-pressed', BS.drums ? 'true' : 'false');
+}
+
+function bsModeSet(m) {
+  BS.mode = m; bsSave();
+  for (const b of $('bsMode').children) b.setAttribute('aria-checked', b.dataset.m === m ? 'true' : 'false');
+  $('bsPlay').hidden = m !== 'play';
+  $('bsSound').hidden = m !== 'sound';
+  $('bsGear').hidden = m !== 'gear';
+  $('bsFoot').hidden = m === 'gear';
+}
+
+function bsDrum(pos, t) {
+  if (!BS.drums) return;
+  if (pos === 0 || pos === 6 || pos === 8) drumHit('kick', t, pos === 0 ? 0.62 : 0.44);
+  if (pos === 4 || pos === 12) drumHit('snare', t, 0.42);
+  if (pos % 2 === 0) drumHit('hat', t, pos % 4 === 0 ? 0.24 : 0.14);
+}
+
+function bsTick() {
+  if (!BSR.on || !ctx) return;
+  const sd = 15 / BS.bpm; // 16th note duration in seconds
+  const built = BSR.built || bsBuilt();
+  const bars = built.bars;
+  while (BSR.t0 + BSR.step * sd < ctx.currentTime + 0.12) {
+    const t = BSR.t0 + BSR.step * sd;
+    const pos = BSR.step % 16;
+    const bi = Math.floor(BSR.step / 16) % bars.length;
+    const bar = bars[bi];
+    const P = bsCurPreset();
+    bsDrum(pos, t);
+    for (const ev of bar.events) {
+      if (ev.t !== pos) continue;
+      if (ev.mute) {
+        BassAudio.stopAll(t);
+        BSR.log.push({ t, bi, mute: true, hand: ev.hand || 'M' });
+      } else {
+        BassAudio.playNote(ctx, ev.midi, t, {
+          dur: (ev.len || 4) * sd,
+          vel: ev.v ?? 0.85,
+          mute: !!(ev.stac || (P && P.mute)),
+          ghost: !!ev.ghost,
+          fx: bsActiveFx(),
+        });
+        BSR.log.push({ t, bi, s: ev.s, f: ev.f, hand: ev.hand || 'Z' });
+      }
+    }
+    BSR.step++;
+  }
+}
+
+function bsRaf() {
+  if (!BSR.on) return;
+  const now = ctx ? ctx.currentTime : 0;
+  while (BSR.log.length && BSR.log[0].t <= now) {
+    const e = BSR.log.shift();
+    if (e.bi !== BSR.curBar) {
+      BSR.curBar = e.bi;
+      bsFbRender(e.bi);
+    }
+    if (e.mute) {
+      $('bsFgZ').classList.remove('on');
+      $('bsFgM').classList.remove('on');
+    } else {
+      BSR.lastHand = e.hand || (BSR.lastHand === 'Z' ? 'M' : 'Z');
+      bsHandUpdate(BSR.lastHand, e.s);
+      const dot = $('bsFb').querySelector(`.bs-dot[data-s="${e.s}"][data-f="${e.f}"]`);
+      if (dot) { dot.classList.add('hit'); setTimeout(() => dot.classList.remove('hit'), 140); }
+    }
+  }
+  BSR.raf = requestAnimationFrame(bsRaf);
+}
+
+async function bsStart() {
+  if (BSR.on) { bsStop(); return; }
+  await ensureCtx();
+  BassAudio.loadSamples(ctx);
+  bsApplyAudio();
+  bsBuilt();
+  BSR.on = true;
+  BSR.step = 0;
+  BSR.curBar = 0;
+  BSR.log = [];
+  BSR.t0 = ctx.currentTime + 0.06;
+  bsFbRender(0);
+  bsCtlSync();
+  bsTick();
+  BSR.timer = setInterval(bsTick, 35);
+  BSR.raf = requestAnimationFrame(bsRaf);
+}
+
+function bsStop() {
+  BSR.on = false;
+  clearInterval(BSR.timer); BSR.timer = 0;
+  cancelAnimationFrame(BSR.raf); BSR.raf = 0;
+  BSR.log = [];
+  BassAudio.stopAll();
+  bsCtlSync();
+}
+
+async function bsStrike(sOpt, fOpt) {
+  await ensureCtx();
+  BassAudio.loadSamples(ctx);
+  bsApplyAudio();
+  const built = BSR.built || bsBuilt();
+  const bar = built.bars[BSR.curBar] || built.bars[0];
+  const n = (sOpt != null && fOpt != null)
+    ? { s: sOpt, f: fOpt, midi: BassTheory.fretMidi(BS.rig, sOpt, fOpt) }
+    : bar.notes[0];
+  if (!n || n.midi < 0) return;
+  const P = bsCurPreset();
+  BSR.lastHand = BSR.lastHand === 'Z' ? 'M' : 'Z';
+  bsHandUpdate(BSR.lastHand, n.s);
+  BassAudio.playNote(ctx, n.midi, ctx.currentTime, { dur: 1.1, vel: 0.9, mute: !!(P && P.mute), fx: bsActiveFx() });
+  const dot = $('bsFb').querySelector(`.bs-dot[data-s="${n.s}"][data-f="${n.f}"]`);
+  if (dot) { dot.classList.add('hit'); setTimeout(() => dot.classList.remove('hit'), 160); }
+}
+
+function bsOpen() {
+  if (ctx) BassAudio.loadSamples(ctx);
+  bsRigRender();
+  bsLessonRender();
+  bsPreRender();
+  bsPedalsRender();
+  bsGearRender();
+  bsModeSet(BS.mode);
+  bsCtlSync();
+}
+
+$('bsRig').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rig]'); if (!b) return;
+  BS.rig = b.dataset.rig;
+  bsSave();
+  bsApplyRigToTuner(BS.rig);
+  bsRigRender();
+  bsLessonRender();
+});
+$('bsMode').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) bsModeSet(b.dataset.m); });
+$('bsLessons').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-l]'); if (!b) return;
+  BS.lesson = b.dataset.l;
+  const L = bsLesson();
+  BS.bpm = L.bpm;
+  BS.zone = L.zone || 'mid';
+  BSR.curBar = 0;
+  bsSave();
+  if (L.preset) bsPreApply(L.preset, true);
+  bsLessonRender();
+  bsCtlSync();
+});
+$('bsLblMode').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-l]'); if (!b) return;
+  BS.lbl = b.dataset.l; bsSave(); bsLessonRender();
+});
+$('bsKeys').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  BS.keyPc = +b.dataset.k; bsSave(); bsLessonRender();
+});
+$('bsZone').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-z]'); if (!b) return;
+  BS.zone = b.dataset.z; bsSave(); bsApplyAudio(); bsHandUpdate(BSR.lastHand, 0);
+  if (!BSR.on) bsStrike();
+});
+$('bsFb').addEventListener('click', (e) => {
+  const el = e.target.closest('[data-s][data-f]'); if (!el) return;
+  bsStrike(+el.dataset.s, +el.dataset.f);
+});
+$('bsChords').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-i]'); if (!b) return;
+  BSR.curBar = +b.dataset.i;
+  bsFbRender(BSR.curBar);
+  if (!BSR.on) bsStrike();
+});
+$('bsPres').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) bsPreApply(b.dataset.p, false); });
+$('bsPick').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  BS.pickup = b.dataset.p; BS.pre = ''; bsSave(); bsApplyAudio(); bsPreRender();
+  if (!BSR.on) bsStrike();
+});
+$('bsBoard').addEventListener('click', (e) => {
+  const fs = e.target.closest('.eg-fs');
+  if (fs && !fs.disabled) {
+    const p = fs.dataset.p;
+    BS.fx[p].on = !BS.fx[p].on; BS.pre = ''; BS.fxOn = true;
+    bsSave(); bsApplyAudio(); bsPedalsRender(); bsPreRender(); bsCtlSync();
+  }
+});
+let bsDrag = null;
+$('bsBoard').addEventListener('pointerdown', (e) => {
+  const k = e.target.closest('.eg-knob'); if (!k) return;
+  e.preventDefault(); k.setPointerCapture(e.pointerId);
+  bsDrag = { k, x: e.clientX, y: e.clientY, v: BS.fx[k.dataset.p][k.dataset.k] };
+  k.classList.add('drag');
+});
+$('bsBoard').addEventListener('pointermove', (e) => {
+  if (!bsDrag) return;
+  bsKnobSet(bsDrag.k, bsDrag.v + ((bsDrag.y - e.clientY) + (e.clientX - bsDrag.x)) / 180);
+});
+const bsDragEnd = () => { if (bsDrag) { bsDrag.k.classList.remove('drag'); bsDrag = null; } };
+$('bsBoard').addEventListener('pointerup', bsDragEnd);
+$('bsBoard').addEventListener('pointercancel', bsDragEnd);
+$('bsBoard').addEventListener('keydown', (e) => {
+  const k = e.target.closest('.eg-knob'); if (!k) return;
+  const d = { ArrowUp: 0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowLeft: -0.05, PageUp: 0.25, PageDown: -0.25, Home: -1, End: 1 }[e.key];
+  if (d === undefined) return;
+  e.preventDefault(); bsKnobSet(k, BS.fx[k.dataset.p][k.dataset.k] + d);
+});
+$('bsStart').addEventListener('click', bsStart);
+$('bsStrike').addEventListener('click', () => bsStrike());
+$('bsSlower').addEventListener('click', () => { BS.bpm = Math.max(40, BS.bpm - 4); bsSave(); bsCtlSync(); if (BSR.on) { bsStop(); bsStart(); } });
+$('bsFaster').addEventListener('click', () => { BS.bpm = Math.min(180, BS.bpm + 4); bsSave(); bsCtlSync(); if (BSR.on) { bsStop(); bsStart(); } });
+$('bsTFx').addEventListener('click', () => { BS.fxOn = !BS.fxOn; bsSave(); bsApplyAudio(); bsCtlSync(); });
+$('bsTDrums').addEventListener('click', () => { BS.drums = !BS.drums; bsSave(); bsCtlSync(); });
+BS_OK = true;
 PR_READY = true;
 
 /* ================================================================ */
@@ -20803,7 +21402,8 @@ const GD_ITEMS = [
   { id: 'tuner', v: 'tuner', t: 'Stimmgerät', s: 'Mikrofon an, Saite anschlagen, die Nadel zeigt zu hoch oder zu tief.', k: 'stimmen gitarre bass geige saite' },
   { id: 'tuner-inst', v: 'tuner', t: 'Instrument wählen', s: 'Gitarre, Bass, Streicher, Bläser (auch Saxofon, Trompete), Gesang.', k: 'bass geige bratsche cello saxofon trompete posaune klarinette querflöte bläser streicher', spot: '#inst' },
   { id: 'tuner-voice', v: 'tuner', t: 'Stimme prüfen (Gesang)', s: 'Einen Ton singen, die App zeigt, wie sauber er sitzt. Vibrato wird ausgeglichen.', k: 'gesang singen stimme intonation ton treffen sänger chor vibrato', act: () => { const b = $('inst').querySelector('[data-grp="voice"]'); if (b && b.getAttribute('aria-checked') !== 'true') b.click(); }, spot: '#inst' },
-  { id: 'tuner-tuning', v: 'tuner', t: 'Andere Stimmungen', s: 'Drop D, Open G und mehr für die Gitarre.', k: 'drop d open g dadgad stimmung', spot: '#tunPill' },
+  { id: 'tuner-bass', v: 'tuner', t: 'Bass stimmen (4 & 5 Saiten)', s: 'E-Bass mit 4 Saiten, Drop D, BEAD oder 5 Saiten (tiefes H) sauber stimmen.', k: 'bass e-bass 4 saiten 5 saiten drop d bead tiefes h stimmen', act: () => { const b = $('inst').querySelector('[data-grp="bass"]'); if (b && b.getAttribute('aria-checked') !== 'true') b.click(); }, spot: '#bassType' },
+  { id: 'tuner-tuning', v: 'tuner', t: 'Andere Stimmungen', s: 'Drop D, Open G und mehr für Gitarre und Bass.', k: 'drop d open g dadgad stimmung', spot: '#tunPill' },
   { id: 'tuner-ref', v: 'tuner', t: 'Kammerton', s: 'A4 frei von 415 bis 466 Hz, z. B. 442 Hz.', k: 'kammerton 440 442 hz a4', spot: '#refSwitch' },
   { id: 'tuner-drone', v: 'tuner', t: 'Dauerton', s: 'Referenzton endlos halten, zum Stimmen nach Gehör.', k: 'dauerton referenz ton halten', spot: '#droneSw' },
   { id: 'tuner-song', v: 'tuner', t: 'Liedvorschlag nach dem Stimmen', s: 'Alle Saiten gestimmt, Akkord anschlagen: die App schlägt passende Lieder vor.', k: 'akkord erkennen vorschlag', hint: 'Erst alle Saiten stimmen, dann einen Akkord anschlagen' },
@@ -20827,7 +21427,7 @@ const GD_ITEMS = [
   { id: 'settings', t: 'Einstellungen', s: 'Farbschema, Leiste sortieren und ausblenden, Bildschirm anlassen, Backup.', k: 'einstellungen farbe dunkel leiste backup sichern bildschirm midi', set: true },
 ];
 // words for the entries in Üben (they come from the page, so only search words here)
-const GD_PRK = { strum: 'schlagmuster zupfmuster anschlag begleitmuster rhythmus rechte hand', play: 'mitspielen schlagzeug lied begleiten', memo: 'auswendig', pray: 'gebet untermalung übergang pad tonart wechsel lobpreis', rhythm: 'rhythmus noten klatschen silben', cajon: 'cajon trommel percussion groove', sing: 'singen solmisation do re mi handzeichen vom blatt', quiz: 'quiz akkord benennen', ear: 'gehör hören intervall dur moll', draw: 'zeichnen griff setzen', impro: 'improvisieren solo skala pentatonik tonleiter lauf griffbrett', egit: 'e-gitarre egitarre elektrische gitarre effekte pedal delay echo hall reverb overdrive verzerrung swell volumenpedal verstärker sound klang lobpreis worship' };
+const GD_PRK = { bass: 'bass bassgitarre e-bass 4 saiten 5 saiten drop d zupfhand muting worship box slash chord octaver synth pedal kompressor preamp', strum: 'schlagmuster zupfmuster anschlag begleitmuster rhythmus rechte hand', play: 'mitspielen schlagzeug lied begleiten', memo: 'auswendig', pray: 'gebet untermalung übergang pad tonart wechsel lobpreis', rhythm: 'rhythmus noten klatschen silben', cajon: 'cajon trommel percussion groove', sing: 'singen solmisation do re mi handzeichen vom blatt', quiz: 'quiz akkord benennen', ear: 'gehör hören intervall dur moll', draw: 'zeichnen griff setzen', impro: 'improvisieren solo skala pentatonik tonleiter lauf griffbrett', egit: 'e-gitarre egitarre elektrische gitarre effekte pedal delay echo hall reverb overdrive verzerrung swell volumenpedal verstärker sound klang lobpreis worship' };
 // what the first questions offer; path = steps (GD_ITEMS ids or 'pr:<data-go>')
 const GD_INST = [
   { k: 'guitar', t: 'Gitarre', ic: 'i-guitar' }, { k: 'piano', t: 'Klavier', ic: 'i-piano' },
@@ -20844,7 +21444,7 @@ const GD_GOAL = [
 const GD_PATHS = {
   guitar: { learn: ['tuner', 'chords', 'pr:strum', 'pr:play', 'pr:quiz'], church: ['tuner', 'songs', 'chords-capo', 'pr:strum', 'pr:pray'], train: ['pr:coach', 'pr:detect', 'pr:impro', 'pr:ear', 'pr:quiz', 'pr:draw', 'pr:rhythm'], tools: ['tuner', 'metro', 'chords'] },
   piano: { learn: ['piano', 'piano-inv', 'pr:strum', 'pr:play', 'pr:quiz'], church: ['songs', 'piano', 'pr:strum', 'pr:pray'], train: ['pr:coach', 'pr:ear', 'pr:quiz', 'pr:draw', 'pr:rhythm'], tools: ['piano', 'metro', 'songs'] },
-  bass: { learn: ['tuner', 'metro', 'pr:rhythm', 'pr:ear'], church: ['tuner', 'songs', 'metro-fan', 'pr:play'], train: ['pr:rhythm', 'pr:ear', 'metro-fan'], tools: ['tuner', 'metro'] },
+  bass: { learn: ['tuner-bass', 'pr:bass', 'pr:rhythm', 'metro'], church: ['tuner-bass', 'pr:bass', 'songs', 'metro-fan'], train: ['pr:coach', 'pr:bass', 'pr:rhythm', 'pr:ear'], tools: ['tuner-bass', 'metro'] },
   str: { learn: ['tuner', 'tuner-drone', 'pr:sing', 'pr:ear'], church: ['tuner', 'songs', 'metro'], train: ['pr:ear', 'pr:sing', 'pr:rhythm'], tools: ['tuner', 'tuner-ref', 'metro'] },
   wind: { learn: ['tuner', 'pr:sing', 'pr:rhythm', 'pr:ear'], church: ['tuner', 'songs', 'metro'], train: ['pr:ear', 'pr:sing', 'pr:rhythm'], tools: ['tuner', 'tuner-ref', 'metro'] },
   voice: { learn: ['tuner-voice', 'pr:ear', 'pr:sing', 'songs'], church: ['songs', 'songs-share', 'pr:sing'], train: ['pr:coach', 'pr:sing', 'pr:ear', 'pr:rhythm'], tools: ['metro', 'songs'] },
