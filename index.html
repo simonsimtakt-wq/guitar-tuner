@@ -1913,9 +1913,9 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
   #sbListPane .sb-items { grid-area: 3 / 1 / 4 / 5; }
   #sbListPane .sb-lfoot { grid-column: 1 / 5; }
 }
-/* H4: in a song the toast sits above the round play button, not on it */
-body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: calc(env(safe-area-inset-bottom) + 156px); }
-@media (orientation: landscape) and (max-height: 500px) { body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: calc(env(safe-area-inset-bottom) + 64px); } }
+/* H4: in a song the toast sits above the round play button, not on it (unless a modal sheet is open at top) */
+body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])):not(:has(.sheet-bg:not([hidden]))) .toast { bottom: calc(env(safe-area-inset-bottom) + 156px); }
+@media (orientation: landscape) and (max-height: 500px) { body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])):not(:has(.sheet-bg:not([hidden]))) .toast { bottom: calc(env(safe-area-inset-bottom) + 64px); } }
 /* H5 + H7: tablet keys in Anschlag: note name inside its dot, quieter octave labels, hands and the stroke card lighter */
 @media (min-width: 760px) and (min-height: 600px) {
   .st-keys .kc { font-size: 4.2px; font-weight: 600; }
@@ -1991,8 +1991,8 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
 .py-live [hidden], .py-live[hidden] { display: none; }
 .py-live input { flex: 1; min-width: 70px; height: 40px; background: linear-gradient(to right, var(--accent) var(--level), var(--soft) var(--level)) center / 100% 6px no-repeat; }
 #pyAltar, #pyDiagram { background: var(--accent-soft); color: var(--fg); }
-#prPray.compact .py-fig, #prPray.compact .py-hand { display: none; }
-#prPray.compact .py-card { flex-direction: row; justify-content: center; gap: 8px; min-height: 52px; }
+#prPray.compact .py-fig, #prPray.compact .py-hand, #prPray.bass .py-fig, #prPray.bass .py-hand { display: none; }
+#prPray.compact .py-card, #prPray.bass .py-card { flex-direction: row; justify-content: center; gap: 8px; min-height: 48px; }
 #prPray.compact .py-name { font-size: clamp(17px, 5vw, 23px); }
 #prPray.compact .py-num { align-self: center; margin: 0; font-size: 12px; }
 #prPray.compact .py-main { gap: 8px; }
@@ -19339,8 +19339,11 @@ function bsArcRender() {
   g += `<path d="${path}" fill="none" stroke="var(--tick)" stroke-width="3" stroke-linejoin="round"/>`;
   A.forEach((a, i) => {
     const x = x0 + i * dx, cur = a.id === BS.arc;
+    const anchor = i === 0 ? 'start' : (i === A.length - 1 ? 'end' : 'middle');
+    const lx = i === 0 ? x0 - 10 : (i === A.length - 1 ? W - 10 : x);
+    const shortLbl = a.n.replace(' / Tacet', '').replace('-Aufbau', '').replace('Down-Chorus / ', '');
     g += `<g class="a-pt${cur ? ' cur' : ''}" data-a="${a.id}" role="button" tabindex="0" aria-label="${a.n}"><rect x="${x - dx / 2}" y="0" width="${dx}" height="${H}" fill="transparent"/><circle cx="${x}" cy="${y(a.e)}" r="${cur ? 10 : 8}"/>`
-      + `<text x="${x}" y="${i % 2 ? 112 : 102}" text-anchor="middle">${a.n.replace(' / Tacet', '').replace('-Aufbau', '')}</text></g>`;
+      + `<text x="${lx}" y="${i % 2 ? 112 : 102}" text-anchor="${anchor}">${shortLbl}</text></g>`;
   });
   const cur = A.find((a) => a.id === BS.arc);
   $('bsArc').innerHTML = g + '</svg>' + `<p>${cur ? `<b>${cur.n}:</b> ${cur.what}` : '<b>Worship Dynamic Arc:</b> Tippe einen Liedteil an. Die App spielt Stil, Lage und Klang dafür vor.'}</p>`;
@@ -20762,7 +20765,7 @@ function sbBassPop(btn) {
   g += dot(next && next.p, 'var(--card)', 'var(--muted)', '→', true) + dot(appr, 'var(--soft)', 'var(--muted)', '½', true) + dot(fifth, 'var(--card)', 'var(--fg)', '5') + dot(oct, 'var(--card)', 'var(--fg)', '8') + dot(pos, isSlash ? 'var(--ok)' : 'var(--accent)', 'none', BassTheory.noteName(b));
   pop.querySelector('.sb-pop-d').innerHTML = g + '</svg>';
   pop.querySelector('b').textContent = btn.dataset.n;
-  pop.querySelector('small').textContent = isSlash ? `Bass spielt ${BassTheory.noteName(b)} (nach dem /)` : `Bass spielt den Grundton ${BassTheory.noteName(b)}`;
+  pop.querySelector('small').textContent = isSlash ? `Basston ${BassTheory.noteName(b)} (nach /)` : `Grundton ${BassTheory.noteName(b)}`;
   pop.querySelector('.sb-pop-v').textContent = next ? `Weiter zu ${next.n}: ${appr ? 'Halbton ½ davor führt hin' : 'gleicher Ton, einfach liegen lassen'}` : '';
   pop.querySelector('.sb-pop-n').hidden = true;
   pop.querySelector('.sb-pop-p').onclick = () => sbBassHear(pos.midi);
