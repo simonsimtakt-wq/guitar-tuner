@@ -736,14 +736,129 @@ const BassData = (() => {
       build(rigId, k, BT) { return progBuild(rigId, k, BT, BOX, [{ t: 0, len: 5.5, r: 'R' }, { t: 6, len: 1.5, r: 'R' }, { t: 8, len: 3.5, r: 'R' }, { t: 12, len: 3.5, r: '5' }]); } },
   ];
 
+  // Stage 4: Top 10 Riffs — 100 % rechtlich saubere, stil-archetypische Bass-Figuren (alle 12 Tonarten)
+  const RIFFS = [
+    { id: 'riff-blues', cat: 'Klassiker', nr: 'R1', name: 'Blues-Walking-Box', short: '1–3–5–6–♭7', bpm: 96, steps: 12, sub: 3, preset: 'vintage', zone: 'neck', transposable: true, keyPc: 9, groove: 'shuffle',
+      when: 'Blues, Rock’n’Roll und Shuffle-Grooves — das zeitlose 8-Ton-Schema.',
+      how: 'Spiele die klassische Blues-Box (1–3–5–6–♭7–6–5–3) über I–IV–I–V. Jeder Takt fließt nahtlos in den nächsten.',
+      muteTip: 'Mit dem Ring- oder Kleinfinger sauber auf der ♭7 landen und nicht abreißen.',
+      build(rigId, k, BT) {
+        return progBuild(rigId, k, BT, [[1, false], [4, false], [1, false], [5, false]], [
+          { t: 0, len: 2, r: 'R' }, { t: 2, len: 1, r: '3' }, { t: 3, len: 2, r: '5' }, { t: 5, len: 1, r: '6' },
+          { t: 6, len: 2, r: 'b7' }, { t: 8, len: 1, r: '6' }, { t: 9, len: 2, r: '5' }, { t: 11, len: 1, r: '3' },
+        ]);
+      } },
+    { id: 'riff-soul', cat: 'Klassiker', nr: 'R2', name: 'Soul-Syncopation', short: '1–5–6–8 Bounce', bpm: 104, preset: 'warm', zone: 'neck', transposable: true, keyPc: 7, groove: 'pop',
+      when: '60er-Soul, Gospel und groovige Strophen mit warmem Vintage-Fundament.',
+      how: 'Der typische Quint-Sext-Oktav-Bounce mit vorgezogener Synkope auf der 2+ und 4+ — locker, federnd, nach vorn.',
+      muteTip: 'Am Hals zupfen und die Pausen mit der Greifhand sauber abdämpfen.',
+      build(rigId, k, BT) {
+        return progBuild(rigId, k, BT, [[1], [4], [6], [5]], [
+          { t: 0, len: 2.5, r: 'R' }, { t: 3, len: 1.2, r: '5' }, { t: 6, len: 1.5, r: '6' },
+          { t: 8, len: 2.5, r: '8' }, { t: 11, len: 1.2, r: '6' }, { t: 14, len: 1.5, r: '5' },
+        ]);
+      } },
+    { id: 'riff-disco', cat: 'Groove', nr: 'R3', name: 'Disco-Oktav-Drive', short: 'R–8–R–8 Achtel', bpm: 118, preset: 'punch', zone: 'mid', transposable: true, keyPc: 4, groove: 'upbeat',
+      when: 'Disco, Dance-Pop und energiegeladene Upbeat-Refrains.',
+      how: 'Durchgehende Oktav-Wechsel (tief–hoch–tief–hoch) auf Achteln; am Taktende führt die kleine Septime zurück auf die Eins.',
+      muteTip: 'Zeigefinger dämpft die tiefe Saite, sobald der kleine Finger die Oktave anschlägt.',
+      build(rigId, k, BT) {
+        return progBuild(rigId, k, BT, [[1, true], [4, true], [6], [5]], [
+          { t: 0, len: 1.3, r: 'R' }, { t: 2, len: 1.3, r: '8' }, { t: 4, len: 1.3, r: 'R' }, { t: 6, len: 1.3, r: '8' },
+          { t: 8, len: 1.3, r: 'R' }, { t: 10, len: 1.3, r: '8' }, { t: 12, len: 1.3, r: 'b7' }, { t: 14, len: 1.3, r: '8' },
+        ]);
+      } },
+    { id: 'riff-funk', cat: 'Groove', nr: 'R4', name: 'Funk-Pocket (Pentatonik)', short: '16tel & Ghost Notes', bpm: 98, preset: 'slap', zone: 'bridge', transposable: true, keyPc: 4, groove: 'funk',
+      when: 'Funk, Neo-Soul und perkussive Grooves im engen Zusammenspiel mit der Snare.',
+      how: 'Kurze 16tel-Grundtöne wechseln mit Ghost Notes (x) und einem knackigen ♭7–8-Sprung aus der Moll-Pentatonik.',
+      muteTip: 'Ghost Notes nur leicht auflegen (nicht drücken), damit ein trockenes „Tock“ entsteht.',
+      build(rigId, k, BT) {
+        return lineBuild(rigId, k, BT, [
+          { deg: 1, minor: true, ev: [
+            { t: 0, len: 1.2, o: 0, stac: true }, { t: 2, o: 0, ghost: true }, { t: 3, len: 0.9, o: 12, stac: true },
+            { t: 6, len: 1.1, o: 0, stac: true }, { t: 7, o: 0, ghost: true }, { t: 10, len: 1.1, o: 10, stac: true },
+            { t: 12, len: 1.1, o: 7, stac: true }, { t: 14, len: 1.4, o: 10 }, { t: 15, len: 0.9, o: 12 },
+          ] },
+          { deg: 4, minor: true, ev: [
+            { t: 0, len: 1.2, o: 5, stac: true }, { t: 2, o: 5, ghost: true }, { t: 3, len: 0.9, o: 12, stac: true },
+            { t: 6, len: 1.1, o: 5, stac: true }, { t: 7, o: 5, ghost: true }, { t: 10, len: 1.1, o: 7, stac: true },
+            { t: 12, len: 1.1, o: 5, stac: true }, { t: 14, len: 1.5, o: 3 },
+          ] },
+        ]);
+      } },
+    { id: 'riff-rock', cat: 'Klassiker', nr: 'R5', name: 'Classic-Rock-Gallopp', short: '8tel + zwei 16tel', bpm: 124, preset: 'punch', zone: 'bridge', transposable: true, keyPc: 4, groove: 'rock',
+      when: 'Classic Rock, Punk und druckvolle Bridges mit starkem Vorwärtsdrang.',
+      how: 'Der klassische Galopp-Rhythmus (da–da-da) über I–♭VII–IV–I: sauber im Wechselschlag am Steg gespielt.',
+      muteTip: 'Zupfhand nah am Steg für klaren Attack, ungespielte Saiten mit dem Daumen ruhig halten.',
+      build(rigId, k, BT) {
+        return progBuild(rigId, k, BT, [[1, false], [7, false], [4, false], [1, false]], [
+          { t: 0, len: 1.5, r: 'R' }, { t: 2, len: 0.8, r: 'R' }, { t: 3, len: 0.8, r: 'R' },
+          { t: 4, len: 1.5, r: 'R' }, { t: 6, len: 0.8, r: 'R' }, { t: 7, len: 0.8, r: 'R' },
+          { t: 8, len: 1.5, r: 'R' }, { t: 10, len: 0.8, r: 'R' }, { t: 11, len: 0.8, r: 'R' },
+          { t: 12, len: 1.5, r: '5' }, { t: 14, len: 1.5, r: 'b7' },
+        ]);
+      } },
+    { id: 'riff-reggae', cat: 'Groove', nr: 'R6', name: 'Reggae-Roots-Drop', short: 'Raum auf der Eins', bpm: 78, preset: 'warm', zone: 'neck', transposable: true, keyPc: 7, groove: 'onedrop',
+      when: 'Reggae, Dub und entspannte Half-Time-Grooves mit tiefem Sub-Fundament.',
+      how: 'Die Eins bleibt bewusst frei — auf Beat 2+ und dem One-Drop (Beat 3) setzt der Bass warm und rund ein.',
+      muteTip: 'Höhen am Bass etwas zurücknehmen, am Hals zupfen und lange Töne voll ausschwingen lassen.',
+      build(rigId, k, BT) {
+        return progBuild(rigId, k, BT, [[1], [5], [6], [4]], [
+          { t: 4, len: 1.5, r: 'R', v: 0.78 }, { t: 6, len: 1.5, r: '5', v: 0.72 },
+          { t: 8, len: 4.5, r: 'R', v: 0.94 }, { t: 14, len: 1.5, r: '8', v: 0.75 },
+        ]);
+      } },
+    { id: 'riff-bossa', cat: 'Klassiker', nr: 'R7', name: 'Bossa-Nova-Pendel', short: 'Grundton–Quinte', bpm: 112, preset: 'warm', zone: 'neck', transposable: true, keyPc: 0, groove: 'bossa',
+      when: 'Bossa Nova, Akustik-Sets und sanfte Latin-Arrangements.',
+      how: 'Das klassische Muster „punktiertes Viertel + Achtel“ pendelt ruhig zwischen Grundton und tiefer/hoher Quinte.',
+      muteTip: 'Weicher Daumen- oder Fingeranschlag am Hals, gleichmäßige Lautstärke auf allen Schlägen.',
+      build(rigId, k, BT) {
+        return progBuild(rigId, k, BT, [[1], [6], [2], [5]], [
+          { t: 0, len: 4.8, r: 'R' }, { t: 6, len: 1.6, r: '5', v: 0.74 },
+          { t: 8, len: 4.8, r: '5', v: 0.8 }, { t: 14, len: 1.6, r: 'R', v: 0.74 },
+        ]);
+      } },
+    { id: 'riff-worship', cat: 'Worship & Pop', nr: 'R8', name: 'Worship-Anthem-Push', short: '8tel + vorgezogene 4+', bpm: 126, preset: 'punch', zone: 'mid', transposable: true, keyPc: 2, groove: 'upbeat', piano: true,
+      when: 'Große Worship-Refrains und moderne Praise-Songs mit treibendem Puls.',
+      how: 'Gerade Achtel auf dem Grundton, dann ein Oktav-Lift und der vorgezogene Zielton schon auf der 4+ in den nächsten Akkord.',
+      muteTip: 'Die Eins und die vorgezogene 4+ fest mit der Kick verzahnen.',
+      build(rigId, k, BT) {
+        return progBuild(rigId, k, BT, BOX, [
+          { t: 0, len: 1.6, r: 'R', v: 0.9 }, { t: 2, len: 1.6, r: 'R', v: 0.72 }, { t: 4, len: 1.6, r: 'R', v: 0.82 }, { t: 6, len: 1.6, r: 'R', v: 0.72 },
+          { t: 8, len: 1.6, r: 'R', v: 0.86 }, { t: 10, len: 1.6, r: '5', v: 0.76 }, { t: 12, len: 1.6, r: '8', v: 0.82 }, { t: 14, len: 1.8, r: 'N', v: 0.88 },
+        ]);
+      } },
+    { id: 'riff-pop', cat: 'Worship & Pop', nr: 'R9', name: 'Indie-Pop 3+3+2-Hook', short: 'Synkope & Walk-up', bpm: 108, preset: 'punch', zone: 'mid', transposable: true, keyPc: 9, groove: 'pop', piano: true,
+      when: 'Moderner Pop, Indie und rhythmische Strophen (vi–IV–I–V).',
+      how: 'Das 3+3+2-Groove-Raster akzentuiert 1, 2+ und 4 — im letzten Viertel führt die Quinte sauber weiter.',
+      muteTip: 'Zwischen den Synkopen kurz abstoppen, damit der Groove luftig bleibt.',
+      build(rigId, k, BT) {
+        return progBuild(rigId, k, BT, [[6], [4], [1], [5]], [
+          { t: 0, len: 2.4, r: 'R' }, { t: 3, len: 2.4, r: 'R' }, { t: 6, len: 1.5, r: '8' },
+          { t: 8, len: 2.4, r: 'R' }, { t: 11, len: 1.8, r: '5' }, { t: 14, len: 1.6, r: 'A' },
+        ]);
+      } },
+    { id: 'riff-jazz', cat: 'Klassiker', nr: 'R10', name: 'Jazz-Walking (ii–V–I)', short: 'Viertel + Leitton', bpm: 116, preset: 'vintage', zone: 'neck', transposable: true, keyPc: 5, groove: 'walk',
+      when: 'Jazz, Swing und sanfte Übergänge mit fließender Melodieführung.',
+      how: 'Vier gleichmäßige Viertel pro Takt über ii–V–I–vi: Grundton, Terz, Quinte und ein chromatischer Leitton auf Beat 4 in den nächsten Akkord.',
+      muteTip: 'Legato verbinden — jeder Ton trägt voll bis zum nächsten Schlag.',
+      build(rigId, k, BT) {
+        return progBuild(rigId, k, BT, [[2], [5], [1], [6]], [
+          { t: 0, len: 3.7, r: 'R' }, { t: 4, len: 3.7, r: '3' }, { t: 8, len: 3.7, r: '5' }, { t: 12, len: 3.7, r: 'A' },
+        ]);
+      } },
+  ];
+
   for (const L of LESSONS) { L.stage = 1; L.cat = L.cat || 'Einstieg'; }
   for (const L of S2) L.stage = 2;
   for (const L of S3) L.stage = 3;
-  const ALL = [...LESSONS, ...S2, ...S3];
+  for (const L of RIFFS) L.stage = 4;
+  const ALL = [...LESSONS, ...S2, ...S3, ...RIFFS];
   const STAGES = [
     { id: 1, n: 'Einstieg' },
     { id: 2, n: 'Mittelstufe' },
     { id: 3, n: 'Profi' },
+    { id: 4, n: 'Top 10 Riffs' },
   ];
 
   // Worship Dynamic Arc: a song's energy, section by section
@@ -758,7 +873,7 @@ const BassData = (() => {
     { id: 'down', n: 'Down-Chorus / Gebet', e: 0.3, lesson: 'sustain', preset: 'prayer', zone: 'neck', what: 'Plötzlich leise: nur noch lange Grundtöne mit Chorus, oder ganz aussetzen.' },
   ];
 
-  return { KEYS, LESSONS, S2, S3, ALL, STAGES, ARC, GROOVES: G, PEDALS, BASE_FX, PRESETS, GEAR, lineBuild, progBuild };
+  return { KEYS, LESSONS, S2, S3, RIFFS, ALL, STAGES, ARC, GROOVES: G, PEDALS, BASE_FX, PRESETS, GEAR, lineBuild, progBuild };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = BassData;
