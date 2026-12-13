@@ -9430,6 +9430,8 @@ function offlineToast() {
   setTimeout(() => { hd.textContent = orig; hd.classList.remove('hd-note'); }, 4500);
 }
 if (NATIVE) showOffline(true);
+// iOS app: keep the launch image until the page has drawn once (instead of a blank screen), then fade it out
+if (NATIVE && window.Capacitor.nativePromise) requestAnimationFrame(() => requestAnimationFrame(() => window.Capacitor.nativePromise('SplashScreen', 'hide', { fadeOutDuration: 250 }).catch(() => {})));
 else if (!('serviceWorker' in navigator) || !window.isSecureContext) showOffline(false);
 
 
