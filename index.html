@@ -2873,16 +2873,18 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .eg-dot.hit circle { r: 16; }
 .eg-chords { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .eg-chords[hidden] { display: none; }
-.eg-chords button { height: 42px; border-radius: 12px; background: var(--soft); font-size: 16px; font-weight: 700; color: var(--muted); transition: background .1s, color .1s; }
+.eg-chords button { display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 42px; padding: 0 6px; border-radius: 12px; background: var(--soft); font-size: 15.5px; font-weight: 700; color: var(--muted); transition: background .12s, color .12s, box-shadow .12s; white-space: nowrap; }
 .eg-chords button.cur { background: var(--card); color: var(--fg); box-shadow: var(--shadow), inset 0 0 0 2px var(--accent); }
+.eg-chords button[aria-expanded="true"] { background: var(--card); color: var(--fg); box-shadow: var(--shadow), inset 0 0 0 2px var(--fn-t); }
+.eg-chords button .eg-chv { font-size: 10px; opacity: .55; transition: transform .16s; line-height: 1; }
+.eg-chords button[aria-expanded="true"] .eg-chv { transform: rotate(180deg); opacity: .9; }
 .eg-cwrap { width: 100%; display: flex; flex-direction: column; gap: 8px; }
-.eg-cmode { width: 100%; }
-.eg-cmode button { font-size: 13.5px; padding: 7px 4px; }
 .eg-picker { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 10px 4px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
 .eg-picker[hidden] { display: none; }
 .eg-pmeta { width: 100%; display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
 .eg-pmeta .eg-pname { font-size: 16px; font-weight: 800; color: var(--fg); margin-right: auto; white-space: nowrap; }
 .eg-pmeta button { height: 28px; padding: 0 9px; border-radius: 999px; background: var(--soft); font-size: 12px; font-weight: 700; color: var(--fg); white-space: nowrap; }
+.eg-pmeta button.eg-pico { width: 28px; padding: 0; display: grid; place-items: center; font-size: 13px; }
 .eg-pmeta button[hidden] { display: none; }
 .eg-wheel { position: relative; width: 100%; max-width: 300px; aspect-ratio: 2 / 0.78; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; border-radius: 10px; -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%); }
 .eg-wheel:active { cursor: grabbing; }
@@ -4465,19 +4467,17 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
         <div class="pr-seq eg-list" id="egTechs" aria-label="Spielweise"></div>
         <div class="eg-fb" id="egFb"></div>
         <div class="eg-cwrap">
-          <div class="segs eg-cmode" id="egCMode" role="radiogroup" aria-label="Akkord-Modus">
-            <button type="button" role="radio" data-cm="prog" aria-checked="true">Folge (4 Akkorde)</button>
-            <button type="button" role="radio" data-cm="pick" aria-checked="false">Akkord wählen</button>
-          </div>
-          <div class="eg-chords" id="egChords" aria-label="Akkorde: antippen spielt sie einzeln"></div>
+          <div class="eg-chords" id="egChords" aria-label="Akkordfolge: antippen spielt den Akkord und klappt die Auswahl auf"></div>
           <div class="eg-picker" id="egPicker" hidden>
             <div class="eg-pmeta">
               <span class="eg-pname" id="egPName">D</span>
               <button type="button" id="egPEnh" aria-label="Enharmonische Schreibweise wechseln (Kreuz oder Be)" hidden>♯ / ♭</button>
               <button type="button" id="egPVoice" aria-label="Andere Lage auf dem Griffbrett">Lage 1/3 ↻</button>
               <button type="button" id="egFromGriffe" aria-label="Aktuellen Akkord aus Griffe übernehmen">Aus Griffe</button>
+              <button type="button" class="eg-pico" id="egPReset" aria-label="Akkord auf Standard zurücksetzen" title="Standard-Akkord wiederherstellen" hidden>↺</button>
+              <button type="button" class="eg-pico" id="egPClose" aria-label="Akkord-Auswahl zuklappen" title="Zuklappen">✕</button>
             </div>
-            <div class="eg-wheel" id="egWheel" tabindex="0" role="group" aria-label="Quintenzirkel-Uhr: drehen oder tippen wählt den Akkord"></div>
+            <div class="eg-wheel" id="egWheel" tabindex="0" role="group" aria-label="Quintenzirkel-Rad: drehen oder tippen wählt den Akkord"></div>
             <div class="eg-ptypes" id="egPTypes" role="radiogroup" aria-label="Akkordtyp"></div>
             <p class="eg-pnote" id="egPNote" hidden></p>
           </div>
@@ -18216,16 +18216,12 @@ const EG_ARC = [
   ['Gebet, Ende', 'swell', 'Zurück in die Fläche.'],
 ];
 
-const EG = loadSaved('egit.prefs', { mode: 'play', tech: 'triad', pre: 'hall', bpm: 76, drums: true, dry: false, pickup: 'neck', fx: {}, v: 0, cmode: 'prog', croot: 2, ctype: 'maj', cv: 0, enh: 'auto' });
+const EG = loadSaved('egit.prefs', { mode: 'play', tech: 'triad', pre: 'hall', bpm: 76, drums: true, dry: false, pickup: 'neck', fx: {}, v: 0, slots: {} });
 if (!['play', 'sound', 'gear'].includes(EG.mode)) EG.mode = 'play';
 if (!EG_TECH.some((t) => t.id === EG.tech)) EG.tech = 'triad';
 if (!EG_PRE.some((p) => p.id === EG.pre)) EG.pre = '';
 if (!['neck', 'mid', 'bridge'].includes(EG.pickup) || EG.v < 2) { EG.pickup = 'neck'; EG.v = 2; }   // v2: warm neck pickup first (the bright one sounded nasal)
-if (EG.cmode !== 'pick') EG.cmode = 'prog';
-EG.croot = Number.isInteger(EG.croot) ? ((EG.croot % 12) + 12) % 12 : 2;
-if (typeof EG.ctype !== 'string' || !EG.ctype) EG.ctype = 'maj';
-EG.cv = Number.isInteger(EG.cv) && EG.cv >= 0 ? EG.cv : 0;
-if (!['auto', 'sharp', 'flat'].includes(EG.enh)) EG.enh = 'auto';
+if (!EG.slots || typeof EG.slots !== 'object' || Array.isArray(EG.slots)) EG.slots = {};
 EG.bpm = Math.max(40, Math.min(180, Math.round(EG.bpm) || 76));
 for (const k of ['drums', 'dry']) EG[k] = EG[k] === true || EG[k] === 'true' || (k === 'drums' && EG[k] !== false && EG[k] !== 'false');
 // knobs: start from the base and take only valid saved values
@@ -18615,25 +18611,61 @@ const EG_COF = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
 const EG_COF_MAJ_LBL = ['C', 'G', 'D', 'A', 'E', 'H', 'F♯', 'D♭', 'A♭', 'E♭', 'B', 'F'];
 const EG_COF_MIN_LBL = ['Am', 'Em', 'Hm', 'F♯m', 'C♯m', 'G♯m', 'E♭m', 'Bm', 'Fm', 'Cm', 'Gm', 'Dm'];
 function egIsMinorType(type) { return type === 'min' || type === 'm7'; }
-function egUseFlats(root, type) {
-  if (EG.enh === 'flat') return true;
-  if (EG.enh === 'sharp') return false;
+function egUseFlats(root, type, enh) {
+  if (enh === 'flat') return true;
+  if (enh === 'sharp') return false;
   // Auto: flat keys on the left side of the Circle of Fifths
   if (egIsMinorType(type)) return [2, 7, 0, 5, 10, 3].includes(root); // Dm, Gm, Cm, Fm, Bm, Ebm
   return [5, 10, 3, 8, 1].includes(root); // F, B, Eb, Ab, Db
 }
 function egNoteName(pc, flats) { return (flats ? EG_NN_FLAT : EG_NN_SHARP)[((pc % 12) + 12) % 12]; }
-function egCustomChord(T) {
+function egParseChordName(name, techId) {
+  const m = /^([A-H])([#♯b♭]?)(.*)$/.exec(String(name || 'D'));
+  const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 10, H: 11 };
+  let root = m && base[m[1]] != null ? base[m[1]] : 2;
+  if (m && (m[2] === '#' || m[2] === '♯')) root = (root + 1) % 12;
+  else if (m && (m[2] === 'b' || m[2] === '♭')) root = (root + 11) % 12;
+  const suf = m ? m[3] : '';
+  let want = 'maj';
+  if (suf === 'm7') want = 'm7';
+  else if (suf === 'maj7') want = 'maj7';
+  else if (suf === 'm') want = 'min';
+  else if (suf === 'sus4') want = 'sus4';
+  else if (suf === 'sus2' || suf === '2') want = 'sus2';
+  else if (suf === 'add9') want = 'add9';
+  else if (suf === '7') want = '7';
+  else if (suf === '5') want = '5';
+  const types = egTypesFor(techId);
+  const type = types.includes(want) ? want : (want === 'm7' && types.includes('min') ? 'min' : types[0]);
+  return { root, type, v: 0, enh: 'auto' };
+}
+function egSlotCustom(T, bi) {
+  const m = EG.slots && EG.slots[T.id];
+  const s = m && m[bi];
+  return (s && Number.isInteger(s.root)) ? s : null;
+}
+function egCustomChordFor(T, slot) {
   const types = egTypesFor(T.id);
-  const type = types.includes(EG.ctype) ? EG.ctype : types[0];
-  const { list, note } = egVoicingsFor(T.id, EG.croot, type);
+  const root = ((slot.root % 12) + 12) % 12;
+  const type = types.includes(slot.type) ? slot.type : types[0];
+  const enh = ['auto', 'sharp', 'flat'].includes(slot.enh) ? slot.enh : 'auto';
+  const { list, note } = egVoicingsFor(T.id, root, type);
   const count = Math.max(1, list.length);
-  const idx = ((EG.cv % count) + count) % count;
+  const idx = (((slot.v || 0) % count) + count) % count;
   const v = list[idx] || [null, null, null, 7, 7, 5];
-  const flats = egUseFlats(EG.croot, type);
-  const rName = egNoteName(EG.croot, flats);
+  const flats = egUseFlats(root, type, enh);
+  const rName = egNoteName(root, flats);
   const name = rName + (EG_TYPE_SUFFIX[type] ?? '');
-  return { name, v, count, idx, type, types, note, flats };
+  return { custom: true, name, v, root, count, idx, type, types, note, flats, enh };
+}
+function egSlotInfo(T, bi) {
+  const i = ((bi % T.ch.length) + T.ch.length) % T.ch.length;
+  const s = egSlotCustom(T, i);
+  if (s) return egCustomChordFor(T, s);
+  const [name, v] = T.ch[i];
+  const parsed = egParseChordName(name, T.id);
+  const C = egCustomChordFor(T, parsed);
+  return { ...C, custom: false, name, v: v || C.v, raw: true };
 }
 function egWedgePath(r0, r1, a0Deg, a1Deg) {
   const rad = (d) => (d - 90) * Math.PI / 180;
@@ -18645,7 +18677,7 @@ function egWedgePath(r0, r1, a0Deg, a1Deg) {
 }
 function egWheelRender(C) {
   const isMin = egIsMinorType(C.type);
-  const curHr = isMin ? EG_COF.indexOf((EG.croot + 3) % 12) : EG_COF.indexOf(EG.croot);
+  const curHr = isMin ? EG_COF.indexOf((C.root + 3) % 12) : EG_COF.indexOf(C.root);
   const rot = -curHr * 30;
   const DEG_MAJ = { maj: ['IV', 'I', 'V'], min: ['ii', 'vi', 'iii'] };
   const DEG_MIN = { maj: ['VI', 'III', 'VII'], min: ['iv', 'i', 'v'] };
@@ -18657,11 +18689,11 @@ function egWheelRender(C) {
     const off = ((i - curHr + 18) % 12) - 6;
     const dia = Math.abs(off) <= 1;
     const fnCls = dia ? ' dia ' + FN[off + 1] : '';
-    const majCur = !isMin && majPc === EG.croot;
-    const minCur = isMin && minPc === EG.croot;
+    const majCur = !isMin && majPc === C.root;
+    const minCur = isMin && minPc === C.root;
     const majDeg = dia ? DG.maj[off + 1] : '', minDeg = dia ? DG.min[off + 1] : '';
-    const majLbl = (i === 6 && EG.enh === 'flat') ? 'G♭' : (i === 7 && EG.enh === 'sharp') ? 'C♯' : (i === 8 && EG.enh === 'sharp') ? 'G♯' : (i === 9 && EG.enh === 'sharp') ? 'D♯' : (i === 10 && EG.enh === 'sharp') ? 'A♯' : EG_COF_MAJ_LBL[i];
-    const minLbl = (i === 6 && EG.enh === 'sharp') ? 'D♯m' : (i === 7 && EG.enh === 'sharp') ? 'A♯m' : (i === 3 && EG.enh === 'flat') ? 'G♭m' : (i === 4 && EG.enh === 'flat') ? 'D♭m' : (i === 5 && EG.enh === 'flat') ? 'A♭m' : EG_COF_MIN_LBL[i];
+    const majLbl = (i === 6 && C.enh === 'flat') ? 'G♭' : (i === 7 && C.enh === 'sharp') ? 'C♯' : (i === 8 && C.enh === 'sharp') ? 'G♯' : (i === 9 && C.enh === 'sharp') ? 'D♯' : (i === 10 && C.enh === 'sharp') ? 'A♯' : EG_COF_MAJ_LBL[i];
+    const minLbl = (i === 6 && C.enh === 'sharp') ? 'D♯m' : (i === 7 && C.enh === 'sharp') ? 'A♯m' : (i === 3 && C.enh === 'flat') ? 'G♭m' : (i === 4 && C.enh === 'flat') ? 'D♭m' : (i === 5 && C.enh === 'flat') ? 'A♭m' : EG_COF_MIN_LBL[i];
     const mx = 85.5 * Math.cos(mid), my = 85.5 * Math.sin(mid);
     const mdx = 73.5 * Math.cos(mid), mdy = 73.5 * Math.sin(mid);
     const nx = 55.5 * Math.cos(mid), ny = 55.5 * Math.sin(mid);
@@ -18673,25 +18705,25 @@ function egWheelRender(C) {
   $('egWheel').innerHTML = svg;
 }
 function egPickerRender() {
-  const T = egTech(), pick = EG.cmode === 'pick';
-  for (const b of $('egCMode').children) b.setAttribute('aria-checked', b.dataset.cm === EG.cmode ? 'true' : 'false');
-  $('egChords').hidden = pick;
-  $('egPicker').hidden = !pick;
-  if (!pick) return;
-  const C = egCustomChord(T);
-  if (EG.ctype !== C.type) EG.ctype = C.type;
+  const T = egTech(), slot = EGR.editSlot;
+  const open = Number.isInteger(slot) && slot >= 0 && slot < T.ch.length;
+  $('egPicker').hidden = !open;
+  for (const b of $('egChords').children) b.setAttribute('aria-expanded', open && +b.dataset.i === slot ? 'true' : 'false');
+  if (!open) return;
+  const C = egSlotInfo(T, slot);
   $('egPName').textContent = C.name;
   const eb = $('egPEnh');
-  const isAcc = EG_BLACK_PCS.has(EG.croot);
+  const isAcc = EG_BLACK_PCS.has(C.root);
   eb.hidden = !isAcc;
   if (isAcc) {
-    const alt = egNoteName(EG.croot, !C.flats);
+    const alt = egNoteName(C.root, !C.flats);
     eb.textContent = `↔ ${alt}`;
     eb.title = `Enharmonisch als ${alt} anzeigen`;
   }
   const vb = $('egPVoice');
   vb.hidden = C.count < 2;
   vb.textContent = `Lage ${C.idx + 1}/${C.count} ↻`;
+  $('egPReset').hidden = !C.custom;
   egWheelRender(C);
   $('egPTypes').hidden = C.types.length < 2;
   $('egPTypes').innerHTML = C.types.map((tp) => `<button type="button" role="radio" data-tp="${tp}" aria-checked="${tp === C.type}">${EG_TYPE_LABELS[tp] || tp}</button>`).join('');
@@ -18701,18 +18733,21 @@ function egPickerRender() {
 
 // the events of one bar: [{t (16ths), strum or note}]
 function egBar(T, bi) {
-  if (EG.cmode === 'pick') {
-    const { v } = egCustomChord(T);
+  const idx = ((bi % T.ch.length) + T.ch.length) % T.ch.length;
+  const S = egSlotInfo(T, idx);
+  if (S.custom) {
+    const { v } = S;
     if (T.mel) return [{ t: 0, v, st: 'D', len: 5.5, vel: 0.85 }, { t: 6, v, st: 'D', len: 2, vel: 0.72 }, { t: 8, v, st: 'D', len: 3.8, vel: 0.82 }, { t: 12, v, st: 'D', len: 3.8, vel: 0.78 }];
     if (T.arp) {
       const ss = [0, 1, 2, 3, 4, 5].filter((s) => v[s] !== null);
       if (!ss.length) return [];
       return T.arp.map((ix, i) => ({ t: i * 2, s: ss[Math.min(ss.length - 1, ix)], f: v[ss[Math.min(ss.length - 1, ix)]], vel: i === 0 ? 0.85 : 0.62 }));
     }
-    return T.pat.map((e) => e.st ? { t: e.t, v, st: e.st, vel: e.v, len: e.len, mute: e.mute, top: e.top }
+    const pat = T.last && idx === T.ch.length - 1 ? T.last : T.pat;
+    return pat.map((e) => e.st ? { t: e.t, v, st: e.st, vel: e.v, len: e.len, mute: e.mute, top: e.top }
       : { t: e.t, s: e.s, f: e.f == null ? v[e.s] : e.f, vel: e.v, len: e.len, leg: e.leg });
   }
-  const [name, v] = T.ch[bi % T.ch.length];
+  const [, v] = T.ch[idx];
   if (T.mel) {
     return T.mel[bi % T.mel.length].map(([t, m, l]) => ({ t, v: [null, null, m - 50, null, m - 47, null], st: 'D', len: l * 0.95, vel: 0.85 }));
   }
@@ -18720,7 +18755,7 @@ function egBar(T, bi) {
     const ss = [0, 1, 2, 3, 4, 5].filter((s) => v[s] !== null);
     return T.arp.map((ix, i) => ({ t: i * 2, s: ss[Math.min(ss.length - 1, ix)], f: v[ss[Math.min(ss.length - 1, ix)]], vel: i === 0 ? 0.85 : 0.62 }));
   }
-  const pat = T.last && bi % T.ch.length === T.ch.length - 1 ? T.last : T.pat;
+  const pat = T.last && idx === T.ch.length - 1 ? T.last : T.pat;
   return pat.map((e) => e.st ? { t: e.t, v, st: e.st, vel: e.v, len: e.len, mute: e.mute, top: e.top }
     : { t: e.t, s: e.s, f: e.f == null ? v[e.s] : e.f, vel: e.v, len: e.len, leg: e.leg });
 }
@@ -18774,21 +18809,18 @@ function egDrum(pos, t) {
   if (pos === 4 || pos === 12) drumHit('snare', t, 0.45);
 }
 // one chord on its own, to hear the tail of delay and reverb
-async function egStrike() {
+async function egStrike(optBi) {
   if (!audioContext()) return;
   if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
   egGraph(); egApply(true);
   await Promise.race([egReady(), new Promise((r) => setTimeout(r, 2000))]);
   const T = egTech(), t = ctx.currentTime + 0.03;
-  if (EG.cmode === 'pick') {
-    const { v } = egCustomChord(T);
-    if (EG.fx.swell.on && !EG.dry) egSwell(t);
-    egStrum(v, t, 'D', { v: 0.8 });
-    if (!EGS.on) { egFbRender(0); egRaf(); }
-    return;
-  }
-  const bi = EGS.on ? 0 : (EGR.strikeBar = ((EGR.strikeBar ?? -1) + 1) % T.ch.length);
-  const v = T.mel ? [null, null, T.mel[bi][0][1] - 50, null, T.mel[bi][0][1] - 47, null] : T.ch[bi][1];
+  let bi;
+  if (Number.isInteger(optBi)) bi = ((optBi % T.ch.length) + T.ch.length) % T.ch.length;
+  else if (!EGS.on && Number.isInteger(EGR.editSlot) && EGR.editSlot >= 0) bi = EGR.editSlot % T.ch.length;
+  else bi = EGS.on ? 0 : (EGR.strikeBar = ((EGR.strikeBar ?? -1) + 1) % T.ch.length);
+  const S = egSlotInfo(T, bi);
+  const v = (!S.custom && T.mel) ? [null, null, T.mel[bi][0][1] - 50, null, T.mel[bi][0][1] - 47, null] : S.v;
   if (EG.fx.swell.on && !EG.dry) egSwell(t);
   egStrum(v, t, 'D', { v: 0.8 });
   if (!EGS.on) { egFbRender(bi); egChordsMark(bi); egRaf(); }
@@ -18796,8 +18828,7 @@ async function egStrike() {
 // prepare the strings of a technique ahead of time, a few per frame (each takes a few ms)
 function egPrep(T) {
   const want = new Set();
-  const bars = EG.cmode === 'pick' ? [0] : T.ch.map((_, i) => i);
-  bars.forEach((bi) => { for (const e of egBar(T, bi)) {
+  T.ch.forEach((_, bi) => { for (const e of egBar(T, bi)) {
     if (e.st) e.v.forEach((f, s) => { if (f !== null) want.add(EG_OPEN[s] + f + (e.mute ? 'm' : 'n')); });
     else want.add(EG_OPEN[e.s] + e.f + (e.leg ? 'h' : 'n'));
   } });
@@ -18814,8 +18845,8 @@ function egRaf() {
       let bi = -1; for (const b of EGR.barAt) if (b.t <= now) bi = b.bi;
       if (bi >= 0 && bi !== EGR.shownBar) {
         EGR.shownBar = bi;
-        if (EG.cmode === 'pick') { egFbRender(0); }
-        else { egFbRender(bi % egTech().ch.length); egChordsMark(bi % egTech().ch.length); }
+        const idx = bi % egTech().ch.length;
+        egFbRender(idx); egChordsMark(idx);
       }
     }
     const lit = new Set();
@@ -18832,10 +18863,10 @@ const EG_NN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'B', 'H'];
 function egRootPc(name) { const m = /^([A-H])(#?)/.exec(name); return m ? (EG_PC[m[1]] + (m[2] ? 1 : 0)) % 12 : -1; }
 // the neck from the player's view in tab order (high e on top), frets 0–15
 function egFbRender(bi) {
-  const T = egTech(), ev = egBar(T, bi);
-  const custom = EG.cmode === 'pick' ? egCustomChord(T) : null;
-  const label = custom ? custom.name : T.ch[bi][0];
-  const root = custom ? EG.croot : egRootPc(T.ch[bi][0]);
+  const T = egTech(), idx = ((bi % T.ch.length) + T.ch.length) % T.ch.length, ev = egBar(T, idx);
+  const S = egSlotInfo(T, idx);
+  const label = S.name;
+  const root = S.root;
   const pos = new Map();
   for (const e of ev) {
     if (e.st) e.v.forEach((f, s) => { if (f !== null) pos.set(s + ':' + f, { s, f }); });
@@ -18843,7 +18874,7 @@ function egFbRender(bi) {
   }
   // a window of frets around everything the technique plays (stays put while the chords change)
   let lo = 99, hi = 0;
-  if (custom) {
+  if (S.custom) {
     for (const { f } of pos.values()) if (f > 0) { lo = Math.min(lo, f); hi = Math.max(hi, f); }
   } else {
     T.ch.forEach((c, i) => { for (const e of egBar(T, i)) { const fs = e.st ? e.v.filter((f) => f !== null) : [e.f]; for (const f of fs) if (f > 0) { lo = Math.min(lo, f); hi = Math.max(hi, f); } } });
@@ -18862,7 +18893,7 @@ function egFbRender(bi) {
   for (let s = 0; s < 6; s++) o += `<line x1="${x0 - 26}" x2="${W - 4}" y1="${sy(s)}" y2="${sy(s)}" stroke="var(--muted)" stroke-width="${(1 + (5 - s) * 0.3).toFixed(2)}"/>`;
   for (let f = f0; f <= f1; f++) if ([1, 3, 5, 7, 9, 12, 15].includes(f) || f === f0) o += `<text x="${x0 + (f - f0 + 0.5) * fw}" y="${H - 2}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--muted)">${f}</text>`;
   for (const { s, f } of pos.values()) {
-    const m = EG_OPEN[s] + f, isRoot = m % 12 === root, nm = custom ? egNoteName(m % 12, custom.flats) : EG_NN[m % 12];
+    const m = EG_OPEN[s] + f, isRoot = m % 12 === root, nm = S.custom ? egNoteName(m % 12, S.flats) : EG_NN[m % 12];
     o += `<g class="eg-dot${isRoot ? ' root' : ''}${f === 0 ? ' open' : ''}" data-sf="${s}:${f}"><circle cx="${fx(f)}" cy="${sy(s)}" r="13"/><text x="${fx(f)}" y="${sy(s) + 5}" text-anchor="middle" font-size="${nm.length > 1 ? 12 : 14}" font-weight="800">${nm}</text></g>`;
   }
   $('egFb').innerHTML = o + '</svg>';
@@ -18880,18 +18911,26 @@ function egTechRender() {
   const T = egTech();
   $('egTechs').innerHTML = EG_TECH.map((t) => `<button type="button" data-t="${t.id}" class="${t.id === T.id ? 'cur' : ''}">${t.n}</button>`).join('');
   const P = egPre(T.snd);
-  const keyLbl = EG.cmode === 'pick' ? egCustomChord(T).name : T.key;
+  const hasCustom = T.ch.some((_, i) => !!egSlotCustom(T, i));
+  const keyLbl = hasCustom ? T.ch.map((_, i) => egSlotInfo(T, i).name).join(' · ') : T.key;
   $('egHow').innerHTML = `<b>${T.n}</b><span class="eg-key">${keyLbl}</span><p>${T.how}</p><p class="eg-when"><b>Wann:</b> ${T.when}</p>`
     + `<button type="button" class="eg-snd" data-pre="${T.snd}"><svg aria-hidden="true"><use href="#i-sliders"/></svg>Klang: ${P ? P.n : ''}<svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>`;
-  $('egChords').innerHTML = T.ch.map(([n], i) => `<button type="button" data-i="${i}">${n}</button>`).join('');
+  $('egChords').innerHTML = T.ch.map((_, i) => {
+    const nm = egSlotInfo(T, i).name;
+    const exp = Number.isInteger(EGR.editSlot) && EGR.editSlot === i ? 'true' : 'false';
+    return `<button type="button" data-i="${i}" aria-expanded="${exp}">${nm}<span class="eg-chv" aria-hidden="true">▾</span></button>`;
+  }).join('');
   egPickerRender();
   const cur = $('egTechs').querySelector('.cur'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
-  egFbRender(0); egChordsMark(EGS.on && EG.cmode !== 'pick' ? EGR.shownBar % T.ch.length : -1);
+  const showBi = EGS.on ? (EGR.shownBar >= 0 ? EGR.shownBar % T.ch.length : 0) : (Number.isInteger(EGR.editSlot) && EGR.editSlot >= 0 ? EGR.editSlot : 0);
+  egFbRender(showBi);
+  egChordsMark(EGS.on ? (EGR.shownBar >= 0 ? EGR.shownBar % T.ch.length : -1) : (Number.isInteger(EGR.editSlot) && EGR.editSlot >= 0 ? EGR.editSlot : -1));
   $('egArc').innerHTML = EG_ARC.map(([sec, id, txt]) => { const t = EG_TECH.find((x) => x.id === id); return `<button type="button" data-t="${id}" class="${id === T.id ? 'cur' : ''}"><b>${sec}</b><span>${t.n}</span><small>${txt}</small></button>`; }).join('');
 }
 function egTechSet(id) {
   if (!EG_TECH.some((t) => t.id === id)) return;
   const was = EGS.on; if (was) egStop();
+  EGR.editSlot = -1;
   EG.tech = id; const T = egTech(); EG.bpm = T.bpm; egPreApply(T.snd, true); egSave();
   egTechRender(); egCtlSync();
   if (was) egStart();
@@ -18968,27 +19007,56 @@ $('egMode').addEventListener('click', (e) => { const b = e.target.closest('butto
 $('egTechs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) egTechSet(b.dataset.t); });
 $('egArc').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { egTechSet(b.dataset.t); $('egHow').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' }); } });
 $('egHow').addEventListener('click', (e) => { if (e.target.closest('.eg-snd')) egModeSet('sound'); });
-$('egChords').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || EGS.on) return; EGR.strikeBar = +b.dataset.i - 1; egStrike(); });
-$('egCMode').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-cm]'); if (!b || b.dataset.cm === EG.cmode) return;
-  const was = EGS.on; if (was) egStop();
-  EG.cmode = b.dataset.cm; egSave(); egTechRender();
-  if (was) egStart(); else if (EG.cmode === 'pick') egStrike();
+function egSlotMutate(fn, play = true) {
+  const T = egTech();
+  const slot = Number.isInteger(EGR.editSlot) && EGR.editSlot >= 0 ? EGR.editSlot % T.ch.length : 0;
+  EGR.editSlot = slot;
+  if (!EG.slots || typeof EG.slots !== 'object') EG.slots = {};
+  if (!EG.slots[T.id] || typeof EG.slots[T.id] !== 'object') EG.slots[T.id] = {};
+  const cur = egSlotInfo(T, slot);
+  const next = { root: cur.root, type: cur.type, v: cur.idx, enh: cur.enh };
+  fn(next, cur, T);
+  EG.slots[T.id][slot] = next;
+  egSave(); egTechRender();
+  if (play && !EGS.on) egStrike(slot);
+}
+$('egChords').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.dataset.i;
+  if (EGR.editSlot === i) {
+    EGR.editSlot = -1;
+    egTechRender();
+    return;
+  }
+  EGR.editSlot = i;
+  egTechRender();
+  if (!EGS.on) egStrike(i);
+});
+$('egPClose').addEventListener('click', () => {
+  EGR.editSlot = -1;
+  egTechRender();
+});
+$('egPReset').addEventListener('click', () => {
+  const T = egTech(), slot = EGR.editSlot;
+  if (!Number.isInteger(slot) || slot < 0) return;
+  if (EG.slots && EG.slots[T.id]) {
+    delete EG.slots[T.id][slot];
+    if (!Object.keys(EG.slots[T.id]).length) delete EG.slots[T.id];
+  }
+  egSave(); egTechRender();
+  if (!EGS.on) egStrike(slot);
 });
 (function egWheelInput() {
   const el = $('egWheel');
   let st = null;
-  const angleOf = (e) => {
-    const r = el.getBoundingClientRect();
-    return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
-  };
-  const stepFifth = (delta) => {
-    const T = egTech(), C = egCustomChord(T), isMin = egIsMinorType(C.type);
-    const curHr = isMin ? EG_COF.indexOf((EG.croot + 3) % 12) : EG_COF.indexOf(EG.croot);
-    const nextHr = ((curHr + delta) % 12 + 12) % 12;
-    EG.croot = isMin ? (EG_COF[nextHr] + 9) % 12 : EG_COF[nextHr];
-    EG.cv = 0; EG.enh = 'auto';
-    egSave(); egTechRender();
+  const stepFifth = (delta, play = false) => {
+    egSlotMutate((s, cur) => {
+      const isMin = egIsMinorType(cur.type);
+      const curHr = isMin ? EG_COF.indexOf((cur.root + 3) % 12) : EG_COF.indexOf(cur.root);
+      const nextHr = ((curHr + delta) % 12 + 12) % 12;
+      s.root = isMin ? (EG_COF[nextHr] + 9) % 12 : EG_COF[nextHr];
+      s.v = 0; s.enh = 'auto';
+    }, play);
     try { if (navigator.vibrate) navigator.vibrate(4); } catch (e) {}
   };
   el.addEventListener('pointerdown', (e) => {
@@ -19006,7 +19074,7 @@ $('egCMode').addEventListener('click', (e) => {
       const steps = -Math.trunc(st.acc / 30); // drag left -> rotate clockwise to next fifth
       st.acc += steps * 30;
       st.moved = true;
-      stepFifth(steps);
+      stepFifth(steps, false);
     }
   });
   const end = () => {
@@ -19015,53 +19083,46 @@ $('egCMode').addEventListener('click', (e) => {
     const { moved, seg } = st;
     st = null;
     if (!moved && seg) {
-      const T = egTech(), types = egTypesFor(T.id);
-      EG.croot = +seg.dataset.r;
-      EG.cv = 0; EG.enh = 'auto';
-      if (seg.dataset.ring === 'min') {
-        if (!egIsMinorType(EG.ctype) && types.includes('min')) EG.ctype = 'min';
-      } else if (egIsMinorType(EG.ctype) && types.includes('maj')) {
-        EG.ctype = 'maj';
-      }
-      egSave(); egTechRender();
-      if (!EGS.on) egStrike();
+      egSlotMutate((s, cur, T) => {
+        const types = egTypesFor(T.id);
+        s.root = +seg.dataset.r;
+        s.v = 0; s.enh = 'auto';
+        if (seg.dataset.ring === 'min') {
+          if (!egIsMinorType(s.type) && types.includes('min')) s.type = 'min';
+        } else if (egIsMinorType(s.type) && types.includes('maj')) {
+          s.type = 'maj';
+        }
+      }, true);
     } else if (moved && !EGS.on) {
-      egStrike();
+      egStrike(EGR.editSlot);
     }
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
   el.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); stepFifth(1); if (!EGS.on) egStrike(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); stepFifth(-1); if (!EGS.on) egStrike(); }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); stepFifth(1, true); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); stepFifth(-1, true); }
   });
 })();
 $('egPEnh').addEventListener('click', () => {
-  const C = egCustomChord(egTech());
-  EG.enh = C.flats ? 'sharp' : 'flat';
-  egSave(); egTechRender();
+  egSlotMutate((s, cur) => { s.enh = cur.flats ? 'sharp' : 'flat'; }, false);
 });
 $('egPTypes').addEventListener('click', (e) => {
   const b = e.target.closest('[data-tp]'); if (!b) return;
-  EG.ctype = b.dataset.tp; EG.cv = 0; egSave(); egTechRender();
-  if (!EGS.on) egStrike();
+  egSlotMutate((s) => { s.type = b.dataset.tp; s.v = 0; }, true);
 });
 $('egPVoice').addEventListener('click', () => {
-  const C = egCustomChord(egTech());
-  if (C.count < 2) return;
-  EG.cv = (C.idx + 1) % C.count; egSave(); egTechRender();
-  if (!EGS.on) egStrike();
+  egSlotMutate((s, cur) => { if (cur.count >= 2) s.v = (cur.idx + 1) % cur.count; }, true);
 });
 $('egFromGriffe').addEventListener('click', () => {
-  const T = egTech(), types = egTypesFor(T.id);
   const srcRoot = typeof CH !== 'undefined' && Number.isInteger(CH.root) ? CH.root : 2;
   const srcType = typeof CH !== 'undefined' && CH.type ? CH.type : 'maj';
-  EG.cmode = 'pick';
-  EG.croot = ((srcRoot % 12) + 12) % 12;
-  EG.ctype = types.includes(srcType) ? srcType : (types.includes(srcType.startsWith('m') && srcType !== 'maj7' ? 'min' : 'maj') ? (srcType.startsWith('m') && srcType !== 'maj7' ? 'min' : 'maj') : types[0]);
-  EG.cv = 0;
-  egSave(); egTechRender();
-  if (!EGS.on) egStrike();
+  egSlotMutate((s, _cur, T) => {
+    const types = egTypesFor(T.id);
+    s.root = ((srcRoot % 12) + 12) % 12;
+    s.type = types.includes(srcType) ? srcType : (types.includes(srcType.startsWith('m') && srcType !== 'maj7' ? 'min' : 'maj') ? (srcType.startsWith('m') && srcType !== 'maj7' ? 'min' : 'maj') : types[0]);
+    s.v = 0; s.enh = 'auto';
+  }, true);
 });
 $('egPres').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) egPreApply(b.dataset.pre); });
 $('egStart').addEventListener('click', () => (EGS.on ? egStop() : egStart()));
