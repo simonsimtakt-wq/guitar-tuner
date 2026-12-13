@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');
 const server=require('http').createServer((req,res)=>{
  const path=req.url.split('?')[0].slice(1)||'index.html';
- if(!/^(index.html|music.js|band.js|practice.js|manifest.webmanifest|(?:icons|sounds)\/[\w.-]+)$/.test(path)||!fs.existsSync(path)){res.writeHead(404);res.end();return}
+ if(!/^(index.html|music.js|band.js|bass-theory.js|bass-data.js|bass-audio.js|practice.js|manifest.webmanifest|(?:icons|sounds)\/[\w.-]+)$/.test(path)||!fs.existsSync(path)){res.writeHead(404);res.end();return}
  res.setHeader('content-type',path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.js')?'application/javascript':'application/octet-stream');
  res.end(fs.readFileSync(path))
 });

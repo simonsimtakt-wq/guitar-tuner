@@ -365,7 +365,7 @@ test('manual chord changes respect the pulse, then hold and resume in both meter
     const state = { on: true, D: { p: { sig }, chs: [0, 1, 2, 3] }, nextT: 0, k: 0 };
     const scope = {
       PYS: state, PY: { bpm: 60, bars: 2 }, ctx: clock,
-      pyPlaySlot: (_, index) => played.push(index), setTimeout() {}
+      pyPlaySlot: (_, index) => played.push(index), pyBassOn: () => false, setTimeout() {}
     };
     vm.runInNewContext(section('function pySchedule()', '// ---- Worship pad:'), scope);
     const tick = () => { scope.pySchedule(); clock.currentTime += 0.5; };

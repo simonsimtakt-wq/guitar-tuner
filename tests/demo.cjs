@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const demo = fs.readFileSync(process.argv[2] || 'demo/index.html');
 const server = http.createServer((req,res)=>{
   const path = new URL(req.url,'http://localhost').pathname.slice(1);
-  if (!/^(demo\/|index.html|music.js|band.js|practice.js|manifest.webmanifest|(?:icons|sounds)\/[\w.-]+)$/.test(path) || !fs.existsSync(path)) {
+  if (!/^(demo\/|index.html|music.js|band.js|bass-theory.js|bass-data.js|bass-audio.js|practice.js|manifest.webmanifest|(?:icons|sounds)\/[\w.-]+)$/.test(path) || !fs.existsSync(path)) {
     res.writeHead(404); res.end(); return;
   }
   res.setHeader('content-type',path.endsWith('.js')?'application/javascript':path.endsWith('.mp3')?'audio/mpeg':'text/html; charset=utf-8');

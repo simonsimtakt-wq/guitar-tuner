@@ -2,6 +2,13 @@
 
 > **Status:** **Phase 1 ist vollständig umgesetzt, getestet und in `main` gemerged (`app-v153`, `sounds-v2`).**
 > Dieses Dokument übergibt **Phase 2, Phase 3 und Phase 4** mit allen verbindlichen Entscheidungen, bestehenden Schnittstellen und Abnahmekriterien.
+>
+> **Stand 13.12.2026 (`app-v154`): Phase 2, 3 und 4 sind umgesetzt.**
+> - Bass-Studio: Stufen Einstieg/Mittelstufe/Profi, 19 Lektionen Stufe 2 (2.1–2.19) und 12 Lektionen Stufe 3 (3.1–3.12), 16er-Raster mit Notenlängen, Pocket-Anzeige mit Mikrofon (Onset → `evalPocket`), Klavier-Begleitung, Spannungsbogen eines Sets (8 Abschnitte).
+> - Üben mit Filter „Bass“: Mitspielen (Bass-Bild, Mikrofon hört den Basston), Auswendig, Improvisieren (Umschalter Gitarre/Bass, `bassLicks`), Untermalung (Grundton/Orgelpunkt/Swell/Puls, Anlauf V7 oder Leitton), Griffbrett-Finder, Bass-Gehörtraining (Basston, Slash-Chord, Intervalle), Übergang zeichnen (Walk-Up, Walk-Down, chromatisch).
+> - Liederbuch: Bass-Ansicht und Nashville-Stufen nur im Bass-Modus, Bass-Griffbrett im Akkord-Popup; Mix mit Bass-Spur Klavier/E-Bass/Ohne.
+> - Phase-1-Fehler behoben: `ensureCtx` fehlte, Start im Bass-Studio lief nicht.
+> - Tests: `tests/bass.test.cjs` (20 Tests), `tests/bass-browser.cjs` (Playwright, 360×640, 390×844, 1280×860, 0 Fehler).
 
 ---
 
