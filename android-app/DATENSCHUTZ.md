@@ -1,31 +1,14 @@
-# Datenschutzerklärung Musikwerkzeug – Android (Entwurf)
+# Datenschutzerklärung Musikwerkzeug – Android
 
-> Entwurf für die Google Play Console. Die Angaben in [eckigen Klammern] ausfüllen und die Seite öffentlich erreichbar machen (z. B. als `datenschutz.html` auf GitHub Pages). Keine Rechtsberatung.
+Die Datenschutzerklärung gilt für Browser, iPhone/iPad und Android gemeinsam und ist öffentlich hier:
 
-**Verantwortlich:** [Name, Anschrift, E-Mail]
+**https://simonsimtakt-wq.github.io/guitar-tuner/datenschutz.html** (Quelle: `datenschutz.html` im Hauptordner)
 
-**Stand:** [Datum]
+Diese Adresse in der Play Console unter „App-Inhalte › Datenschutzerklärung“ und im Store-Eintrag eintragen. In der App steht sie unter Einstellungen › Rechtliches.
 
-## Kurz gesagt
+Für Android wichtig und dort abgedeckt:
+- Mikrofon (`RECORD_AUDIO`) nur bei Funktionen, die zuhören; Auswertung nur auf dem Gerät.
+- Keine Konten, keine Werbung, keine Analyse; Daten bleiben auf dem Gerät.
+- Liedtexte teilen per Link (kein Server) und Live-Sitzung über Cloudflare (Ende-zu-Ende verschlüsselt, höchstens 24 Stunden).
 
-Musikwerkzeug funktioniert ohne Konto, ohne Werbung und ohne Tracking. Einstellungen, Lieder und Listen werden nur auf deinem Gerät gespeichert.
-
-## Mikrofon
-
-Die App nutzt das Mikrofon (`RECORD_AUDIO`) nur, wenn du eine Funktion startest, die zuhört (Stimmgerät, Akkorde erkennen, Gesang, Rhythmus). Der Ton wird nur auf dem Gerät ausgewertet. Er wird weder gespeichert noch übertragen.
-
-## Daten auf dem Gerät
-
-Einstellungen, eigene Lieder, Favoriten, Listen und Übungsstände liegen im Speicher der App auf deinem Gerät. Wir haben darauf keinen Zugriff. Beim Deinstallieren der App werden sie entfernt.
-
-## Liedtexte teilen (Link oder QR-Code)
-
-Teilst du Liedtexte zum Mitsingen, stehen die Texte im Link selbst. Sie werden nicht auf einem Server gespeichert. Wer den Link öffnet, ruft die Webseite https://simonsimtakt-wq.github.io/guitar-tuner/ auf (Anbieter: GitHub Inc., USA); GitHub verarbeitet dabei technisch notwendige Zugriffsdaten wie die IP-Adresse.
-
-## Gemeinsam singen (Live-Sitzung)
-
-Startest du eine Live-Sitzung, werden die gewählten Liedtexte und die aktuelle Position verschlüsselt an unseren Live-Dienst übertragen (Cloudflare Workers, Anbieter Cloudflare Inc.). Der Schlüssel zum Entschlüsseln steht nur im Link-Fragment und erreicht den Server nicht. Die Daten liegen dort nur bis zum Ende der Sitzung, höchstens 24 Stunden, und werden dann gelöscht. Zum Starten braucht es einen Gemeindecode; die App speichert davon nur eine befristete Freigabe auf deinem Gerät. Teilnehmende verbinden sich über einen Link; dabei verarbeitet Cloudflare technisch notwendige Verbindungsdaten wie die IP-Adresse.
-
-## Deine Rechte
-
-Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Widerspruch und Beschwerde bei einer Datenschutz-Aufsichtsbehörde. Kontakt: [E-Mail].
+Angaben für das Formular „Datensicherheit“: siehe [PLAY-STORE-TEXTE.md](PLAY-STORE-TEXTE.md).
