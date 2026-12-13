@@ -2989,10 +2989,11 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .bs-rig button { font-size: 13.5px; padding: 8px 4px; }
 .bs-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .bs-row .segs { flex: 1; min-width: 190px; }
-.bs-keys { display: flex; gap: 5px; flex-wrap: wrap; }
-.bs-keys button { min-width: 36px; height: 34px; padding: 0 9px; border-radius: 10px; background: var(--soft); font-size: 13.5px; font-weight: 700; color: var(--muted); }
-.bs-keys button.cur { background: var(--fg); color: var(--bg); }
-.bs-keys[hidden] { display: none; }
+.bs-keybtn { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 11px; border-radius: 10px; background: var(--soft); font-size: 13.5px; font-weight: 700; color: var(--fg); white-space: nowrap; transition: background .12s, box-shadow .12s; }
+.bs-keybtn[aria-expanded="true"] { background: var(--card); box-shadow: var(--shadow), inset 0 0 0 2px var(--fn-t); }
+.bs-keybtn .eg-chv { font-size: 10px; opacity: .6; transition: transform .16s; line-height: 1; }
+.bs-keybtn[aria-expanded="true"] .eg-chv { transform: rotate(180deg); opacity: .95; }
+.bs-keybtn[hidden] { display: none; }
 .bs-fb { width: 100%; padding: 10px 8px 6px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
 .bs-fb svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
 .bs-dot { cursor: pointer; }
@@ -3068,7 +3069,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 @media (min-width: 760px) and (min-height: 600px), (orientation: landscape) and (max-height: 500px) {
   .bs-play { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 16px; align-items: start; }
   .bs-play[hidden] { display: none; }
-  .bs-play > .eg-list, .bs-play > .bs-row, .bs-play > .bs-fb, .bs-play > .bs-chords, .bs-play > .bs-stage, .bs-play > .bs-arc, .bs-play > .bs-grid { grid-column: 1; }
+  .bs-play > .eg-list, .bs-play > .bs-row, .bs-play > .bs-kpicker, .bs-play > .bs-fb, .bs-play > .bs-chords, .bs-play > .bs-stage, .bs-play > .bs-arc, .bs-play > .bs-grid { grid-column: 1; }
   .bs-play > .bs-side { grid-column: 2; grid-row: 1 / span 7; display: flex; flex-direction: column; gap: 12px; }
 }
 /* ---------- Wegweiser: Einstieg beim ersten Öffnen und „Wo finde ich was?“ ---------- */
@@ -4612,7 +4613,16 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
             <button type="button" role="radio" data-l="deg" aria-checked="false">Stufen</button>
             <button type="button" role="radio" data-l="finger" aria-checked="false">Finger</button>
           </div>
-          <div class="bs-keys" id="bsKeys" role="radiogroup" aria-label="Tonart" hidden></div>
+          <button type="button" class="bs-keybtn" id="bsKeyBtn" aria-expanded="false" aria-controls="bsKeyPicker" hidden>Tonart: G <span class="eg-chv" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="eg-picker bs-kpicker" id="bsKeyPicker" hidden>
+          <div class="eg-pmeta">
+            <span class="eg-pname" id="bsKPName">G-Dur</span>
+            <button type="button" id="bsKPEnh" aria-label="Enharmonische Schreibweise wechseln (Kreuz oder Be)" hidden>♯ / ♭</button>
+            <button type="button" id="bsKPGriffe" aria-label="Tonart aus Griffe übernehmen">Aus Griffe</button>
+            <button type="button" class="eg-pico" id="bsKPClose" aria-label="Tonart-Auswahl zuklappen" title="Zuklappen">✕</button>
+          </div>
+          <div class="eg-wheel" id="bsWheel" tabindex="0" role="group" aria-label="Quintenzirkel-Rad: drehen oder tippen wählt die Tonart der Bass-Übung"></div>
         </div>
         <div class="bs-fb" id="bsFb" role="group" aria-label="Bass-Griffbrett: antippen spielt den Ton"></div>
         <div class="bs-chords" id="bsChords" aria-label="Takte der Übung: antippen spielt sie einzeln"></div>
@@ -19253,17 +19263,19 @@ EG_OK = true;
 
 /* ================================================================ */
 /* Üben › Bassgitarre: 4-/5-Saiter Griffbrett, Zupfhand, Einstieg & Klang */
-const BS = loadSaved('bass.prefs', { mode: 'play', rig: '4', stage: 1, lesson: 'posture', keyPc: 7, lbl: 'note', zone: 'mid', pre: 'warm', pickup: 'pbass', bpm: 64, drums: true, piano: false, fxOn: true, fx: {}, arc: '' });
+const BS = loadSaved('bass.prefs', { mode: 'play', rig: '4', stage: 1, lesson: 'posture', keyPc: 7, enh: 'auto', lbl: 'note', zone: 'mid', pre: 'warm', pickup: 'pbass', bpm: 64, drums: true, piano: false, fxOn: true, fx: {}, arc: '' });
 try { const savedRig = localStorage.getItem('bass.rig'); if (savedRig && BassTheory.RIGS[savedRig]) BS.rig = savedRig; } catch (e) {}
 if (!['play', 'sound', 'gear'].includes(BS.mode)) BS.mode = 'play';
 if (!BassTheory.RIGS[BS.rig]) BS.rig = '4';
 if (!BassData.ALL.some((l) => l.id === BS.lesson)) BS.lesson = BassData.LESSONS[0].id;
 BS.stage = [1, 2, 3].includes(+BS.stage) ? +BS.stage : (BassData.ALL.find((l) => l.id === BS.lesson) || { stage: 1 }).stage;
 BS.piano = BS.piano === true || BS.piano === 'true';
+if (!['auto', 'sharp', 'flat'].includes(BS.enh)) BS.enh = 'auto';
 if (!['note', 'deg', 'finger'].includes(BS.lbl)) BS.lbl = 'note';
 if (!['neck', 'mid', 'bridge'].includes(BS.zone)) BS.zone = 'mid';
 if (!['pbass', 'jbass', 'humbucker', 'synth'].includes(BS.pickup)) BS.pickup = 'pbass';
 BS.bpm = Math.max(40, Math.min(180, Math.round(BS.bpm) || 68));
+function bsUseFlats(pc) { return BS.enh === 'flat' ? true : (BS.enh === 'sharp' ? false : BassTheory.FLAT_KEYS.has(BassTheory.normPc(pc))); }
 BS.drums = BS.drums !== false && BS.drums !== 'false';
 BS.fxOn = BS.fxOn !== false && BS.fxOn !== 'false';
 BS.fx = (function (saved) {
@@ -19357,7 +19369,7 @@ function bsFbRender(bi) {
   const maxFret = Math.min(12, Math.max(8, maxNoteFret + 1));
   const L = bsLesson();
   const keyPc = L.transposable ? BS.keyPc : L.keyPc;
-  const useFlats = BassTheory.FLAT_KEYS.has(BassTheory.normPc(keyPc));
+  const useFlats = L.transposable ? bsUseFlats(keyPc) : BassTheory.FLAT_KEYS.has(BassTheory.normPc(keyPc));
 
   const W = 520, padL = 46, padR = 16, padT = 22, padB = 26;
   const spY = nStr === 5 ? 25 : 30;
@@ -19422,7 +19434,14 @@ function bsFbRender(bi) {
   $('bsFb').innerHTML = svg;
 
   // Chords / bars row
-  $('bsChords').innerHTML = bars.map((b, i) => `<button type="button" data-i="${i}" class="${i === bi ? 'cur' : ''}${b.slash ? ' slash' : ''}"><b>${b.label}</b><small>${b.deg}</small></button>`).join('');
+  const fmtBar = (lbl) => {
+    if (!L.transposable || BS.enh === 'auto') return lbl;
+    const map = useFlats
+      ? [['C#', 'D♭'], ['D#', 'E♭'], ['F#', 'G♭'], ['G#', 'A♭'], ['A#', 'B']]
+      : [['Db', 'C♯'], ['Eb', 'D♯'], ['Gb', 'F♯'], ['Ab', 'G♯'], ['Bb', 'A♯']];
+    return map.reduce((s, [a, b]) => s.replaceAll(a, b), lbl);
+  };
+  $('bsChords').innerHTML = bars.map((b, i) => `<button type="button" data-i="${i}" class="${i === bi ? 'cur' : ''}${b.slash ? ' slash' : ''}"><b>${fmtBar(b.label)}</b><small>${b.deg}</small></button>`).join('');
   if (cur.notes[0]) bsHandUpdate(BSR.lastHand === 'Z' ? 'Z' : 'M', cur.notes[0].s);
   bsGridRender(bi);
 }
@@ -19452,6 +19471,99 @@ function bsGridRender(bi, play = -1) {
   $('bsGrid').innerHTML = g + '</svg>';
 }
 
+const BSW = { built: false, pos: 0, drag: false, open: false, els: [] };
+function bsWheelBuild() {
+  const host = $('bsWheel'), ns = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs, parent) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+  host.textContent = '';
+  const svg = mk('svg', { viewBox: '-104 -108 208 208', 'aria-hidden': 'false' }, host);
+  const rot = mk('g', { class: 'eg-wrot' }, svg);
+  BSW.els = [];
+  for (let i = 0; i < 12; i++) {
+    const a0 = i * 30 - 15, a1 = i * 30 + 15, deg = i * 30;
+    const majPc = EG_COF[i];
+    const row = {};
+    for (const [ring, r0, r1, rn, rd, fs, df] of [
+      ['maj', 67, 99, 85.5, 73.5, 13, 7.2],
+      ['min', 38, 66, 55.5, 45.2, 9.6, 6.4],
+    ]) {
+      const g = mk('g', { class: 'eg-wseg ' + ring, 'data-i': i, 'data-r': majPc, 'data-ring': ring }, rot);
+      mk('path', { d: egWedgePath(r0, r1, a0, a1) }, g);
+      const n = mk('text', { class: 'eg-wn', 'text-anchor': 'middle', 'font-size': fs, transform: `rotate(${deg}) translate(0 ${(-rn + fs * 0.35).toFixed(2)})` }, g);
+      const d = mk('text', { class: 'eg-wd', 'text-anchor': 'middle', 'font-size': df, transform: `rotate(${deg}) translate(0 ${(-rd + df * 0.35).toFixed(2)})` }, g);
+      row[ring] = { g, n, d };
+    }
+    BSW.els.push(row);
+  }
+  mk('polygon', { class: 'eg-wpin', points: '0,-100 -4.5,-107 4.5,-107' }, svg);
+  BSW.svg = svg; BSW.rot = rot; BSW.built = true;
+}
+function bsWheelApply(animate) {
+  if (!BSW.built) return;
+  BSW.rot.style.transition = animate && !reduceMotion ? 'transform .45s cubic-bezier(.3,1.25,.5,1)' : 'none';
+  BSW.rot.style.transform = `rotate(${(-BSW.pos * 30).toFixed(2)}deg)`;
+}
+function bsWheelPaint() {
+  if (!BSW.built) bsWheelBuild();
+  const curHr = ((Math.round(BSW.pos) % 12) + 12) % 12;
+  const DG = { maj: ['IV', 'I', 'V'], min: ['ii', 'vi', 'iii'] }, FN = ['fn-s', 'fn-t', 'fn-d'];
+  for (let i = 0; i < 12; i++) {
+    const majPc = EG_COF[i];
+    const off = ((i - curHr + 18) % 12) - 6;
+    const dia = Math.abs(off) <= 1;
+    const majLbl = (i === 6 && BS.enh === 'flat') ? 'G♭' : (i === 7 && BS.enh === 'sharp') ? 'C♯' : (i === 8 && BS.enh === 'sharp') ? 'G♯' : (i === 9 && BS.enh === 'sharp') ? 'D♯' : (i === 10 && BS.enh === 'sharp') ? 'A♯' : EG_COF_MAJ_LBL[i];
+    const minLbl = (i === 6 && BS.enh === 'sharp') ? 'D♯m' : (i === 7 && BS.enh === 'sharp') ? 'A♯m' : (i === 3 && BS.enh === 'flat') ? 'G♭m' : (i === 4 && BS.enh === 'flat') ? 'D♭m' : (i === 5 && BS.enh === 'flat') ? 'A♭m' : EG_COF_MIN_LBL[i];
+    for (const [ring, lbl, deg] of [
+      ['maj', majLbl, dia ? DG.maj[off + 1] : ''],
+      ['min', minLbl, dia ? DG.min[off + 1] : ''],
+    ]) {
+      const { g, n, d } = BSW.els[i][ring];
+      const isCur = ring === 'maj' && majPc === BassTheory.normPc(BS.keyPc);
+      g.classList.toggle('dia', dia);
+      g.classList.toggle('cur', isCur);
+      for (let k = 0; k < 3; k++) g.classList.toggle(FN[k], dia && off + 1 === k);
+      if (n.textContent !== lbl) {
+        n.textContent = lbl;
+        n.setAttribute('font-size', ring === 'maj' ? (lbl.length > 1 ? 11.5 : 13) : (lbl.length > 2 ? 8.5 : 9.6));
+      }
+      if (d.textContent !== deg) d.textContent = deg;
+    }
+  }
+}
+function bsKeyPickerRender(L) {
+  const can = !!(L && L.transposable);
+  const btn = $('bsKeyBtn'), box = $('bsKeyPicker');
+  btn.hidden = !can;
+  if (!can) { BSW.open = false; box.hidden = true; return; }
+  const pc = BassTheory.normPc(BS.keyPc);
+  const flats = bsUseFlats(pc);
+  const kName = egNoteName(pc, flats);
+  btn.innerHTML = `Tonart: ${kName} <span class="eg-chv" aria-hidden="true">▾</span>`;
+  btn.setAttribute('aria-expanded', BSW.open ? 'true' : 'false');
+  box.hidden = !BSW.open;
+  if (!BSW.open) return;
+  $('bsKPName').textContent = `${kName}-Dur`;
+  const eb = $('bsKPEnh'), isAcc = EG_BLACK_PCS.has(pc);
+  eb.hidden = !isAcc;
+  if (isAcc) {
+    const alt = egNoteName(pc, !flats);
+    eb.textContent = `↔ ${alt}`;
+    eb.title = `Enharmonisch als ${alt}-Dur anzeigen`;
+  }
+  if (!BSW.built) bsWheelBuild();
+  if (!BSW.drag) {
+    const target = EG_COF.indexOf(pc);
+    const now = ((Math.round(BSW.pos) % 12) + 12) % 12;
+    const diff = ((target - now + 18) % 12) - 6;
+    if (diff !== 0 || Math.abs(BSW.pos - Math.round(BSW.pos)) > 0.01) {
+      BSW.pos = Math.round(BSW.pos) + diff;
+      bsWheelApply(true);
+    } else {
+      bsWheelApply(false);
+    }
+  }
+  bsWheelPaint();
+}
 function bsLessonRender() {
   const L = bsLesson();
   const built = bsBuilt();
@@ -19465,11 +19577,9 @@ function bsLessonRender() {
   $('bsArc').hidden = BS.stage !== 3;
   if (BS.stage === 3) bsArcRender();
   for (const b of $('bsLblMode').children) b.setAttribute('aria-checked', b.dataset.l === BS.lbl ? 'true' : 'false');
-  $('bsKeys').hidden = !L.transposable;
-  if (L.transposable) {
-    $('bsKeys').innerHTML = BassData.KEYS.map((k) => `<button type="button" data-k="${k.pc}" class="${k.pc === BS.keyPc ? 'cur' : ''}">${k.name}</button>`).join('');
-  }
-  const keyName = BassTheory.noteName(L.transposable ? BS.keyPc : L.keyPc, BassTheory.FLAT_KEYS.has(L.transposable ? BS.keyPc : L.keyPc));
+  bsKeyPickerRender(L);
+  const kPc = L.transposable ? BS.keyPc : L.keyPc;
+  const keyName = egNoteName(kPc, L.transposable ? bsUseFlats(kPc) : BassTheory.FLAT_KEYS.has(BassTheory.normPc(kPc)));
   const preset = BassData.PRESETS.find((p) => p.id === L.preset);
   $('bsHow').innerHTML = `<b>${L.nr} · ${L.name}</b><span class="eg-key">${keyName}-Dur · ${BassTheory.getRig(BS.rig).short}</span>`
     + `<p class="eg-when"><b>Wofür:</b> ${L.when}</p>`
@@ -19729,10 +19839,110 @@ $('bsLblMode').addEventListener('click', (e) => {
   const b = e.target.closest('[data-l]'); if (!b) return;
   BS.lbl = b.dataset.l; bsSave(); bsLessonRender();
 });
-$('bsKeys').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-k]'); if (!b) return;
-  BS.keyPc = +b.dataset.k; bsSave(); bsLessonRender();
+$('bsKeyBtn').addEventListener('click', () => {
+  BSW.open = !BSW.open;
+  bsKeyPickerRender(bsLesson());
 });
+$('bsKPClose').addEventListener('click', () => {
+  BSW.open = false;
+  bsKeyPickerRender(bsLesson());
+});
+$('bsKPEnh').addEventListener('click', () => {
+  const flats = bsUseFlats(BS.keyPc);
+  BS.enh = flats ? 'sharp' : 'flat';
+  bsSave(); bsLessonRender();
+});
+$('bsKPGriffe').addEventListener('click', () => {
+  const srcRoot = typeof CH !== 'undefined' && Number.isInteger(CH.root) ? CH.root : 7;
+  const srcType = typeof CH !== 'undefined' && CH.type ? CH.type : 'maj';
+  const isMin = srcType === 'min' || srcType === 'm7';
+  BS.keyPc = ((isMin ? srcRoot + 3 : srcRoot) % 12 + 12) % 12;
+  BS.enh = 'auto';
+  bsSave(); bsLessonRender();
+});
+(function bsWheelInput() {
+  const el = $('bsWheel');
+  let st = null, inert = 0;
+  const angleOf = (e, cx, cy) => Math.atan2(e.clientX - cx, -(e.clientY - cy)) * 180 / Math.PI;
+  const tick = () => { try { if (navigator.vibrate) navigator.vibrate(4); } catch (e) {} };
+  const settle = (fromHr) => {
+    BSW.drag = false;
+    el.classList.remove('drag');
+    const target = Math.round(BSW.pos);
+    BSW.pos = target;
+    bsWheelApply(true);
+    const hr = ((target % 12) + 12) % 12;
+    if (hr !== fromHr) {
+      BS.keyPc = EG_COF[hr];
+      BS.enh = 'auto';
+      bsSave(); bsLessonRender();
+    }
+  };
+  el.addEventListener('pointerdown', (e) => {
+    if (!BSW.built) bsWheelBuild();
+    cancelAnimationFrame(inert);
+    const r = (BSW.svg || el).getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const seg = e.target.closest && e.target.closest('.eg-wseg');
+    const startHr = ((Math.round(BSW.pos) % 12) + 12) % 12;
+    st = { seg, cx, cy, a: angleOf(e, cx, cy), x: e.clientX, y: e.clientY, moved: false, startHr, last: [[performance.now(), BSW.pos]], segIdx: Math.round(BSW.pos) };
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!st) return;
+    if (!st.moved && Math.hypot(e.clientX - st.x, e.clientY - st.y) < 7) return;
+    if (!st.moved) { st.moved = true; BSW.drag = true; el.classList.add('drag'); bsWheelApply(false); }
+    const a = angleOf(e, st.cx, st.cy);
+    let d = a - st.a;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    st.a = a;
+    BSW.pos -= d / 30;
+    bsWheelApply(false);
+    if (Math.round(BSW.pos) !== st.segIdx) { st.segIdx = Math.round(BSW.pos); tick(); }
+    st.last.push([performance.now(), BSW.pos]);
+    if (st.last.length > 6) st.last.shift();
+  });
+  const end = () => {
+    if (!st) return;
+    const s = st; st = null;
+    if (!s.moved) {
+      el.classList.remove('drag');
+      if (s.seg) {
+        if (s.seg.classList.contains('cur')) {
+          if (!BSR.on) bsStrike();
+          return;
+        }
+        BS.keyPc = +s.seg.dataset.r;
+        BS.enh = 'auto';
+        bsSave(); bsLessonRender();
+      }
+      return;
+    }
+    const [t0, p0] = s.last[0], [t1, p1] = s.last[s.last.length - 1];
+    let v = t1 > t0 ? (p1 - p0) / (t1 - t0) : 0;
+    if (reduceMotion || Math.abs(v) < 0.002) { settle(s.startHr); return; }
+    let prev = performance.now(), segIdx = Math.round(BSW.pos);
+    const step = (now) => {
+      const dt = Math.min(40, now - prev); prev = now;
+      BSW.pos += v * dt; v *= Math.pow(0.994, dt);
+      bsWheelApply(false);
+      if (Math.round(BSW.pos) !== segIdx) { segIdx = Math.round(BSW.pos); tick(); }
+      if (Math.abs(v) > 0.0015) inert = requestAnimationFrame(step);
+      else settle(s.startHr);
+    };
+    inert = requestAnimationFrame(step);
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', () => { if (st && st.moved) settle(st.startHr); st = null; });
+  el.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const fromHr = ((Math.round(BSW.pos) % 12) + 12) % 12;
+    BSW.pos = Math.round(BSW.pos) + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1);
+    settle(fromHr);
+  });
+})();
 $('bsZone').addEventListener('click', (e) => {
   const b = e.target.closest('[data-z]'); if (!b) return;
   BS.zone = b.dataset.z; bsSave(); bsApplyAudio(); bsHandUpdate(BSR.lastHand, 0);
