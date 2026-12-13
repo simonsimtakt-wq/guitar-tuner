@@ -74,5 +74,6 @@ In Xcode beim Target App unter **General** die **Version** (z. B. 1.1) erhöhen 
 - `capacitor.config.json`: App-ID, Name, Hintergrundfarbe.
 - `scripts/copy-web.mjs`: kopiert alle Dateien aus der `SHELL`-Liste in `sw.js` plus `icons/` und `sounds/` nach `www/`. Fehlt eine Datei, bricht es ab.
 - `ios/App/App/AppDelegate.swift`: Audio-Sitzung (Stummschalter), Display an, kleines natives Modul `Awake`, das die Web-App über `Capacitor.nativePromise('Awake', 'set', { on })` aufruft.
+- Startbild: `@capacitor/splash-screen` hält das Startbild, bis die Seite einmal gezeichnet ist (`index.html` ruft `SplashScreen.hide`), spätestens nach 4 s.
 - `ios/App/App/Assets.xcassets`: App-Symbol (1024×1024, aus `icons/maskable-512.png` vergrößert) und Startbild.
 - In `index.html` erkennt `NATIVE` die App; dort gibt es dann keinen Service Worker, „Offline bereit“ gilt immer, und Links nutzen `WEB_BASE` (die Web-Adresse).
