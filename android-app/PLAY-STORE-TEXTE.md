@@ -1,53 +1,88 @@
-# Google Play Store – Texte & Angaben (Musikwerkzeug)
+# Google Play – Texte und Angaben (Musikwerkzeug)
 
-Alle Angaben zum direkten Übernehmen in die Google Play Console.
+Alles zum Übernehmen in die Google Play Console. Zeichengrenzen von Google in Klammern. Alles bleibt später änderbar.
 
-## App-Details
-- **App-Name (max. 30 Zeichen):** `Musikwerkzeug`
-- **Kurzbeschreibung (max. 80 Zeichen):** `Stimmgerät, Metronom, Griffe, Klavier, Liederbuch & Üben – offline & werbefrei.`
+## Store-Eintrag (Hauptinformationen)
+
+- **App-Name** (30): `Musikwerkzeug`
+- **Kurzbeschreibung** (80): `Stimmgerät, Metronom, Griffe, Klavier und Liederbuch. Werbefrei und offline.`
+- **Standardsprache:** Deutsch (Deutschland) – de-DE
+- **App oder Spiel:** App · **Kostenlos**
 - **Kategorie:** Musik & Audio
-- **Tags:** Stimmgerät, Metronom, Gitarre, Klavier, Liederbuch, Akkorde
-- **Altersfreigabe (IARC):** USK 0 / PEGI 3 (keine Gewalt, keine Werbung, keine In-App-Käufe, keine offenen Nutzer-Chats)
+- **Tags** (bis 5): Stimmgerät, Metronom, Musikinstrumente, Musik lernen, Liederbuch
+- **E-Mail für Nutzer** (Pflicht, öffentlich): `simonsimtakt@gmail.com`
+- **Website:** https://simonsimtakt-wq.github.io/guitar-tuner/hilfe.html
+- **Datenschutzerklärung:** https://simonsimtakt-wq.github.io/guitar-tuner/datenschutz.html
 
-## Vollständige Beschreibung (max. 4.000 Zeichen)
-Musikwerkzeug bündelt alles, was du zum Stimmen, Üben und gemeinsamen Musizieren brauchst – komplett werbefrei, ohne Konto und vollständig offline nutzbar.
+## Vollständige Beschreibung (4000)
 
-**Stimmen**
-- Ruhiges, präzises Stimmgerät mit klarer Nadel und Cents-Skala
-- Für Gitarre (inkl. alternativer Stimmungen), 4- & 5-Saiter-Bass, Streicher, Bläser und Gesang
-- Echte Referenzklänge, einstellbarer Kammerton (z. B. 440 / 442 Hz) und Dauerton-Funktion
+```
+Musikwerkzeug ist das werbefreie Werkzeug für Gitarre, Bass, Klavier, Streicher, Bläser und Gesang. Alles läuft auf dem Gerät, ohne Konto und auch ohne Internet.
 
-**Metronom & Rhythmus**
-- Präzises Metronom mit Tap-Tempo, Unterteilungen, Swing, Gap-Training (Aussetzer) und 15 echten Schlagzeug-Grooves
-- Eigener Rhythmus-Bereich mit Rhythmustrainer und 3D-Cajón zum schrittweisen Üben
+STIMMGERÄT
+• Gitarre, Bass, Geige, Bratsche, Cello, Kontrabass, Blockflöte, Saxophon, Trompete, Posaune und viele mehr
+• Genaue und ruhige Tonerkennung über das Mikrofon, auch für Gesang
+• Alternative Stimmungen wie Drop D, DADGAD oder Open G
+• Referenztöne mit echten Instrumentenaufnahmen, einstellbarer Kammerton
 
-**Griffe & Klavier**
-- Übersichtliche Grifftabelle für Gitarre mit Quintenzirkel, Kapodaster-Rechner, alternativen Basstönen (z. B. D/F#) und Klangvorschau
-- Spielbares Klavier mit Akkord-Umkehrungen, Fingersätzen, Handanzeige und optionaler MIDI-Keyboard-Unterstützung
+METRONOM
+• Tempo per Drehregler oder Tap, Taktarten, Unterteilungen und Swing
+• Begleitung mit echtem Schlagzeug: Rock, Pop, Swing, Bossa Nova, Ballade und mehr
+• Setlisten und sichtbarer Takt
 
-**Liederbuch & Einklang**
-- ChordPro-Liederbuch mit Transponieren, Kapodaster, Autoscroll, Favoriten, Setlisten und direktem Metronom
-- Direkter Umschalter zu „Einklang“ zum Suchen, Organisieren und gemeinsamen Mitsingen (inkl. optionaler verschlüsselter Live-Sitzung per Link/QR-Code)
+GRIFFE UND KLAVIER
+• Akkorde mit Griffbild, Fingersatz und Kapo, Quintenzirkel-Rad
+• Akkorde mit anderem Basston wie D/F#
+• Klavieransicht mit Umkehrungen und Begleitmustern
 
-**Intelligentes Üben**
-- Schlag- und Begleitmuster für Gitarre und Klavier Schritt für Schritt
-- Mitspielen mit Mikrofon-Rückmeldung (Warte-Modus, Tempo-Steigerung, A–B-Loop)
-- Untermalung & Tonartwechsel mit warmem Hintergrund-Pad
-- Akkord-Quiz, Gehörtraining, Akkorde zeichnen und 15-Minuten-Übungsweg
+BASS
+• Bass-Studio mit Griffbrett, Linien und Quintenzirkel
 
-**Datenschutz & Offline**
-- Keine Anmeldung, kein Tracking, keine Werbung
-- Mikrofon-Auswertung ausschließlich lokal auf dem Gerät
-- Alle Einstellungen, Lieder und Listen bleiben auf deinem Gerät (inkl. JSON-Backup)
+LIEDERBUCH „EINKLANG“
+• Lieder mit Akkorden (ChordPro), Transponieren, Kapo, Favoriten und eigene Listen
+• Liedtexte zum Mitsingen per Link oder QR-Code teilen
 
-## Datensicherheit (Play Console – Data Safety)
-- **Erhebt oder teilt die App Nutzerdaten?** Nein (keine Konten, kein Tracking, keine Werbung, keine Analyse-SDKs).
-- **Audio / Mikrofon:** Wird ausschließlich lokal auf dem Gerät in Echtzeit ausgewertet (Stimmen/Üben), nicht gespeichert und nicht an Server übertragen.
-- **Optionale Live-Sitzung („Gemeinsam singen“):** Nur wenn eine Leitung aktiv eine Live-Sitzung startet, werden die ausgewählten Liedtexte verschlüsselt temporär (max. 24 Stunden) über Cloudflare Workers bereitgestellt und danach automatisch gelöscht. Der Entschlüsselungsschlüssel bleibt im URL-Fragment und wird nicht an den Server übertragen.
-- **Datenschutzerklärungs-URL:** Öffentliche URL zu [DATENSCHUTZ.md](DATENSCHUTZ.md) (z. B. auf GitHub Pages veröffentlichen).
+ÜBEN
+• 15-Minuten-Plan, Anschlagmuster, Akkorde erkennen, Mitspielen, Rhythmustrainer
+• Vom Blatt singen mit Solmisation, Cajon, E-Gitarre, Improvisieren
 
-## Versionshinweise (Release Notes – v1.5.2)
-- Erstveröffentlichung für Android (basierend auf Musikwerkzeug app-v152)
-- Ruhiges Stimmgerät mit Ausklang-Nachführung und Gesangs-Modus
-- Metronom, 15 Schlagzeug-Grooves, Rhythmustrainer & 3D-Cajón
-- Griffe, Klavier, Liederbuch/Einklang, Übungswege & Worship-Pad
+Ohne Werbung, ohne Tracking, ohne Anmeldung. Der Ton vom Mikrofon wird nur auf dem Gerät ausgewertet.
+```
+
+## Grafiken
+
+Liegen im Projektordner unter `google-play/`, neu erzeugen mit `npm run web && node scripts/play-grafik.cjs <Ordner>`.
+
+| Feld in der Play Console | Datei | Größe |
+|---|---|---|
+| App-Symbol | `symbol-512.png` | 512 × 512 |
+| Funktionsgrafik | `funktionsgrafik.png` | 1024 × 500 |
+| Screenshots Smartphone (2–8) | `screenshots/phone-1…6-*.png` | 1080 × 1920 |
+| Screenshots Tablet 7 Zoll | `screenshots/tablet7-1…6-*.png` | 1080 × 1920 |
+| Screenshots Tablet 10 Zoll | `screenshots/tablet10-1…6-*.png` | 1620 × 2880 |
+
+## App-Inhalte (Menü „Richtlinien › App-Inhalte“)
+
+- **Datenschutzerklärung:** URL oben.
+- **App-Zugriff:** „Alle Funktionen sind ohne besonderen Zugriff verfügbar“ ist fast richtig. Nur das *Starten* einer Live-Sitzung („Gemeinsam singen“) braucht einen Gemeindecode. Sicherer: „Alle oder einige Funktionen sind eingeschränkt“ wählen und eine Anleitung hinterlegen: „Lieder › Liste › Mitsingen › Live starten, Gemeindecode: …“ (Code nur dort eintragen, nie im Repo).
+- **Werbung:** Nein.
+- **Einstufung des Inhalts (IARC-Fragebogen):** Kategorie „Alle anderen App-Typen“. Gewalt, Sexualität, Sprache, Drogen, Glücksspiel: alles Nein. Nutzerinteraktion: Nutzer können Liedtexte per Link teilen; kein Chat, keine öffentlichen Profile, kein Standort. Ergebnis erwartet: USK ohne Altersbeschränkung / PEGI 3.
+- **Zielgruppe:** 13–15, 16–17, 18+ wählen (nicht „unter 13“, sonst gelten die strengeren Familien-Richtlinien). „Spricht die App Kinder an?“ Nein.
+- **Datensicherheit:** siehe unten.
+- **Behörden-App:** Nein. **Finanzfunktionen:** keine. **Gesundheit:** keine. **Nachrichten-App:** Nein.
+
+## Datensicherheit (Formular „Datensicherheit“)
+
+- **Erhebt oder teilt die App erforderliche Nutzerdatentypen?** **Nein.**
+  - Begründung: keine Konten, keine Werbung, keine Analyse. Mikrofon-Ton wird nur auf dem Gerät ausgewertet, nie gespeichert oder gesendet. Einstellungen und Lieder bleiben auf dem Gerät.
+  - Live-Sitzung: Liedtexte werden auf dem Gerät mit AES-GCM verschlüsselt, der Schlüssel steht nur im Link-Fragment und erreicht den Server nicht. Google zählt Daten, die Ende-zu-Ende-verschlüsselt übertragen werden, nicht als „erhoben“.
+  - Liedtexte per Link/QR stehen im Link selbst, kein Server.
+- **Werden Daten bei der Übertragung verschlüsselt?** Ja (HTTPS/WSS).
+- **Können Nutzer das Löschen beantragen?** Es gibt keine Konten; Daten liegen nur auf dem Gerät und verschwinden mit der Deinstallation.
+- Wer lieber vorsichtig angibt (wie im Apple-Formular): „Nutzerinhalte › Andere Nutzerinhalte“, erhoben, nicht geteilt, *vorübergehend verarbeitet*, optional, Zweck „App-Funktionen“.
+
+## Versionshinweise (500)
+
+```
+Erste Version für Android: Stimmgerät für viele Instrumente und Gesang, Metronom mit echtem Schlagzeug, Griffe, Klavier, Bass, Liederbuch „Einklang“ und viele Übungen. Werbefrei, ohne Konto, offline.
+```

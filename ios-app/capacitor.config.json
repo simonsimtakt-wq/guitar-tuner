@@ -11,5 +11,15 @@
     "allowsLinkPreview": false,
     "limitsNavigationsToAppBoundDomains": false,
     "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 4000,
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 250,
+      "backgroundColor": "#f6f6f4",
+      "showSpinner": false,
+      "iosSpinnerStyle": "small"
+    }
   }
 }

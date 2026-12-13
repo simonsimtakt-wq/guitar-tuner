@@ -75,21 +75,42 @@ Danach `android-app/keystore.properties.example` nach `android-app/keystore.prop
 
 ---
 
-## 4. Veröffentlichung im Google Play Store (Checkliste)
+## 4. Ohne eigenen Rechner bauen: GitHub Actions
 
-1. **Google Play Console** (https://play.google.com/console): Entwicklerkonto anlegen (einmalig 25 $).
-2. **Neue App erstellen:** Name „Musikwerkzeug“, Standardsprache Deutsch, App, Kostenlos.
-3. **Play App Signing aktivieren** (empfohlen – schützt deinen Release-Schlüssel und erlaubt Key-Reset bei Verlust des Upload-Keystores).
-4. **Store-Eintrag & Datensicherheit:** Fertige Texte, Kurzbeschreibung und Antworten für den Datensicherheits-Fragebogen stehen in [PLAY-STORE-TEXTE.md](PLAY-STORE-TEXTE.md) und [DATENSCHUTZ.md](DATENSCHUTZ.md).
-   - **App-Symbol:** `icons/maskable-512.png` (512×512 PNG)
-   - **Funktionsgrafik (Feature Graphic):** 1024×500 PNG
-   - **Screenshots:** mindestens 2 Handy-Screenshots (z. B. 1080×2400) + optional 7″/10″ Tablet.
-5. **Geschlossener Test (bei neuem Privatkonto Pflicht):** Mindestens 12 Tester über 14 Tage am Stück einladen (`app-release.aab` in den Track „Geschlossener Test“ hochladen). Danach Produktions-Freigabe beantragen.
+Der Ablauf **Android APK & Play Store Bundle** (`.github/workflows/android-apk.yml`) baut Debug-APK, Release-APK und AAB. Er läuft bei jedem PR, der `android-app/` ändert, und per Hand unter *Actions › Android APK & Play Store Bundle › Run workflow*. Die Dateien liegen danach unten im Lauf unter *Artifacts*.
+
+Damit das AAB signiert ist, einmal unter *Settings › Secrets and variables › Actions* anlegen:
+
+| Secret | Inhalt |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | `base64 -i musikwerkzeug-upload.jks` (Mac) bzw. `base64 -w0 musikwerkzeug-upload.jks` (Linux) |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore-Passwort |
+| `ANDROID_KEY_ALIAS` | `upload` |
+| `ANDROID_KEY_PASSWORD` | Schlüssel-Passwort |
+
+Ohne Secrets entsteht ein unsigniertes AAB, das Google nicht annimmt.
+
+---
+
+## 5. Veröffentlichung im Google Play Store (Checkliste)
+
+Texte, Antworten für die Formulare und die Liste der Grafiken: [PLAY-STORE-TEXTE.md](PLAY-STORE-TEXTE.md). Grafiken neu machen: `npm run web && node scripts/play-grafik.cjs ../play-grafik` (braucht Playwright).
+
+1. **Entwicklerkonto** unter https://play.google.com/console anlegen (einmalig 25 US-$). Dabei *Privatperson* oder *Organisation* wählen:
+   - Privatperson: Ausweis-Prüfung, Bestätigung über ein echtes Android-Gerät (Play-Console-App), danach Pflicht: **geschlossener Test mit mindestens 12 Testern, 14 Tage am Stück**, erst dann Freigabe für alle.
+   - Organisation: braucht eine D-U-N-S-Nummer (kostenlos, dauert einige Tage), dafür kein 12-Tester-Test.
+2. **App erstellen:** Name „Musikwerkzeug“, Standardsprache Deutsch, App, kostenlos.
+3. **Upload-Schlüssel** erstellen (Abschnitt 2) und sicher aufbewahren. **Play App Signing** bleibt an (Standard): Google verwaltet den eigentlichen App-Schlüssel, bei Verlust des Upload-Schlüssels kann man ihn zurücksetzen lassen.
+4. **App-Inhalte** ausfüllen (Datenschutz-URL, App-Zugriff, Werbung, Einstufung, Zielgruppe, Datensicherheit) und **Store-Eintrag** mit Texten und Grafiken.
+5. **AAB hochladen:** zuerst *Interner Test* (sofort, bis 100 Tester, gut zum eigenen Prüfen), dann *Geschlossener Test* mit den 12 Testern (Google-Gruppe oder E-Mail-Liste), nach 14 Tagen *Produktion beantragen*.
+6. Vor dem Hochladen den **Live-Dienst** neu bereitstellen (`cd live && npx wrangler deploy`), damit Live-Sitzungen aus der App (`https://localhost`) angenommen werden.
 
 ---
 
 ## Neue Version ausliefern
 
+Die Versionsnummer kommt automatisch aus `sw.js`: `app-v164` ergibt `versionCode 164` und `versionName 1.6.4`. Nichts von Hand hochzählen.
+
 1. Haupt-Repo aktualisieren (`git pull`).
-2. In `android-app/android/app/build.gradle` `versionCode` (z. B. `153`) und `versionName` (z. B. `"1.5.3"`) hochzählen.
-3. `cd android-app && npm run aab:release` ausführen und die neue `.aab` in der Play Console hochladen.
+2. `cd android-app && npm run aab:release` (oder den GitHub-Ablauf starten).
+3. Die neue `.aab` in der Play Console in den gewünschten Track hochladen und kurze Versionshinweise eintragen.
