@@ -2889,8 +2889,8 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .eg-wheel { position: relative; width: 100%; max-width: 300px; aspect-ratio: 2 / 0.78; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; border-radius: 10px; -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%); }
 .eg-wheel:active { cursor: grabbing; }
 .eg-wheel:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-.eg-wheel svg { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 1; overflow: visible; }
-.eg-wrot { transform-origin: 0 0; transition: transform .22s cubic-bezier(.22, .8, .3, 1); }
+.eg-wheel svg { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 1; overflow: visible; touch-action: none; }
+.eg-wrot { transform-origin: 0 0; will-change: transform; }
 .eg-wheel.drag .eg-wrot { transition: none; }
 .eg-wseg { cursor: pointer; }
 .eg-wseg path { fill: var(--soft); stroke: var(--card); stroke-width: 1.6; transition: fill .2s; }
@@ -19098,10 +19098,7 @@ $('egPReset').addEventListener('click', () => {
 (function egWheelInput() {
   const el = $('egWheel');
   let st = null, inert = 0;
-  const angleOf = (e) => {
-    const r = (EGW.svg || el).getBoundingClientRect();
-    return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
-  };
+  const angleOf = (e, cx, cy) => Math.atan2(e.clientX - cx, -(e.clientY - cy)) * 180 / Math.PI;
   const tick = () => { try { if (navigator.vibrate) navigator.vibrate(4); } catch (e) {} };
   const settle = (fromHr) => {
     EGW.drag = false;
@@ -19121,16 +19118,18 @@ $('egPReset').addEventListener('click', () => {
   el.addEventListener('pointerdown', (e) => {
     if (!EGW.built) egWheelBuild();
     cancelAnimationFrame(inert);
+    const r = (EGW.svg || el).getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     const seg = e.target.closest && e.target.closest('.eg-wseg');
     const startHr = ((Math.round(EGW.pos) % 12) + 12) % 12;
-    st = { seg, a: angleOf(e), x: e.clientX, y: e.clientY, moved: false, startHr, last: [[performance.now(), EGW.pos]], segIdx: Math.round(EGW.pos) };
+    st = { seg, cx, cy, a: angleOf(e, cx, cy), x: e.clientX, y: e.clientY, moved: false, startHr, last: [[performance.now(), EGW.pos]], segIdx: Math.round(EGW.pos) };
     try { el.setPointerCapture(e.pointerId); } catch (err) {}
   });
   el.addEventListener('pointermove', (e) => {
     if (!st) return;
     if (!st.moved && Math.hypot(e.clientX - st.x, e.clientY - st.y) < 7) return;
     if (!st.moved) { st.moved = true; EGW.drag = true; el.classList.add('drag'); egWheelApply(false); }
-    const a = angleOf(e);
+    const a = angleOf(e, st.cx, st.cy);
     let d = a - st.a;
     if (d > 180) d -= 360;
     if (d < -180) d += 360;
