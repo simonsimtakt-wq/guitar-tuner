@@ -208,6 +208,201 @@ const BassTheory = (() => {
     return { zone: 'late', label: 'Etwas spät (laid-back)', score: Math.max(0, Math.round(80 - (abs - toleranceMs) * 0.8)), deltaMs: Math.round(deltaMs) };
   }
 
+
+  // ---------------------------------------------------------------- Phase 2–4 helpers
+
+  const INTERVALS = {
+    0: 'Prime', 1: 'kleine Sekunde', 2: 'große Sekunde', 3: 'kleine Terz', 4: 'große Terz', 5: 'Quarte',
+    6: 'Tritonus', 7: 'Quinte', 8: 'kleine Sexte', 9: 'große Sexte', 10: 'kleine Septime (b7)', 11: 'große Septime', 12: 'Oktave',
+  };
+  function intervalName(semi) {
+    const a = Math.abs(semi);
+    if (a === 12) return INTERVALS[12];
+    return INTERVALS[a % 12] || '';
+  }
+
+  // Nashville number from pitch classes (used by the songbook, where chords are already parsed)
+  function nashvillePcs(rootPc, minor, bassPc, keyPc, qual = '') {
+    const r = DEGREES[normPc(rootPc - keyPc)];
+    const tag = minor ? 'm' : (/dim|°/.test(qual) ? '°' : '');
+    if (bassPc == null || bassPc < 0 || normPc(bassPc) === normPc(rootPc)) return r + tag;
+    return `${r}${tag}/${DEGREES[normPc(bassPc - keyPc)]}`;
+  }
+
+  // Signed delta (ms) from an onset time to the nearest target time (both in seconds)
+  function nearestDelta(t, times) {
+    let best = null;
+    for (const x of times || []) {
+      const d = (t - x) * 1000;
+      if (best === null || Math.abs(d) < Math.abs(best)) best = d;
+    }
+    return best;
+  }
+
+  // Pocket grid for one bar: which step starts a note, how long it rings, rests and mutes
+  // events: [{t, len, mute, ghost}] in steps; returns [{start, ring, mute, ghost}] for each step
+  function pocketGrid(events, steps = 16) {
+    const cells = Array.from({ length: steps }, () => ({ start: false, ring: false, mute: false, ghost: false }));
+    for (const ev of events || []) {
+      const t = Math.round(ev.t);
+      if (t < 0 || t >= steps) continue;
+      if (ev.mute) { cells[t].mute = true; continue; }
+      cells[t].start = true;
+      if (ev.ghost) { cells[t].ghost = true; continue; }
+      const end = Math.min(steps, t + Math.max(1, Math.round(ev.len || 1)));
+      for (let i = t; i < end; i++) cells[i].ring = true;
+    }
+    return cells;
+  }
+
+  // How long notes ring compared to the space they own (100 % legato, ~75 % normal, ~35 % staccato)
+  function noteLengthPct(events, steps = 16) {
+    const ev = (events || []).filter((e) => !e.mute && !e.ghost).sort((a, b) => a.t - b.t);
+    if (!ev.length) return 0;
+    let sum = 0;
+    ev.forEach((e, i) => {
+      const room = (i + 1 < ev.length ? ev[i + 1].t : steps) - e.t;
+      sum += Math.min(1, (e.len || 0) / Math.max(1, room));
+    });
+    return Math.round((sum / ev.length) * 100);
+  }
+
+  // A bass position near a fret window, or the nearest fallback
+  function posNear(rigId, pc, prefer, lo = 0, hi = 12) {
+    return bestBassPosition(rigId, pc, { minFret: Math.max(0, lo), maxFret: Math.min(15, hi), preferFret: prefer });
+  }
+
+  // MIDI note for a pitch class in the bass register close to a reference MIDI note
+  function nearMidi(pc, ref) {
+    let m = ref - normPc(ref - pc);
+    if (ref - m > 6) m += 12;
+    return m;
+  }
+
+  // Map a MIDI pitch onto a playable (string, fret) on the rig, preferring a fret window
+  function placeMidi(rigId, midi, prefer = 3) {
+    const rig = getRig(rigId);
+    let best = null;
+    for (let s = 0; s < rig.strings.length; s++) {
+      const f = midi - rig.strings[s];
+      if (f < 0 || f > 15) continue;
+      const score = Math.abs(f - prefer) + (s === rig.strings.length - 1 ? 1.5 : 0);
+      if (!best || score < best.score) best = { s, f, midi, score };
+    }
+    if (!best) return null;
+    return { s: best.s, f: best.f, midi };
+  }
+
+  // Check a user-drawn run (draw drill): notes in order between from and to
+  // kind: 'up' | 'down' | 'chrom'
+  function checkRun(notes, fromMidi, toMidi, keyPc, kind = 'up') {
+    const list = (notes || []).filter((m) => Number.isFinite(m));
+    if (!list.length) return { ok: false, msg: 'Tippe die Durchgangstöne zwischen Start und Ziel an.' };
+    const dir = toMidi > fromMidi ? 1 : -1;
+    if (kind === 'chrom') {
+      if (list.length !== 1) return { ok: false, msg: 'Eine chromatische Annäherung ist genau ein Ton: einen Halbton vor dem Ziel.' };
+      const d = toMidi - list[0];
+      if (Math.abs(d) !== 1) return { ok: false, msg: `Der Ton muss genau einen Halbton unter oder über ${noteName(toMidi)} liegen.` };
+      return { ok: true, msg: 'Richtig! Ein Halbton führt zielsicher ins Ziel.' };
+    }
+    const scale = new Set(MAJOR_SCALE.map((x) => normPc(keyPc + x)));
+    let prev = fromMidi;
+    for (const m of list) {
+      if ((m - prev) * dir <= 0) return { ok: false, msg: dir > 0 ? 'Ein Walk-Up geht Schritt für Schritt aufwärts.' : 'Ein Walk-Down geht Schritt für Schritt abwärts.' };
+      if (Math.abs(m - prev) > 2) return { ok: false, msg: `Von ${noteName(prev)} nach ${noteName(m)} ist ein Sprung. Nimm die Töne dazwischen.` };
+      if (!scale.has(normPc(m))) return { ok: false, msg: `${noteName(m)} gehört nicht zur Tonart. Bleib auf der Tonleiter.` };
+      prev = m;
+    }
+    if (Math.abs(toMidi - prev) > 2) return { ok: false, msg: `Bis ${noteName(toMidi)} fehlt noch ein Ton.` };
+    if (prev === toMidi) return { ok: false, msg: 'Das Ziel selbst gehört nicht dazu: nur die Töne davor.' };
+    return { ok: true, msg: 'Richtig! Der Lauf führt Schritt für Schritt ins Ziel.' };
+  }
+
+  // Bass line for chord loops (prayer, band). chords: [{root, bass?}] pitch classes
+  // style: 'root' (ganze Noten) | 'pedal' (Orgelpunkt auf keyPc) | 'swell' | 'puls' (Achtel) | 'r58' (Grundton-Quinte-Oktave)
+  // Returns per chord: [{t, len, midi, s, f, swell?}] in eighths (8 per bar)
+  function bassLine(chords, style, keyPc, rigId, steps = 8) {
+    const rig = getRig(rigId);
+    const low = rig.strings[0];
+    const tonic = nearMidi(keyPc, low + 7);
+    let prev = tonic;
+    return (chords || []).map((c) => {
+      const pc = style === 'pedal' ? normPc(keyPc) : normPc(c.bass != null && c.bass >= 0 ? c.bass : c.root);
+      let m = style === 'pedal' ? tonic : nearMidi(pc, prev);
+      while (m < low) m += 12;
+      while (m > low + 19) m -= 12;
+      prev = m;
+      const at = (midi) => { const p = placeMidi(rigId, midi, 4) || { s: 0, f: Math.max(0, midi - low) }; return { s: p.s, f: p.f }; };
+      const ev = (t, len, midi, extra) => Object.assign({ t, len, midi }, at(midi), extra || {});
+      if (style === 'puls') return Array.from({ length: steps }, (_, i) => ev(i, 0.8, m));
+      if (style === 'r58') {
+        const fifth = m + 7 <= low + 24 ? m + 7 : m - 5;
+        return [ev(0, 3, m), ev(3, 1, fifth), ev(4, 2, m + 12 <= low + 24 ? m + 12 : m), ev(6, 2, fifth)];
+      }
+      return [ev(0, steps - 0.3, m, style === 'swell' ? { swell: true } : null)];
+    });
+  }
+
+  // Key change approach for the bass: a run into the new tonic
+  // kind 'half' (chromatischer Leitton), 'dom' (V7-Auftakt: 5 dann Leitton)
+  function modApproach(fromKey, toKey, rigId, kind = 'dom') {
+    const rig = getRig(rigId);
+    const low = rig.strings[0];
+    let target = nearMidi(toKey, low + 7);
+    while (target < low + 1) target += 12;
+    const lead = target - 1;
+    const out = kind === 'half'
+      ? [{ midi: nearMidi(fromKey, target), lbl: 'alte 1' }, { midi: lead, lbl: 'Leitton' }, { midi: target, lbl: 'neue 1' }]
+      : [{ midi: nearMidi(fromKey, target), lbl: 'alte 1' }, { midi: nearMidi(normPc(toKey + 7), target), lbl: 'neue 5' }, { midi: lead, lbl: 'Leitton' }, { midi: target, lbl: 'neue 1' }];
+    return out.map((x) => { const p = placeMidi(rigId, x.midi, 4); return Object.assign(x, p ? { s: p.s, f: p.f } : { s: 0, f: Math.max(0, x.midi - low) }); });
+  }
+
+  // Curated bass runs for the improvisation screen (built from rules, all playable)
+  // cur/next: {root, minor}, win: {a, b} fret window
+  function bassLicks(rigId, cur, next, keyPc, win) {
+    const rig = getRig(rigId);
+    const a = win ? win.a : 0, b = win ? win.b : 7, pref = Math.round((a + b) / 2);
+    const scale = MAJOR_SCALE.map((x) => normPc(keyPc + x));
+    const place = (midi) => placeMidi(rigId, midi, pref) || { s: 0, f: Math.max(0, midi - rig.strings[0]), midi };
+    const rootPos = posNear(rigId, cur.root, pref, a, b);
+    const r = rootPos.midi;
+    const nRoot = nearMidi(next.root, r);
+    const third = r + (cur.minor ? 3 : 4);
+    const mk = (id, name, how, seq) => {
+      let t = 0;
+      const notes = [];
+      for (const [m, d] of seq) {
+        if (m !== null) { const p = place(m); notes.push({ s: p.s, f: p.f, m, at: t, d, fi: fingerForFret(p.f, Math.max(1, a)) }); }
+        t += d;
+      }
+      return { id, name, how, notes, len: t };
+    };
+    const up = [];
+    for (let m = r + 1; m < nRoot && up.length < 3; m++) if (scale.includes(normPc(m))) up.push(m);
+    const down = [];
+    for (let m = r - 1; m > nRoot && down.length < 3; m--) if (scale.includes(normPc(m))) down.push(m);
+    const walk = nRoot > r ? up : down;
+    const out = [
+      mk('r58', 'Grundton – Quinte – Oktave', 'Das Fundament: Grundton auf die Eins, Quinte und Oktave als Weg zurück.', [[r, 1.5], [r + 7, 0.5], [r + 12, 1], [r + 7, 1]]),
+      mk('ct', 'Akkordtöne (1 – 3 – 5 – 3)', 'Grundton, Terz, Quinte: Der Bass zeichnet den Akkord nach.', [[r, 1], [third, 1], [r + 7, 1], [third, 1]]),
+      mk('walk', `Walk zu ${noteName(next.root)}`, 'Auf Schlag 3 losgehen und Schritt für Schritt auf der Tonleiter ins nächste Fundament laufen.', (() => { const w = walk.slice(-2); return [[r, 4 - w.length], ...w.map((m) => [m, 1]), [nRoot, 2]]; })()),
+      mk('chrom', `Chromatisch zu ${noteName(next.root)}`, 'Auf der Vier ein Halbton vor dem Ziel: der sicherste Weg in jeden Akkordwechsel.', [[r, 1], [r, 1], [r + 7 <= r + 12 ? r + 7 : r, 1], [nRoot + (nRoot > r ? -1 : 1), 1], [nRoot, 2]]),
+      mk('pass', 'Durchgang über die Terz', 'Worship-Übergang: zwischen zwei Akkorden die Terz im Bass (wie 1 → 1/3 → 4).', [[r, 2], [third, 2], [nRoot, 2]]),
+      mk('oct', 'Oktav-Puls', 'Achtel im Wechsel tief und hoch: Energie für Refrain und Bridge.', [[r, 0.5], [r + 12, 0.5], [r, 0.5], [r + 12, 0.5], [r, 0.5], [r + 12, 0.5], [r, 0.5], [r + 12, 0.5]]),
+    ];
+    return out.filter((x) => x.notes.length >= 3);
+  }
+
+  // A worship turnaround in a key: chords for the arc / gospel passing / walking lines
+  function degreeChord(keyPc, deg, minor = null, bassDeg = null) {
+    const steps = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11 };
+    const isMin = minor === null ? [2, 3, 6].includes(deg) : minor;
+    const root = normPc(keyPc + steps[deg]);
+    const bass = bassDeg ? normPc(keyPc + steps[bassDeg]) : root;
+    const useFlats = FLAT_KEYS.has(normPc(keyPc));
+    return { root, minor: isMin, bass, name: noteName(root, useFlats) + (isMin ? 'm' : '') + (bass !== root ? '/' + noteName(bass, useFlats) : '') };
+  }
+
   return {
     RIGS,
     NOTES_SHARP,
@@ -230,6 +425,20 @@ const BassTheory = (() => {
     worshipBox,
     buildTransition,
     evalPocket,
+    INTERVALS,
+    intervalName,
+    nashvillePcs,
+    nearestDelta,
+    pocketGrid,
+    noteLengthPct,
+    posNear,
+    nearMidi,
+    placeMidi,
+    checkRun,
+    bassLine,
+    modApproach,
+    bassLicks,
+    degreeChord,
   };
 })();
 

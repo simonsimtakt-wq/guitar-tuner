@@ -198,6 +198,12 @@ const BassAudio = (() => {
     applyParams(state.fx, false);
   }
 
+  // Overall level of the bass (band mix): 0..1.2
+  function setLevel(v) {
+    if (!graph || !ac) return;
+    setParam(graph.master.gain, 0.85 * Math.max(0, Math.min(1.4, v)), false);
+  }
+
   function loadSamples(ctx) {
     if (!ctx || loading) return loading || Promise.resolve();
     ac = ctx;
@@ -305,6 +311,11 @@ const BassAudio = (() => {
       vGain.gain.setValueAtTime(0.0001, when);
       vGain.gain.linearRampToValueAtTime(vel * 0.82, when + 0.012);
       vGain.gain.setTargetAtTime(vel * 0.65, when + 0.08, 0.25);
+      if (opts.swell) {
+        vGain.gain.cancelScheduledValues(when);
+        vGain.gain.setValueAtTime(0.0001, when);
+        vGain.gain.linearRampToValueAtTime(vel * 0.65, when + Math.min(dur * 0.8, opts.swell));
+      }
 
       sub.start(when); saw1.start(when); saw2.start(when);
       nodes.push(sub, saw1, saw2);
@@ -324,6 +335,10 @@ const BassAudio = (() => {
         }
         const offset = opts.legato ? 0.04 : 0;
         vGain.gain.setValueAtTime(vel * dryLvl * 1.15, when);
+        if (opts.swell) {   // volume swell (Gebets-Fläche): fade in like a volume pedal
+          vGain.gain.setValueAtTime(0.0001, when);
+          vGain.gain.linearRampToValueAtTime(vel * dryLvl * 1.15, when + Math.min(dur * 0.8, opts.swell));
+        }
         src.connect(vGain);
         src.start(when, offset);
         nodes.push(src);
@@ -391,6 +406,7 @@ const BassAudio = (() => {
     ensureGraph,
     applyParams,
     setVoiceOpts,
+    setLevel,
     playNote,
     stopAll,
   };
