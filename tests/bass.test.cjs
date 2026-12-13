@@ -286,6 +286,7 @@ test('Bass in Üben, songbook and mix is wired in index.html and sw.js is bumped
   for (const id of ['bsStage', 'bsArc', 'bsGrid', 'bsPocket', 'bsTMic', 'imInst', 'sbMBass', 'sbMNash', 'mixBassV', 'pyBass', 'prDTitle', 'prDUndo']) assert.ok(html.includes(`id="${id}"`), id);
   assert.match(html, /'2026-12-bass-phase2-4'/);
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.match(sw, /app-v154/);
+  const vm = /app-v(\d+)/.exec(sw);
+  assert.ok(vm && Number(vm[1]) >= 154, 'sw.js VERSION should be >= app-v154');
   for (const f of ['bass-theory.js', 'bass-data.js', 'bass-audio.js', 'band.js']) assert.ok(sw.includes(f), 'sw caches ' + f);
 });
