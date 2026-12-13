@@ -1428,6 +1428,19 @@ button.st-cell:active { transform: scale(.94); }
 .sb-ch { align-self: flex-start; font: inherit; font-size: .9em; font-weight: 750; color: var(--fn-s); line-height: 1.25; padding: 0 .45em 0 0; margin: 0; white-space: nowrap; border-radius: 5px; }
 button.sb-ch:active { background: var(--soft); }
 .sb-ch.ann { color: var(--muted); font-weight: 600; font-style: italic; }
+.py-bass { display: grid; gap: 8px; width: 100%; }
+.py-bass[hidden], .py-bass .segs[hidden] { display: none; }
+.py-bass .segs button { font-size: 13px; padding: 8px 2px; }
+.py-bline { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
+.py-bnote { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); text-align: left; }
+.py-bnote small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.py-bnote b { font-size: 16px; color: var(--accent); }
+.py-bnote em { font-style: normal; font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+.py-btip { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.mix-bassv { display: grid; gap: 6px; margin: 4px 0 8px; }
+.mix-bassv .segs button { font-size: 13.5px; padding: 8px 4px; }
+.sb-bn { font-weight: 900; color: var(--ok); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+.sb-pop-d svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
 .sb-seg.nc::before { content: "\00a0"; font-size: .9em; line-height: 1.25; }
 .sb-w { white-space: pre; }
 .sb-u { white-space: nowrap; }
@@ -1900,9 +1913,9 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
   #sbListPane .sb-items { grid-area: 3 / 1 / 4 / 5; }
   #sbListPane .sb-lfoot { grid-column: 1 / 5; }
 }
-/* H4: in a song the toast sits above the round play button, not on it */
-body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: calc(env(safe-area-inset-bottom) + 156px); }
-@media (orientation: landscape) and (max-height: 500px) { body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: calc(env(safe-area-inset-bottom) + 64px); } }
+/* H4: in a song the toast sits above the round play button, not on it (unless a modal sheet is open at top) */
+body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])):not(:has(.sheet-bg:not([hidden]))) .toast { bottom: calc(env(safe-area-inset-bottom) + 156px); }
+@media (orientation: landscape) and (max-height: 500px) { body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])):not(:has(.sheet-bg:not([hidden]))) .toast { bottom: calc(env(safe-area-inset-bottom) + 64px); } }
 /* H5 + H7: tablet keys in Anschlag: note name inside its dot, quieter octave labels, hands and the stroke card lighter */
 @media (min-width: 760px) and (min-height: 600px) {
   .st-keys .kc { font-size: 4.2px; font-weight: 600; }
@@ -1978,8 +1991,8 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .toast { bottom: ca
 .py-live [hidden], .py-live[hidden] { display: none; }
 .py-live input { flex: 1; min-width: 70px; height: 40px; background: linear-gradient(to right, var(--accent) var(--level), var(--soft) var(--level)) center / 100% 6px no-repeat; }
 #pyAltar, #pyDiagram { background: var(--accent-soft); color: var(--fg); }
-#prPray.compact .py-fig, #prPray.compact .py-hand { display: none; }
-#prPray.compact .py-card { flex-direction: row; justify-content: center; gap: 8px; min-height: 52px; }
+#prPray.compact .py-fig, #prPray.compact .py-hand, #prPray.bass .py-fig, #prPray.bass .py-hand { display: none; }
+#prPray.compact .py-card, #prPray.bass .py-card { flex-direction: row; justify-content: center; gap: 8px; min-height: 48px; }
 #prPray.compact .py-name { font-size: clamp(17px, 5vw, 23px); }
 #prPray.compact .py-num { align-self: center; margin: 0; font-size: 12px; }
 #prPray.compact .py-main { gap: 8px; }
@@ -2180,6 +2193,11 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--
   .pr-togs .st-tog { font-size: 9.5px; }
 }
 .pr-q:has(svg.pr-kb), .pr-dboard:has(svg.pr-kb) { flex: 0 1 190px; min-height: 120px; max-height: 200px; }
+.pr-q:has(.pr-bq), .pr-dboard:has(.pr-bq) { flex: 0 1 auto; min-height: 0; max-height: none; flex-direction: column; gap: 10px; padding: 8px; }
+.pr-bq { box-shadow: none; border-radius: 12px; }
+.pr-q .pr-bq svg, .pr-dboard .pr-bq svg { width: 100%; min-width: 600px; max-width: none; height: auto; }
+#prDraw.bass .pr-dhead { flex-wrap: wrap; row-gap: 2px; }
+#prDraw.bass .pr-dhead .pr-big { font-size: 38px; white-space: nowrap; }
 .pr-q:has(svg.pr-kb) .pr-fig { max-width: 340px; max-height: 160px; }
 
 /* Touch-Targets (>= 40px effektive Trefferfläche ohne optische Aufblähung) */
@@ -2969,13 +2987,51 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .bs-chords button.slash b { color: var(--ok); }
 .bs-mute-tip { margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: var(--card); font-size: 13.5px; line-height: 1.4; color: var(--muted); }
 .bs-mute-tip b { color: var(--fg); }
+.bs-stage { width: 100%; }
+#bsFoot .eg-togs { grid-template-columns: repeat(5, 1fr); }
+#bsFoot .st-tog { font-size: 11.5px; }
+.bs-cat { flex: none; align-self: center; padding: 0 2px 0 6px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.bs-dot.tone circle { fill: var(--fg); opacity: .85; }
+.bs-stage button { font-size: 13.5px; padding: 8px 4px; }
+.bs-grid { width: 100%; padding: 8px 8px 6px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+.bs-grid svg { display: block; width: 100%; height: auto; }
+.bs-grid .g-cell { fill: var(--soft); }
+.bs-grid .g-beat { fill: var(--tick); opacity: .45; }
+.bs-grid .g-kick { fill: var(--fg); }
+.bs-grid .g-snare { fill: none; stroke: var(--fg); stroke-width: 2; }
+.bs-grid .g-ring { fill: var(--accent); }
+.bs-grid .g-start { fill: var(--accent); }
+.bs-grid .g-ghost, .bs-grid .g-mute { fill: var(--muted); font-weight: 800; }
+.bs-grid .g-head { fill: var(--fg); opacity: .12; }
+.bs-grid text { font-size: 10px; fill: var(--muted); font-weight: 700; }
+.bs-grid .g-pct { font-size: 10.5px; }
+.bs-pocket { padding: 10px 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+.bs-pocket[hidden] { display: none; }
+.bs-pocket p { margin: 6px 0 0; font-size: 14px; }
+.bs-pocket small { color: var(--muted); }
+.bs-pk-meter { position: relative; display: flex; align-items: center; justify-content: space-between; height: 22px; padding: 0 2px; border-radius: 11px; background: var(--soft); font-size: 11px; font-weight: 700; color: var(--muted); }
+.bs-pk-zone { position: absolute; left: 50%; top: 3px; bottom: 3px; width: 26%; margin-left: -13%; border-radius: 8px; background: var(--ok); opacity: .28; }
+.bs-pk-meter b { position: absolute; left: 50%; top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--fg); transition: left .18s ease-out, background .15s; }
+.bs-pocket.pocket b#bsPkDot { background: var(--ok); }
+.bs-pocket.pocket #bsPkLbl { color: var(--ok); }
+.bs-pk-sum { display: block; margin-top: 4px; }
+.bs-arc { width: 100%; padding: 10px 10px 8px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+.bs-arc[hidden] { display: none; }
+.bs-arc svg { display: block; width: 100%; height: auto; }
+.bs-arc .a-pt { cursor: pointer; }
+.bs-arc .a-pt circle { fill: var(--soft); stroke: var(--fg); stroke-width: 2; }
+.bs-arc .a-pt.cur circle { fill: var(--accent); stroke: none; }
+.bs-arc .a-pt text { font-size: 10px; font-weight: 700; fill: var(--muted); }
+.bs-arc .a-pt.cur text { fill: var(--fg); }
+.bs-arc p { margin: 4px 2px 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.bs-arc p b { color: var(--fg); }
 .tuner-basstip { margin: 2px 0 0; font-size: 12px; line-height: 1.35; color: var(--muted); text-align: center; max-width: 420px; }
 .tuner-basstip[hidden] { display: none; }
 @media (min-width: 760px) and (min-height: 600px), (orientation: landscape) and (max-height: 500px) {
   .bs-play { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 16px; align-items: start; }
   .bs-play[hidden] { display: none; }
-  .bs-play > .eg-list, .bs-play > .bs-row, .bs-play > .bs-fb, .bs-play > .bs-chords { grid-column: 1; }
-  .bs-play > .bs-side { grid-column: 2; grid-row: 1 / span 4; display: flex; flex-direction: column; gap: 12px; }
+  .bs-play > .eg-list, .bs-play > .bs-row, .bs-play > .bs-fb, .bs-play > .bs-chords, .bs-play > .bs-stage, .bs-play > .bs-arc, .bs-play > .bs-grid { grid-column: 1; }
+  .bs-play > .bs-side { grid-column: 2; grid-row: 1 / span 7; display: flex; flex-direction: column; gap: 12px; }
 }
 /* ---------- Wegweiser: Einstieg beim ersten Öffnen und „Wo finde ich was?“ ---------- */
 .apphead .hd-guide { position: absolute; left: 6px; top: env(safe-area-inset-top); width: 44px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: var(--muted); }
@@ -3028,6 +3084,8 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 @media (orientation: landscape) and (max-height: 500px) { .apphead .hd-guide { height: 30px; } .gd-tiles { grid-template-columns: repeat(4, 1fr); } .gd-tile { min-height: 46px; } }
 /* ---- Üben › Improvisieren: großes Griffbrett ---- */
 .im-mode { width: 100%; }
+.im-inst { width: 100%; max-width: 360px; align-self: center; }
+.im-inst button { font-size: 13.5px; padding: 6px 2px; }
 .im-mode button { font-size: 15px; padding: 10px 2px; }
 .im-wrap, .im-main, .im-side { width: 100%; display: flex; flex-direction: column; gap: 12px; }
 .im-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -3109,7 +3167,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 @media (orientation: landscape) and (max-height: 500px) {
   .im-now b { font-size: 22px; } .im-now { min-height: 26px; }
   .im-main .im-now { order: -2; } .im-main .im-board { order: -1; } .im-main .im-legend { order: -1; }
-  #prImpro .im-mode button { padding: 6px 2px; }
+  #prImpro .im-mode button, #prImpro .im-inst button { padding: 6px 2px; }
   .im-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: 12px; }
   .im-licks { grid-template-columns: repeat(2, 1fr); }
 }
@@ -4124,14 +4182,14 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     </div>
   </div>
   <div class="pr-panel" id="prDraw" hidden>
-    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Akkord zeichnen</b><span></span></div>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b id="prDTitle">Akkord zeichnen</b><span></span></div>
     <div class="segs pr-lvl" id="prDLvl" role="radiogroup" aria-label="Stufe"></div>
     <div class="pr-dots" id="prDDots" aria-hidden="true"></div>
     <div class="pr-dhead"><span class="pr-big" id="prDName">G</span><span class="pr-kind" id="prDKind">G-Dur</span></div>
     <div class="pr-dboard" id="prDBoard"></div>
     <div class="pr-lage" id="prDLage" hidden><button class="icon-btn" id="prDLess" type="button" aria-label="Tiefere Lage">−</button><span id="prDBase">1. Bund</span><button class="icon-btn" id="prDMore" type="button" aria-label="Höhere Lage">+</button></div>
     <p class="pr-status" id="prDStatus" role="status"></p>
-    <div class="pr-drow" id="prDRow"><button class="pillbtn pr-start" id="prDCheck" type="button">Prüfen</button></div>
+    <div class="pr-drow" id="prDRow"><button class="pillbtn" id="prDUndo" type="button" hidden>Zurück</button><button class="pillbtn pr-start" id="prDCheck" type="button">Prüfen</button></div>
     <div class="pr-result" id="prDResult" hidden>
       <b id="prDResScore">8 von 10</b>
       <span id="prDResText"></span>
@@ -4160,6 +4218,20 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       </div>
       <p class="py-what" id="pyWhat"></p>
       <div class="py-sheet" id="pySheet" aria-label="Akkorde in dieser Tonart"></div>
+      <div class="py-bass" id="pyBass" hidden>
+        <div class="segs" id="pyBassStyle" role="radiogroup" aria-label="Bass-Linie">
+          <button type="button" role="radio" data-bs="root">Grundton</button>
+          <button type="button" role="radio" data-bs="pedal">Orgelpunkt</button>
+          <button type="button" role="radio" data-bs="swell">Gebets-Swell</button>
+          <button type="button" role="radio" data-bs="puls">Puls</button>
+        </div>
+        <div class="segs" id="pyBassMod" role="radiogroup" aria-label="Bass-Anlauf in die neue Tonart">
+          <button type="button" role="radio" data-bm="dom">V7-Auftakt</button>
+          <button type="button" role="radio" data-bm="half">Chromatischer Leitton</button>
+        </div>
+        <div class="py-bline" id="pyBLine"></div>
+        <p class="py-btip" id="pyBTip"></p>
+      </div>
       <p class="py-now" id="pyNow" role="status"></p>
       <div class="py-go">
         <button class="pillbtn pr-start" id="pyStart" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Vorspielen</span></button>
@@ -4474,7 +4546,13 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     </div>
     <div class="eg-wrap">
       <div class="eg-play bs-play" id="bsPlay">
-        <div class="pr-seq eg-list" id="bsLessons" aria-label="Stufe 1 Lektionen"></div>
+        <div class="segs bs-stage" id="bsStage" role="radiogroup" aria-label="Stufe">
+          <button type="button" role="radio" data-st="1" aria-checked="true">Einstieg</button>
+          <button type="button" role="radio" data-st="2" aria-checked="false">Mittelstufe</button>
+          <button type="button" role="radio" data-st="3" aria-checked="false">Profi</button>
+        </div>
+        <div class="bs-arc" id="bsArc" hidden aria-label="Worship Dynamic Arc: antippen spielt Stil, Lage und Klang vor"></div>
+        <div class="pr-seq eg-list" id="bsLessons" aria-label="Lektionen"></div>
         <div class="bs-row">
           <div class="segs" id="bsLblMode" role="radiogroup" aria-label="Griffbrett-Beschriftung">
             <button type="button" role="radio" data-l="note" aria-checked="true">Noten</button>
@@ -4485,7 +4563,13 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
         </div>
         <div class="bs-fb" id="bsFb" role="group" aria-label="Bass-Griffbrett: antippen spielt den Ton"></div>
         <div class="bs-chords" id="bsChords" aria-label="Takte der Übung: antippen spielt sie einzeln"></div>
+        <div class="bs-grid" id="bsGrid" aria-label="Pocket-Raster: oben Kick und Snare, unten die Länge der Basstöne"></div>
         <div class="bs-side">
+          <div class="bs-pocket" id="bsPocket" hidden role="status" aria-live="polite">
+            <div class="bs-pk-meter" aria-hidden="true"><span>früh</span><i class="bs-pk-zone"></i><b id="bsPkDot"></b><span>spät</span></div>
+            <p><b id="bsPkLbl">Zuhören …</b> <small id="bsPkNote"></small></p>
+            <small class="bs-pk-sum" id="bsPkSum"></small>
+          </div>
           <div class="bs-hand" id="bsHand" aria-label="Zupfhand und Abdämpfen">
             <div class="bs-fingers">
               <span class="bs-fg" id="bsFgZ" title="Zeigefinger">Z</span>
@@ -4531,11 +4615,17 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
         <button class="st-tog" id="bsStrike" type="button"><svg aria-hidden="true"><use href="#i-bass"/></svg>Anspielen</button>
         <button class="st-tog" id="bsTFx" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-sliders"/></svg>Effekte</button>
         <button class="st-tog" id="bsTDrums" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-drum"/></svg>Schlagzeug</button>
+        <button class="st-tog" id="bsTPiano" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-piano"/></svg>Klavier</button>
+        <button class="st-tog" id="bsTMic" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mic"/></svg>Im Pocket</button>
       </div>
     </div>
   </div>
   <div class="pr-panel" id="prImpro" hidden>
     <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Improvisieren</b><span></span></div>
+    <div class="segs im-inst" id="imInst" role="radiogroup" aria-label="Instrument">
+      <button type="button" role="radio" data-i="guitar">Gitarre</button>
+      <button type="button" role="radio" data-i="bass">Bass</button>
+    </div>
     <div class="segs im-mode" id="imMode" role="radiogroup" aria-label="Was üben">
       <button type="button" role="radio" data-m="chord">Akkordtöne</button>
       <button type="button" role="radio" data-m="scale">Skalen</button>
@@ -4668,8 +4758,15 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mixTitle">
     <div class="sheet-title"><b id="mixTitle">Begleitung mischen</b><button type="button" class="icon-btn" id="mixClose" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <label>Spielweise <select id="mixStyle"><option value="normal">Standard</option><option value="quiet">Ruhig</option><option value="pulse">Pulsierend</option></select></label>
+    <div class="mix-bassv"><span class="mix-name">Bass-Spur</span>
+      <div class="segs" id="mixBassV" role="radiogroup" aria-label="Bass-Spur">
+        <button type="button" role="radio" data-bv="piano">Klavier</button>
+        <button type="button" role="radio" data-bv="ebass">E-Bass</button>
+        <button type="button" role="radio" data-bv="off">Ohne Bass</button>
+      </div>
+    </div>
     <div id="mixLevels"></div>
-    <p class="hint-sm">Die Spielweise steuert das Klavier. Der Bass ist seine linke Hand. Aktiviere Rhythmus in der Begleitung für Schlagzeug.</p>
+    <p class="hint-sm" id="mixHint">Die Spielweise steuert das Klavier. Der Bass ist seine linke Hand. Aktiviere Rhythmus in der Begleitung für Schlagzeug.</p>
     <button class="bk-btn" id="mixReset" type="button">Alle auf 100 %</button>
   </div>
 </div>
@@ -4706,6 +4803,8 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       <button class="row" id="sbMExport" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Teilen oder speichern<small>Als ChordPro-Datei (.cho)</small></span></button>
       <button class="row" id="sbMSing" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Zum Mitsingen teilen<small>Nur der Text, als Link oder QR-Code</small></span></button>
       <button class="row" id="sbMPlain" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-letter"/></svg><span>Nur Text<small>Akkorde ausblenden, zum Singen</small></span><i class="sw"></i></button>
+      <button class="row" id="sbMBass" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-bass"/></svg><span>Bass-Ansicht<small>Basston nach dem / hervorheben, Bass-Griffbrett beim Antippen</small></span><i class="sw"></i></button>
+      <button class="row" id="sbMNash" type="button" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#i-count"/></svg><span>Stufen (Nashville)<small>1 · 5/7 · 6m · 4 statt Akkordnamen, nur in der Bass-Ansicht</small></span><i class="sw"></i></button>
       <button class="row" id="sbMDel" type="button"><svg aria-hidden="true"><use href="#i-trash"/></svg><span>Lied löschen<small>Rückgängig ist möglich</small></span></button>
     </div>
     <p class="sb-info" id="sbMInfo"></p>
@@ -13871,9 +13970,34 @@ function prFindSongs(ch) {
 let prSongCur = null;   // the sequence on the play screen (may be a moved one that is in no list)
 function prSongById(id) { return prSongs().find((s) => s.id === id) || null; }
 
-// ---- pictures: guitar grip (first voicing) or a little keyboard ----
+// ---- pictures: guitar grip (first voicing), a little keyboard, or the bass note on the bass neck ----
+const prBassMode = () => PRF === 'bass';
+const prBassPc = (c) => { const b = chBassOf(c); return b === null ? c.root : b; };
+// compact 4-/5-string picture: the note to play (root or the note after the slash), fifth and octave around it
+function bsMiniSvg(c, small) {
+  const rig = BassTheory.getRig(BS.rig), nS = rig.strings.length, pc = prBassPc(c);
+  const pos = BassTheory.bestBassPosition(BS.rig, pc, { minFret: 0, maxFret: 7, preferFret: 3 });
+  const lo = Math.max(0, Math.min(pos.f - 1, 8)), N = 5, W = small ? 120 : 170, X0 = small ? 18 : 26, DX = (W - X0 - 8) / N, DY = small ? 12 : 17, Y0 = 10;
+  const H = Y0 + (nS - 1) * DY + (small ? 14 : 20);
+  const y = (s) => Y0 + (nS - 1 - s) * DY, x = (f) => (f === 0 ? X0 - 9 : X0 + (f - lo - 0.5) * DX);
+  let g = `<svg class="pr-bassfig" viewBox="0 0 ${W} ${H}" role="img" aria-label="Basston ${BassTheory.noteName(pc)}">`;
+  g += `<line x1="${X0}" y1="${Y0 - 3}" x2="${X0}" y2="${y(0) + 3}" stroke="var(--fg)" stroke-width="${lo === 0 ? 4 : 1.5}"/>`;
+  for (let k = 1; k <= N; k++) g += `<line x1="${X0 + k * DX}" y1="${Y0 - 3}" x2="${X0 + k * DX}" y2="${y(0) + 3}" stroke="var(--tick)" stroke-width="1.3"/>`;
+  for (let s2 = 0; s2 < nS; s2++) g += `<line x1="${X0 - 4}" y1="${y(s2)}" x2="${W - 6}" y2="${y(s2)}" stroke="var(--muted)" stroke-opacity=".6" stroke-width="${(nS === 5 ? [3, 2.5, 2, 1.6, 1.2] : [2.6, 2.1, 1.6, 1.2])[s2]}"/>`;
+  if (!small) for (let s2 = 0; s2 < nS; s2++) g += `<text x="5" y="${y(s2) + 3.5}" font-size="9" font-weight="700" fill="var(--muted)">${rig.names[s2]}</text>`;
+  if (lo > 0) g += `<text x="${X0 + DX / 2}" y="${H - 3}" text-anchor="middle" font-size="${small ? 8 : 10}" font-weight="700" fill="var(--muted)">${lo + 1}</text>`;
+  const dot = (p, cls, lbl) => {
+    if (!p || (p.f !== 0 && (p.f <= lo || p.f > lo + N))) return '';
+    const r = small ? 5 : 7.5;
+    return `<circle cx="${x(p.f)}" cy="${y(p.s)}" r="${r}" fill="${cls === 'root' ? 'var(--accent)' : 'var(--card)'}" stroke="${cls === 'root' ? 'none' : 'var(--fg)'}" stroke-width="1.6"/>` + (small ? '' : `<text x="${x(p.f)}" y="${y(p.s) + 3.2}" text-anchor="middle" font-size="8.5" font-weight="800" fill="${cls === 'root' ? 'var(--accent-ink)' : 'var(--fg)'}">${lbl}</text>`);
+  };
+  const fifth = BassTheory.placeMidi(BS.rig, pos.midi + 7, pos.f), oct = BassTheory.placeMidi(BS.rig, pos.midi + 12, pos.f);
+  g += dot(fifth, 'tone', '5') + dot(oct, 'tone', '8') + dot(pos, 'root', BassTheory.noteName(pc));
+  return g + '</svg>';
+}
 function prFigure(c, small) {
   const ns = 'http://www.w3.org/2000/svg';
+  if (prBassMode()) return bsMiniSvg(c, small);
   if (PR.inst === 'piano') {
     const iv = (CH_TYPES.find((t) => t[0] === c.type) || CH_TYPES[0])[3];
     const on = new Set(iv.map((x) => c.root + x));
@@ -13945,7 +14069,7 @@ function prShow(s) {
 var PRF = 'guitar';   // filter in Üben: guitar | piano | bass | voice
 try { const f = localStorage.getItem('practice.filter'); if (f === 'guitar' || f === 'piano' || f === 'bass' || f === 'voice') PRF = f; } catch (e) {}
 // which list an entry belongs to: g Gitarre, p Klavier, b Bass, v Singen & Gehör, r Rhythmus
-const PR_GRP = { coach: 'gpbv', detect: 'g', bass: 'b', strum: 'gp', play: 'gp', memo: 'gp', pray: 'gp', impro: 'g', egit: 'g', quiz: 'gp', ear: 'gpbv', draw: 'gp', sing: 'v', rhythm: 'rb', cajon: 'r', metro: 'rb' };
+const PR_GRP = { coach: 'gpbv', detect: 'g', bass: 'b', strum: 'gp', play: 'gpb', memo: 'gpb', pray: 'gpb', impro: 'gb', egit: 'g', quiz: 'gpb', ear: 'gpbv', draw: 'gpb', sing: 'v', rhythm: 'rb', cajon: 'r', metro: 'rb' };
 const PR_RSCR = ['rhythm', 'cajon'];   // screens that belong to Rhythmus
 function prGrpOf(go) { return PR_GRP[go] || 'gp'; }
 function prFilter() {
@@ -13974,10 +14098,24 @@ function prSyncInst() {
   for (const b of $('prInst').children) b.setAttribute('aria-checked', b.dataset.inst === PRF ? 'true' : 'false');
   prFilter();
   const pn = PR.inst === 'piano';
-  $('prPrayS').textContent = pn ? 'Altar Call mit Klavier und Pad · Tonartwechsel.' : 'Akkordfolgen und Tonartwechsel für Gitarre.';
+  $('prPrayS').textContent = PRF === 'bass' ? 'Bass-Linien für Schleifen, Orgelpunkt, Gebets-Swells und Tonartwechsel.' : pn ? 'Altar Call mit Klavier und Pad · Tonartwechsel.' : 'Akkordfolgen und Tonartwechsel für Gitarre.';
   $('prStrumT').textContent = pn ? 'Begleitmuster' : 'Anschlag';
   $('prStrumS').textContent = pn ? 'Begleitmuster lernen, im Takt üben und selbst spielen.' : 'Schlag- und Zupfmuster.';
+  for (const [go, t, sub] of PR_BASS_TXT) {   // bass: the same list items, other words
+    const it = document.querySelector(`#prHome .pr-item[data-go="${go}"]`); if (!it) continue;
+    const bt = it.querySelector('b'), sm = it.querySelector('small');
+    if (!it.dataset.t0) { it.dataset.t0 = bt.textContent; it.dataset.s0 = sm.textContent; }
+    bt.textContent = PRF === 'bass' ? t : it.dataset.t0; sm.textContent = PRF === 'bass' ? sub : it.dataset.s0;
+  }
 }
+var PR_BASS_TXT = [
+  ['play', 'Mitspielen', 'Basston und Griff am Bass, mit Schlagzeug. Die App hört zu.'],
+  ['memo', 'Auswendig spielen', 'Nur Akkordnamen: den Basston selbst finden.'],
+  ['impro', 'Improvisieren', 'Bass-Griffbrett: Grundton, Quinte, Walk-Ups und Annäherungen.'],
+  ['quiz', 'Griffbrett-Finder', 'Töne auf dem Bass-Griffbrett finden, bis Bund 12.'],
+  ['ear', 'Bass-Gehörtraining', 'Basston, Slash-Chords und Intervalle hören.'],
+  ['draw', 'Übergang zeichnen', 'Walk-Up, Walk-Down oder Halbton setzen, die App prüft und spielt.'],
+];
 // Anschlag (Schlagmuster, Klavier-Begleitmuster) is an exercise in Üben; it keeps its own screen
 function goStrum(inst) {
   const b = $('stInst').querySelector(`[data-inst="${inst}"]`);
@@ -14101,7 +14239,7 @@ function prPlayRender() {
   }
   $('prBpm').textContent = PR.bpm;
   $('prTListen').setAttribute('aria-pressed', PR.listen); $('prTDrums').setAttribute('aria-pressed', PR.drums); $('prTPiano').setAttribute('aria-pressed', PR.piano);
-  $('prTMemo').setAttribute('aria-pressed', PR.memo); $('prPlay').classList.toggle('pr-memo', PR.memo);
+  $('prTMemo').setAttribute('aria-pressed', PR.memo); $('prPlay').classList.toggle('pr-memo', PR.memo); $('prPlay').classList.toggle('bass', prBassMode());
   $('prTBars').setAttribute('aria-pressed', PR.bars === 2); $('prBarsLbl').textContent = PR.bars === 2 ? '2 Takte' : '1 Takt';
   $('prTWait').setAttribute('aria-pressed', PR.wait);
   $('prTRamp').setAttribute('aria-pressed', PR.ramp);
@@ -14115,7 +14253,9 @@ function prPlayRender() {
   prShowChord();
   if (!P.on) {
     const st = $('prPlayStatus'); st.className = 'pr-status';
-    st.textContent = PR.wait ? 'Warte-Modus: der Takt wartet auf deinen richtigen Akkord.' : PR.listen ? 'Start drücken: erst einzählen, dann mitspielen.' : 'Ohne Zuhören: einfach zur Begleitung spielen.';
+    st.textContent = prBassMode()
+      ? (PR.wait ? 'Warte-Modus: der Takt wartet auf deinen richtigen Basston.' : PR.listen ? 'Bass: Spiel den markierten Ton (Grundton oder Ton nach dem /). Erst einzählen.' : 'Ohne Zuhören: einfach zur Begleitung spielen.')
+      : PR.wait ? 'Warte-Modus: der Takt wartet auf deinen richtigen Akkord.' : PR.listen ? 'Start drücken: erst einzählen, dann mitspielen.' : 'Ohne Zuhören: einfach zur Begleitung spielen.';
   }
 }
 let prShown = '';
@@ -14124,7 +14264,7 @@ function prShowChord() {
   const pos = idxs.indexOf(prIdx);
   const nextIdx = idxs.length ? idxs[(pos >= 0 ? pos + 1 : 0) % idxs.length] : (prIdx + 1) % s.chords.length;
   const c = s.chords[prIdx % s.chords.length], n = s.chords[nextIdx];
-  const key = PR.inst + prIdx + s.id;
+  const key = PRF + PR.inst + BS.rig + prIdx + s.id;
   [...$('prSeq').children].forEach((b, i) => b.classList.toggle('cur', i === prIdx));
   const cur = $('prSeq').children[prIdx]; if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   if (key === prShown) return; prShown = key;
@@ -14159,7 +14299,7 @@ function prPianoChord(c, t) {
   const iv = (CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3];
   const r = 48 + ((c.root + 12 - 4) % 12) + 4 - 12;   // root between E2 and D♯3
   const when = Math.max(0, t - ctx.currentTime), dur = prBeatDur() * prMeter(prSong()).n * PR.bars * 0.9;
-  pnNote(r, when, 0.55, dur);
+  if (!prBassMode()) pnNote(r, when, 0.55, dur);   // bass: no piano left hand doubling your note
   for (const x of iv.slice(0, 4)) { let m = c.root + x; while (m < 55) m += 12; while (m > 69) m -= 12; pnNote(m, when + 0.01, 0.45, dur); }
 }
 function prSchedule() {
@@ -14356,6 +14496,17 @@ function prFinish(sl) {
     P.stats = { ok: 0, late: 0, bad: 0, n: 0 };
   }
 }
+// bass: the note that sounds now (pitch class), from the tuner's bass detection
+let prBassBuf = null;
+function prBassHear() {
+  if (!running || !analyser) return null;
+  if (!prBassBuf || prBassBuf.length !== analyser.fftSize) prBassBuf = new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(prBassBuf);
+  const r = detectBest(prBassBuf, ctx.sampleRate, work, half, true);
+  if (!r || !r.freq || r.rms < 0.004) return null;
+  const midi = Math.round(69 + 12 * Math.log2(r.freq / A4));
+  return { midi, pc: ((midi % 12) + 12) % 12 };
+}
 function prPlayFrame(t) {
   if (P.drillEnd && t >= P.drillEnd) {
     P.drillEnd = 0; prStop(); toast('1 Minute Wechsel-Training geschafft!'); return;
@@ -14363,7 +14514,14 @@ function prPlayFrame(t) {
   const s = prSong();
   if (PR.wait) {
     const now = ctx ? ctx.currentTime : 0;
-    if (PR.listen && running && analyser && now >= P.waitCD && t - prLastT >= 50) {
+    if (PR.listen && running && analyser && now >= P.waitCD && t - prLastT >= 50 && prBassMode()) {
+      prLastT = t;
+      const h = prBassHear(), c = s.chords[prIdx];
+      if (h) {
+        if (h.pc === prBassPc(c)) { P.waitHold++; if (P.waitHold >= 2) prWaitAdvance(); }
+        else { P.waitHold = 0; $('prNowMark').textContent = 'gehört: ' + BassTheory.noteName(h.pc) + ' · gesucht: ' + BassTheory.noteName(prBassPc(c)); }
+      }
+    } else if (PR.listen && running && analyser && now >= P.waitCD && t - prLastT >= 50) {
       prLastT = t;
       const an = prListen(), c = s.chords[prIdx];
       if (an.loud && an.notes >= 2) {
@@ -14393,7 +14551,25 @@ function prPlayFrame(t) {
     }
   }
   // listen: which slot is sounding now (a little grace at both ends for slow hands and audio delay)
-  if (PR.listen && running && analyser && t - prLastT >= 50) {
+  if (PR.listen && running && analyser && t - prLastT >= 50 && prBassMode()) {
+    prLastT = t;
+    const h = prBassHear();
+    let sl = null;
+    for (const x of P.slots) if (!x.done && now >= x.t0 - 0.06 && now < x.t1 + 0.12) sl = x;
+    if (sl && h) {
+      const c = s.chords[sl.i], want = prBassPc(c), lateLim = bd * (mn === 6 ? 2.5 : 1.25);
+      sl.loud++;
+      if (h.pc === want) { sl.fit++; if (sl.first === null) sl.first = Math.max(0, now - sl.t0); }
+      else { const k = BassTheory.noteName(h.pc); sl.heard[k] = (sl.heard[k] || 0) + 1; }
+      const box = $('prNow');
+      if (sl.i === prIdx && sl.fit >= 2) { box.classList.add('ok'); box.classList.remove('bad'); $('prNowMark').textContent = sl.first > lateLim ? '✓ Basston richtig, etwas spät' : '✓ Basston richtig'; }
+      else if (sl.i === prIdx && sl.loud >= 4 && !sl.fit) {
+        box.classList.add('bad');
+        const hh = Object.entries(sl.heard).sort((a, b) => b[1] - a[1])[0];
+        $('prNowMark').textContent = hh && hh[1] >= 3 ? `gehört: ${hh[0]} · gesucht: ${BassTheory.noteName(want)}` : 'noch nicht ganz';
+      }
+    }
+  } else if (PR.listen && running && analyser && t - prLastT >= 50) {
     prLastT = t;
     const an = prListen();
     let sl = null;   // the newest slot that is sounding (the old one keeps a little grace while the new one starts)
@@ -14541,11 +14717,19 @@ function prWeightedPick(list, tag, avoid) {
 const Q = { kind: 'quiz', n: 0, right: 0, res: [], cur: null, locked: false, key: null, retry: [] };
 const prShuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const prPick = (a) => a[Math.floor(Math.random() * a.length)];
-const prLevels = (kind) => (kind === 'quiz' ? prDrawLevels() : PRQ_LEVELS.ear);
-function prLevel() { const l = Q.kind === 'quiz' ? PR.qLevel : PR.eLevel; return prLevels(Q.kind).some((x) => x[0] === l) ? l : prLevels(Q.kind)[0][0]; }
+const PRB_LEVELS = {
+  quiz: [['bfind', 'Ton finden'], ['ball', 'Alle bis Bund 12']],
+  ear: [['broot', 'Basston'], ['bslash', 'Slash-Chord'], ['bint', 'Intervalle']],
+  draw: [['wup', 'Walk-Up'], ['wdown', 'Walk-Down'], ['chrom', 'Chromatisch']],
+};
+const prLevels = (kind) => (prBassMode() ? PRB_LEVELS[kind] : kind === 'quiz' ? prDrawLevels() : PRQ_LEVELS.ear);
+const prLvlKey = (kind) => (prBassMode() ? (kind === 'quiz' ? 'bqLevel' : 'beLevel') : (kind === 'quiz' ? 'qLevel' : 'eLevel'));
+function prLevel() { const l = PR[prLvlKey(Q.kind)]; return prLevels(Q.kind).some((x) => x[0] === l) ? l : prLevels(Q.kind)[0][0]; }
 function prDrillOpen(kind) {
   Q.kind = kind;
-  $('prDrillTitle').textContent = kind === 'quiz' ? 'Akkord-Quiz' : 'Gehörtraining';
+  $('prDrillTitle').textContent = prBassMode() ? (kind === 'quiz' ? 'Griffbrett-Finder' : 'Bass-Gehörtraining') : kind === 'quiz' ? 'Akkord-Quiz' : 'Gehörtraining';
+  $('prDrill').classList.toggle('bass', prBassMode());
+  if (prBassMode() && ctx) BassAudio.loadSamples(ctx);
   const seg = $('prLvl'); seg.textContent = '';
   for (const [k, lbl] of prLevels(kind)) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.l = k; b.textContent = lbl; seg.appendChild(b); }
   prDrillRound();
@@ -14553,7 +14737,7 @@ function prDrillOpen(kind) {
 }
 $('prLvl').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  if (Q.kind === 'quiz') PR.qLevel = b.dataset.l; else PR.eLevel = b.dataset.l;
+  PR[prLvlKey(Q.kind)] = b.dataset.l;
   prSave(); prDrillRound();
 });
 function prDrillRound() {
@@ -14567,8 +14751,52 @@ function prDots() {
   [...d.children].forEach((x, i) => { x.className = Q.res[i] === true ? 'ok' : Q.res[i] === false ? 'bad' : i === Q.n ? 'cur' : ''; });
 }
 // a question: { show: chord to draw | null, play: chord(s) to hear | null, answers: [{label, sub, ok}] }
+// ---- bass: ear questions (bass note as degree, slash chords, bass intervals) ----
+async function prBassHearSeq(list, slow) {   // list: [{bass, up:[midis]}] played one after another
+  if (!(await ensureCtx())) return;
+  BassAudio.loadSamples(ctx); bsApplyAudio(); await loadPiano();
+  stopTone(); if (PN_READY) pnSilence();
+  const gap = slow ? 1.5 : 1.1;
+  list.forEach((x, i) => {
+    const t = ctx.currentTime + 0.05 + i * gap;
+    if (x.bass != null) BassAudio.playNote(ctx, x.bass, t, { dur: gap * 0.95, vel: 0.95, mono: true, fx: bsActiveFx() });
+    (x.up || []).forEach((m, k) => pnNote(m, t - ctx.currentTime + (slow ? k * 0.18 : k * 0.01), 0.4, gap * 0.95));
+  });
+}
+const prTriad = (root, minor) => { const iv = minor ? [0, 3, 7] : [0, 4, 7]; return iv.map((x) => { let m = root + x; while (m < 55) m += 12; while (m > 67) m -= 12; return m; }).sort((a, b) => a - b); };
+const prBassMidi = (pc) => BassTheory.nearMidi(pc, 36);
+function prBassEarQuestion(lvl, forced) {
+  const nm = (pc) => BassTheory.noteName(pc, BassTheory.FLAT_KEYS.has(pc));
+  if (lvl === 'bint') {
+    const ints = [[12, 'Oktave'], [7, 'Quinte'], [4, 'große Terz'], [3, 'kleine Terz'], [10, 'b7 (kl. Septime)']];
+    const it = (forced && ints.find((x) => 'bint' + x[0] === forced.id)) || prWeightedPick(ints.map(([d, n]) => ({ id: 'bint' + d, d, n })), 'ear:bint', Q.cur && Q.cur.chord);
+    const d = it.d !== undefined ? it.d : it[0];
+    const lo = 28 + Math.floor(Math.random() * 10);
+    return { chord: { id: 'bint' + d }, label: `${ints.find((x) => x[0] === d)[1]} (${nm(lo)} → ${nm(lo + d)})`, show: null, hear: (slow) => prBassHearSeq([{ bass: lo }, { bass: lo + d }], slow),
+      answers: ints.map(([x, n]) => ({ label: n, ok: x === d })) };
+  }
+  if (lvl === 'bslash') {
+    const root = Math.floor(Math.random() * 12), minor = Math.random() < 0.3;
+    const opts = [[0, ''], [minor ? 3 : 4, 'Terz im Bass'], [7, 'Quinte im Bass']];
+    const pick = (forced && opts.find((o) => 'bsl' + o[0] === forced.id)) || prWeightedPick(opts.map(([d, h]) => ({ id: 'bsl' + d, d, h })), 'ear:bslash', Q.cur && Q.cur.chord);
+    const d = pick.d !== undefined ? pick.d : pick[0];
+    const name = (dd) => nm(root) + (minor ? 'm' : '') + (dd ? '/' + nm(root + dd) : '');
+    return { chord: { id: 'bsl' + d }, label: name(d), show: null, hear: (slow) => prBassHearSeq([{ bass: prBassMidi(root + d), up: prTriad(root, minor) }], slow),
+      prompt: 'Welcher Ton liegt im Bass?', answers: opts.map(([x, h]) => ({ label: name(x), sub: h || 'Grundton', ok: x === d })) };
+  }
+  // broot: a key, its One first, then a chord: which bass note (degree) is it?
+  const key = Q.key !== null ? Q.key : (Q.key = prPick([0, 7, 2, 5, 9]));
+  const degs = [[0, false, '1'], [5, false, '4'], [7, false, '5'], [9, true, '6m']];
+  const c = (forced && degs.find((x) => 'brt' + x[2] === forced.id)) || prWeightedPick(degs.map(([d, m, n]) => ({ id: 'brt' + n, d, m, n })), 'ear:broot', Q.cur && Q.cur.chord);
+  const dd = c.d !== undefined ? c.d : c[0], mm = c.m !== undefined ? c.m : c[1], nn = c.n || c[2];
+  return { chord: { id: 'brt' + nn }, label: `${nm(key + dd)} (Stufe ${nn})`, show: null, ref: true,
+    prompt: `Tonart ${nm(key)}-Dur: erst die Eins, dann der gesuchte Basston.`,
+    hear: (slow) => prBassHearSeq([{ bass: prBassMidi(key), up: prTriad(key, false) }, { bass: prBassMidi(key + dd), up: prTriad(key + dd, mm) }], slow),
+    answers: degs.map(([d, m, n]) => ({ label: nm(key + d), sub: 'Stufe ' + n, ok: d === dd })) };
+}
 function prMakeQuestion() {
   const lvl = prLevel(), forced = (Q.retry.length && Q.n >= Q.retry[0].after && Q.n < 9) ? Q.retry.shift().item : null;
+  if (prBassMode() && Q.kind === 'ear') return prBassEarQuestion(lvl, forced);
   if (Q.kind === 'quiz') {
     const set = lvl === 'mine' ? prMine() : PRQ_SETS[lvl], last = Q.cur && Q.cur.chord;
     const c = forced || prWeightedPick(set, 'quiz:' + lvl, last);
@@ -14615,6 +14843,8 @@ async function prHearChord(list, broken) {
 }
 function prDrillNext() {
   if (Q.n >= 10) return prDrillDone();
+  if (prBassMode() && Q.kind === 'quiz') return prBQuizNext();
+  $('prAns').hidden = false;
   const q = Q.cur = prMakeQuestion(); Q.locked = false;
   prDots();
   const box = $('prQ'); box.textContent = '';
@@ -14625,12 +14855,12 @@ function prDrillNext() {
   } else {
     const col = document.createElement('div'); col.className = 'pr-qcol';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pr-play'; b.innerHTML = '<svg aria-hidden="true"><use href="#i-sound"/></svg>Anhören';
-    b.addEventListener('click', () => { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 150); prHearChord(q.play, false); });
-    const br = document.createElement('button'); br.type = 'button'; br.className = 'pr-link'; br.textContent = q.prog ? 'Langsamer' : 'Langsam, Ton für Ton';
-    br.addEventListener('click', () => prHearChord(q.prog ? q.play : q.play.slice(-1), true));
+    b.addEventListener('click', () => { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 150); if (q.hear) q.hear(false); else prHearChord(q.play, false); });
+    const br = document.createElement('button'); br.type = 'button'; br.className = 'pr-link'; br.textContent = q.prog || q.hear ? 'Langsamer' : 'Langsam, Ton für Ton';
+    br.addEventListener('click', () => (q.hear ? q.hear(true) : prHearChord(q.prog ? q.play : q.play.slice(-1), true)));
     col.append(b, br); box.appendChild(col);
-    st.textContent = q.prog ? `Welche Akkordfolge hörst du? (${CH_NOTE[q.key]}-Dur)` : q.ref ? `Tonart ${CH_NOTE[Q.key]}-Dur: erst der Grundakkord, dann der gesuchte.` : 'Wie klingt dieser Akkord?';
-    if (Q.n > 0 || Q.kind === 'ear') setTimeout(() => { if (Q.cur === q && isPrV(view)) prHearChord(q.play, false); }, 350);
+    st.textContent = q.prompt || (q.hear ? 'Welches Intervall spielt der Bass?' : q.prog ? `Welche Akkordfolge hörst du? (${CH_NOTE[q.key]}-Dur)` : q.ref ? `Tonart ${CH_NOTE[Q.key]}-Dur: erst der Grundakkord, dann der gesuchte.` : 'Wie klingt dieser Akkord?');
+    if (Q.n > 0 || Q.kind === 'ear') setTimeout(() => { if (Q.cur === q && isPrV(view)) { if (q.hear) q.hear(false); else prHearChord(q.play, false); } }, 350);
   }
   const ans = $('prAns'); ans.textContent = ''; ans.classList.toggle('two', q.answers.length === 2);
   for (const a of q.answers) {
@@ -14649,16 +14879,16 @@ function prAnswer(a, btn) {
   if (!a.ok && !Q.retry.some((x) => prItemId(x.item) === prItemId(mItem))) Q.retry.push({ item: mItem, after: Q.n + 2 });
   btn.classList.add(a.ok ? 'ok' : 'bad');
   if (!a.ok) { const i = q.answers.findIndex((x) => x.ok); $('prAns').children[i].classList.add('ok'); }
-  const name = q.prog ? `${q.prog.name} (${CH_NOTE[q.key]}-Dur)` : prLong(q.chord);
+  const name = q.label || (q.prog ? `${q.prog.name} (${CH_NOTE[q.key]}-Dur)` : prLong(q.chord));
   st.textContent = a.ok ? '✓ Richtig: ' + name : 'Das war ' + name + (q.chord.deg ? ' (Stufe ' + q.chord.deg + ')' : '');
   st.className = 'pr-status' + (a.ok ? '' : ' warn');
   try { navigator.vibrate && navigator.vibrate(a.ok ? 10 : [20, 40, 20]); } catch (e) {}
-  if (Q.kind === 'quiz') prHearChord([q.chord], false);   // hear what it looks like
+  if (Q.kind === 'quiz' && !q.hear) prHearChord([q.chord], false);   // hear what it looks like
   Q.n++; prDots();
   setTimeout(() => { if (Q.cur === q && isPrV(view) && prScreen === 'drill') prDrillNext(); }, a.ok ? 1100 : 2200);
 }
 function prDrillDone() {
-  Q.cur = null;
+  Q.cur = null; BQ.micOn = false;
   const key = Q.kind + ':' + prLevel(), best = Math.max(Q.right, +(PR.best[key] || 0));
   const isNew = Q.right > (+(PR.best[key] || 0)) && Q.right > 0;
   PR.best[key] = best; prSave();
@@ -14669,19 +14899,113 @@ function prDrillDone() {
   prDots();
 }
 $('prAgain').addEventListener('click', prDrillRound);
+// ---- bass: Griffbrett-Finder (tap the bass neck or play into the microphone) ----
+const BQ = { pc: 0, s: -1, found: new Set(), wrong: 0, micOn: false, raf: 0, hold: 0, lastPc: -1 };
+function prBQuizNext() {
+  const lvl = prLevel(), rig = BassTheory.getRig(BS.rig);
+  const forced = (Q.retry.length && Q.n >= Q.retry[0].after && Q.n < 9) ? Q.retry.shift().item : null;
+  const pcs = lvl === 'ball' ? [0, 2, 4, 5, 7, 9, 11] : [0, 2, 4, 5, 7, 9, 11, 1, 3, 6, 8, 10];
+  const items = [];
+  for (const pc of pcs) { if (lvl === 'ball') items.push({ id: 'all' + pc, pc, s: -1 }); else for (let s2 = 0; s2 < rig.strings.length; s2++) items.push({ id: `f${pc}:${s2}`, pc, s: s2 }); }
+  const it = forced || prWeightedPick(items, 'quiz:' + lvl, Q.cur && Q.cur.chord);
+  Object.assign(BQ, { pc: it.pc, s: it.s, found: new Set(), wrong: 0, hold: 0, lastPc: -1 });
+  Q.cur = { chord: it, bass: true }; Q.locked = false;
+  prDots();
+  $('prAns').hidden = true;
+  const nm = BassTheory.noteName(it.pc);
+  $('prDrillStatus').className = 'pr-status';
+  $('prDrillStatus').textContent = it.s >= 0 ? `Finde das ${nm} auf der ${rig.names[it.s]}-Saite.` + (BQ.micOn ? ' Antippen oder spielen.' : '') : `Tippe alle ${nm} bis zum 12. Bund an (${BassTheory.positionsForPc(BS.rig, it.pc, 12).length} Stellen).`;
+  prBQuizBoard();
+}
+function prBQuizBoard(show) {
+  const rig = BassTheory.getRig(BS.rig), lvl = prLevel(), dots = [];
+  const all = BassTheory.positionsForPc(BS.rig, BQ.pc, 12).filter((p) => BQ.s < 0 || p.s === BQ.s);
+  for (const p of all) if (show || BQ.found.has(p.s + ':' + p.f)) dots.push({ s: p.s, f: p.f, cls: BQ.found.has(p.s + ':' + p.f) ? 'd-root' : 'd-ct d-next', label: BassTheory.noteName(BQ.pc), ring: !BQ.found.has(p.s + ':' + p.f) });
+  if (BQ.miss) dots.push({ s: BQ.miss.s, f: BQ.miss.f, cls: 'd-sc', label: BassTheory.noteName(rig.strings[BQ.miss.s] + BQ.miss.f) });
+  // invisible tap targets on every fret
+  const box = $('prQ');
+  box.innerHTML = `<div class="im-board pr-bq">${fbSvg(dots, BQ.s >= 0 ? null : null, { frets: 12, strings: rig.strings.length, label: 'Bass-Griffbrett: Bund antippen' })}</div>`
+    + `<button type="button" class="pr-link" id="prBQMic">${BQ.micOn ? 'Mikrofon an: spiel den Ton' : 'Mit Mikrofon spielen'}</button>`;
+  const svg = box.querySelector('svg'); svg.setAttribute('width', '100%'); svg.removeAttribute('height');
+  const { FW, X0, Y0 } = FB, nS = rig.strings.length, SY = nS === 5 ? 36 : 44;
+  let hits = '';
+  for (let s2 = 0; s2 < nS; s2++) for (let f = 0; f <= 12; f++) {
+    const x = f === 0 ? X0 - 40 : X0 + (f - 1) * FW, y = Y0 + (nS - 1 - s2) * SY - SY / 2;
+    hits += `<rect class="bq-hit" data-s="${s2}" data-f="${f}" x="${x}" y="${y}" width="${f === 0 ? 40 : FW}" height="${SY}" fill="transparent" style="cursor:pointer"/>`;
+  }
+  svg.insertAdjacentHTML('beforeend', hits);
+  void lvl;
+}
+async function prBQuizTap(s2, f) {
+  if (Q.locked || !Q.cur || !Q.cur.bass) return;
+  const rig = BassTheory.getRig(BS.rig), midi = rig.strings[s2] + f, ok = ((midi % 12) + 12) % 12 === BQ.pc && (BQ.s < 0 || BQ.s === s2);
+  if (await ensureCtx()) { BassAudio.loadSamples(ctx); bsApplyAudio(); BassAudio.playNote(ctx, midi, ctx.currentTime + 0.01, { dur: 0.9, vel: 0.85, fx: bsActiveFx() }); }
+  BQ.miss = ok ? null : { s: s2, f };
+  if (!ok) { BQ.wrong++; $('prDrillStatus').className = 'pr-status warn'; $('prDrillStatus').textContent = `Das ist ${BassTheory.noteName(midi)}. Gesucht: ${BassTheory.noteName(BQ.pc)}.`; if (BQ.s >= 0) return prBQuizEnd(false); prBQuizBoard(); return; }
+  BQ.found.add(s2 + ':' + f);
+  const need = BassTheory.positionsForPc(BS.rig, BQ.pc, 12).filter((p) => BQ.s < 0 || p.s === BQ.s);
+  if (BQ.s >= 0 || need.every((p) => BQ.found.has(p.s + ':' + p.f))) return prBQuizEnd(BQ.wrong === 0);
+  $('prDrillStatus').className = 'pr-status'; $('prDrillStatus').textContent = `✓ ${BQ.found.size} von ${need.length}`;
+  prBQuizBoard();
+}
+function prBQuizEnd(ok, viaMic) {
+  Q.locked = true;
+  const item = Q.cur.chord, lvl = prLevel();
+  Q.res[Q.n] = ok; if (ok) Q.right++;
+  prBumpMastery('quiz:' + lvl, item, ok);
+  if (!ok && !Q.retry.some((x) => prItemId(x.item) === prItemId(item))) Q.retry.push({ item, after: Q.n + 2 });
+  const st = $('prDrillStatus');
+  st.className = 'pr-status' + (ok ? '' : ' warn');
+  st.textContent = ok ? `✓ Richtig${viaMic ? ' (gehört)' : ''}: ${BassTheory.noteName(BQ.pc)}` : `Hier liegt ${BassTheory.noteName(BQ.pc)}:`;
+  prBQuizBoard(true);
+  try { navigator.vibrate && navigator.vibrate(ok ? 10 : [20, 40, 20]); } catch (e) {}
+  Q.n++; prDots();
+  const cur = Q.cur;
+  setTimeout(() => { if (Q.cur === cur && isPrV(view) && prScreen === 'drill') prDrillNext(); }, ok ? 1100 : 2400);
+}
+function prBQuizMic() {
+  if (!BQ.micOn || prScreen !== 'drill' || !Q.cur || !Q.cur.bass) { BQ.raf = 0; return; }
+  if (!Q.locked) {
+    const h = prBassHear();
+    if (h) {
+      if (h.pc === BQ.lastPc) BQ.hold++; else { BQ.hold = 1; BQ.lastPc = h.pc; }
+      if (BQ.hold >= 4) {
+        if (h.pc === BQ.pc) { if (BQ.s >= 0 || prLevel() !== 'ball') prBQuizEnd(BQ.wrong === 0, true); }
+        else { $('prDrillStatus').className = 'pr-status warn'; $('prDrillStatus').textContent = `Gehört: ${BassTheory.noteName(h.pc)} · gesucht: ${BassTheory.noteName(BQ.pc)}`; }
+        BQ.hold = -6;
+      }
+    }
+  }
+  BQ.raf = requestAnimationFrame(prBQuizMic);
+}
+$('prQ').addEventListener('click', async (e) => {
+  if (!prBassMode() || Q.kind !== 'quiz') return;
+  if (e.target.closest('#prBQMic')) {
+    if (BQ.micOn) { BQ.micOn = false; prBQuizBoard(); return; }
+    if (!(await prMic())) { prMicFail($('prDrillStatus')); return; }
+    BQ.micOn = true; prBQuizBoard(); if (!BQ.raf) BQ.raf = requestAnimationFrame(prBQuizMic); return;
+  }
+  const r = e.target.closest('[data-s][data-f]'); if (r) prBQuizTap(+r.dataset.s, +r.dataset.f);
+});
 // ---- "Akkord zeichnen": set the grip yourself (guitar) or mark the keys (piano) ----
 const DR = { n: 0, right: 0, res: [], cur: null, frets: [], base: 1, keys: new Set(), tries: 0, done: false, retry: [] };
 function prDrawOpen() {
   const seg = $('prDLvl'); seg.textContent = '';
-  for (const [k, lbl] of prDrawLevels()) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.l = k; b.textContent = lbl; seg.appendChild(b); }
+  $('prDTitle').textContent = prBassMode() ? 'Übergang zeichnen' : 'Akkord zeichnen';
+  $('prDraw').classList.toggle('bass', prBassMode());
+  if (prBassMode() && ctx) BassAudio.loadSamples(ctx);
+  for (const [k, lbl] of (prBassMode() ? PRB_LEVELS.draw : prDrawLevels())) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.l = k; b.textContent = lbl; seg.appendChild(b); }
   prDrawRound();
 }
 function prMine() {   // the chords collected in "Griffe" (current song): the learner's own choice
   try { return (curSong().items || []).filter((c) => c && Number.isInteger(c.root) && PRD_TYPES[c.type]).map((c) => ({ root: c.root, type: c.type })); } catch (e) { return []; }
 }
 function prDrawLevels() { const l = PRQ_LEVELS.quiz.slice(); if (prMine().length >= 2) l.push(['mine', 'Mein Lied']); return l; }
-function prDrawLevel() { return prDrawLevels().some((x) => x[0] === PR.dLevel) ? PR.dLevel : 'easy'; }
-$('prDLvl').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; PR.dLevel = b.dataset.l; prSave(); prDrawRound(); });
+function prDrawLevel() {
+  if (prBassMode()) return PRB_LEVELS.draw.some((x) => x[0] === PR.bdLevel) ? PR.bdLevel : 'wup';
+  return prDrawLevels().some((x) => x[0] === PR.dLevel) ? PR.dLevel : 'easy';
+}
+$('prDLvl').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (prBassMode()) PR.bdLevel = b.dataset.l; else PR.dLevel = b.dataset.l; prSave(); prDrawRound(); });
 function prDrawRound() {
   Object.assign(DR, { n: 0, right: 0, res: [], cur: null, retry: [] });
   for (const b of $('prDLvl').children) b.setAttribute('aria-checked', b.dataset.l === prDrawLevel() ? 'true' : 'false');
@@ -14694,6 +15018,8 @@ function prDrawDots() {
 }
 function prDrawNext() {
   if (DR.n >= 10) return prDrawDone();
+  $('prDUndo').hidden = !prBassMode();
+  if (prBassMode()) return prBDrawNext();
   const lvl = prDrawLevel(), set = lvl === 'mine' ? prMine() : PRQ_SETS[lvl];
   let c = null;
   if (DR.retry.length && DR.n >= DR.retry[0].after && DR.n < 9) c = DR.retry.shift().item;
@@ -14709,6 +15035,7 @@ function prDrawNext() {
 // the board: guitar neck (6 strings, 5 frets, open/muted row) or two octaves of keys from C
 function prDrawBoard(solution) {
   const box = $('prDBoard'), ns = 'http://www.w3.org/2000/svg';
+  if (prBassMode()) return prBDrawBoard(solution);
   if (PR.inst === 'piano') {
     const whites = [0, 2, 4, 5, 7, 9, 11], W = 30, n = 14, on = solution || DR.keys;
     let s = `<svg xmlns="${ns}" viewBox="0 0 ${n * W + 2} 132" role="group" aria-label="Tastatur" class="pr-kb">`;
@@ -14740,6 +15067,7 @@ function prDrawBoard(solution) {
 }
 $('prDBoard').addEventListener('click', (e) => {
   if (DR.done) return;
+  if (prBassMode()) { const r = e.target.closest('.bq-hit'); if (r) prBDrawTap(+r.dataset.s, +r.dataset.f); return; }
   const t = e.target.closest('[data-k], [data-s]'); if (!t) return;
   if (t.dataset.k !== undefined) { const k = +t.dataset.k; DR.keys.has(k) ? DR.keys.delete(k) : DR.keys.add(k); if (PN_READY && DR.keys.has(k)) prHearNotes([48 + k]); }
   else {
@@ -14778,6 +15106,7 @@ function prDrawJudge() {
 }
 $('prDCheck').addEventListener('click', () => {
   if (DR.done) { prDrawNext(); return; }
+  if (prBassMode()) return prBDrawCheck();
   const r = prDrawJudge(), st = $('prDStatus');
   st.textContent = (r.ok ? '✓ ' : '') + r.msg; st.className = 'pr-status' + (r.ok ? '' : ' warn');
   if (r.ok || ++DR.tries >= 2) {
@@ -14798,10 +15127,89 @@ $('prDCheck').addEventListener('click', () => {
     if (r.ok) prHearNotes(notes, PR.inst === 'piano' ? 0.012 : 0.03);
   } else { try { navigator.vibrate && navigator.vibrate([20, 40, 20]); } catch (e) {} st.textContent += ' Noch ein Versuch.'; }
 });
+// bass: "Übergang zeichnen". Start and target note stand on the neck; the learner taps the notes between.
+const PRB_PAIRS = { wup: [[1, 3], [1, 4], [4, 6], [5, 1], [2, 4]], wdown: [[3, 1], [4, 1], [6, 4], [1, 5], [4, 2]] };
+const PRB_KEYS = [0, 7, 2, 9, 4, 5, 10];
+function prBDrawNext() {
+  const lvl = prDrawLevel(), rig = BassTheory.getRig(BS.rig), low = rig.strings[0];
+  const kind = lvl === 'wdown' ? 'down' : lvl === 'chrom' ? 'chrom' : 'up';
+  const pairs = lvl === 'chrom' ? PRB_PAIRS.wup.concat(PRB_PAIRS.wdown) : PRB_PAIRS[lvl];
+  let pick, tries = 0;
+  do { pick = { key: prPick(PRB_KEYS), pair: prPick(pairs) }; tries++; } while (tries < 20 && DR.cur && DR.cur.key === pick.key && DR.cur.pair === pick.pair);
+  const a = BassTheory.degreeChord(pick.key, pick.pair[0]), b = BassTheory.degreeChord(pick.key, pick.pair[1]);
+  const dir = PRB_PAIRS.wdown.includes(pick.pair) ? -1 : 1;
+  let from = low; while (((from % 12) + 12) % 12 !== a.root) from++;
+  if (dir < 0) while (from < low + 5) from += 12;
+  let to = from + dir; while (((to % 12) + 12) % 12 !== b.root) to += dir;
+  Object.assign(DR, { cur: { key: pick.key, pair: pick.pair, a, b, from, to, kind }, run: [], taps: [], tries: 0, done: false, sol: null });
+  $('prDName').textContent = a.name + ' → ' + b.name;
+  const kn = BassTheory.noteName(pick.key, [5, 10].includes(pick.key)) + '-Dur';
+  $('prDKind').textContent = (kind === 'up' ? 'Walk-Up' : kind === 'down' ? 'Walk-Down' : 'Chromatische Annäherung') + ' in ' + kn + ' · Stufe ' + pick.pair[0] + ' → ' + pick.pair[1];
+  const st = $('prDStatus'); st.className = 'pr-status';
+  st.textContent = kind === 'chrom' ? `Tippe den einen Ton, der einen Halbton vor ${BassTheory.noteName(to)} liegt.` : `Tippe die Töne der Tonleiter zwischen ${BassTheory.noteName(from)} und ${BassTheory.noteName(to)}, der Reihe nach.`;
+  $('prDCheck').textContent = 'Prüfen'; $('prDCheck').disabled = false;
+  prDrawDots(); prBDrawBoard();
+}
+function prBDrawPos(midi, near) { return BassTheory.placeMidi(BS.rig, midi, near == null ? 3 : near) || { s: 0, f: Math.max(0, midi - BassTheory.getRig(BS.rig).strings[0]) }; }
+function prBDrawBoard(solution) {
+  const c = DR.cur, rig = BassTheory.getRig(BS.rig), nS = rig.strings.length, dots = [];
+  const pf = prBDrawPos(c.from, 2), pt = prBDrawPos(c.to, pf.f);
+  dots.push({ s: pf.s, f: pf.f, cls: 'd-root', label: BassTheory.noteName(c.from) });
+  dots.push({ s: pt.s, f: pt.f, cls: 'd-ct d-next', label: BassTheory.noteName(c.to), ring: true });
+  const list = solution || DR.run;
+  list.forEach((m, i) => { const p = DR.taps && !solution && DR.taps[i] ? DR.taps[i] : prBDrawPos(m, pf.f); dots.push({ s: p.s, f: p.f, cls: solution ? 'd-on' : 'd-tap', label: BassTheory.noteName(m), ord: i + 1 }); });
+  const box = $('prDBoard');
+  box.innerHTML = `<div class="im-board pr-bq">${fbSvg(dots, null, { frets: 12, strings: nS, label: 'Bass-Griffbrett: Durchgangstöne antippen' })}</div>`;
+  const svg = box.querySelector('svg'); svg.setAttribute('width', '100%'); svg.removeAttribute('height');
+  const { FW, X0, Y0 } = FB, SY = nS === 5 ? 36 : 44;
+  let hits = '';
+  for (let s2 = 0; s2 < nS; s2++) for (let f = 0; f <= 12; f++) {
+    const x = f === 0 ? X0 - 40 : X0 + (f - 1) * FW, y = Y0 + (nS - 1 - s2) * SY - SY / 2;
+    hits += `<rect class="bq-hit" data-s="${s2}" data-f="${f}" x="${x}" y="${y}" width="${f === 0 ? 40 : FW}" height="${SY}" fill="transparent" style="cursor:pointer"/>`;
+  }
+  svg.insertAdjacentHTML('beforeend', hits);
+  $('prDLage').hidden = true;
+  $('prDUndo').disabled = !DR.run.length || DR.done;
+}
+async function prBPlay(list, gap = 0.42) {
+  if (!(await ensureCtx())) return;
+  BassAudio.loadSamples(ctx); bsApplyAudio();
+  const t0 = ctx.currentTime + 0.03;
+  list.forEach((m, i) => BassAudio.playNote(ctx, m, t0 + i * gap, { dur: i === list.length - 1 ? 1.2 : gap * 0.95, vel: 0.85, mono: true, fx: bsActiveFx() }));
+}
+function prBDrawTap(s2, f) {
+  const rig = BassTheory.getRig(BS.rig), midi = rig.strings[s2] + f;
+  if (!DR.taps) DR.taps = [];
+  const i = DR.run.indexOf(midi);
+  if (i >= 0) { DR.run.splice(i, 1); DR.taps.splice(i, 1); }
+  else if (DR.run.length < 6) { DR.run.push(midi); DR.taps.push({ s: s2, f }); prBPlay([midi]); }
+  prBDrawBoard();
+}
+$('prDUndo').addEventListener('click', () => { if (DR.done || !DR.run || !DR.run.length) return; DR.run.pop(); if (DR.taps) DR.taps.pop(); prBDrawBoard(); });
+function prBDrawSolution(c) {
+  if (c.kind === 'chrom') return [c.to + (c.to > c.from ? -1 : 1)];
+  const scale = new Set([0, 2, 4, 5, 7, 9, 11].map((x) => (c.key + x) % 12)), dir = c.to > c.from ? 1 : -1, out = [];
+  for (let m = c.from + dir; m !== c.to; m += dir) if (scale.has(((m % 12) + 12) % 12)) out.push(m);
+  return out;
+}
+function prBDrawCheck() {
+  const c = DR.cur, st = $('prDStatus');
+  const r = BassTheory.checkRun(DR.run, c.from, c.to, c.key, c.kind);
+  st.textContent = (r.ok ? '✓ ' : '') + r.msg; st.className = 'pr-status' + (r.ok ? '' : ' warn');
+  if (r.ok || ++DR.tries >= 2) {
+    DR.done = true; DR.res[DR.n] = r.ok && DR.tries === 0; if (DR.res[DR.n]) DR.right++;
+    const run = r.ok ? DR.run.slice() : prBDrawSolution(c);
+    if (!r.ok) { prBDrawBoard(run); st.textContent = r.msg + ' So klingt der Lauf:'; } else prBDrawBoard();
+    prBPlay([c.from].concat(run, [c.to]));
+    DR.n++; prDrawDots();
+    $('prDCheck').textContent = DR.n >= 10 ? 'Ergebnis' : 'Weiter';
+    try { navigator.vibrate && navigator.vibrate(r.ok ? 10 : [20, 40, 20]); } catch (e) {}
+  } else { try { navigator.vibrate && navigator.vibrate([20, 40, 20]); } catch (e) {} st.textContent += ' Noch ein Versuch.'; }
+}
 function prDrawDone() {
-  const key = 'draw:' + PR.inst + ':' + prDrawLevel(), old = +(PR.best[key] || 0);
+  const key = 'draw:' + (prBassMode() ? 'bass' : PR.inst) + ':' + prDrawLevel(), old = +(PR.best[key] || 0);
   PR.best[key] = Math.max(old, DR.right); prSave();
-  $('prDBoard').hidden = true; $('prDRow').hidden = true; $('prDStatus').textContent = ''; $('prDLage').hidden = true;
+  $('prDBoard').hidden = true; $('prDRow').hidden = true; $('prDStatus').textContent = ''; $('prDLage').hidden = true; $('prDUndo').hidden = true;
   $('prDResScore').textContent = `${DR.right} von 10`;
   $('prDResText').textContent = (DR.right >= 8 ? 'Sehr gut.' : DR.right >= 5 ? 'Gut, weiter so.' : 'Übung macht den Meister.') + (DR.right > old && DR.right ? ' Neuer Bestwert.' : old ? ` Bestwert: ${old} von 10.` : '');
   $('prDResult').hidden = false; prDrawDots();
@@ -14874,7 +15282,7 @@ var PY_TIPS = {
 };
 var PY_DEG = [0, 2, 4, 5, 7, 9, 11];
 var PY_Q = { '': 'maj', m: 'min', m7: 'm7', sus4: 'sus4', sus2: 'sus2', add9: 'add9', maj7: 'maj7', '7': '7' };
-var PY = { v: 0, volume: 80, key: 2, prog: 'schleife', guitarProg: '', style: 'pad', bpm: 58, bars: 1, mode: 'loop', from: 7, to: 9, way: 'fuenf', pad: false };
+var PY = { v: 0, volume: 80, key: 2, prog: 'schleife', guitarProg: '', style: 'pad', bpm: 58, bars: 1, mode: 'loop', from: 7, to: 9, way: 'fuenf', pad: false, bassStyle: 'root', bassMod: 'dom' };
 loadSaved('pray.prefs', PY);
 PY.volume = Math.max(0, Math.min(100, Math.round(PY.volume)));
 PY.pad = false;  // A sounding pad is a session action. Never restore an active indicator on reload.
@@ -14884,6 +15292,8 @@ if (!PY_PROG.some((p) => p.id === PY.prog)) PY.prog = 'schleife';
 if (!PY_PROG.some(p => p.id === PY.guitarProg && p.id !== 'altar'))
   PY.guitarProg = PY.prog === 'altar' ? 'schleife' : PY.prog;
 if (!['pad', 'syn', 'puls', 'arp', 'grow'].includes(PY.style)) PY.style = 'pad';
+if (!['root', 'pedal', 'swell', 'puls'].includes(PY.bassStyle)) PY.bassStyle = 'root';
+if (!['dom', 'half'].includes(PY.bassMod)) PY.bassMod = 'dom';
 PY.bpm = Number.isFinite(PY.bpm) ? Math.max(36, Math.min(100, Math.round(PY.bpm))) : 58;
 if (PY.v < 2) { PY.v = 2; PY.bpm = Math.min(PY.bpm, 58); }   // the first default (66) was too fast for prayer
 if (PY.bars !== 1 && PY.bars !== 2) PY.bars = 1;
@@ -15157,6 +15567,14 @@ function pyBuild() {
     toast(k.minor ? `Lied in Moll: Folgen in ${pyKeyName(t)}-Dur, die Sechs ist dein Moll-Akkord` : `Tonart vom Lied: ${pyKeyName(t)}-Dur`);
   });
   $('pyShare').addEventListener('click', pyExport);
+  $('pyBassStyle').addEventListener('click', (e) => { const b = e.target.closest('[data-bs]'); if (!b) return; PY.bassStyle = b.dataset.bs; PYS.bassEv = null; if (PY.bassStyle === 'swell') bsPreApply('prayer', true); pySave(); pyRender(); pyRestart(); });
+  $('pyBassMod').addEventListener('click', (e) => { const b = e.target.closest('[data-bm]'); if (!b) return; PY.bassMod = b.dataset.bm; PYS.bassEv = null; pySave(); pyRender(); pyRestart(); });
+  $('pyBLine').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-bi]'); if (!b || !(await ensureCtx())) return;
+    BassAudio.loadSamples(ctx); bsApplyAudio();
+    const ev = pyBassEvents(pyData())[+b.dataset.bi] || [], e8 = 0.32;
+    ev.forEach((x) => BassAudio.playNote(ctx, x.midi, ctx.currentTime + 0.03 + x.t * e8, { dur: Math.min(1.6, x.len * e8), vel: 0.85, mono: true, fx: bsActiveFx() }));
+  });
   mqWide.addEventListener('change', pyTipsMode);
 }
 // from and to never stay the same: choosing the other one's key swaps them
@@ -15234,9 +15652,66 @@ function pyRender() {
     sheet.appendChild(b);
   });
   if (PYS.sel >= D.chs.length) PYS.sel = 0;
+  pyBassRender(D);
   pyTipsRender(D);
   pyControls();
   pyMark(PYS.on ? PYS.cur : PYS.sel);
+}
+// ---- Bass in Untermalung & Übergänge: Lobpreis-Schleifen, Orgelpunkt, Gebets-Swells, Tonartwechsel-Anläufe ----
+const pyBassOn = () => PRF === 'bass';
+function pyBassEvents(D) {
+  const rig = BS.rig, key = pyKey();
+  if (!D.mod) return BassTheory.bassLine(D.chs.map((c) => ({ root: c.root, bass: c.bass })), PY.bassStyle, PY.key, rig, 8);
+  // key change: bass roots, then the approach into the new One in the slot before it
+  const line = BassTheory.bassLine(D.chs.map((c) => ({ root: c.root, bass: c.bass })), 'root', key, rig, 8);
+  const ap = BassTheory.modApproach(PY.from, PY.to, rig, PY.bassMod), n = line.length;
+  if (n >= 2) {
+    const tgt = ap[ap.length - 1];
+    line[n - 1] = [Object.assign({ t: 0, len: 7.7 }, tgt)];
+    const lead = ap.slice(1, -1);   // 5 and/or leading tone
+    const prev = line[n - 2][0];
+    line[n - 2] = [Object.assign({}, prev, { len: lead.length === 2 ? 3.8 : 5.8 })].concat(lead.map((x, i) => Object.assign({ t: lead.length === 2 ? 4 + i * 2 : 6, len: 1.8 }, x)));
+  }
+  return line;
+}
+function pyBassRender(D) {
+  const on = pyBassOn();
+  $('pyBass').hidden = !on;
+  $('prPray').classList.toggle('bass', on);
+  if (!on) return;
+  for (const b of $('pyBassStyle').children) b.setAttribute('aria-checked', b.dataset.bs === PY.bassStyle ? 'true' : 'false');
+  for (const b of $('pyBassMod').children) b.setAttribute('aria-checked', b.dataset.bm === PY.bassMod ? 'true' : 'false');
+  $('pyBassStyle').hidden = D.mod; $('pyBassMod').hidden = !D.mod;
+  const ev = pyBassEvents(D), f = chKeyFifths({ t: pyKey(), minor: false });
+  const nm = (m) => chPcName(((m % 12) + 12) % 12, false, f);
+  $('pyBLine').innerHTML = D.chs.map((c, i) => {
+    const notes = ev[i] || [];
+    const uniq = notes.filter((x, k) => notes.findIndex((y) => y.midi === x.midi) === k);
+    return `<button type="button" class="py-bnote" data-bi="${i}"><small>${c.name}</small><b>${uniq.map((x) => nm(x.midi)).join(' · ')}</b><em>${uniq.map((x) => BassTheory.getRig(BS.rig).names[x.s] + '-Saite ' + (x.f ? x.f + '. Bund' : 'leer')).join(', ')}</em></button>`;
+  }).join('');
+  const tips = {
+    root: 'Ein Grundton pro Akkord, lang und weich. Die Lobpreis-Schleife 1 – 5/7 – 6m – 4 wird so zur absteigenden Linie.',
+    pedal: 'Orgelpunkt: Der Bass bleibt auf der Eins liegen, oben wechseln die Akkorde (z. B. D – G/D – A/D – Hm/D). Das gibt Ruhe beim freien Gebet.',
+    swell: 'Gebets-Swell: Ton anschlagen und mit dem Volume-Regler (oder Volume-Pedal) langsam einblenden. Klang: Sub-Octaver und etwas Chorus.',
+    puls: 'Puls: leise, gleichmäßige Achtel auf dem Grundton. Für den Übergang vom Gebet zurück ins Lied.',
+  };
+  $('pyBTip').textContent = D.mod
+    ? (PY.bassMod === 'half' ? `Chromatischer Leitton: ein Halbton unter der neuen Eins (${nm(PY.to + 11)} → ${nm(PY.to)}). Kurz und sicher, passt besonders bei +½ und +1 Ton.` : `V7-Auftakt: Fünf der neuen Tonart (${nm(PY.to + 7)}), dann Leitton (${nm(PY.to + 11)}), dann die neue Eins (${nm(PY.to)}). So hört jeder, wohin es geht.`)
+    : tips[PY.bassStyle];
+}
+function pyBassSlot(D, ci, inChord, per, when, steps) {
+  if (!pyBassOn() || !ctx) return;
+  const ev = (PYS.bassEv || (PYS.bassEv = pyBassEvents(D)))[ci] || [];
+  const e8 = 30 / PY.bpm, scale = steps / 8;
+  for (const x of ev) {
+    const at = Math.round(x.t * scale);
+    if (at !== inChord % steps || (inChord >= steps && x.t > 0 && PY.bassStyle !== 'puls')) continue;
+    if (inChord >= steps && x.t === 0 && PY.bassStyle !== 'puls' && !D.mod) continue;   // 2 Takte: the long note rings on
+    BassAudio.playNote(ctx, x.midi, ctx.currentTime + Math.max(0, when), {
+      dur: Math.max(0.2, x.len * e8 * (PY.bars === 2 && x.len > 6 ? 2 : 1)), vel: PY.bassStyle === 'puls' ? 0.55 : 0.78,
+      swell: x.swell ? Math.min(2.5, per * e8 * 0.45) : 0, fx: bsActiveFx(),
+    });
+  }
 }
 function pyStyleTip(round) {
   const inst = pyPiano() ? 'piano' : 'guitar';
@@ -15492,6 +15967,7 @@ function pySchedule() {
       return;
     }
     pyPlaySlot(D, ci, inChord % steps, inChord, round, PYS.nextT - ctx.currentTime, steps);
+    if (pyBassOn()) pyBassSlot(D, ci, inChord, per, PYS.nextT - ctx.currentTime, steps);
     if (inChord === 0 && PY.pad) { const E = pyPadEng(); if (E) padPlay(E, D.chs[ci], PYS.nextT, E.voices.length ? 0.5 : 1.1); }
     if (inChord === 0) {
       const dt = Math.max(0, (PYS.nextT - ctx.currentTime) * 1000);
@@ -15652,7 +16128,8 @@ async function pyStart() {
   if (pyPiano()) { $('pyNow').textContent = 'Klavier wird geladen …'; await loadPiano(); }
   if (request !== PYS.gen) return;
   PYS.loading = false;
-  PYS.D = pyData(); PYS.on = true; PYS.ending = false; PYS.gen++; PYS.k = 0; PYS.cur = 0; PYS.touched = true;
+  PYS.D = pyData(); PYS.bassEv = null; PYS.on = true; PYS.ending = false; PYS.gen++; PYS.k = 0; PYS.cur = 0; PYS.touched = true;
+  if (pyBassOn()) { BassAudio.loadSamples(ctx); bsApplyAudio(); }
   PYS.nextT = ctx.currentTime + 0.12;
   PYS.timer = setInterval(pySchedule, 25); pySchedule();
   const b = $('pyStart'); b.classList.add('on'); b.querySelector('span').textContent = 'Stopp'; b.querySelector('use').setAttribute('href', '#i-stop');
@@ -15661,6 +16138,7 @@ async function pyStart() {
 }
 function pyStop(keepPad) {
   if (!PYS) return;
+  if (typeof BassAudio !== 'undefined' && PRF === 'bass' && PYS.on) BassAudio.stopAll();
   PYS.gen++; PYS.loading = false; PYS.hold = false; PYS.jump = null;
   if (PYS.fadeTimer) {
     clearTimeout(PYS.fadeTimer); PYS.fadeTimer = 0;
@@ -18226,11 +18704,13 @@ EG_OK = true;
 
 /* ================================================================ */
 /* Üben › Bassgitarre: 4-/5-Saiter Griffbrett, Zupfhand, Einstieg & Klang */
-const BS = loadSaved('bass.prefs', { mode: 'play', rig: '4', lesson: 'posture', keyPc: 7, lbl: 'note', zone: 'mid', pre: 'warm', pickup: 'pbass', bpm: 64, drums: true, fxOn: true, fx: {} });
+const BS = loadSaved('bass.prefs', { mode: 'play', rig: '4', stage: 1, lesson: 'posture', keyPc: 7, lbl: 'note', zone: 'mid', pre: 'warm', pickup: 'pbass', bpm: 64, drums: true, piano: false, fxOn: true, fx: {}, arc: '' });
 try { const savedRig = localStorage.getItem('bass.rig'); if (savedRig && BassTheory.RIGS[savedRig]) BS.rig = savedRig; } catch (e) {}
 if (!['play', 'sound', 'gear'].includes(BS.mode)) BS.mode = 'play';
 if (!BassTheory.RIGS[BS.rig]) BS.rig = '4';
-if (!BassData.LESSONS.some((l) => l.id === BS.lesson)) BS.lesson = BassData.LESSONS[0].id;
+if (!BassData.ALL.some((l) => l.id === BS.lesson)) BS.lesson = BassData.LESSONS[0].id;
+BS.stage = [1, 2, 3].includes(+BS.stage) ? +BS.stage : (BassData.ALL.find((l) => l.id === BS.lesson) || { stage: 1 }).stage;
+BS.piano = BS.piano === true || BS.piano === 'true';
 if (!['note', 'deg', 'finger'].includes(BS.lbl)) BS.lbl = 'note';
 if (!['neck', 'mid', 'bridge'].includes(BS.zone)) BS.zone = 'mid';
 if (!['pbass', 'jbass', 'humbucker', 'synth'].includes(BS.pickup)) BS.pickup = 'pbass';
@@ -18247,6 +18727,12 @@ BS.fx = (function (saved) {
   return fx;
 })(BS.fx);
 
+// audio for the bass areas: create/resume the context inside the tap
+async function ensureCtx() {
+  if (!audioContext()) return null;
+  if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
+  return ctx;
+}
 function bsSave() {
   try {
     localStorage.setItem('bass.prefs', JSON.stringify(BS));
@@ -18274,8 +18760,12 @@ function bsApplyRigToTuner(rigId) {
   if (instKey === 'bass') { syncSwitches(); buildRefs(); }
 }
 
-const BSR = { on: false, timer: 0, raf: 0, t0: 0, step: 0, bar: 0, log: [], curBar: 0, lastHand: 'M', built: null };
-const bsLesson = () => BassData.LESSONS.find((l) => l.id === BS.lesson) || BassData.LESSONS[0];
+const BSR = { on: false, timer: 0, raf: 0, t0: 0, step: 0, bar: 0, log: [], curBar: 0, lastHand: 'M', built: null, marks: [], curStep: -1, hits: [] };
+const BSM = { on: false, env: 0, floor: 1e-4, last: 0, near: 0, stats: { n: 0, pocket: 0, early: 0, late: 0 }, lastFrame: 0 };
+const bsLesson = () => BassData.ALL.find((l) => l.id === BS.lesson) || BassData.LESSONS[0];
+const bsSteps = (L = bsLesson()) => L.steps || 16;
+const bsStepDur = (L = bsLesson()) => 60 / BS.bpm / (L.sub || 4);
+const bsGroove = (L = bsLesson()) => BassData.GROOVES[L.groove] || null;
 const bsCurPreset = () => BassData.PRESETS.find((p) => p.id === BS.pre) || null;
 function bsBuilt() {
   const L = bsLesson();
@@ -18375,7 +18865,7 @@ function bsFbRender(bi) {
   }
   // Active bar notes
   for (const n of cur.notes) {
-    const cls = 'bs-dot ' + (n.f === 0 ? 'open' : (n.role === 'slash' ? 'slash' : 'root'));
+    const cls = 'bs-dot ' + (n.f === 0 ? 'open' : (n.role === 'slash' ? 'slash' : (n.role === 'tone' ? 'tone' : 'root')));
     const lbl = BS.lbl === 'finger' ? (n.finger || '0') : (BS.lbl === 'deg' ? BassTheory.degreeName(n.midi, keyPc) : BassTheory.noteName(n.midi, useFlats));
     svg += `<g class="${cls}" data-s="${n.s}" data-f="${n.f}" data-cur="1"><circle cx="${fretX(n.f)}" cy="${strY(n.s)}" r="13.5"/><text x="${fretX(n.f)}" y="${strY(n.s) + 4.5}" text-anchor="middle" font-size="12">${lbl}</text></g>`;
   }
@@ -18385,12 +18875,46 @@ function bsFbRender(bi) {
   // Chords / bars row
   $('bsChords').innerHTML = bars.map((b, i) => `<button type="button" data-i="${i}" class="${i === bi ? 'cur' : ''}${b.slash ? ' slash' : ''}"><b>${b.label}</b><small>${b.deg}</small></button>`).join('');
   if (cur.notes[0]) bsHandUpdate(BSR.lastHand === 'Z' ? 'Z' : 'M', cur.notes[0].s);
+  bsGridRender(bi);
+}
+
+// Pocket grid: kick & snare above, the bass notes' lengths below (sustain vs. staccato vs. mute x)
+function bsGridRender(bi, play = -1) {
+  const L = bsLesson(), built = BSR.built || bsBuilt(), bar = built.bars[bi] || built.bars[0];
+  const n = bsSteps(L), gr = bsGroove(L) || { kick: [], snare: [] }, per = L.sub || 4;
+  const cells = BassTheory.pocketGrid(bar.events, n), pct = BassTheory.noteLengthPct(bar.events, n);
+  const W = 520, x0 = 40, cw = (W - x0 - 6) / n, rowK = 16, rowB = 46;
+  let g = `<svg viewBox="0 0 ${W} 74" role="img" aria-label="Pocket-Raster ${bar.label}">`;
+  g += `<text x="2" y="${rowK + 4}">Kick</text><text x="2" y="${rowB + 4}">Bass</text>`;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * cw;
+    if (i === play) g += `<rect class="g-head" x="${x}" y="2" width="${cw}" height="64" rx="4"/>`;
+    g += `<rect class="${i % per === 0 ? 'g-beat' : 'g-cell'}" x="${x + 1}" y="${rowK - 6}" width="${cw - 2}" height="12" rx="3" opacity="${i % per === 0 ? 1 : 0.6}"/>`;
+    if (gr.kick && gr.kick.includes(i)) g += `<circle class="g-kick" cx="${x + cw / 2}" cy="${rowK}" r="${Math.min(5.5, cw / 2.6)}"/>`;
+    if (gr.snare && gr.snare.includes(i)) g += `<circle class="g-snare" cx="${x + cw / 2}" cy="${rowK}" r="${Math.min(5, cw / 2.8)}"/>`;
+    const c = cells[i];
+    g += `<rect class="g-cell" x="${x + 1}" y="${rowB - 7}" width="${cw - 2}" height="14" rx="3" opacity="0.55"/>`;
+    if (c.ring && !c.ghost) g += `<rect class="g-ring" x="${x + (c.start ? 1 : 0)}" y="${rowB - 6}" width="${cw - (c.start ? 1 : 0) + (cells[i + 1] && cells[i + 1].ring && !cells[i + 1].start ? 0.5 : -1)}" height="12" rx="${c.start ? 3 : 0}" opacity="${c.start ? 1 : 0.55}"/>`;
+    if (c.ghost) g += `<text class="g-ghost" x="${x + cw / 2}" y="${rowB + 4}" text-anchor="middle">x</text>`;
+    if (c.mute) g += `<text class="g-mute" x="${x + cw / 2}" y="${rowB + 4}" text-anchor="middle">x</text>`;
+    if (i % per === 0) g += `<text x="${x + cw / 2}" y="70" text-anchor="middle">${i / per + 1}</text>`;
+  }
+  g += `<text class="g-pct" x="${W - 4}" y="70" text-anchor="end">Tonlänge ≈ ${pct} %</text>`;
+  $('bsGrid').innerHTML = g + '</svg>';
 }
 
 function bsLessonRender() {
   const L = bsLesson();
   const built = bsBuilt();
-  $('bsLessons').innerHTML = BassData.LESSONS.map((x) => `<button type="button" data-l="${x.id}" class="${x.id === L.id ? 'cur' : ''}">${x.nr} ${x.name}</button>`).join('');
+  for (const b of $('bsStage').children) b.setAttribute('aria-checked', +b.dataset.st === BS.stage ? 'true' : 'false');
+  let cat = '';
+  $('bsLessons').innerHTML = BassData.ALL.filter((x) => x.stage === BS.stage).map((x) => {
+    const head = x.cat !== cat && BS.stage > 1 ? `<span class="bs-cat">${x.cat}</span>` : '';
+    cat = x.cat;
+    return head + `<button type="button" data-l="${x.id}" class="${x.id === L.id ? 'cur' : ''}">${x.nr} ${x.name}</button>`;
+  }).join('');
+  $('bsArc').hidden = BS.stage !== 3;
+  if (BS.stage === 3) bsArcRender();
   for (const b of $('bsLblMode').children) b.setAttribute('aria-checked', b.dataset.l === BS.lbl ? 'true' : 'false');
   $('bsKeys').hidden = !L.transposable;
   if (L.transposable) {
@@ -18470,6 +18994,9 @@ function bsCtlSync() {
   $('bsStart').querySelector('use').setAttribute('href', BSR.on ? '#i-stop' : '#i-play');
   $('bsTFx').setAttribute('aria-pressed', BS.fxOn ? 'true' : 'false');
   $('bsTDrums').setAttribute('aria-pressed', BS.drums ? 'true' : 'false');
+  $('bsTPiano').setAttribute('aria-pressed', BS.piano ? 'true' : 'false');
+  $('bsTMic').setAttribute('aria-pressed', BSM.on ? 'true' : 'false');
+  $('bsPocket').hidden = !BSM.on;
 }
 
 function bsModeSet(m) {
@@ -18481,25 +19008,42 @@ function bsModeSet(m) {
   $('bsFoot').hidden = m === 'gear';
 }
 
-function bsDrum(pos, t) {
+function bsDrum(pos, t, L) {
   if (!BS.drums) return;
-  if (pos === 0 || pos === 6 || pos === 8) drumHit('kick', t, pos === 0 ? 0.62 : 0.44);
-  if (pos === 4 || pos === 12) drumHit('snare', t, 0.42);
-  if (pos % 2 === 0) drumHit('hat', t, pos % 4 === 0 ? 0.24 : 0.14);
+  const gr = bsGroove(L);
+  if (!gr) {
+    if (pos === 0 || pos === 6 || pos === 8) drumHit('kick', t, pos === 0 ? 0.62 : 0.44);
+    if (pos === 4 || pos === 12) drumHit('snare', t, 0.42);
+    if (pos % 2 === 0) drumHit('hat', t, pos % 4 === 0 ? 0.24 : 0.14);
+    return;
+  }
+  const k = gr.soft ? 0.75 : 1;
+  if (gr.kick.includes(pos)) drumHit('kick', t, (pos === 0 ? 0.64 : 0.48) * k);
+  if (gr.snare.includes(pos)) drumHit(gr.rim ? 'rim' : 'snare', t, (gr.rim ? 0.4 : 0.44) * k);
+  if (gr.ghostSnare && gr.ghostSnare.includes(pos)) drumHit('snare', t, 0.12);
+  if (gr.hat.includes(pos)) drumHit(gr.ride ? 'ride' : 'hat', t, (pos % (L.sub || 4) === 0 ? 0.24 : 0.14) * k);
+}
+// piano pad over the bar's chord, without the low root (the bass plays it)
+function bsPianoBar(bar, t, dur) {
+  if (!BS.piano || !bar || !bar.chord || !PN_READY) return;
+  const c = bar.chord, iv = c.minor ? [0, 3, 7] : [0, 4, 7], when = Math.max(0, t - ctx.currentTime);
+  for (const x of iv) { let m = c.root + x; while (m < 55) m += 12; while (m > 69) m -= 12; pnNote(m, when + 0.01, 0.3, dur * 0.95); }
 }
 
 function bsTick() {
   if (!BSR.on || !ctx) return;
-  const sd = 15 / BS.bpm; // 16th note duration in seconds
+  const L = bsLesson(), sd = bsStepDur(L), n = bsSteps(L);
   const built = BSR.built || bsBuilt();
   const bars = built.bars;
   while (BSR.t0 + BSR.step * sd < ctx.currentTime + 0.12) {
     const t = BSR.t0 + BSR.step * sd;
-    const pos = BSR.step % 16;
-    const bi = Math.floor(BSR.step / 16) % bars.length;
+    const pos = BSR.step % n;
+    const bi = Math.floor(BSR.step / n) % bars.length;
     const bar = bars[bi];
     const P = bsCurPreset();
-    bsDrum(pos, t);
+    bsDrum(pos, t, L);
+    if (pos === 0) bsPianoBar(bar, t, n * sd);
+    BSR.marks.push({ t, bi, pos });
     for (const ev of bar.events) {
       if (ev.t !== pos) continue;
       if (ev.mute) {
@@ -18511,11 +19055,15 @@ function bsTick() {
           vel: ev.v ?? 0.85,
           mute: !!(ev.stac || (P && P.mute)),
           ghost: !!ev.ghost,
+          mono: !ev.poly,
+          slideToMidi: ev.slideTo,
           fx: bsActiveFx(),
         });
         BSR.log.push({ t, bi, s: ev.s, f: ev.f, hand: ev.hand || 'Z' });
+        if (!ev.ghost) BSR.hits.push(t);
       }
     }
+    if (BSR.hits.length > 64) BSR.hits.splice(0, BSR.hits.length - 64);
     BSR.step++;
   }
 }
@@ -18539,6 +19087,10 @@ function bsRaf() {
       if (dot) { dot.classList.add('hit'); setTimeout(() => dot.classList.remove('hit'), 140); }
     }
   }
+  let m = null;
+  while (BSR.marks.length && BSR.marks[0].t <= now) m = BSR.marks.shift();
+  if (m && m.pos !== BSR.curStep) { BSR.curStep = m.pos; if (m.bi === BSR.curBar) bsGridRender(m.bi, m.pos); }
+  if (BSM.on) bsMicFrame();
   BSR.raf = requestAnimationFrame(bsRaf);
 }
 
@@ -18548,11 +19100,17 @@ async function bsStart() {
   BassAudio.loadSamples(ctx);
   bsApplyAudio();
   bsBuilt();
+  if (BS.drums) loadKit();
+  if (BS.piano) loadPiano();
   BSR.on = true;
   BSR.step = 0;
   BSR.curBar = 0;
   BSR.log = [];
+  BSR.marks = [];
+  BSR.hits = [];
+  BSR.curStep = -1;
   BSR.t0 = ctx.currentTime + 0.06;
+  lockScreen();
   bsFbRender(0);
   bsCtlSync();
   bsTick();
@@ -18565,8 +19123,12 @@ function bsStop() {
   clearInterval(BSR.timer); BSR.timer = 0;
   cancelAnimationFrame(BSR.raf); BSR.raf = 0;
   BSR.log = [];
+  BSR.marks = [];
   BassAudio.stopAll();
+  if (PN_READY) pnSilence();
+  if (BSM.on) bsMicOff();
   bsCtlSync();
+  if (!$('prBass').hidden) bsGridRender(BSR.curBar);
 }
 
 async function bsStrike(sOpt, fOpt) {
@@ -18609,15 +19171,10 @@ $('bsRig').addEventListener('click', (e) => {
 $('bsMode').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) bsModeSet(b.dataset.m); });
 $('bsLessons').addEventListener('click', (e) => {
   const b = e.target.closest('[data-l]'); if (!b) return;
-  BS.lesson = b.dataset.l;
-  const L = bsLesson();
-  BS.bpm = L.bpm;
-  BS.zone = L.zone || 'mid';
-  BSR.curBar = 0;
-  bsSave();
-  if (L.preset) bsPreApply(L.preset, true);
+  const was = bsPickLesson(b.dataset.l);
   bsLessonRender();
   bsCtlSync();
+  if (was) bsStart();
 });
 $('bsLblMode').addEventListener('click', (e) => {
   const b = e.target.closest('[data-l]'); if (!b) return;
@@ -18681,19 +19238,131 @@ $('bsStrike').addEventListener('click', () => bsStrike());
 $('bsSlower').addEventListener('click', () => { BS.bpm = Math.max(40, BS.bpm - 4); bsSave(); bsCtlSync(); if (BSR.on) { bsStop(); bsStart(); } });
 $('bsFaster').addEventListener('click', () => { BS.bpm = Math.min(180, BS.bpm + 4); bsSave(); bsCtlSync(); if (BSR.on) { bsStop(); bsStart(); } });
 $('bsTFx').addEventListener('click', () => { BS.fxOn = !BS.fxOn; bsSave(); bsApplyAudio(); bsCtlSync(); });
-$('bsTDrums').addEventListener('click', () => { BS.drums = !BS.drums; bsSave(); bsCtlSync(); });
+$('bsTDrums').addEventListener('click', () => { BS.drums = !BS.drums; bsSave(); bsCtlSync(); if (BS.drums) loadKit(); });
+$('bsTPiano').addEventListener('click', () => { BS.piano = !BS.piano; bsSave(); bsCtlSync(); if (BS.piano) loadPiano(); });
+$('bsTMic').addEventListener('click', () => (BSM.on ? bsMicOff() : bsMicOn()));
+$('bsStage').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-st]'); if (!b) return;
+  BS.stage = +b.dataset.st;
+  const first = BassData.ALL.find((l) => l.stage === BS.stage);
+  if (bsLesson().stage !== BS.stage && first) bsPickLesson(first.id);
+  bsSave(); bsLessonRender(); bsCtlSync();
+});
+function bsPickLesson(id) {
+  const was = BSR.on; if (was) bsStop();
+  BS.lesson = id;
+  const L = bsLesson();
+  BS.bpm = L.bpm;
+  BS.zone = L.zone || 'mid';
+  if (L.piano && !BS.piano && BS.stage > 1 && !BSM.on) BS.piano = true;
+  BSR.curBar = 0;
+  bsSave();
+  if (L.preset) bsPreApply(L.preset, true);
+  return was;
+}
+
+// ---- Live-Mikrofon „Im Pocket“: Tonhöhe und Timing jedes Anschlags gegen Kick und Bass-Raster ----
+async function bsMicOn() {
+  if (!(await prMic())) { toast('Das Mikrofon ist aus. ' + (micAsked ? micHelp() : 'Bitte erlauben.')); return; }
+  Object.assign(BSM, { on: true, env: 0, last: 0, stats: { n: 0, pocket: 0, early: 0, late: 0 } });
+  if (BS.piano) { BS.piano = false; bsSave(); toast('Klavier aus: sonst hört sich die App selbst'); }
+  $('bsPkLbl').textContent = BSR.on ? 'Zuhören … spiel mit!' : 'Start drücken und mitspielen';
+  $('bsPkNote').textContent = ''; $('bsPkSum').textContent = '';
+  $('bsPocket').classList.remove('pocket');
+  if (!BSR.on) bsStart();
+  bsCtlSync();
+}
+function bsMicOff() { BSM.on = false; bsCtlSync(); }
+let bsMicBuf = null;
+function bsMicFrame() {
+  if (!running || !analyser || !ctx) return;
+  const now = performance.now();
+  if (now - BSM.lastFrame < 22) return;
+  BSM.lastFrame = now;
+  if (!bsMicBuf || bsMicBuf.length !== analyser.fftSize) bsMicBuf = new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(bsMicBuf);
+  // level of the newest ~25 ms: a new pluck makes it jump
+  const fs = ctx.sampleRate, tail = Math.round(fs * 0.025), N = bsMicBuf.length;
+  let e = 0; for (let i = N - tail; i < N; i++) e += bsMicBuf[i] * bsMicBuf[i];
+  e = Math.sqrt(e / tail);
+  const onset = e > Math.max(0.012, BSM.floor * 6) && e > BSM.env * 2.2 && now - BSM.last > 140;
+  BSM.env = Math.max(e, BSM.env * 0.86);
+  if (e < BSM.floor * 4) BSM.floor += (e - BSM.floor) * 0.05;
+  if (!onset) return;
+  BSM.last = now;
+  // where in the newest window did the pluck start
+  const peak = e * 0.5; let k = N - tail;
+  for (let i = N - 2 * tail; i < N; i++) if (Math.abs(bsMicBuf[i]) > peak) { k = i; break; }
+  const t = ctx.currentTime - (N - k) / fs - rhLat() - rhTiming.ms / 1000;
+  const targets = BSR.hits.length ? BSR.hits : [];
+  const d = BassTheory.nearestDelta(t, targets);
+  const lim = bsStepDur() * 1000 * 2;
+  if (d === null || Math.abs(d) > lim) return;
+  const r = BassTheory.evalPocket(d, 35);
+  BSM.stats.n++; BSM.stats[r.zone]++;
+  const box = $('bsPocket');
+  box.classList.toggle('pocket', r.zone === 'pocket');
+  $('bsPkLbl').textContent = r.label;
+  $('bsPkDot').style.left = `${50 + Math.max(-46, Math.min(46, d / 3))}%`;
+  $('bsPkSum').textContent = `${BSM.stats.pocket} von ${BSM.stats.n} im Pocket` + (BSM.stats.early > BSM.stats.late + 2 ? ' · du treibst etwas' : BSM.stats.late > BSM.stats.early + 2 ? ' · du spielst eher laid-back' : '');
+  // the note: a moment later the pitch is steady enough to read
+  setTimeout(() => {
+    if (!BSM.on || !running || !analyser) return;
+    analyser.getFloatTimeDomainData(buf);
+    const p = detectBest(buf, ctx.sampleRate, work, half, true);
+    if (p && p.freq) {
+      const midi = Math.round(69 + 12 * Math.log2(p.freq / A4));
+      $('bsPkNote').textContent = `· ${BassTheory.noteName(midi)} erkannt`;
+    }
+  }, 120);
+}
+$('bsArc').addEventListener('click', (e) => {
+  const g = e.target.closest('[data-a]'); if (!g) return;
+  const A = BassData.ARC.find((x) => x.id === g.dataset.a); if (!A) return;
+  BS.arc = A.id;
+  const was = BSR.on;
+  if (A.lesson) { bsPickLesson(A.lesson); }
+  BS.zone = A.zone; bsPreApply(A.preset, true); bsSave();
+  bsLessonRender(); bsCtlSync();
+  if (A.lesson) { if (!BSR.on) bsStart(); } else { if (was) bsStop(); bsArcSwell(); }
+});
+async function bsArcSwell() {
+  await ensureCtx(); BassAudio.loadSamples(ctx); bsApplyAudio();
+  const k = BS.keyPc, m = BassTheory.nearMidi(k, BassTheory.getRig(BS.rig).strings[0] + 7);
+  BassAudio.playNote(ctx, m, ctx.currentTime + 0.05, { dur: 4.5, vel: 0.8, swell: 2.2, fx: bsActiveFx() });
+}
+function bsArcRender() {
+  const A = BassData.ARC, W = 520, H = 120, x0 = 22, dx = (W - 44) / (A.length - 1), y = (e) => 86 - e * 64;
+  let path = '';
+  A.forEach((a, i) => { path += (i ? ' L' : 'M') + (x0 + i * dx).toFixed(1) + ' ' + y(a.e).toFixed(1); });
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Energie-Kurve eines Liedes">`;
+  g += `<path d="${path}" fill="none" stroke="var(--tick)" stroke-width="3" stroke-linejoin="round"/>`;
+  A.forEach((a, i) => {
+    const x = x0 + i * dx, cur = a.id === BS.arc;
+    const anchor = i === 0 ? 'start' : (i === A.length - 1 ? 'end' : 'middle');
+    const lx = i === 0 ? x0 - 10 : (i === A.length - 1 ? W - 10 : x);
+    const shortLbl = a.n.replace(' / Tacet', '').replace('-Aufbau', '').replace('Down-Chorus / ', '');
+    g += `<g class="a-pt${cur ? ' cur' : ''}" data-a="${a.id}" role="button" tabindex="0" aria-label="${a.n}"><rect x="${x - dx / 2}" y="0" width="${dx}" height="${H}" fill="transparent"/><circle cx="${x}" cy="${y(a.e)}" r="${cur ? 10 : 8}"/>`
+      + `<text x="${lx}" y="${i % 2 ? 112 : 102}" text-anchor="${anchor}">${shortLbl}</text></g>`;
+  });
+  const cur = A.find((a) => a.id === BS.arc);
+  $('bsArc').innerHTML = g + '</svg>' + `<p>${cur ? `<b>${cur.n}:</b> ${cur.what}` : '<b>Worship Dynamic Arc:</b> Tippe einen Liedteil an. Die App spielt Stil, Lage und Klang dafür vor.'}</p>`;
+}
 BS_OK = true;
 PR_READY = true;
 
 /* ================================================================ */
 /* Üben › Improvisieren: großes Griffbrett, Akkordtöne, Skalen, Läufe */
-const IM = loadSaved('impro.prefs', { mode: 'chord', song: 'b:camp', scale: 'penta', only: 'all', pos: -2, bpm: 80, bars: 1, piano: true, drums: true, deg: false, lick: 0 });
+const IM = loadSaved('impro.prefs', { mode: 'chord', song: 'b:camp', scale: 'penta', only: 'all', pos: -2, bpm: 80, bars: 1, piano: true, drums: true, deg: false, lick: 0, inst: 'guitar' });
+if (IM.inst !== 'bass') IM.inst = 'guitar';
+const imBass = () => IM.inst === 'bass';
+const imTun = () => (imBass() ? BassTheory.getRig(BS.rig).strings : CH_TUNING);
 if (!['chord', 'scale', 'licks'].includes(IM.mode)) IM.mode = 'chord';
 if (!['root', 'all'].includes(IM.only)) IM.only = 'all';
 if (IM.bars !== 1 && IM.bars !== 2) IM.bars = 1;
 IM.bpm = Math.max(40, Math.min(160, Math.round(IM.bpm) || 80));
 for (const k of ['piano', 'drums', 'deg']) IM[k] = IM[k] === true || IM[k] === 'true';
-const imSave = () => { try { const { mode, song, scale, only, pos, bpm, bars, piano, drums, deg, lick } = IM; localStorage.setItem('impro.prefs', JSON.stringify({ mode, song, scale, only, pos, bpm, bars, piano, drums, deg, lick })); } catch (e) {} };
+const imSave = () => { try { const { mode, song, scale, only, pos, bpm, bars, piano, drums, deg, lick, inst } = IM; localStorage.setItem('impro.prefs', JSON.stringify({ mode, song, scale, only, pos, bpm, bars, piano, drums, deg, lick, inst })); } catch (e) {} };
 // scales: steps above the tonic, for a major and a minor key ('chord' = pentatonic of each chord as it comes)
 const IM_SCALES = [
   { id: 'penta', name: 'Pentatonik', maj: [0, 2, 4, 7, 9], min: [0, 3, 5, 7, 10] },
@@ -18725,7 +19394,8 @@ function imScaleName() {
 function imPositions() {
   const k = imKeyV, pen = (k.minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9]).map((x) => (k.t + x) % 12), box1 = k.minor ? k.t : (k.t + 9) % 12;
   const out = [];
-  for (let f = 0; f <= 12 && out.length < 5; f++) if (pen.includes((CH_TUNING[0] + f) % 12)) out.push({ f, a: Math.max(0, f - 1), b: Math.max(0, f - 1) + 4, home: (CH_TUNING[0] + f) % 12 === box1 });
+  const T0 = imTun()[imBass() && imTun().length === 5 ? 1 : 0];   // positions from the E string (also on a 5-string)
+  for (let f = 0; f <= 12 && out.length < 5; f++) if (pen.includes((T0 + f) % 12)) out.push({ f, a: Math.max(0, f - 1), b: Math.max(0, f - 1) + 4, home: (T0 + f) % 12 === box1 });
   return out;
 }
 function imWindow() {
@@ -18740,18 +19410,18 @@ function imLickWindow() { const w = imWindow(); if (w) return w; const ps = imPo
 const FB = { FW: 50, SY: 30, X0: 44, Y0: 22 };
 // dots: [{s (0 = low E), f, cls, label, ord, ring}], win: {a, b} or null
 function fbSvg(dots, win, opts = {}) {
-  const ns = 'http://www.w3.org/2000/svg', n = opts.frets || IM_FRETS, { FW, SY, X0, Y0 } = FB;
-  const W = X0 + n * FW + 14, H = Y0 + 5 * SY + 40;
-  const fx = (f) => (f === 0 ? X0 - 22 : X0 + (f - 0.5) * FW), sy = (s) => Y0 + (5 - s) * SY;
+  const ns = 'http://www.w3.org/2000/svg', n = opts.frets || IM_FRETS, { FW, X0, Y0 } = FB, NS = opts.strings || 6, SY = NS === 6 ? FB.SY : NS === 5 ? 36 : 44, L = NS - 1;
+  const W = X0 + n * FW + 14, H = Y0 + L * SY + 40;
+  const fx = (f) => (f === 0 ? X0 - 22 : X0 + (f - 0.5) * FW), sy = (s) => Y0 + (L - s) * SY;
   let g = `<svg xmlns="${ns}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${opts.label || 'Griffbrett'}">`;
-  if (win) { const x1 = win.a === 0 ? 2 : X0 + (win.a - 1) * FW + 2, x2 = X0 + win.b * FW - 2; g += `<rect class="fb-win" x="${x1}" y="${Y0 - 16}" width="${x2 - x1}" height="${5 * SY + 32}" rx="12"/>`; }
-  g += `<rect class="fb-wood" x="${X0}" y="${Y0 - 6}" width="${n * FW}" height="${5 * SY + 12}" rx="3"/>`;
-  for (const f of [3, 5, 7, 9, 15]) if (f <= n) g += `<circle class="fb-inlay" cx="${X0 + (f - 0.5) * FW}" cy="${Y0 + 2.5 * SY}" r="5"/>`;
-  if (n >= 12) g += `<circle class="fb-inlay" cx="${X0 + 11.5 * FW}" cy="${Y0 + 1.5 * SY}" r="5"/><circle class="fb-inlay" cx="${X0 + 11.5 * FW}" cy="${Y0 + 3.5 * SY}" r="5"/>`;
-  for (let f = 1; f <= n; f++) g += `<line class="fb-fret" x1="${X0 + f * FW}" y1="${Y0 - 6}" x2="${X0 + f * FW}" y2="${Y0 + 5 * SY + 6}"/>`;
-  g += `<line class="fb-nut" x1="${X0}" y1="${Y0 - 6}" x2="${X0}" y2="${Y0 + 5 * SY + 6}"/>`;
-  for (let s = 0; s < 6; s++) g += `<line class="fb-str" x1="${X0 - 34}" y1="${sy(s)}" x2="${X0 + n * FW}" y2="${sy(s)}" stroke-width="${(2.6 - s * 0.32).toFixed(2)}"/>`;
-  for (let f = 0; f <= n; f++) g += `<text class="fb-num${win && f >= win.a && f <= win.b ? ' in' : ''}" x="${fx(f)}" y="${Y0 + 5 * SY + 28}">${f === 0 ? '0' : f}</text>`;
+  if (win) { const x1 = win.a === 0 ? 2 : X0 + (win.a - 1) * FW + 2, x2 = X0 + win.b * FW - 2; g += `<rect class="fb-win" x="${x1}" y="${Y0 - 16}" width="${x2 - x1}" height="${L * SY + 32}" rx="12"/>`; }
+  g += `<rect class="fb-wood" x="${X0}" y="${Y0 - 6}" width="${n * FW}" height="${L * SY + 12}" rx="3"/>`;
+  for (const f of [3, 5, 7, 9, 15]) if (f <= n) g += `<circle class="fb-inlay" cx="${X0 + (f - 0.5) * FW}" cy="${Y0 + L / 2 * SY}" r="5"/>`;
+  if (n >= 12) g += `<circle class="fb-inlay" cx="${X0 + 11.5 * FW}" cy="${Y0 + (L / 2 - 1) * SY}" r="5"/><circle class="fb-inlay" cx="${X0 + 11.5 * FW}" cy="${Y0 + (L / 2 + 1) * SY}" r="5"/>`;
+  for (let f = 1; f <= n; f++) g += `<line class="fb-fret" x1="${X0 + f * FW}" y1="${Y0 - 6}" x2="${X0 + f * FW}" y2="${Y0 + L * SY + 6}"/>`;
+  g += `<line class="fb-nut" x1="${X0}" y1="${Y0 - 6}" x2="${X0}" y2="${Y0 + L * SY + 6}"/>`;
+  for (let s = 0; s < NS; s++) g += `<line class="fb-str" x1="${X0 - 34}" y1="${sy(s)}" x2="${X0 + n * FW}" y2="${sy(s)}" stroke-width="${(NS === 6 ? 2.6 - s * 0.32 : 4.2 - s * 0.6).toFixed(2)}"/>`;
+  for (let f = 0; f <= n; f++) g += `<text class="fb-num${win && f >= win.a && f <= win.b ? ' in' : ''}" x="${fx(f)}" y="${Y0 + L * SY + 28}">${f === 0 ? '0' : f}</text>`;
   for (const d of dots) {
     const x = fx(d.f), y = sy(d.s), r = d.cls.includes('d-on') ? 15 : d.cls.includes('d-sc') && !d.cls.includes('d-path') ? 11 : 13;
     g += `<g class="fb-dot ${d.cls}" data-s="${d.s}" data-f="${d.f}" style="transform-origin:${x}px ${y}px">`;
@@ -18767,8 +19437,9 @@ function imDots(c) {
   const ct = imChordPcs(c), sc = imScaleOf(c), win = imWindow(), out = [];
   const nIdx = imNextIdx(), n = imSong().chords[nIdx], nct = imChordPcs(n), soon = imBeat >= 0 && imBeat === imSlotBeats() - 1 && nIdx !== imCur;
   const lick = IM.mode === 'licks' ? imLickList[IM.lick] : null;
-  for (let s = 0; s < 6; s++) for (let f = 0; f <= IM_FRETS; f++) {
-    const pc = (CH_TUNING[s] + f) % 12, isCt = ct.has(pc), isRoot = pc === c.root;
+  const T = imTun();
+  for (let s = 0; s < T.length; s++) for (let f = 0; f <= IM_FRETS; f++) {
+    const pc = (T[s] + f) % 12, isCt = ct.has(pc), isRoot = pc === c.root;
     let cls;
     if (IM.mode === 'chord') { if (IM.only === 'root' ? !isRoot : !isCt) continue; cls = isRoot ? 'd-root' : 'd-ct'; }
     else { if (!sc.pcs.has(pc) && !isCt) continue; if (!sc.pcs.has(pc)) continue; cls = isRoot ? 'd-root' : isCt ? 'd-ct' : 'd-sc'; }
@@ -18785,8 +19456,8 @@ function imDots(c) {
     out.push({ s, f, cls: cls + (inWin ? '' : ' d-out') + (tap ? ' d-tap' : ''), label: imLabel(pc, c), ring: soon && nct.has(pc) && inWin });
   }
   if (soon && IM.mode !== 'licks') {   // the next chord is coming: its tones get a dashed ring, also where nothing is drawn yet
-    for (let s = 0; s < 6; s++) for (let f = 0; f <= IM_FRETS; f++) {
-      const pc = (CH_TUNING[s] + f) % 12; if (!nct.has(pc) || (win && (f < win.a || f > win.b))) continue;
+    for (let s = 0; s < T.length; s++) for (let f = 0; f <= IM_FRETS; f++) {
+      const pc = (T[s] + f) % 12; if (!nct.has(pc) || (win && (f < win.a || f > win.b))) continue;
       if (IM.mode === 'chord' && IM.only === 'root' && pc !== n.root) continue;
       if (!out.some((d) => d.s === s && d.f === f)) out.push({ s, f, cls: 'd-sc d-next', label: '', ring: true });
     }
@@ -18799,7 +19470,7 @@ function imBoardDraw() {
   const s = imSong(); if (!s) return;
   const c = s.chords[imCur % s.chords.length], box = $('imBoard');
   const win = IM.mode === 'licks' ? imLickWindow() : imWindow();
-  box.innerHTML = fbSvg(imDots(c), win, { label: 'Griffbrett, 15 Bünde, ' + imChordName(c) });
+  box.innerHTML = fbSvg(imDots(c), win, { label: (imBass() ? 'Bass-Griffbrett, ' : 'Griffbrett, ') + '15 Bünde, ' + imChordName(c), strings: imTun().length });
   // fit: the whole neck when the screen is wide enough, else readable size and scroll to the position
   const svg = box.firstChild, W = +svg.getAttribute('width'), H = +svg.getAttribute('height');
   const avail = box.clientWidth || 360, maxH = Math.max(170, Math.min(300, innerHeight * (innerHeight < 520 ? 0.5 : 0.34)));
@@ -18817,6 +19488,8 @@ function imBoardDraw() {
 
 // ---- screen ----
 function imRender() {
+  for (const b of $('imInst').children) b.setAttribute('aria-checked', b.dataset.i === IM.inst ? 'true' : 'false');
+  $('prImpro').classList.toggle('bass', imBass());
   imSongs = prSongs();
   const s = imSong(); if (!s) return;
   IM.song = s.id;
@@ -18902,8 +19575,9 @@ const imSlotBeats = () => 4 * IM.bars;
 // ---- runs ("Läufe"): built from rules on the notes of the chosen position, never copied ----
 function imPool(win, pcs) {
   const out = [];
-  for (let s = 0; s < 6; s++) for (let f = win.a; f <= win.b; f++) {
-    const m = CH_TUNING[s] + f; if (!pcs.has(m % 12)) continue;
+  const T = imTun();
+  for (let s = 0; s < T.length; s++) for (let f = win.a; f <= win.b; f++) {
+    const m = T[s] + f; if (!pcs.has(m % 12)) continue;
     const dup = out.findIndex((x) => x.m === m);
     if (dup >= 0) { if (s > out[dup].s) out.splice(dup, 1); else continue; }   // same pitch twice: take the higher string
     out.push({ s, f, m, fi: f === 0 ? 0 : Math.max(1, Math.min(4, f - win.a)) });
@@ -18916,6 +19590,12 @@ function imLicksBuild(c, n) {
   const key = [win.a, IM.scale, imSong().id, imCur, imSeed].join('|');
   if (imLicksBuild.key === key && imLickList.length) { imLicksCards(); return; }
   imLicksBuild.key = key;
+  if (imBass()) {   // bass: curated runs and worship transitions from the bass theory
+    const kp = imKeyV.minor ? (imKeyV.t + 3) % 12 : imKeyV.t;
+    imLickList = BassTheory.bassLicks(BS.rig, { root: c.root, minor: imMinorish(c) }, { root: n.root, minor: imMinorish(n) }, kp, win);
+    if (IM.lick >= imLickList.length) IM.lick = 0;
+    imLicksCards(); return;
+  }
   const ct = imChordPcs(c), nct = imChordPcs(n), L = P.length, mid = Math.floor(L / 2);
   const isCt = (i) => i >= 0 && i < L && ct.has(P[i].m % 12), isRoot = (i) => i >= 0 && i < L && P[i].m % 12 === c.root;
   const near = (from, test, dir) => { for (let d = 0; d < L; d++) for (const s of dir ? [dir] : [1, -1]) { const i = from + s * d; if (i >= 0 && i < L && test(i)) return i; } return -1; };
@@ -18969,6 +19649,7 @@ function imLicksCards() {
 // ---- sound ----
 let imVoices = [], imDemoT = [];
 function imPluck(m, t, dur = 1.6, vel = 0.5) {
+  if (imBass()) { BassAudio.loadSamples(ctx); bsApplyAudio(); BassAudio.playNote(ctx, m, t, { dur: Math.min(dur, 2.2), vel: Math.min(1, vel * 1.6), fx: bsActiveFx() }); return; }
   const o = ctx.createBufferSource(); o.buffer = stringBuf(A4 * Math.pow(2, (m - 69) / 12), Math.max(1.2, dur), 0.55);
   const g = ctx.createGain(); g.gain.value = vel; o.connect(g); g.connect(master()); o.start(t);
   imVoices.push(o); if (imVoices.length > 40) imVoices.shift();
@@ -18976,7 +19657,7 @@ function imPluck(m, t, dur = 1.6, vel = 0.5) {
 function imPianoChord(c, t, beats) {
   const iv = (CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3];
   const r = 48 + ((c.root + 12 - 4) % 12) + 4 - 12, when = Math.max(0, t - ctx.currentTime), dur = beats * 60 / IM.bpm * 0.92;
-  pnNote(r, when, 0.42, dur);
+  if (!imBass()) pnNote(r, when, 0.42, dur);   // with the bass the piano leaves the low root to you
   for (const x of iv.slice(0, 4)) { let m = c.root + x; while (m < 55) m += 12; while (m > 69) m -= 12; pnNote(m, when + 0.01, 0.32, dur); }
 }
 function imDrums(t, b) {
@@ -19028,7 +19709,7 @@ function imFollow() {
   imRun.raf = requestAnimationFrame(imFollow);
 }
 // demo of a run: the chord on the piano, the run on the guitar, the finger shown on each note
-function imDemoStop() { for (const t of imDemoT) clearTimeout(t); imDemoT = []; for (const o of imVoices) { try { o.stop(); } catch (e) {} } imVoices = []; imActive = -1; for (const id of ['imPlayLick', 'imSlowLick']) $(id).classList.remove('on'); }
+function imDemoStop() { for (const t of imDemoT) clearTimeout(t); imDemoT = []; for (const o of imVoices) { try { o.stop(); } catch (e) {} } imVoices = []; if (imBass() && ctx) BassAudio.stopAll(); imActive = -1; for (const id of ['imPlayLick', 'imSlowLick']) $(id).classList.remove('on'); }
 async function imDemo(slow) {
   const L = imLickList[IM.lick]; if (!L) return;
   const was = imActive >= 0; imDemoStop(); if (was) { imBoardDraw(); return; }
@@ -19046,10 +19727,17 @@ async function imDemo(slow) {
   imDemoT.push(setTimeout(() => { imActive = -1; for (const id of ['imPlayLick', 'imSlowLick']) $(id).classList.remove('on'); imBoardDraw(); }, end));
   $(slow ? 'imSlowLick' : 'imPlayLick').classList.add('on');
 }
-function imOpen() { imRender(); }
+function imOpen() {
+  // coming from Üben › Bass the board turns into the bass neck (and back from Gitarre)
+  if (PRF === 'bass' && !imBass()) { IM.inst = 'bass'; imScrolledFor = ''; imSave(); }
+  else if (PRF === 'guitar' && imBass()) { IM.inst = 'guitar'; imScrolledFor = ''; imSave(); }
+  if (imBass() && ctx) BassAudio.loadSamples(ctx);
+  imRender();
+}
 function imClose() { imStop(); imDemoStop(); }
 
 // ---- input ----
+$('imInst').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (!b || b.dataset.i === IM.inst) return; imStop(); imDemoStop(); IM.inst = b.dataset.i; imScrolledFor = ''; imSeed = (imSeed * 48271 + 11) % 2147483647 || 7; imSave(); imRender(); });
 $('imMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; imDemoStop(); IM.mode = b.dataset.m; imScrolledFor = ''; imSave(); imRender(); });
 $('imSong').addEventListener('change', (e) => { imStop(); imDemoStop(); IM.song = e.target.value; imCur = 0; imScrolledFor = ''; imSave(); imRender(); });
 $('imSeq').addEventListener('click', (e) => {
@@ -19073,7 +19761,7 @@ $('imBoard').addEventListener('click', (e) => {
   const g = e.target.closest('.fb-dot'); if (!g || !audioContext()) return;
   if (ctx.state !== 'running') ctx.resume();
   const s = +g.dataset.s, f = +g.dataset.f;
-  imPluck(CH_TUNING[s] + f, ctx.currentTime + 0.01, 1.4, 0.55);
+  imPluck(imTun()[s] + f, ctx.currentTime + 0.01, 1.4, 0.55);
   if (IM.mode !== 'licks') { imTap = { s, f }; imBoardDraw(); clearTimeout(imBoardDraw.t); imBoardDraw.t = setTimeout(() => { imTap = null; imBoardDraw(); }, 450); }
 });
 $('imStart').addEventListener('click', () => { if (imRun.on) imStop(); else { imCur0 = imCur; imStart(); } });
@@ -19801,6 +20489,24 @@ function sbRenderList() {
   $('sbRestore').hidden = !SB.hidden.length || !SB.pack.some((x) => SB.hidden.includes(x.id));
 }
 var SB_LFOOT = SB_LFOOT || document.querySelector('.sb-lfoot');
+// Bass-Ansicht (only for bass players; guitar, piano and live view stay exactly as they are)
+var SBB = { on: false, nash: false };
+try { SBB.on = localStorage.getItem('songbook.bassMode') === 'true'; SBB.nash = localStorage.getItem('songbook.nashville') === 'true'; } catch (e) {}
+const sbIsMin = (t) => { const q = CH_QUAL[t]; return q === 'min' || q === 'dim'; };
+// a chord button in the bass view: the note after / stands out, or the Nashville number replaces the name
+function sbBassDeco(el, kr, min) {
+  if (!SBB || !SBB.on || !el || !el.dataset || el.dataset.r === undefined) return;
+  el.classList.add('sb-bassv');
+  const r = +el.dataset.r, b = el.dataset.b !== undefined ? +el.dataset.b : null, t = el.dataset.t || 'maj';
+  if (SBB.nash && kr !== null && kr !== undefined) {
+    const maj = min ? (kr + 3) % 12 : kr;   // minor songs: numbers from the relative major (6m is home)
+    el.textContent = BassTheory.nashvillePcs(r, sbIsMin(t), b, maj, t === 'dim' ? 'dim' : '');
+    el.title = el.dataset.n;
+    return;
+  }
+  const n = el.dataset.n || el.textContent, i = n.lastIndexOf('/');
+  if (b !== null && i > 0) { el.textContent = n.slice(0, i + 1); const bn = document.createElement('b'); bn.className = 'sb-bn'; bn.textContent = n.slice(i + 1); el.appendChild(bn); }
+}
 function sbRenderSong() {
   const V = sbView(SB.st.cur); if (!V) return;
   const { P } = V, m = P.meta;
@@ -19834,6 +20540,7 @@ function sbRenderSong() {
     const txt = sbChordText(c, V.shape, names); if (seen.has(txt)) continue; seen.add(txt);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sb-chip'; b.textContent = txt;
     b.dataset.r = (c.root + V.shape + 120) % 12; b.dataset.t = c.type; b.dataset.n = txt; if (c.bass !== null) b.dataset.b = (c.bass + V.shape + 120) % 12;
+    sbBassDeco(b, V.key ? (V.key.root + V.shape + 120) % 12 : null, V.key && V.key.min);
     strip.appendChild(b);
   }
   $('sbChordRow').hidden = !seen.size;
@@ -19841,6 +20548,7 @@ function sbRenderSong() {
   const body = $('sbBody'); body.textContent = '';
   body.style.fontSize = Math.round(SB_FS[SB.st.fs] * (sbTablet.matches ? 1.25 : 1)) + 'px';   // H6: a tablet on the music stand reads from farther away
   body.classList.toggle('plain', SB.st.plain);
+  body.classList.toggle('bassv', !!SBB.on); $('sbChords').classList.toggle('bassv', !!SBB.on);
   let secEl = body;
   // modulation (live, not saved): blocks after a mark sound higher; the dominant of the new key stands at the mark as the way over
   const mods = sbModFor(SB.st.cur);
@@ -19864,7 +20572,7 @@ function sbRenderSong() {
       if (p.c !== null) {
         const ann = p.c.startsWith('*'), c = ann ? null : sbChord(p.c, P.german);
         const ch = document.createElement(c ? 'button' : 'span');
-        if (c) { ch.type = 'button'; const txt = sbChordText(c, curShift, curNames); ch.textContent = txt; ch.dataset.r = (c.root + curShift + 120) % 12; ch.dataset.t = c.type; ch.dataset.n = txt; if (c.bass !== null) ch.dataset.b = (c.bass + curShift + 120) % 12; }
+        if (c) { ch.type = 'button'; const txt = sbChordText(c, curShift, curNames); ch.textContent = txt; ch.dataset.r = (c.root + curShift + 120) % 12; ch.dataset.t = c.type; ch.dataset.n = txt; if (c.bass !== null) ch.dataset.b = (c.bass + curShift + 120) % 12; sbBassDeco(ch, V.key ? (V.key.root + curShift + 120) % 12 : null, V.key && V.key.min); }
         else { ch.textContent = ann ? p.c.slice(1) : p.c; ch.className = 'ann'; }
         ch.classList.add('sb-ch');
         seg.appendChild(ch);
@@ -19928,6 +20636,7 @@ function sbRenderSong() {
       const txt = sbChordText(c, endShift, en); if (seen2.has(txt)) continue; seen2.add(txt);
       const b = document.createElement('button'); b.type = 'button'; b.className = 'sb-chip'; b.textContent = txt;
       b.dataset.r = (c.root + endShift + 120) % 12; b.dataset.t = c.type; b.dataset.n = txt; if (c.bass !== null) b.dataset.b = (c.bass + endShift + 120) % 12;
+      sbBassDeco(b, V.key ? (V.key.root + endShift + 120) % 12 : null, V.key && V.key.min);
       strip.appendChild(b);
     }
   }
@@ -19955,7 +20664,7 @@ function sbTransEl(V, total, d) {
   const e = document.createElement('div'); e.className = 'sb-trans';
   const lab = document.createElement('div'); lab.className = 'sb-trans-l';
   const top = document.createElement('small'); top.textContent = `Übergang · +${sbStepTxt(d)} Ton`;
-  const ch = document.createElement('button'); ch.type = 'button'; ch.className = 'sb-ch sb-trans-c'; ch.textContent = txt; ch.dataset.r = dom; ch.dataset.t = '7'; ch.dataset.n = txt;
+  const ch = document.createElement('button'); ch.type = 'button'; ch.className = 'sb-ch sb-trans-c'; ch.textContent = txt; ch.dataset.r = dom; ch.dataset.t = '7'; ch.dataset.n = txt; sbBassDeco(ch, kr, V.key.min);
   const to = document.createElement('span'); to.textContent = `dann ${nm[kr]}${V.key.min ? '-Moll' : '-Dur'}`;
   const row = document.createElement('div'); row.append(ch, to);
   lab.append(top, row);
@@ -20027,7 +20736,58 @@ function sbCapoSheet() {
 /* ---------- chord popover: the grip, tap to hear it ---------- */
 function sbDiagram(v) { return gripSvg(v); }
 let sbPopV = 0;
+// Bass view: the bass neck in the popover (note after the slash, fifth, octave and the way to the next chord)
+function sbBassPop(btn) {
+  const pop = $('sbPop'), r = +btn.dataset.r, b = btn.dataset.b !== undefined ? +btn.dataset.b : r, t = btn.dataset.t || 'maj';
+  if (!pop.hidden && pop.dataset.k === btn.dataset.n + '|b') { sbBassHear(sbBassPop.pos.midi); return; }
+  pop.dataset.k = btn.dataset.n + '|b';
+  const all = [...document.querySelectorAll(btn.classList.contains('sb-chip') ? '#sbChords .sb-chip' : '#sbBody .sb-ch[data-r]')];
+  const nb = all[all.indexOf(btn) + 1] || null;
+  const rig = BassTheory.getRig(BS.rig), pos = BassTheory.bestBassPosition(BS.rig, b, { minFret: 0, maxFret: 7, preferFret: 3 });
+  sbBassPop.pos = pos;
+  const fifth = BassTheory.placeMidi(BS.rig, pos.midi + 7, pos.f), oct = BassTheory.placeMidi(BS.rig, pos.midi + 12, pos.f);
+  let next = null, appr = null;
+  if (nb) {
+    const npc = nb.dataset.b !== undefined ? +nb.dataset.b : +nb.dataset.r, nm = BassTheory.nearMidi(npc, pos.midi);
+    next = { pc: npc, n: nb.dataset.n, p: BassTheory.placeMidi(BS.rig, nm, pos.f) };
+    if (nm !== pos.midi) appr = BassTheory.placeMidi(BS.rig, nm + (nm > pos.midi ? -1 : 1), pos.f);
+  }
+  const lo = Math.max(0, Math.min(...[pos, fifth, oct, appr, next && next.p].filter(Boolean).map((x) => x.f)) - 1), N = 6;
+  const nS = rig.strings.length, W = 232, X0 = 30, DX = (W - X0 - 8) / N, DY = 22, Y0 = 14, H = Y0 + (nS - 1) * DY + 22;
+  const y = (s2) => Y0 + (nS - 1 - s2) * DY, x = (f) => (f === 0 ? X0 - 11 : X0 + (f - lo - 0.5) * DX);
+  let g = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="Bass-Griffbrett">`;
+  g += `<line x1="${X0}" y1="${Y0 - 4}" x2="${X0}" y2="${y(0) + 4}" stroke="var(--fg)" stroke-width="${lo === 0 ? 4.5 : 1.5}"/>`;
+  for (let k = 1; k <= N; k++) g += `<line x1="${X0 + k * DX}" y1="${Y0 - 4}" x2="${X0 + k * DX}" y2="${y(0) + 4}" stroke="var(--tick)" stroke-width="1.4"/>`;
+  for (let s2 = 0; s2 < nS; s2++) g += `<line x1="${X0 - 6}" y1="${y(s2)}" x2="${W - 6}" y2="${y(s2)}" stroke="var(--muted)" stroke-opacity=".6" stroke-width="${(nS === 5 ? [3.4, 2.8, 2.2, 1.7, 1.2] : [3, 2.3, 1.7, 1.2])[s2]}"/><text x="6" y="${y(s2) + 4}" font-size="11" font-weight="800" fill="var(--muted)">${rig.names[s2]}</text>`;
+  for (let k = 0; k < N; k++) if ([1, 3, 5, 7, 9, 12].includes(lo + k + 1)) g += `<text x="${X0 + (k + 0.5) * DX}" y="${H - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--muted)">${lo + k + 1}</text>`;
+  const dot = (p, fill, stroke, lbl, dash) => p && p.f >= lo && p.f <= lo + N ? `<g class="sb-bdot" data-m="${p.midi}" style="cursor:pointer"><circle cx="${x(p.f)}" cy="${y(p.s)}" r="10" fill="${fill}" stroke="${stroke}" stroke-width="2"${dash ? ' stroke-dasharray="3 2"' : ''}/><text x="${x(p.f)}" y="${y(p.s) + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="${fill === 'var(--accent)' || fill === 'var(--ok)' ? '#fff' : 'var(--fg)'}">${lbl}</text></g>` : '';
+  const isSlash = b !== r;
+  g += dot(next && next.p, 'var(--card)', 'var(--muted)', '→', true) + dot(appr, 'var(--soft)', 'var(--muted)', '½', true) + dot(fifth, 'var(--card)', 'var(--fg)', '5') + dot(oct, 'var(--card)', 'var(--fg)', '8') + dot(pos, isSlash ? 'var(--ok)' : 'var(--accent)', 'none', BassTheory.noteName(b));
+  pop.querySelector('.sb-pop-d').innerHTML = g + '</svg>';
+  pop.querySelector('b').textContent = btn.dataset.n;
+  pop.querySelector('small').textContent = isSlash ? `Basston ${BassTheory.noteName(b)} (nach /)` : `Grundton ${BassTheory.noteName(b)}`;
+  pop.querySelector('.sb-pop-v').textContent = next ? `Weiter zu ${next.n}: ${appr ? 'Halbton ½ davor führt hin' : 'gleicher Ton, einfach liegen lassen'}` : '';
+  pop.querySelector('.sb-pop-n').hidden = true;
+  pop.querySelector('.sb-pop-p').onclick = () => sbBassHear(pos.midi);
+  pop.querySelector('.sb-pop-g').onclick = () => { sbPopClose(); PRF = 'bass'; try { localStorage.setItem('practice.filter', 'bass'); } catch (e) {} goView('practice'); prShow('bass'); };
+  pop.querySelector('.sb-pop-g').textContent = 'Bass-Studio';
+  pop.querySelector('.sb-pop-d').onclick = (e) => { const d = e.target.closest('[data-m]'); if (d) sbBassHear(+d.dataset.m); };
+  pop.hidden = false;
+  const rc = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let px = Math.max(8, Math.min(innerWidth - pw - 8, rc.left + rc.width / 2 - pw / 2));
+  let py = rc.bottom + 8; if (py + ph > innerHeight - 70) py = Math.max(8, rc.top - ph - 8);
+  pop.style.left = px + 'px'; pop.style.top = py + 'px';
+  sbBassHear(pos.midi);
+}
+async function sbBassHear(midi) {
+  if (!(await ensureCtx())) return;
+  BassAudio.loadSamples(ctx); bsApplyAudio();
+  BassAudio.playNote(ctx, midi, ctx.currentTime + 0.02, { dur: 1.3, vel: 0.9, fx: bsActiveFx() });
+}
 function sbPopOpen(btn) {
+  if (SBB.on) { sbBassPop(btn); return; }
+  $('sbPop').querySelector('.sb-pop-g').textContent = 'In Griffe';
+  $('sbPop').querySelector('.sb-pop-d').onclick = null;
   const root = +btn.dataset.r, type = btn.dataset.t, bass = btn.dataset.b ? +btn.dataset.b : null, list = chVoicings(root, type, bass);
   const pop = $('sbPop');
   if (!pop.hidden && pop.dataset.k === btn.dataset.n) { sbPlay(list[sbPopV]); return; }
@@ -21010,6 +21770,7 @@ async function sbaStart() {
   }
   SBA.loading = false;
   if (SBA.drum) loadKit();
+  if (mix.bassVoice === 'ebass') { BassAudio.loadSamples(ctx); bsApplyAudio(); }
   // start where the reader is: the first chord at or below the top of the visible text
   const sc = $('sbScroll'), top = sc.getBoundingClientRect().top + 8;
   let from = SBA.items.findIndex((it) => it.el.getBoundingClientRect().top >= top);
@@ -21071,7 +21832,8 @@ function sbaPlay(it, t, U, b, first) {
   // adds 5 ms for its attack. Convert at the boundary, including offbeats.
   const pianoAt = (midi, time, velocity, ring) =>
     pnNote(midi, Math.max(0, time - ctx.currentTime - 0.005), velocity, ring);
-  playBandStep({ SBA, mix, PN_READY, pnNote: pianoAt, drumHit }, it, t, U, b, first);
+  const bassNote = (midi, time, dur, vel) => { BassAudio.playNote(ctx, midi, time, { dur, vel: Math.min(1.1, vel), fx: bsActiveFx() }); };
+  playBandStep({ SBA, mix, PN_READY, pnNote: pianoAt, drumHit, bassNote }, it, t, U, b, first);
 }
 function sbaName(it) { return it ? it.el.textContent : ''; }
 function sbaMark(i) {
@@ -21202,6 +21964,7 @@ $('sbMetroBtn').addEventListener('click', () => {
 $('sbMore').addEventListener('click', () => {
   const V = sbView(SB.st.cur); if (!V) return;
   $('sbMPlain').setAttribute('aria-pressed', SB.st.plain ? 'true' : 'false');
+  sbBassSync();
   sbMListSub();
   $('sbMDel').querySelector('span').firstChild.textContent = V.rec.pd ? 'Aus der Liste nehmen' : 'Lied löschen';
   $('sbMInfo').textContent = V.P.meta.copyright || (V.rec.pd ? '' : 'Eigenes Lied, nur auf diesem Gerät gespeichert.');
@@ -21212,6 +21975,22 @@ $('sbMEdit').addEventListener('click', () => { $('sbMoreSheet').hidden = true; s
 $('sbMGriffe').addEventListener('click', () => { $('sbMoreSheet').hidden = true; sbToGriffe(); });
 $('sbMExport').addEventListener('click', () => { $('sbMoreSheet').hidden = true; const V = sbView(SB.st.cur); sbExport([SB.st.cur], V.P.meta.title || 'lied'); });
 $('sbMPlain').addEventListener('click', () => { SB.st.plain = !SB.st.plain; sbSave('st'); $('sbMPlain').setAttribute('aria-pressed', SB.st.plain ? 'true' : 'false'); sbRenderSong(); });
+function sbBassSync() {
+  $('sbMBass').setAttribute('aria-pressed', SBB.on ? 'true' : 'false');
+  $('sbMNash').hidden = !SBB.on;
+  $('sbMNash').setAttribute('aria-pressed', SBB.nash ? 'true' : 'false');
+}
+$('sbMBass').addEventListener('click', () => {
+  SBB.on = !SBB.on;
+  try { localStorage.setItem('songbook.bassMode', SBB.on ? 'true' : 'false'); } catch (e) {}
+  sbBassSync(); sbPopClose(); sbRenderSong();
+  toast(SBB.on ? 'Bass-Ansicht an: Basstöne hervorgehoben, Antippen zeigt das Bass-Griffbrett' : 'Bass-Ansicht aus');
+});
+$('sbMNash').addEventListener('click', () => {
+  SBB.nash = !SBB.nash;
+  try { localStorage.setItem('songbook.nashville', SBB.nash ? 'true' : 'false'); } catch (e) {}
+  sbBassSync(); sbRenderSong();
+});
 $('sbMDel').addEventListener('click', () => {
   const id = SB.st.cur, g = sbGet(id); if (!g) return;
   const snap = sbSnapshot(), title = g.P.meta.title || 'Lied';
@@ -21427,7 +22206,7 @@ const GD_ITEMS = [
   { id: 'settings', t: 'Einstellungen', s: 'Farbschema, Leiste sortieren und ausblenden, Bildschirm anlassen, Backup.', k: 'einstellungen farbe dunkel leiste backup sichern bildschirm midi', set: true },
 ];
 // words for the entries in Üben (they come from the page, so only search words here)
-const GD_PRK = { bass: 'bass bassgitarre e-bass 4 saiten 5 saiten drop d zupfhand muting worship box slash chord octaver synth pedal kompressor preamp', strum: 'schlagmuster zupfmuster anschlag begleitmuster rhythmus rechte hand', play: 'mitspielen schlagzeug lied begleiten', memo: 'auswendig', pray: 'gebet untermalung übergang pad tonart wechsel lobpreis', rhythm: 'rhythmus noten klatschen silben', cajon: 'cajon trommel percussion groove', sing: 'singen solmisation do re mi handzeichen vom blatt', quiz: 'quiz akkord benennen', ear: 'gehör hören intervall dur moll', draw: 'zeichnen griff setzen', impro: 'improvisieren solo skala pentatonik tonleiter lauf griffbrett', egit: 'e-gitarre egitarre elektrische gitarre effekte pedal delay echo hall reverb overdrive verzerrung swell volumenpedal verstärker sound klang lobpreis worship' };
+const GD_PRK = { bass: 'bass bassgitarre e-bass walking groove pocket nashville gospel slap spannungsbogen lektion 4 saiten 5 saiten drop d zupfhand muting worship box slash chord octaver synth pedal kompressor preamp', strum: 'schlagmuster zupfmuster anschlag begleitmuster rhythmus rechte hand', play: 'mitspielen schlagzeug lied begleiten', memo: 'auswendig', pray: 'gebet untermalung übergang pad tonart wechsel lobpreis', rhythm: 'rhythmus noten klatschen silben', cajon: 'cajon trommel percussion groove', sing: 'singen solmisation do re mi handzeichen vom blatt', quiz: 'quiz akkord benennen griffbrett finder töne finden', ear: 'gehör hören intervall dur moll basston slash', draw: 'zeichnen griff setzen walk-up walk-down übergang bass lauf', impro: 'improvisieren solo skala pentatonik tonleiter lauf griffbrett', egit: 'e-gitarre egitarre elektrische gitarre effekte pedal delay echo hall reverb overdrive verzerrung swell volumenpedal verstärker sound klang lobpreis worship' };
 // what the first questions offer; path = steps (GD_ITEMS ids or 'pr:<data-go>')
 const GD_INST = [
   { k: 'guitar', t: 'Gitarre', ic: 'i-guitar' }, { k: 'piano', t: 'Klavier', ic: 'i-piano' },
@@ -21896,7 +22675,21 @@ $('rangeOpen').onclick = () => {
   $('rangeSheet').hidden = false;
 };
 
-const mix = loadSaved('songbook.mix', { piano: 100, bass: 100, drums: 100, pad: 100, style: 'normal' });
+const mix = loadSaved('songbook.mix', { piano: 100, bass: 100, drums: 100, pad: 100, style: 'normal', bassVoice: 'piano' });
+if (!['piano', 'ebass', 'off'].includes(mix.bassVoice)) mix.bassVoice = 'piano';
+function mixBassSync() {
+  for (const b of $('mixBassV').children) b.setAttribute('aria-checked', b.dataset.bv === mix.bassVoice ? 'true' : 'false');
+  $('mixHint').textContent = mix.bassVoice === 'off' ? 'Ohne Bass: Klavier rechte Hand, Pad und Rhythmus. Du spielst den Bass selbst dazu.'
+    : mix.bassVoice === 'ebass' ? 'E-Bass-Spur: ein echter E-Bass spielt die Basstöne, auch zum Pad. Klang wie im Bass-Studio eingestellt.'
+      : 'Die Spielweise steuert das Klavier. Der Bass ist seine linke Hand. Aktiviere Rhythmus in der Begleitung für Schlagzeug.';
+}
+$('mixBassV').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-bv]'); if (!b) return;
+  mix.bassVoice = b.dataset.bv;
+  if (mix.bassVoice === 'ebass' && audioContext()) { BassAudio.loadSamples(ctx); bsApplyAudio(); }
+  saveEntries([['songbook.mix', JSON.stringify(mix)]]);
+  mixBassSync(); showMix();
+});
 const mixParts = { piano: 'Klavier', bass: 'Bass', drums: 'Rhythmus', pad: 'Pad' };
 function sbPadGain() { return mix.pad / 100 * (SBA.snd === 'both' ? 0.5 : 1); }
 function syncPadMix() {
@@ -21911,12 +22704,13 @@ function showMix() {
   list.replaceChildren();
   $('mixStyle').value = mix.style;
   $('mixStyle').disabled = SBA.snd === 'pad';
+  mixBassSync();
   for (const [key, name] of Object.entries(mixParts)) {
     const label = document.createElement('label');
     label.innerHTML = `<span class="mix-name">${name}</span><input type="range" min="0" max="100" step="5" aria-label="${name}"><output class="mix-level"></output>`;
     const input = label.querySelector('input'), output = label.querySelector('output');
     input.value = mix[key];
-    input.disabled = key === 'drums' ? !SBA.drum : key === 'pad' ? SBA.snd === 'piano' : SBA.snd === 'pad';
+    input.disabled = key === 'drums' ? !SBA.drum : key === 'pad' ? SBA.snd === 'piano' : key === 'bass' ? (mix.bassVoice === 'off' || (mix.bassVoice === 'piano' && SBA.snd === 'pad')) : SBA.snd === 'pad';
     output.value = input.disabled ? 'Aus' : input.value + ' %';
     input.oninput = () => {
       mix[key] = Number(input.value);
@@ -21965,6 +22759,10 @@ const MT_NEWS = [
   ] },
   { id:'2026-12-stimmen-ausklang', steps:[
     { t:'Stimmgerät: ruhiges Ende', help:'Klingt die Saite aus, bleibt der Ton länger stehen und die Nadel wird ruhiger statt zu zucken. Nach dem Anschlag folgt die Nadel dem Abgleiten schneller, „Gestimmt“ kommt etwas früher.', demo:'tune' },
+  ] },
+  { id:'2026-12-bass-phase2-4', steps:[
+    { t:'Bass-Studio: Mittelstufe und Profi', help:'Üben › Bass › Bassgitarre · Studio: 31 neue Lektionen (Walking, Stile, Läufe, Nashville, Gospel, ungerade Takte), ein Raster mit Notenlängen, die Pocket-Anzeige mit Mikrofon und der Spannungsbogen eines Lobpreis-Sets.' },
+    { t:'Bass überall in Üben', help:'Mit dem Filter „Bass“ zeigen Mitspielen, Improvisieren, Untermalung, Quiz, Gehörtraining und „Übergang zeichnen“ das Bass-Griffbrett. Im Liederbuch gibt es im Bass-Modus Basstöne und Nashville-Zahlen, beim Mitspielen-Mix einen E-Bass.' },
   ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });

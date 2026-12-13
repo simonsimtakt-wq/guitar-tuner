@@ -1,14 +1,22 @@
 'use strict';
 
 // t is an absolute Web Audio time. U is the duration of a meter unit in seconds.
-function playBandStep({ SBA, mix, PN_READY, pnNote, drumHit }, it, t, U, b, first) {
+// mix.bassVoice: 'piano' (left hand, default) | 'ebass' (electric bass track via bassNote) | 'off' (play-along without bass)
+function playBandStep({ SBA, mix, PN_READY, pnNote, drumHit, bassNote }, it, t, U, b, first) {
   const M = SBA.meter, v = it.v, bar = U * M.n, J = () => (Math.random() - 0.5) * 0.008;
   const strong = b === 0 || (M.n === 4 && b === 2) || (M.comp && M.n >= 12 && b === 6);
   const beat = b % M.grp === 0;
+  const bv = mix.bassVoice === 'ebass' || mix.bassVoice === 'off' ? mix.bassVoice : 'piano';
+  if (bv === 'ebass' && bassNote && mix.bass && (strong || first)) {
+    let m = v.lo - 12; while (m < 26) m += 12;
+    const len = M.n === 4 && b === 0 && !first ? bar / 2 : bar;
+    bassNote(m, t + J(), len * 0.96, (b === 0 ? 0.9 : 0.75) * mix.bass / 100);
+    if (mix.style === 'pulse' && beat && !M.comp) bassNote(m, t + U / 2, U * 0.4, 0.45 * mix.bass / 100);
+  }
   if (SBA.snd !== 'pad' && PN_READY) {
     const pv = SBA.snd === 'both' ? 0.75 : 1;
     const chord = (vel) => mix.piano && v.up.forEach((m, k) => pnNote(m, t + k * 0.006 + J(), Math.min(0.9, vel * pv * mix.piano / 100 * (k === v.up.length - 1 ? 1.1 : 1)), U * M.grp * 0.95));
-    if (mix.bass && (strong || first)) { pnNote(v.lo, t + J(), 0.36 * pv * mix.bass / 100, bar); if (M.n === 3 || M.comp) pnNote(v.lo + 12, t + 0.01, 0.2 * pv * mix.bass / 100, bar); }
+    if (bv === 'piano' && mix.bass && (strong || first)) { pnNote(v.lo, t + J(), 0.36 * pv * mix.bass / 100, bar); if (M.n === 3 || M.comp) pnNote(v.lo + 12, t + 0.01, 0.2 * pv * mix.bass / 100, bar); }
     if (mix.style === 'quiet') {
       if (first || b === 0) chord(0.24);
     } else if (mix.style === 'pulse') {
