@@ -45,6 +45,8 @@
 	</dict>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Musikwerkzeug hört über das Mikrofon den Ton deines Instruments oder deiner Stimme, zum Stimmen, Erkennen von Akkorden und Üben. Der Ton wird nur auf dem Gerät ausgewertet und nicht gespeichert oder gesendet.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Musikwerkzeug nutzt den Bewegungssensor optional beim Anschlag-Üben, um Schlagbewegungen mit dem Handy zu erkennen. Die Daten bleiben ausschließlich auf dem Gerät.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UILaunchStoryboardName</key>

@@ -1,11 +1,13 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v151';
+const VERSION = 'app-v152';
+const SOUNDS_VERSION = 'sounds-v1';
 
-// The whole app shell. Every path here must exist, or install fails.
+// App shell (re-fetched on every VERSION bump) and audio shell (cached separately in SOUNDS_VERSION
+// so code updates don't re-download ~6 MB of unchanged MP3s). Every path here must exist, or install fails.
 // (Helpers are in music.js, practice.js and band.js, other JS and CSS are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
-const SHELL = [
+const APP_SHELL = [
   './',                          // = manifest start_url
   './index.html',
   './music.js', './practice.js', './band.js',
@@ -18,6 +20,8 @@ const SHELL = [
   './icons/maskable-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
+];
+const SOUND_SHELL = [
   './sounds/violin-G3.mp3',       // real violin reference tones (CC0, VSCO 2 CE)
   './sounds/violin-D4.mp3',
   './sounds/violin-A4.mp3',
@@ -142,6 +146,7 @@ const SHELL = [
   ...Array.from({ length: 23 }, (_, i) => `./sounds/egit-${40 + 2 * i}.mp3`),
   ...Array.from({ length: 14 }, (_, i) => `./sounds/egit-m${40 + 2 * i}.mp3`),
 ];
+const SHELL = [...APP_SHELL, ...SOUND_SHELL];
 
 const NET_TIMEOUT_MS = 3000;
 
@@ -150,19 +155,26 @@ const NET_TIMEOUT_MS = 3000;
 const LITE = /[?&]lite=1\b/.test(self.location.search);
 const PREFIX = 'musikwerkzeug:' + encodeURIComponent(self.registration.scope) + ':';
 const CACHE = PREFIX + VERSION + (LITE ? ':lite' : ':full');
+const SOUNDS_CACHE = PREFIX + SOUNDS_VERSION;
 const LITE_SHELL = ['./', './index.html', './music.js', './practice.js', './band.js', './manifest.webmanifest', './icons/icon-192.png', './icons/favicon-32.png'];
 
 self.addEventListener('install', (event) => {
   // cache: 'reload' skips the browser's HTTP cache so the shell matches this VERSION.
   // No skipWaiting here: an update waits until the person taps "update".
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll((LITE ? LITE_SHELL : SHELL).map((u) => new Request(u, { cache: 'reload' }))))
-  );
+  event.waitUntil((async () => {
+    const appCache = await caches.open(CACHE);
+    await appCache.addAll((LITE ? LITE_SHELL : APP_SHELL).map((u) => new Request(u, { cache: 'reload' })));
+    if (LITE) return;
+    const soundCache = await caches.open(SOUNDS_CACHE);
+    const have = new Set((await soundCache.keys()).map((r) => r.url));
+    const missing = SOUND_SHELL.filter((u) => !have.has(new URL(u, self.registration.scope).href));
+    if (missing.length) await soundCache.addAll(missing.map((u) => new Request(u, { cache: 'reload' })));
+  })());
 });
 
 async function removeOldCache(name) {
   if (name.startsWith(PREFIX)) {
-    if (name !== CACHE) await caches.delete(name);
+    if (name !== CACHE && (LITE || name !== SOUNDS_CACHE)) await caches.delete(name);
     return;
   }
   // Older releases used generic names shared by all projects on this origin.
@@ -194,13 +206,18 @@ self.addEventListener('message', (event) => {
 
 async function checkOffline() {
   if (LITE) return false;
-  const cache = await caches.open(CACHE);
-  const urls = new Set((await cache.keys()).map(request => request.url));
-  return SHELL.every(path => urls.has(new URL(path, self.registration.scope).href));
+  const [appCache, soundCache] = await Promise.all([caches.open(CACHE), caches.open(SOUNDS_CACHE)]);
+  const [appKeys, soundKeys] = await Promise.all([appCache.keys(), soundCache.keys()]);
+  const appUrls = new Set(appKeys.map(request => request.url));
+  const soundUrls = new Set(soundKeys.map(request => request.url));
+  return APP_SHELL.every(path => appUrls.has(new URL(path, self.registration.scope).href))
+      && SOUND_SHELL.every(path => soundUrls.has(new URL(path, self.registration.scope).href));
 }
 
-function matchCurrent(request, options) {
-  return caches.match(request, { ...options, cacheName: CACHE });
+async function matchCurrent(request, options) {
+  const hit = await caches.match(request, { ...options, cacheName: CACHE });
+  if (hit || LITE) return hit;
+  return caches.match(request, { ...options, cacheName: SOUNDS_CACHE });
 }
 
 function fetchWithTimeout(request, ms) {

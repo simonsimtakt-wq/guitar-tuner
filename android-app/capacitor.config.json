@@ -1,0 +1,14 @@
+{
+  "appId": "de.dsolutions.musikwerkzeug",
+  "appName": "Musikwerkzeug",
+  "webDir": "www",
+  "backgroundColor": "#f6f6f4",
+  "loggingBehavior": "production",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#f6f6f4",
+    "allowMixedContent": false
+  }
+}

@@ -122,7 +122,7 @@ test('full cache covers all recordings, is distinct from lite and preserves unre
   assert.equal(await guest.checkOffline(), false);
   const app = worker('');
   await app.run('install');
-  assert.equal(buckets.size, 4);
+  assert.equal(buckets.size, 5);
   const manifest = { url: scope + 'manifest.webmanifest', metadata: { name: 'Musikwerkzeug' } };
   buckets.set('app-v128', [manifest, { url: scope + 'sounds/piano-33.mp3' }]);
   buckets.set('app-v127', [manifest, { url: 'https://example.org/other/index.html' }]);
@@ -130,15 +130,18 @@ test('full cache covers all recordings, is distinct from lite and preserves unre
   await guest.removeOldCache('app-v128');
   assert.ok(buckets.has('app-v128'));
   await app.run('activate');
-  assert.equal(buckets.size, 4);
+  assert.equal(buckets.size, 5);
   assert.ok(!buckets.has('app-v128'));
   assert.ok(buckets.has('other-app') && buckets.has('app-v127') && buckets.has('app-v126'));
-  const files = buckets.get(vm.runInNewContext('CACHE', app));
+  const appFiles = buckets.get(vm.runInNewContext('CACHE', app));
+  const soundFiles = buckets.get(vm.runInNewContext('SOUNDS_CACHE', app));
   for (const file of fs.readdirSync('sounds').filter(name => name.endsWith('.mp3'))) {
-    assert.ok(files.some(request => request.url === scope + 'sounds/' + file), file);
+    assert.ok(soundFiles.some(request => request.url === scope + 'sounds/' + file), file);
   }
   assert.equal(await app.checkOffline(), true);
-  files.pop();
+  soundFiles.pop();
+  assert.equal(await app.checkOffline(), false);
+  appFiles.pop();
   assert.equal(await app.checkOffline(), false);
 });
 

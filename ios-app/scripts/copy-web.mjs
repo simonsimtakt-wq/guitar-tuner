@@ -11,8 +11,8 @@ const root = resolve(here, '..', '..');
 const www = resolve(here, '..', 'www');
 
 const sw = readFileSync(join(root, 'sw.js'), 'utf8');
-const shell = /const SHELL = \[([\s\S]*?)\];/.exec(sw);
-if (!shell) throw new Error('SHELL-Liste in sw.js nicht gefunden');
+const shell = /const (?:APP_SHELL|SHELL) = \[([\s\S]*?)\];/.exec(sw);
+if (!shell) throw new Error('APP_SHELL/SHELL-Liste in sw.js nicht gefunden');
 const files = [...shell[1].matchAll(/'\.\/([^']*)'/g)].map((m) => m[1]).filter(Boolean);
 
 rmSync(www, { recursive: true, force: true });
