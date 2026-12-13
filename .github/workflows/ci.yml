@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Syntax, HTML IDs, CSS braces & Service Worker check
+        run: |
+          node --check music.js
+          node --check practice.js
+          node --check band.js
+          node --check sw.js
+          node --check live/worker.mjs
+          python3 - <<'PY'
+          import os, re, subprocess, tempfile
+
+          html = open("index.html", encoding="utf-8").read()
+          css = re.search(r"<style>(.*?)</style>", html, re.S).group(1)
+          css_nc = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+          assert css_nc.count("{") == css_nc.count("}"), "Unbalanced CSS braces in index.html"
+
+          for idx, sc in enumerate(re.findall(r"<script>(.*?)</script>", html, re.S)):
+              with tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False, encoding="utf-8") as tf:
+                  tf.write(sc); p = tf.name
+              try:
+                  r = subprocess.run(["node", "--check", p], capture_output=True, text=True)
+                  assert r.returncode == 0, f"index.html script #{idx} failed:\n{r.stderr}"
+              finally:
+                  os.unlink(p)
+
+          markup = re.sub(r"(<script\b[^>]*>).*?(</script>)", r"\1\2", html, flags=re.S)
+          ids = re.findall(r'\bid="([^"]+)"', markup)
+          dups = {i: ids.count(i) for i in set(ids) if ids.count(i) > 1}
+          assert not dups, f"Duplicate HTML IDs: {dups}"
+
+          sw = open("sw.js", encoding="utf-8").read()
+          ver = re.search(r"const VERSION = '([^']+)';", sw)
+          assert ver, "VERSION missing in sw.js"
+          app_m = re.search(r"const APP_SHELL = \[(.*?)\];", sw, re.S)
+          snd_m = re.search(r"const SOUND_SHELL = \[(.*?)\];", sw, re.S)
+          assert app_m and snd_m, "APP_SHELL or SOUND_SHELL missing in sw.js"
+          app_entries = re.findall(r"'(\./[^']*)'", app_m.group(1))
+          snd_entries = re.findall(r"'(\./[^']*)'", snd_m.group(1))
+          egit_entries = [f"./sounds/egit-{40 + 2 * i}.mp3" for i in range(23)] + [f"./sounds/egit-m{40 + 2 * i}.mp3" for i in range(14)]
+          all_entries = app_entries + snd_entries + egit_entries
+          missing_disk = [e for e in all_entries if e != "./" and not os.path.exists(e.lstrip("./"))]
+          assert not missing_disk, f"SW entries missing on disk: {missing_disk}"
+          mp3s = sorted(f for f in os.listdir("sounds") if f.endswith(".mp3"))
+          missing_sw = [m for m in mp3s if f"./sounds/{m}" not in all_entries]
+          assert not missing_sw, f"MP3s missing in sw.js: {missing_sw}"
+          print(f"OK: {len(ids)} unique IDs, {ver.group(1)}, {len(mp3s)}/{len(mp3s)} MP3s precached")
+          PY
+
+      - name: Run Node unit tests
+        run: |
+          node tests/piano.test.cjs
+          node tests/reliability.test.cjs

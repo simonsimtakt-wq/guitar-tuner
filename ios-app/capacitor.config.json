@@ -3,7 +3,7 @@
   "appName": "Musikwerkzeug",
   "webDir": "www",
   "backgroundColor": "#f6f6f4",
-  "loggingBehavior": "debug",
+  "loggingBehavior": "production",
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#f6f6f4",

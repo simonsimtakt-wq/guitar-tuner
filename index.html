@@ -3428,8 +3428,8 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 #gdSheet .sheet-title { gap:8px; }
 #gdSheet .sheet-title b { min-width:0; }
 #gdSheet #gdClose, #lbSettings { flex:none; }
-#toBook { margin:-5px 0 -3px 6px; min-height:44px; position:relative; isolation:isolate; background:none; }
-#toBook::before { content:""; position:absolute; inset:5px 0; border-radius:inherit; background:var(--accent-soft); z-index:-1; }
+#toBook { margin:-2px 0 -2px 6px; min-height:40px; position:relative; isolation:isolate; background:none; }
+#toBook::before { content:""; position:absolute; inset:3px 0; border-radius:inherit; background:var(--accent-soft); z-index:-1; }
 #toBook:active::before { background:var(--accent); }
 .apphead:has(.navback:not([hidden])) #toBook, .presentation .app-switch, .book .apphead #toBook { display:none; }
 @media (max-width:489px) {
@@ -3446,9 +3446,10 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 }
 @media (max-width:365px) {
   .lb-title img { display:none; }
-  #toBook, #guideBook { font-size:13px; gap:4px; padding:0 9px; }
-  .apphead { gap:4px; }
-  #toBook { margin-left:2px; }
+  #toBook, #guideBook { font-size:12.5px; gap:4px; padding:0 8px; }
+  .apphead { gap:4px; padding-left:48px; padding-right:48px; }
+  #toBook { margin:0 0 0 4px; min-height:36px; }
+  #toBook::before { inset:2px 0; }
   #gdSheet .sheet-title { gap:4px; }
   #gdTitle { font-size:17px; }
 }
@@ -8014,7 +8015,9 @@ function hideGate() { gate.hidden = true; }
 function micHelp() {
   const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  if (NATIVE) return 'So geht’s: iPhone-Einstellungen › Apps › Musikwerkzeug › Mikrofon einschalten. Dann die App neu öffnen.';
+  if (NATIVE) return ios
+    ? 'So geht’s: iPhone-Einstellungen › Apps › Musikwerkzeug › Mikrofon einschalten. Dann die App neu öffnen.'
+    : 'So geht’s: Android-Einstellungen › Apps › Musikwerkzeug › Berechtigungen › Mikrofon erlauben. Dann die App neu öffnen.';
   if (ios) return standalone
     ? 'So geht’s: iPhone-Einstellungen › Datenschutz & Sicherheit › Mikrofon, bzw. Einstellungen › Safari › Mikrofon › „Erlauben“. Dann die App neu öffnen.'
     : 'So geht’s: In Safari links in der Adressleiste auf „aA“ tippen › Website-Einstellungen › Mikrofon › „Erlauben“.';
@@ -13808,6 +13811,7 @@ const PR_RSCR = ['rhythm', 'cajon'];   // screens that belong to Rhythmus
 function prGrpOf(go) { return PR_GRP[go] || 'gp'; }
 function prFilter() {
   const rh = view === 'rhythm', key = rh ? 'r' : PRF[0];
+  $('viewPractice').setAttribute('aria-label', rh ? 'Rhythmus' : 'Üben');
   $('prHome').querySelector('.pr-h').textContent = rh ? 'Rhythmus' : 'Üben';
   $('prInst').hidden = rh;
   let sec = null, any = false;
@@ -21617,7 +21621,7 @@ function fadeEdges(el) {
   new MutationObserver(upd).observe(el, { childList: true });
   upd();
 }
-for (const id of ['chTypes', 'sbChords']) { const el = document.getElementById(id); if (el) fadeEdges(el); }
+for (const id of ['chTypes', 'sbChords', 'sbLists']) { const el = document.getElementById(id); if (el) fadeEdges(el); }
 
 // Progressive Web MIDI input: feeds Klavier keys, Mitspielen/Wait Mode, and Piano Draw
 (() => {

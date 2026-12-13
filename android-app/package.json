@@ -1,0 +1,21 @@
+{
+  "name": "musikwerkzeug-android",
+  "private": true,
+  "description": "Android-Hülle (Capacitor) für Musikwerkzeug. Die Web-App bleibt unverändert im Hauptordner; dieser Ordner baut APK-Dateien und das Play-Store-Bundle (AAB).",
+  "type": "module",
+  "scripts": {
+    "web": "node scripts/copy-web.mjs",
+    "sync": "node scripts/copy-web.mjs && cap sync android",
+    "open": "cap open android",
+    "apk:debug": "npm run sync && cd android && ./gradlew assembleDebug",
+    "apk:release": "npm run sync && cd android && ./gradlew assembleRelease",
+    "aab:release": "npm run sync && cd android && ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/android": "^8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1"
+  }
+}
