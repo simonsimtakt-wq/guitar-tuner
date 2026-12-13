@@ -2878,19 +2878,31 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .eg-cwrap { width: 100%; display: flex; flex-direction: column; gap: 8px; }
 .eg-cmode { width: 100%; }
 .eg-cmode button { font-size: 13.5px; padding: 7px 4px; }
-.eg-picker { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+.eg-picker { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
 .eg-picker[hidden] { display: none; }
-.eg-proots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
-.eg-proots button { height: 36px; border-radius: 10px; background: var(--soft); font-size: 14px; font-weight: 700; color: var(--fg); transition: background .1s, color .1s; }
-.eg-proots button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); }
-.eg-ptypes { display: flex; flex-wrap: wrap; gap: 5px; }
-.eg-ptypes button { height: 32px; padding: 0 11px; border-radius: 999px; background: var(--soft); font-size: 13px; font-weight: 700; color: var(--muted); }
-.eg-ptypes button[aria-checked="true"] { background: var(--fg); color: var(--bg); }
-.eg-pmeta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.eg-pmeta .eg-pname { font-size: 15px; font-weight: 800; color: var(--fg); margin-right: auto; }
+.eg-pmeta { width: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.eg-pmeta .eg-pname { font-size: 16px; font-weight: 800; color: var(--fg); margin-right: auto; }
 .eg-pmeta button { height: 32px; padding: 0 11px; border-radius: 999px; background: var(--soft); font-size: 12.5px; font-weight: 700; color: var(--fg); }
 .eg-pmeta button[hidden] { display: none; }
-.eg-pnote { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.eg-wheel { position: relative; width: min(232px, 100%); aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; border-radius: 50%; }
+.eg-wheel:active { cursor: grabbing; }
+.eg-wheel:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.eg-wheel svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.eg-wseg { cursor: pointer; }
+.eg-wseg path { fill: var(--soft); stroke: var(--card); stroke-width: 1.6; transition: fill .12s; }
+.eg-wseg.min path { fill: color-mix(in srgb, var(--soft) 72%, var(--card)); }
+.eg-wseg.rel path { fill: color-mix(in srgb, var(--accent) 16%, var(--soft)); }
+.eg-wseg.cur path { fill: var(--accent); }
+.eg-wseg text { fill: var(--fg); font-weight: 700; pointer-events: none; transition: fill .12s; }
+.eg-wseg.min text { fill: var(--muted); font-weight: 600; }
+.eg-wseg.cur text { fill: var(--accent-ink); font-weight: 800; }
+.eg-whub circle { fill: var(--card); stroke: var(--tick); stroke-width: 1.2; }
+.eg-whub .eg-whub-n { fill: var(--fg); font-size: 19px; font-weight: 800; }
+.eg-whub .eg-whub-s { fill: var(--muted); font-size: 7.5px; font-weight: 600; }
+.eg-ptypes { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.eg-ptypes button { height: 32px; padding: 0 11px; border-radius: 999px; background: var(--soft); font-size: 13px; font-weight: 700; color: var(--muted); }
+.eg-ptypes button[aria-checked="true"] { background: var(--fg); color: var(--bg); }
+.eg-pnote { width: 100%; font-size: 12.5px; color: var(--muted); line-height: 1.35; text-align: center; }
 .eg-pnote[hidden] { display: none; }
 .eg-how, .eg-recipe { padding: 14px 16px; border-radius: 18px; background: var(--soft); }
 .eg-how > b, .eg-recipe > b { font-size: 17px; }
@@ -4455,10 +4467,11 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
           <div class="eg-picker" id="egPicker" hidden>
             <div class="eg-pmeta">
               <span class="eg-pname" id="egPName">D</span>
+              <button type="button" id="egPEnh" aria-label="Enharmonische Schreibweise wechseln (Kreuz oder Be)" hidden>♯ / ♭</button>
               <button type="button" id="egPVoice" aria-label="Andere Lage auf dem Griffbrett">Lage 1/3 ↻</button>
               <button type="button" id="egFromGriffe" aria-label="Aktuellen Akkord aus Griffe übernehmen">Aus Griffe</button>
             </div>
-            <div class="eg-proots" id="egPRoots" role="radiogroup" aria-label="Grundton"></div>
+            <div class="eg-wheel" id="egWheel" tabindex="0" role="group" aria-label="Quintenzirkel-Uhr: drehen oder tippen wählt den Akkord"></div>
             <div class="eg-ptypes" id="egPTypes" role="radiogroup" aria-label="Akkordtyp"></div>
             <p class="eg-pnote" id="egPNote" hidden></p>
           </div>
@@ -18197,7 +18210,7 @@ const EG_ARC = [
   ['Gebet, Ende', 'swell', 'Zurück in die Fläche.'],
 ];
 
-const EG = loadSaved('egit.prefs', { mode: 'play', tech: 'triad', pre: 'hall', bpm: 76, drums: true, dry: false, pickup: 'neck', fx: {}, v: 0, cmode: 'prog', croot: 2, ctype: 'maj', cv: 0 });
+const EG = loadSaved('egit.prefs', { mode: 'play', tech: 'triad', pre: 'hall', bpm: 76, drums: true, dry: false, pickup: 'neck', fx: {}, v: 0, cmode: 'prog', croot: 2, ctype: 'maj', cv: 0, enh: 'auto' });
 if (!['play', 'sound', 'gear'].includes(EG.mode)) EG.mode = 'play';
 if (!EG_TECH.some((t) => t.id === EG.tech)) EG.tech = 'triad';
 if (!EG_PRE.some((p) => p.id === EG.pre)) EG.pre = '';
@@ -18206,6 +18219,7 @@ if (EG.cmode !== 'pick') EG.cmode = 'prog';
 EG.croot = Number.isInteger(EG.croot) ? ((EG.croot % 12) + 12) % 12 : 2;
 if (typeof EG.ctype !== 'string' || !EG.ctype) EG.ctype = 'maj';
 EG.cv = Number.isInteger(EG.cv) && EG.cv >= 0 ? EG.cv : 0;
+if (!['auto', 'sharp', 'flat'].includes(EG.enh)) EG.enh = 'auto';
 EG.bpm = Math.max(40, Math.min(180, Math.round(EG.bpm) || 76));
 for (const k of ['drums', 'dry']) EG[k] = EG[k] === true || EG[k] === 'true' || (k === 'drums' && EG[k] !== false && EG[k] !== 'false');
 // knobs: start from the base and take only valid saved values
@@ -18587,6 +18601,22 @@ function egVoicingsFor(techId, root, type) {
   }
   return { list, note };
 }
+const EG_NN_SHARP = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'H'];
+const EG_NN_FLAT  = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B', 'H'];
+const EG_BLACK_PCS = new Set([1, 3, 6, 8, 10]);
+// Circle of Fifths (12 hours, 0 = 12 o'clock C, clockwise)
+const EG_COF = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+const EG_COF_MAJ_LBL = ['C', 'G', 'D', 'A', 'E', 'H', 'F♯', 'D♭', 'A♭', 'E♭', 'B', 'F'];
+const EG_COF_MIN_LBL = ['Am', 'Em', 'Hm', 'F♯m', 'C♯m', 'G♯m', 'E♭m', 'Bm', 'Fm', 'Cm', 'Gm', 'Dm'];
+function egIsMinorType(type) { return type === 'min' || type === 'm7'; }
+function egUseFlats(root, type) {
+  if (EG.enh === 'flat') return true;
+  if (EG.enh === 'sharp') return false;
+  // Auto: flat keys on the left side of the Circle of Fifths
+  if (egIsMinorType(type)) return [2, 7, 0, 5, 10, 3].includes(root); // Dm, Gm, Cm, Fm, Bm, Ebm
+  return [5, 10, 3, 8, 1].includes(root); // F, B, Eb, Ab, Db
+}
+function egNoteName(pc, flats) { return (flats ? EG_NN_FLAT : EG_NN_SHARP)[((pc % 12) + 12) % 12]; }
 function egCustomChord(T) {
   const types = egTypesFor(T.id);
   const type = types.includes(EG.ctype) ? EG.ctype : types[0];
@@ -18594,9 +18624,42 @@ function egCustomChord(T) {
   const count = Math.max(1, list.length);
   const idx = ((EG.cv % count) + count) % count;
   const v = list[idx] || [null, null, null, 7, 7, 5];
-  const rName = typeof CH_NOTE !== 'undefined' ? CH_NOTE[EG.croot] : EG_NN[EG.croot];
+  const flats = egUseFlats(EG.croot, type);
+  const rName = egNoteName(EG.croot, flats);
   const name = rName + (EG_TYPE_SUFFIX[type] ?? '');
-  return { name, v, count, idx, type, types, note };
+  return { name, v, count, idx, type, types, note, flats };
+}
+function egWedgePath(r0, r1, a0Deg, a1Deg) {
+  const rad = (d) => (d - 90) * Math.PI / 180;
+  const x0 = r1 * Math.cos(rad(a0Deg)), y0 = r1 * Math.sin(rad(a0Deg));
+  const x1 = r1 * Math.cos(rad(a1Deg)), y1 = r1 * Math.sin(rad(a1Deg));
+  const x2 = r0 * Math.cos(rad(a1Deg)), y2 = r0 * Math.sin(rad(a1Deg));
+  const x3 = r0 * Math.cos(rad(a0Deg)), y3 = r0 * Math.sin(rad(a0Deg));
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r1} ${r1} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}A${r0} ${r0} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z`;
+}
+function egWheelRender(C) {
+  const isMin = egIsMinorType(C.type);
+  // Active hour index on the Circle of Fifths
+  const curHr = isMin ? EG_COF.indexOf((EG.croot + 3) % 12) : EG_COF.indexOf(EG.croot);
+  const nbr = (i) => ((i - curHr + 12) % 12 === 1 || (i - curHr + 12) % 12 === 11);
+  let svg = '<svg viewBox="-104 -104 208 208" aria-hidden="false">';
+  for (let i = 0; i < 12; i++) {
+    const a0 = i * 30 - 15, a1 = i * 30 + 15, mid = (i * 30 - 90) * Math.PI / 180;
+    const majPc = EG_COF[i], minPc = (majPc + 9) % 12;
+    const majCur = !isMin && majPc === EG.croot;
+    const minCur = isMin && minPc === EG.croot;
+    const majRel = !majCur && (nbr(i) || (isMin && i === curHr));
+    const minRel = !minCur && (nbr(i) || (!isMin && i === curHr));
+    const majLbl = (i === 6 && EG.enh === 'flat') ? 'G♭' : (i === 7 && EG.enh === 'sharp') ? 'C♯' : (i === 8 && EG.enh === 'sharp') ? 'G♯' : (i === 9 && EG.enh === 'sharp') ? 'D♯' : (i === 10 && EG.enh === 'sharp') ? 'A♯' : EG_COF_MAJ_LBL[i];
+    const minLbl = (i === 6 && EG.enh === 'sharp') ? 'D♯m' : (i === 7 && EG.enh === 'sharp') ? 'A♯m' : (i === 3 && EG.enh === 'flat') ? 'G♭m' : (i === 4 && EG.enh === 'flat') ? 'D♭m' : (i === 5 && EG.enh === 'flat') ? 'A♭m' : EG_COF_MIN_LBL[i];
+    const mx = 83 * Math.cos(mid), my = 83 * Math.sin(mid);
+    const nx = 54 * Math.cos(mid), ny = 54 * Math.sin(mid);
+    svg += `<g class="eg-wseg maj${majCur ? ' cur' : (majRel ? ' rel' : '')}" data-r="${majPc}" data-ring="maj"><path d="${egWedgePath(68, 99, a0, a1)}"/><text x="${mx.toFixed(1)}" y="${(my + 4.2).toFixed(1)}" text-anchor="middle" font-size="${majLbl.length > 1 ? 11 : 12.5}">${majLbl}</text></g>`;
+    svg += `<g class="eg-wseg min${minCur ? ' cur' : (minRel ? ' rel' : '')}" data-r="${minPc}" data-ring="min"><path d="${egWedgePath(39, 67, a0, a1)}"/><text x="${nx.toFixed(1)}" y="${(ny + 3.2).toFixed(1)}" text-anchor="middle" font-size="${minLbl.length > 2 ? 8.2 : 9.2}">${minLbl}</text></g>`;
+  }
+  svg += `<g class="eg-whub"><circle cx="0" cy="0" r="36"/><text class="eg-whub-n" x="0" y="4" text-anchor="middle" font-size="${C.name.length > 4 ? 14 : 18}">${C.name}</text><text class="eg-whub-s" x="0" y="17" text-anchor="middle">drehen · tippen</text></g>`;
+  svg += '</svg>';
+  $('egWheel').innerHTML = svg;
 }
 function egPickerRender() {
   const T = egTech(), pick = EG.cmode === 'pick';
@@ -18607,11 +18670,18 @@ function egPickerRender() {
   const C = egCustomChord(T);
   if (EG.ctype !== C.type) EG.ctype = C.type;
   $('egPName').textContent = C.name;
+  const eb = $('egPEnh');
+  const isAcc = EG_BLACK_PCS.has(EG.croot);
+  eb.hidden = !isAcc;
+  if (isAcc) {
+    const alt = egNoteName(EG.croot, !C.flats);
+    eb.textContent = `↔ ${alt}`;
+    eb.title = `Enharmonisch als ${alt} anzeigen`;
+  }
   const vb = $('egPVoice');
   vb.hidden = C.count < 2;
   vb.textContent = `Lage ${C.idx + 1}/${C.count} ↻`;
-  const roots = typeof CH_NOTE !== 'undefined' ? CH_NOTE : EG_NN;
-  $('egPRoots').innerHTML = roots.map((n, i) => `<button type="button" role="radio" data-r="${i}" aria-checked="${i === EG.croot}">${n}</button>`).join('');
+  egWheelRender(C);
   $('egPTypes').hidden = C.types.length < 2;
   $('egPTypes').innerHTML = C.types.map((tp) => `<button type="button" role="radio" data-tp="${tp}" aria-checked="${tp === C.type}">${EG_TYPE_LABELS[tp] || tp}</button>`).join('');
   $('egPNote').hidden = !C.note;
@@ -18781,7 +18851,7 @@ function egFbRender(bi) {
   for (let s = 0; s < 6; s++) o += `<line x1="${x0 - 26}" x2="${W - 4}" y1="${sy(s)}" y2="${sy(s)}" stroke="var(--muted)" stroke-width="${(1 + (5 - s) * 0.3).toFixed(2)}"/>`;
   for (let f = f0; f <= f1; f++) if ([1, 3, 5, 7, 9, 12, 15].includes(f) || f === f0) o += `<text x="${x0 + (f - f0 + 0.5) * fw}" y="${H - 2}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--muted)">${f}</text>`;
   for (const { s, f } of pos.values()) {
-    const m = EG_OPEN[s] + f, isRoot = m % 12 === root, nm = EG_NN[m % 12];
+    const m = EG_OPEN[s] + f, isRoot = m % 12 === root, nm = custom ? egNoteName(m % 12, custom.flats) : EG_NN[m % 12];
     o += `<g class="eg-dot${isRoot ? ' root' : ''}${f === 0 ? ' open' : ''}" data-sf="${s}:${f}"><circle cx="${fx(f)}" cy="${sy(s)}" r="13"/><text x="${fx(f)}" y="${sy(s) + 5}" text-anchor="middle" font-size="${nm.length > 1 ? 12 : 14}" font-weight="800">${nm}</text></g>`;
   }
   $('egFb').innerHTML = o + '</svg>';
@@ -18894,10 +18964,72 @@ $('egCMode').addEventListener('click', (e) => {
   EG.cmode = b.dataset.cm; egSave(); egTechRender();
   if (was) egStart(); else if (EG.cmode === 'pick') egStrike();
 });
-$('egPRoots').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-r]'); if (!b) return;
-  EG.croot = +b.dataset.r; EG.cv = 0; egSave(); egTechRender();
-  if (!EGS.on) egStrike();
+(function egWheelInput() {
+  const el = $('egWheel');
+  let st = null;
+  const angleOf = (e) => {
+    const r = el.getBoundingClientRect();
+    return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
+  };
+  const stepFifth = (delta) => {
+    const T = egTech(), C = egCustomChord(T), isMin = egIsMinorType(C.type);
+    const curHr = isMin ? EG_COF.indexOf((EG.croot + 3) % 12) : EG_COF.indexOf(EG.croot);
+    const nextHr = ((curHr + delta) % 12 + 12) % 12;
+    EG.croot = isMin ? (EG_COF[nextHr] + 9) % 12 : EG_COF[nextHr];
+    EG.cv = 0; EG.enh = 'auto';
+    egSave(); egTechRender();
+    try { if (navigator.vibrate) navigator.vibrate(4); } catch (e) {}
+  };
+  el.addEventListener('pointerdown', (e) => {
+    const seg = e.target.closest('.eg-wseg');
+    el.setPointerCapture(e.pointerId);
+    st = { a0: angleOf(e), acc: 0, moved: false, seg };
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!st) return;
+    const a = angleOf(e);
+    let d = a - st.a0;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    st.a0 = a;
+    st.acc += d;
+    if (Math.abs(st.acc) >= 24) {
+      const steps = Math.trunc(st.acc / 24);
+      st.acc -= steps * 24;
+      st.moved = true;
+      stepFifth(steps);
+    }
+  });
+  const end = () => {
+    if (!st) return;
+    const { moved, seg } = st;
+    st = null;
+    if (!moved && seg) {
+      const T = egTech(), types = egTypesFor(T.id);
+      EG.croot = +seg.dataset.r;
+      EG.cv = 0; EG.enh = 'auto';
+      if (seg.dataset.ring === 'min') {
+        if (!egIsMinorType(EG.ctype) && types.includes('min')) EG.ctype = 'min';
+      } else if (egIsMinorType(EG.ctype) && types.includes('maj')) {
+        EG.ctype = 'maj';
+      }
+      egSave(); egTechRender();
+      if (!EGS.on) egStrike();
+    } else if (moved && !EGS.on) {
+      egStrike();
+    }
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); stepFifth(1); if (!EGS.on) egStrike(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); stepFifth(-1); if (!EGS.on) egStrike(); }
+  });
+})();
+$('egPEnh').addEventListener('click', () => {
+  const C = egCustomChord(egTech());
+  EG.enh = C.flats ? 'sharp' : 'flat';
+  egSave(); egTechRender();
 });
 $('egPTypes').addEventListener('click', (e) => {
   const b = e.target.closest('[data-tp]'); if (!b) return;
