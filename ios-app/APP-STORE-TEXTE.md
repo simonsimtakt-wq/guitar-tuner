@@ -50,8 +50,8 @@ Stimmgerät,Tuner,Metronom,Gitarre,Akkorde,Griffe,Liederbuch,Bass,Geige,Chords,L
 
 ## Adressen
 
-- **Support-URL**: Pflicht. Vorschlag: https://github.com/simonsimtakt-wq/guitar-tuner/issues oder eine eigene Seite mit Kontakt.
-- **Datenschutz-URL**: Pflicht. Entwurf siehe [DATENSCHUTZ.md](DATENSCHUTZ.md); nach dem Ausfüllen als Seite veröffentlichen.
+- **Support-URL**: https://simonsimtakt-wq.github.io/guitar-tuner/hilfe.html
+- **Datenschutz-URL**: https://simonsimtakt-wq.github.io/guitar-tuner/datenschutz.html (auch in der App unter Einstellungen › Rechtliches und in Einklang › Mehr)
 - **Marketing-URL** (optional): https://simonsimtakt-wq.github.io/guitar-tuner/demo/
 
 ## App-Datenschutz („Nutrition Label“)
@@ -65,9 +65,9 @@ Stimmgerät,Tuner,Metronom,Gitarre,Akkorde,Griffe,Liederbuch,Bass,Geige,Chords,L
 
 > Musikwerkzeug is a complete offline music toolkit (tuner, metronome, chord charts, piano, songbook, practice tools). All code and audio are bundled in the app; nothing is loaded from a website. The microphone is used only for pitch and chord detection on the device; audio is never stored or sent.
 > To try the tuner: tap "Stimmen", allow the microphone, play or sing a note.
-> The optional live sing-along session (Lieder › share › "Live") requires a community code. Code for review: [GEMEINDECODE EINTRAGEN]
+> The optional live sing-along session (Lieder › share › "Live") requires a community code. Code for review: (steht in der vertraulichen Review-Notiz im Projektordner, nicht im Repo)
 
-Kontakt für Rückfragen: Name, Telefon, E-Mail eintragen. Kein Demo-Konto nötig (die App hat keine Anmeldung).
+Kontakt für Rückfragen: Dimitri Simons, simonsimtakt@gmail.com, Telefon in App Store Connect eintragen. Kein Demo-Konto nötig (die App hat keine Anmeldung).
 
 ## EU: Händlerstatus (DSA)
 
