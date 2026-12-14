@@ -41,7 +41,7 @@ Thank you!
 -~Chris
 
 3) cajon-*.mp3 (Cajon):
-   "Versilian Community Sample Library" (VCSL) von Versilian Studios, Cajon.
-   Quelle: https://github.com/sgossner/VCSL
+   "World Percussion" von FreePats, Cajón flamenco (gespielt von Xavimart).
+   Quelle: https://freepats.zenvoid.org/Percussion/world-and-rare-percussion.html
    Lizenz: CC0 1.0 (gemeinfrei), https://creativecommons.org/publicdomain/zero/1.0/
-   Bearbeitung: Mono, gekürzt, als MP3 gespeichert.
+   Bearbeitung: Mono, gekürzt, Lautstärke angepasst, als MP3 gespeichert.
