@@ -2,7 +2,7 @@
 // The web app itself stays untouched. Run via `npm run sync` (copies, then `cap sync ios`).
 // Source of truth for the file list is the service worker's SHELL in sw.js, plus the whole
 // icons/ and sounds/ folders (licences included). Missing files stop the script.
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, readdirSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,4 +34,6 @@ if (missing) process.exit(1);
 let n = 0, bytes = 0;
 (function walk(d) { for (const e of readdirSync(d)) { const p = join(d, e); const s = statSync(p); if (s.isDirectory()) walk(p); else { n++; bytes += s.size; } } })(www);
 const version = (/const VERSION = '([^']+)'/.exec(sw) || [])[1] || '?';
+// The app has no service worker here, so „Fehler melden“ reads its version from this file.
+writeFileSync(join(www, 'version.txt'), version + '\n');
 console.log(`Web-App ${version} nach ios-app/www kopiert: ${n} Dateien, ${(bytes / 1048576).toFixed(1)} MB` + (withGpl ? ' (mit GPL-Klängen)' : ', ohne GPL-Klänge der E-Gitarre'));
