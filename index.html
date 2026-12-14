@@ -82,6 +82,19 @@
 })();</script>
 <title>Musikwerkzeug</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* iPhone/iPad: kein Zoomen (Pinch, Doppeltipp). Die App hat eigene Schriftgrößen.
+   iOS-App (WKWebView) folgt user-scalable=no; Safari ignoriert es, dort stoppen die Gesten-Ereignisse das Zoomen.
+   Android bleibt unverändert. */
+(function () {
+  var ios = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!ios) return;
+  var m = document.querySelector('meta[name="viewport"]');
+  if (m) m.setAttribute('content', 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+  var stop = function (e) { e.preventDefault(); };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, stop, { passive: false }); });
+  // Zwei Finger, die doch skalieren (e.scale gibt es nur auf iOS). Doppeltipp: touch-action: manipulation im CSS.
+  document.addEventListener('touchmove', function (e) { if (e.touches.length > 1 && e.scale !== undefined && e.scale !== 1) e.preventDefault(); }, { passive: false });
+})();</script>
 <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f0f10" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
@@ -136,7 +149,7 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
-html { touch-action: manipulation; }   /* no double-tap zoom, pinch-zoom stays available */
+html { touch-action: manipulation; }   /* no double-tap zoom; on iPhone/iPad pinch is off too (script in <head>) */
 body {
   display: flex; flex-direction: column;
   background: var(--bg); color: var(--fg);
@@ -3733,6 +3746,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <symbol id="i-switch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h17l-4-4M21 17H4l4 4"/></symbol>
     <symbol id="i-ds" viewBox="4 9 54 55"><path fill="currentColor" fill-rule="evenodd" d="M31 12v27c0 7.5-5 13-12 13S7 46.5 7 39s5-13 12-13c2.3 0 4.4.6 6 1.8V14zm-6 27a6 6 0 1 0-12 0 6 6 0 0 0 12 0"/><path fill="currentColor" d="m55 30-4.4 4.5c-1.6-1.5-3.5-2.3-5.5-2.3-2.3 0-3.8.8-3.8 2.2 0 1.5 1.8 2 5.4 2.9 5.2 1.3 9.3 3 9.3 7.6 0 5.1-4.5 8.1-10.7 8.1-4.6 0-8.7-1.7-11.3-4.8l4.6-4.5c1.9 2.1 4.1 3.1 6.8 3.1 2.5 0 4-.8 4-2.2 0-1.5-1.8-2-5.6-3-5.1-1.2-9-2.9-9-7.5 0-4.8 4.3-8.1 10.4-8.1 4 0 7.6 1.4 9.8 4"/><rect x="9" y="56" width="46" height="5" rx="2.5" fill="#df692c"/></symbol>
     <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></symbol>
     <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
     <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.2 0-1 .8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7.3" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7.3" r="1.2" fill="currentColor"/></symbol>
@@ -4075,6 +4089,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
           <button type="button" data-lb-action="themeOpen"><svg aria-hidden="true"><use href="#i-gear"/></svg>Einstellungen</button>
           <a href="./#musikwerkzeug"><svg aria-hidden="true"><use href="#i-ds"/></svg>Zum Musikwerkzeug<svg aria-hidden="true"><use href="#i-next"/></svg></a>
           <a href="https://simonsimtakt-wq.github.io/guitar-tuner/hilfe.html" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-list"/></svg>Hilfe, Kontakt und Datenschutz<svg aria-hidden="true"><use href="#i-next"/></svg></a>
+          <button type="button" data-bug-report><svg aria-hidden="true"><use href="#i-mail"/></svg>Fehler melden</button>
         </div>
       </section>
       <button class="lb-import" id="lbImport" type="button"><svg aria-hidden="true"><use href="#i-import"/></svg>Lieder importieren <small>ZIP, ChordPro, TXT</small></button>
@@ -4760,7 +4775,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 <div class="sheet-bg" id="themeSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Einstellungen">
     <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="themeClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <div class="group"><label>Hilfe</label><div class="bk-row"><button type="button" class="bk-btn" id="gdSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-compass"/></svg>Wegweiser</button><button type="button" class="bk-btn" id="ovSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg>Wo finde ich was?</button><button type="button" class="bk-btn" id="mtSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-practice"/></svg>Einführung</button><button type="button" class="bk-btn" id="mtNewsSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-next"/></svg>Was ist neu?</button></div></div>
+    <div class="group"><label>Hilfe</label><div class="bk-row"><button type="button" class="bk-btn" id="gdSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-compass"/></svg>Wegweiser</button><button type="button" class="bk-btn" id="ovSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg>Wo finde ich was?</button><button type="button" class="bk-btn" id="mtSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-practice"/></svg>Einführung</button><button type="button" class="bk-btn" id="mtNewsSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-next"/></svg>Was ist neu?</button><button type="button" class="bk-btn" data-bug-report><svg aria-hidden="true" width="16" height="16"><use href="#i-mail"/></svg>Fehler melden</button></div></div>
     <div class="group"><label>Rechtliches</label><div class="bk-row"><a class="bk-btn" href="https://simonsimtakt-wq.github.io/guitar-tuner/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a><a class="bk-btn" href="https://simonsimtakt-wq.github.io/guitar-tuner/hilfe.html" target="_blank" rel="noopener">Hilfe und Kontakt</a></div></div>
     <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="group"><label>Kammerton</label><div class="refctl" data-refctl></div></div>
@@ -23529,6 +23544,9 @@ const MT_NEWS = [
     { t:'Bass-Studio: Mittelstufe und Profi', help:'Üben › Bass › Bassgitarre · Studio: 31 neue Lektionen (Walking, Stile, Läufe, Nashville, Gospel, ungerade Takte), ein Raster mit Notenlängen, die Pocket-Anzeige mit Mikrofon und der Spannungsbogen eines Lobpreis-Sets.' },
     { t:'Bass überall in Üben', help:'Mit dem Filter „Bass“ zeigen Mitspielen, Improvisieren, Untermalung, Quiz, Gehörtraining und „Übergang zeichnen“ das Bass-Griffbrett. Im Liederbuch gibt es im Bass-Modus Basstöne und Nashville-Zahlen, beim Mitspielen-Mix einen E-Bass.' },
   ] },
+  { id:'2026-12-fehler-melden', steps:[
+    { t:'Fehler melden', help:'Einstellungen › Hilfe › „Fehler melden“ öffnet eine E-Mail, in der Version und Gerät schon stehen. Schreib kurz, was passiert ist, gern mit Bildschirmfoto. Auf iPhone und iPad lässt sich die App nicht mehr versehentlich vergrößern.' },
+  ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
 if (!Array.isArray(MT.news)) MT.news = [];
@@ -23669,6 +23687,37 @@ $('mtBack').addEventListener('click', () => mtShow(mtI - 1));
 $('mtNext').addEventListener('click', () => mtI === mtSteps.length - 1 ? mtFinish() : mtShow(mtI + 1));
 $('mtSettings').addEventListener('click', () => { $('themeSheet').hidden = true; mtStart('tour'); });
 $('mtNewsSettings').addEventListener('click', () => { $('themeSheet').hidden = true; mtStart('news'); });
+// ---- Fehler melden: E-Mail mit Version und Gerät vorausgefüllt (Einstellungen › Hilfe, Einklang › Mehr) ----
+const BUG_MAIL = 'simonsimtakt@gmail.com';
+async function appVersion() {
+  try { const k = (await caches.keys()).filter(n => /^app-v\d+$/.test(n)).sort((a, b) => b.slice(5) - a.slice(5)); if (k[0]) return k[0]; } catch (e) {}
+  try { const r = await fetch('version.txt', { cache: 'no-store' }); if (r.ok) { const t = (await r.text()).trim(); if (/^app-v\d+$/.test(t)) return t; } } catch (e) {}
+  try { const r = await fetch('sw.js', { cache: 'no-store' }); if (r.ok) { const m = /const VERSION = '(app-v\d+)'/.exec(await r.text()); if (m) return m[1]; } } catch (e) {}
+  return 'unbekannt';
+}
+function deviceText() {
+  const ua = navigator.userAgent, ipad = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  let dev = /iPad/.test(ua) || ipad ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'unbekannt';
+  const ios = /OS (\d+)[_.](\d+)/.exec(ua), and = /Android ([\d.]+)/.exec(ua), mdl = /Android [\d.]+; ([^;)]+)/.exec(ua);
+  if (ios && /iPhone|iPad/.test(dev)) dev += ', iOS ' + ios[1] + '.' + ios[2];
+  else if (ipad) { const sv = /Version\/([\d.]+)/.exec(ua); if (sv) dev += ', iPadOS ' + sv[1]; }
+  if (and) dev += ' ' + and[1] + (mdl && mdl[1] !== 'K' ? ', ' + mdl[1] : '');
+  const how = NATIVE ? 'App aus dem Store' : (matchMedia('(display-mode: standalone)').matches || navigator.standalone) ? 'installierte Web-App' : 'Browser';
+  return { dev, how, scr: Math.round(screen.width) + '×' + Math.round(screen.height) + ' (' + (matchMedia('(orientation: landscape)').matches ? 'quer' : 'hoch') + ')' };
+}
+async function bugMailUrl() {
+  const v = await appVersion(), d = deviceText();
+  const where = BOOK ? 'Einklang' : (typeof view === 'string' ? view : '');
+  const body = 'Was ist passiert?\n\n\nWas hast du gerade gemacht?\n\n\n'
+    + '(Ein Bildschirmfoto hilft sehr, gern anhängen.)\n\n'
+    + '– – – bitte stehen lassen – – –\n'
+    + 'Version: ' + v + '\nGerät: ' + d.dev + '\nArt: ' + d.how + '\nBildschirm: ' + d.scr + '\nBereich: ' + where + '\n' + navigator.userAgent;
+  return 'mailto:' + BUG_MAIL + '?subject=' + encodeURIComponent('Fehler im Musikwerkzeug (' + v + ')') + '&body=' + encodeURIComponent(body);
+}
+async function bugReport() { location.href = await bugMailUrl(); }
+window.MWBUG = { bugMailUrl };
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-bug-report]')) { e.preventDefault(); bugReport(); } });
+
 
 // first start: the introduction, then (on request) the guide's two questions.
 // After an update, people who know the app see only what is new, once.
