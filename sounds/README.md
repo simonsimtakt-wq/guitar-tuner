@@ -26,9 +26,9 @@ Bearbeitung wie bei der Geige: Tonhöhe jeder Aufnahme gemessen und exakt auf de
 
 `cajon-bass-1.mp3`, `cajon-bass-2.mp3` (Bass), `cajon-slap-1.mp3`, `cajon-slap-2.mp3` (Slap an der Kante), `cajon-ghost-1.mp3`, `cajon-ghost-2.mp3` (leise Ghostnotes), `cajon-tone-1.mp3` (trockener Bass, für die Faust): Klänge für Üben › Cajon.
 
-Quelle: [Versilian Community Sample Library (VCSL)](https://github.com/sgossner/VCSL), Idiophones/Struck Idiophones/Cajon (`Cajon_hit3_f` = Bass, `Cajon_hit1_fff` = Slap, `Cajon_hit1_mp` = Ghost, `Cajon_hit2_f` = Faust, je zwei Takes). Versilian Studios, Lizenz **CC0 1.0** (gemeinfrei).
+Quelle: [FreePats World Percussion](https://freepats.zenvoid.org/Percussion/world-and-rare-percussion.html) (2020-09-05), Cajón flamenco, gespielt von Xavimart, aufgenommen von Xavimart, Gonzalo und Roberto, Lizenz **CC0 1.0** (gemeinfrei). Verwendet: 109/110 = Bass, 216/221 = Slap, 219/214 = Ghost, 206 = Faust (Dateinummern der Sammlung).
 
-Bearbeitung: Mono, gekürzt (0,5 bis 0,9 s) mit kurzem Ausklang, Lautstärke wie aufgenommen. Die Hände in der Animation sind Fluent Emoji 3D von Microsoft (MIT-Lizenz), als Bild in index.html.
+Bearbeitung: Mono, auf 0,4 s gekürzt mit kurzem Ausklang, Lautstärken aufeinander abgestimmt (Ghostnotes leise). Bis app-v166 kamen die Klänge aus VCSL (Slap zu dumpf). Die Hände in der Animation sind Fluent Emoji 3D von Microsoft (MIT-Lizenz), als Bild in index.html.
 
 ## E-Gitarre
 

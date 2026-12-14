@@ -1,8 +1,8 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v166';
-const SOUNDS_VERSION = 'sounds-v2';
+const VERSION = 'app-v167';
+const SOUNDS_VERSION = 'sounds-v3';
 
 // App shell (re-fetched on every VERSION bump) and audio shell (cached separately in SOUNDS_VERSION
 // so code updates don't re-download ~6 MB of unchanged MP3s). Every path here must exist, or install fails.
@@ -124,7 +124,7 @@ const SOUND_SHELL = [
   './sounds/snare-55.mp3',
   './sounds/snare-84.mp3',
   './sounds/swish-100.mp3',
-  // recorded cajon for Üben › Cajon (CC0, VCSL)
+  // recorded cajon for Üben › Cajon (CC0, FreePats World Percussion)
   './sounds/cajon-bass-1.mp3',
   './sounds/cajon-bass-2.mp3',
   './sounds/cajon-ghost-1.mp3',
