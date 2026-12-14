@@ -8348,10 +8348,22 @@ function setHint(msg, cls) {
   if (hintEl.className !== c) hintEl.className = c;
 }
 
+// In the iOS app (capacitor://localhost) fetch answers bundled files with status 0, so r.ok is false although all bytes are there
+function fileOk(r) { return r.ok || (r.status === 0 && r.type !== 'opaque'); }
+// iOS shows playing Web Audio in Control Centre and on the lock screen; without a name it says "localhost" (the app's address)
+function nowPlaying() {
+  try {
+    if (!navigator.mediaSession || !window.MediaMetadata) return;
+    const name = document.title || 'Musikwerkzeug';
+    navigator.mediaSession.metadata = new MediaMetadata({ title: name, artist: name, artwork: [
+      { src: new URL('icons/icon-192.png', location.href).href, sizes: '192x192', type: 'image/png' },
+      { src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
+  } catch (e) {}
+}
 function audioContext() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
-  if (!ctx || ctx.state === 'closed') ctx = new AC({ latencyHint: 'interactive' });
+  if (!ctx || ctx.state === 'closed') { ctx = new AC({ latencyHint: 'interactive' }); nowPlaying(); }
   return ctx;
 }
 
@@ -8636,7 +8648,7 @@ function loadKit() {
   const jobs = [];
   for (const k in KIT) for (const v of KIT[k][1]) for (let n = 1; n <= KIT[k][2]; n++) jobs.push((async () => {
     const r = await fetch('sounds/' + k + '-' + v + (KIT[k][2] > 1 ? '-' + n : '') + '.mp3');
-    if (!r.ok) throw new Error('missing ' + k);
+    if (!fileOk(r)) throw new Error('missing ' + k);
     const b = await decode(await r.arrayBuffer());
     // mp3 decoders may put a little silence in front: each hit starts at its real onset
     const d = b.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
@@ -8761,7 +8773,7 @@ function loadSample(fam, m) {
   if (smpBufs[key]) return Promise.resolve(smpBufs[key]);
   if (!smpLoading[key]) {
     smpLoading[key] = fetch(smpFile(fam, m))
-      .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((r) => { if (!fileOk(r)) throw new Error(r.status); return r.arrayBuffer(); })
       .then((ab) => new Promise((ok, no) => ctx.decodeAudioData(ab, ok, no)))
       .then((b) => (smpBufs[key] = b))
       .catch(() => { delete smpLoading[key]; return null; });
@@ -13465,7 +13477,7 @@ function loadPiano() {
   const order = PIANO_SAMPLES.slice().sort((a, b) => Math.abs(a - 62) - Math.abs(b - 62));
   pnLoad = Promise.all(order.map(async (n) => {
     const r = await fetch(`sounds/piano-${n}.mp3`);
-    if (!r.ok) throw new Error('missing piano ' + n);
+    if (!fileOk(r)) throw new Error('missing piano ' + n);
     pnBufs[n] = await decode(await r.arrayBuffer());
   })).catch(() => { pnLoad = null; });
   return pnLoad;
@@ -17349,7 +17361,7 @@ function cjLoad() {
   });
   const jobs = [];
   for (const k in CJ_SND) for (const n of CJ_SND[k]) jobs.push((async () => {
-    const r = await fetch('sounds/cajon-' + k + '-' + n + '.mp3'); if (!r.ok) throw new Error('missing ' + k);
+    const r = await fetch('sounds/cajon-' + k + '-' + n + '.mp3'); if (!fileOk(r)) throw new Error('missing ' + k);
     const b = await decode(await r.arrayBuffer());
     const d = b.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
     let on = 0; while (on < d.length && Math.abs(d[on]) < pk * 0.03) on++;
@@ -18328,7 +18340,7 @@ function egLoadSmp() {
     const pr = c.decodeAudioData(ab, res, rej); if (pr && pr.then) pr.then(res, rej);
   });
   const one = async (file, into, m) => {
-    try { const r = await fetch('sounds/' + file + '.mp3'); if (!r.ok) return; into[m] = await decode(await r.arrayBuffer()); } catch (e) {}
+    try { const r = await fetch('sounds/' + file + '.mp3'); if (!fileOk(r)) return; into[m] = await decode(await r.arrayBuffer()); } catch (e) {}
   };
   const jobs = [];
   for (let m = 40; m <= 84; m += 2) jobs.push(one('egit-' + m, egSmp, m));

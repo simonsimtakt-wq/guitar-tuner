@@ -214,7 +214,7 @@ const BassAudio = (() => {
     ];
     loading = Promise.all(list.map(([key, url]) =>
       fetch(url)
-        .then((r) => (r.ok ? r.arrayBuffer() : null))
+        .then((r) => (r.ok || (r.status === 0 && r.type !== 'opaque') ? r.arrayBuffer() : null))   // iOS app: bundled files answer with status 0
         .then((ab) => (ab ? ctx.decodeAudioData(ab) : null))
         .then((buf) => { if (buf) buffers.set(key, buf); })
         .catch(() => {})
