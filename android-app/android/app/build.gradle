@@ -9,7 +9,15 @@ def releaseStorePath = keystoreProps.getProperty('storeFile') ?: System.getenv('
 def releaseStorePassword = keystoreProps.getProperty('storePassword') ?: System.getenv('ANDROID_KEYSTORE_PASSWORD')
 def releaseKeyAlias = keystoreProps.getProperty('keyAlias') ?: System.getenv('ANDROID_KEY_ALIAS')
 def releaseKeyPassword = keystoreProps.getProperty('keyPassword') ?: System.getenv('ANDROID_KEY_PASSWORD')
-def hasReleaseSigning = releaseStorePath && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+// A relative keystore path may be meant from android-app/ (README, keystore.properties), android-app/android/
+// (CI) or the app module; take the first one that exists.
+def releaseStoreFile = null
+if (releaseStorePath) {
+    def f = new File(releaseStorePath)
+    releaseStoreFile = f.isAbsolute() ? f : [rootProject.projectDir.parentFile, rootProject.projectDir, projectDir]
+        .collect { new File(it, releaseStorePath) }.find { it.exists() } ?: new File(rootProject.projectDir.parentFile, releaseStorePath)
+}
+def hasReleaseSigning = releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
 
 // Version follows the web app: VERSION = 'app-v164' in sw.js -> versionCode 164, versionName "1.6.4".
 // So every new web version gives a new Play version automatically, nothing to count up by hand.
@@ -38,7 +46,7 @@ android {
     signingConfigs {
         if (hasReleaseSigning) {
             release {
-                storeFile file(releaseStorePath)
+                storeFile releaseStoreFile
                 storePassword releaseStorePassword
                 keyAlias releaseKeyAlias
                 keyPassword releaseKeyPassword
