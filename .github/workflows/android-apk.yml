@@ -63,7 +63,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -f ../musikwerkzeug-upload.jks ]; then
-            export ANDROID_KEYSTORE_PATH=../musikwerkzeug-upload.jks
+            export ANDROID_KEYSTORE_PATH="$GITHUB_WORKSPACE/android-app/musikwerkzeug-upload.jks"
           fi
           ./gradlew assembleRelease bundleRelease
 
