@@ -13,18 +13,16 @@ function run(api, y, o) {
     if (s >= N && t - last >= o.gap) {
       last = t;
       buf.set(y.subarray(s - N, s));
-      const tk = api.track, ringing = tk.cur !== null && t - tk.lastGood < 450;
-      const r = api.detectBest(buf, o.fs, work, half, false, api.gateFor(floorRms), lp, ringing && !o.noTail ? 440 * Math.pow(2, (tk.cur - 69) / 12) / k : 0);
-      if (r.freq && o.drop && r.rms < o.dropBelow && ((Math.sin(t * 12.9898) * 43758.5453) % 1 + 1) % 1 < o.drop) r.freq = null;   // phone: readings come and go at the end
-      api.trackLevel(r.rms, t);
-      if (r.freq) api.onPitch(r.freq * k, t, r);
-      else floorRms = !o.noTail && t - tk.lastGood < 1500 ? Math.min(floorRms, api.trackNoise(floorRms, r.rms)) : api.trackNoise(floorRms, r.rms);
+      const tk = api.track;
+      // off: the string is off by this many cents (the buffer is read as if the sample rate were that much different)
+      const r = api.tunerLook(buf, o.fs * k, work, half, t, !!o.bass, o.bass ? 0 : lp, floorRms, false);
+      floorRms = r.floor;
     }
     const tr = api.track;
     const live = tr.cur !== null && t - tr.lastGood < api.HOLD_MS;
     let rec = { t: t / 1000, live };
     if (live) {
-      let best = STD[0]; for (const m of STD) if (Math.abs(tr.cur - m) < Math.abs(tr.cur - best)) best = m;
+      const list = o.strings || STD; let best = list[0]; for (const m of list) if (Math.abs(tr.cur - m) < Math.abs(tr.cur - best)) best = m;
       const cents = (tr.cur - best) * 100;
       const good = api.ex && api.ex.good ? api.ex.good(cents, best, t) : Math.abs(cents) <= api.IN_TUNE_CENTS;
       pin += (cents - pin) * 0.3;
