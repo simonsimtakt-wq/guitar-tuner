@@ -21,7 +21,14 @@ const api = load(process.argv[3] || 'index.html', m.a4), tk = api.track;
 const N = 8192, buf = new Float32Array(N), work = new Float32Array(2 * (Math.floor(fsr / api.F_MIN_BASS) + 2)), half = new Float32Array(N / 2);
 const STD = [40, 45, 50, 55, 59, 64], lp = Math.max(1500, 4 * m.a4 * Math.pow(2, (64 - 69) / 12));
 api.resetT();
-let floor = 0.001, shown = 0, green = 0, hits = 0, far = 0, tail = 0; const t0 = m.looks[0][0], rows = [];
+// the recording and the log do not start at the same instant: shift until the logged levels fit the samples
+let t0 = m.looks[0][0]; { let best = Infinity, at = 0;
+  for (let off = -400; off <= 400; off += 10) { let e = 0, c = 0;
+    for (let i = 0; i < m.looks.length; i += 3) { const L = m.looks[i], s = Math.round((L[0] - t0 + off) / 1000 * fsr); if (s < N || s > x.length) continue;
+      let q = 0; for (let j = s - N; j < s; j += 4) q += x[j] * x[j]; e += Math.abs(Math.log((Math.sqrt(q / (N / 4)) + 1e-4) / (L[2] + 1e-4))); c++; }
+    if (c && e / c < best) { best = e / c; at = off; } }
+  t0 -= at; }
+let floor = 0.001, shown = 0, green = 0, hits = 0, far = 0, tail = 0; const rows = [];
 for (const L of m.looks) {
   const t = L[0], s = Math.round((t - t0) / 1000 * fsr);
   if (s < N || s > x.length) continue;

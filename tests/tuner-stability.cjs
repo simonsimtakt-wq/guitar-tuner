@@ -113,3 +113,19 @@ test('room hiss alone never shows a note', () => {
   const y = S.phone(new Float32Array(48000 * 4), { noise: 0.004, hum: 0 });
   assert.ok(!run(api, y, { off: 0 }).some((q) => q.live));
 });
+test('a peg turned while the note fades still moves the needle', () => {
+  // D string, 8 ct sharp, turned down to pitch 3 s after the pluck in a room with some noise
+  S.setSeed(57);
+  const x = S.pluck(146.83 * Math.pow(2, 8 / 1200), { dur: 5, bend: { c: -8, t: 3.0, d: 0.2 }, glide: 0, a0: 0.5, amp: 0.2 });
+  const r = run(api, S.phone(x, { noise: 0.004 }), { gap: 50 });
+  const q = r.find((v) => v.t >= 1 + 3.6);
+  assert.ok(q.live && Math.abs(q.cents) < 2.5, `0.4 s after the turn: ${q.live ? q.cents.toFixed(1) : 'gone'}`);
+});
+test('the needle keeps up with a quick turn of the peg', () => {
+  // A string 30 ct flat, turned up at 100 ct/s
+  S.setSeed(52);
+  const x = S.pluck(110 * Math.pow(2, -30 / 1200), { dur: 5, bend: { c: 30, t: 0.5, d: 0.3 }, glide: 0, a0: 0.5, amp: 0.2 });
+  const r = run(api, S.phone(x, { noise: 0.004 }), { gap: 50 });
+  for (const v of r) if (v.t > 1.72 && v.t < 1.8) assert.ok(v.live && Math.abs(v.cents - (-30 + 100 * (v.t - 1.5))) < 12, `at ${(v.t - 1).toFixed(2)} s: ${v.cents.toFixed(1)}`);
+  const q = r.find((v) => v.t >= 1 + 1.0); assert.ok(Math.abs(q.cents) < 2, `after the turn: ${q.cents.toFixed(1)}`);
+});
