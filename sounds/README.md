@@ -28,7 +28,7 @@ Bearbeitung wie bei der Geige: Tonhöhe jeder Aufnahme gemessen und exakt auf de
 
 Quelle: [FreePats World Percussion](https://freepats.zenvoid.org/Percussion/world-and-rare-percussion.html) (2020-09-05), Cajón flamenco, gespielt von Xavimart, aufgenommen von Xavimart, Gonzalo und Roberto, Lizenz **CC0 1.0** (gemeinfrei). Verwendet: 109/110 = Bass, 216/221 = Slap, 219/214 = Ghost, 206 = Faust (Dateinummern der Sammlung).
 
-Bearbeitung: Mono, auf 0,4 s gekürzt mit kurzem Ausklang, Lautstärken aufeinander abgestimmt (Ghostnotes leise). Bis app-v166 kamen die Klänge aus VCSL (Slap zu dumpf). Die Hände in der Animation sind Fluent Emoji 3D von Microsoft (MIT-Lizenz), als Bild in index.html.
+Bearbeitung: Mono, auf 0,4 s gekürzt mit kurzem Ausklang, Lautstärken aufeinander abgestimmt (Ghostnotes leise). Bis app-v166 kamen die Klänge aus VCSL (Slap zu dumpf). Die Hände in Cajon- und Klavier-Animation sind ein eigenes 3D-Modell, in Blender gebaut und gerendert (Skript `docs/haende-blender.py`), als Bild in index.html.
 
 ## E-Gitarre
 
