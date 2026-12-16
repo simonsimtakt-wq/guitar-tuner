@@ -8387,6 +8387,7 @@ async function start() {
         video: false,
       });
       stream.getAudioTracks().forEach(t => { t.onended = () => { running = false; showGate('Das Mikrofon wurde getrennt.', 'Neu starten'); }; });
+      micBt = stream.getAudioTracks().some((t) => btMic(t.label)); micZero = -1;
       if (analyser) { try { analyser.disconnect(); } catch (e) {} }
       analyser = ctx.createAnalyser();
       analyser.fftSize = 8192;
@@ -8980,6 +8981,18 @@ function toggleTone(midi, btn, forceDrone = false) {
    ================================================================ */
 let lastDetect = 0, detectGap = 36;
 let lastSound = -1e9;
+// Two things no detector can fix, so the player is told: a Bluetooth headset as microphone (phones then switch to
+// the narrow telephone channel) and a microphone that delivers nothing but zeros (muted in the phone's quick settings).
+let micBt = false, micZero = -1;
+const btMic = (label) => /bluetooth|airpods|hands-?free/i.test(label || '');
+const MIC_DEAD_MS = 2500;
+function micSilent(b, t) {   // true once the microphone has delivered only zeros for MIC_DEAD_MS
+  let z = true; for (let i = 0; i < b.length; i += 16) if (b[i] !== 0) { z = false; break; }
+  if (!z) { micZero = -1; return false; }
+  if (micZero < 0) micZero = t;
+  return t - micZero >= MIC_DEAD_MS;
+}
+let micDead = false;
 let toneEnded = -1e9;
 const QUIET_RMS = 0.004;
 let floorRms = 0.001;
@@ -9002,6 +9015,8 @@ function render(t) {
     pinShown = false;
     if (running) {
       if (tone) setHint('Referenzton spielt…');
+      else if (micDead) setHint('Das Mikrofon liefert kein Signal. Ist es am Gerät stummgeschaltet?', 'warn');
+      else if (micBt) setHint('Bluetooth-Kopfhörer ist das Mikrofon. Bitte trennen, sonst misst das Stimmgerät ungenau.', 'warn');
       else if (t - lastSound < 900) setHint(isVoice() ? 'Ich höre etwas – sing einen langen Ton' : 'Ich höre etwas – spiel einen Ton');
       else if (I.kind === 'strings' && refButtons.length && refButtons.every((r) => (t - (tuned.get(r.midi) || -1e9)) < 60000)) setHint('Alle Saiten gestimmt ✓', 'good');
       else if (I.kind === 'strings' && !autoMode) {
@@ -9080,6 +9095,7 @@ function frame(t) {
   if (view === 'tuner' && running && analyser && !tone && t - lastDetect >= detectGap) {
     lastDetect = t;
     analyser.getFloatTimeDomainData(buf);
+    micDead = micSilent(buf, t);
     const fs = ctx.sampleRate;
     const c0 = performance.now();
     if (isVoice()) {
@@ -23563,6 +23579,9 @@ const MT_NEWS = [
   { id:'2026-12-stimmen-messung', steps:[
     { t:'Stimmgerät-Messung', help:'Einstellungen › Hilfe › „Stimmgerät-Messung“ nimmt 20 Sekunden auf, was das Mikrofon deines Geräts wirklich liefert und was das Stimmgerät daraus liest. Die Datei bleibt bei dir, bis du sie selbst teilst. Sie hilft, das Stimmgerät für dein Gerät zu verbessern.', demo:'tune' },
   ] },
+  { id:'2026-12-stimmen-mikrofon-hinweise', steps:[
+    { t:'Stimmgerät: Hinweise zum Mikrofon', help:'Ist ein Bluetooth-Kopfhörer als Mikrofon verbunden oder liefert das Mikrofon gar kein Signal, sagt das Stimmgerät das jetzt. Mit Bluetooth misst jedes Stimmgerät ungenau: bitte vorher trennen.', demo:'tune' },
+  ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
 if (!Array.isArray(MT.news)) MT.news = [];
@@ -23821,7 +23840,7 @@ async function diagSave() {
   toast(`Gespeichert als ${name}`);
 }
 $('tunerDiag').addEventListener('click', diagStart);
-window.MWDIAG = { DIAG, diagStart, diagSave, diagWav };
+window.MWDIAG = { DIAG, diagStart, diagSave, diagWav, btMic, setBt: (v) => { micBt = !!v; } };
 
 // first start: the introduction, then (on request) the guide's two questions.
 // After an update, people who know the app see only what is new, once.
