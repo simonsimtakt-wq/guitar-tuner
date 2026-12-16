@@ -63,9 +63,20 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -f ../musikwerkzeug-upload.jks ]; then
-            export ANDROID_KEYSTORE_PATH=../musikwerkzeug-upload.jks
+            export ANDROID_KEYSTORE_PATH="$GITHUB_WORKSPACE/android-app/musikwerkzeug-upload.jks"
           fi
-          ./gradlew assembleRelease bundleRelease
+          if [ -f ../musikwerkzeug-upload.jks ]; then
+            # Non-secret check of the keystore so a wrong password or alias shows up as an annotation.
+            keytool -list -keystore ../musikwerkzeug-upload.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" > ks.err 2>&1 \
+              || echo "::error title=Keystore::$(tr '\n' ' ' < ks.err | head -c 300)"
+          fi
+          set +e
+          ./gradlew assembleRelease bundleRelease 2>&1 | tee build.log
+          st=${PIPESTATUS[0]}
+          if [ "$st" != 0 ]; then
+            grep -E -A4 "What went wrong|FAILURE|Exception:|error:" build.log | grep -v -i password | head -9 | while IFS= read -r l; do echo "::error title=Gradle::$l"; done
+          fi
+          exit $st
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
