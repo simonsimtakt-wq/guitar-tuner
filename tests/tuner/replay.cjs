@@ -28,7 +28,7 @@ let t0 = m.looks[0][0]; { let best = Infinity, at = 0;
       let q = 0; for (let j = s - N; j < s; j += 4) q += x[j] * x[j]; e += Math.abs(Math.log((Math.sqrt(q / (N / 4)) + 1e-4) / (L[2] + 1e-4))); c++; }
     if (c && e / c < best) { best = e / c; at = off; } }
   t0 -= at; }
-let floor = 0.001, shown = 0, green = 0, hits = 0, far = 0, tail = 0; const rows = [];
+let floor = 0.001, shown = 0, green = 0, hits = 0, far = 0, tail = 0; const rows = []; let hard = 0;
 for (const L of m.looks) {
   const t = L[0], s = Math.round((t - t0) / 1000 * fsr);
   if (s < N || s > x.length) continue;
@@ -39,7 +39,8 @@ for (const L of m.looks) {
   if (live) { let tg = STD[0]; for (const q of STD) if (Math.abs(tk.cur - q) < Math.abs(tk.cur - tg)) tg = q; good = api.tuneGood((tk.cur - tg) * 100, tg, t, api.IN_TUNE_CENTS); shown++; if (good) green++; }
   const rm = r.freq ? 69 + 12 * Math.log2(r.freq / m.a4) : null, pm = L[1] ? 69 + 12 * Math.log2(L[1] / m.a4) : null;
   if (rm !== null) { hits++; if (live && Math.abs(rm - tk.cur) > 0.5) far++; }
-  rows.push(`${String(t).padStart(5)} ${r.rms.toFixed(3)} ${(pm !== null ? nm(pm) : '-').padEnd(7)}${L[7] ? 'G' : ' '} | ${(rm !== null ? nm(rm) + (r.weak ? 'w' : '') + ' n' + r.n : '-').padEnd(11)}| ${(live ? nm(tk.cur) : '-').padEnd(7)}${good ? 'G' : ' '}`);
+  rows.push(`${String(t).padStart(5)} ${r.rms.toFixed(3)} ${(pm !== null ? nm(pm) : '-').padEnd(7)}${L[7] ? 'G' : ' '} | ${(rm !== null ? nm(rm) + (r.weak ? 'w' : '') + ' n' + r.n : '-').padEnd(11)}| ${(live ? nm(tk.cur) : '-').padEnd(7)}${good ? 'G' : ' '}${live && tk.hard && t - tk.onT < 4000 ? ' hard' : ''}`);
+  if (live && tk.hard && t - tk.onT < 4000) hard++;
 }
-console.log(`${m.app || ''} ${m.device || ''} a4 ${m.a4}: looks ${rows.length}, phone then: ${m.looks.filter((L) => L[1]).length} readings, ${m.looks.filter((L) => L[7]).length} green; now: ${hits} readings, needle on ${shown}, green ${green}, readings far from the needle ${far}`);
+console.log(`${m.app || ''} ${m.device || ''} a4 ${m.a4}: looks ${rows.length}, phone then: ${m.looks.filter((L) => L[1]).length} readings, ${m.looks.filter((L) => L[7]).length} green; now: ${hits} readings, needle on ${shown}, green ${green}, readings far from the needle ${far}, looks with the hard-pluck hint ${hard}`);
 if (process.argv[4]) { console.log('   ms   rms  phone then | now        | needle'); for (const r of rows) console.log(r); }

@@ -8324,15 +8324,18 @@ const TR_MED = 3;              // readings in the median (overtone readings scat
 const TR_CALM = 110, TR_FAST = 45;   // ms: time constant at rest / while the peg is being turned
 const TR_WEAK = 350;           // ms: a reading from the faint tail moves the needle only slowly
 const TR_MOVE = 3;             // cents: a change this big is the peg, follow it quickly
-const TR_TURN = 0.012;         // semitones per look: readings that move this much the same way twice are a peg being turned
-const TR_LEAD = 1;             // looks the needle runs ahead of a turning reading (half the analysis window)
+const TR_TURN = 0.012;         // semitones per 50 ms: readings that move this much the same way twice are a peg being turned
+const TR_LEAD = 1;              // steps of 50 ms the needle runs ahead of a turning reading (half the analysis window)
+const TR_HARD = 0.10;           // semitones the pitch sinks after the pluck: plucked too hard
+const TR_HARD_MS = 1500;       // ... within this time after the pluck
+const TR_LEAD_MAX = 0.03;      // ... but never more than this (semitones): a peg moved with a jerk must not overshoot
 const TR_ATTACK = 110;         // ms after a pluck the look still holds the pluck itself: readings 10-30 ct off (measured), not used
 const TR_RESUME = 1500;        // ms: a gap this short at the end of a note does not end it
 const TUNE_HOLD = 300;         // ms: every reading of this long inside the zone = "Gestimmt"
 const TUNE_EDGE = 1.5;         // ct a single reading may lie beyond the zone
 const TUNE_AHEAD = 0.6;        // s: a slide's remaining way is about this times its speed (it fades with half the string's decay time)
 const tuneExit = (w) => w > 5 ? w * 5 / 3 : w + 1; // leave the zone only clearly beyond it (3 ct -> 4 ct: readings scatter by under a cent; voice 10 -> 17)
-const track = { cur: null, note: null, pending: null, start: null, lastGood: -1e9, lv: [], onT: -1e9, hist: [], pts: [], t0: 0, line: null, tUp: 0, rms: 0, peak: 0, slope: null, good: false, inT: -1, tgt: null, shown: null, wk: null, wkT: 0, wkN: 0 };
+const track = { cur: null, note: null, pending: null, start: null, lastGood: -1e9, lv: [], onT: -1e9, hist: [], pts: [], t0: 0, line: null, tUp: 0, rms: 0, peak: 0, slope: null, good: false, inT: -1, tgt: null, shown: null, wk: null, wkT: 0, wkN: 0, first: null, hard: false, run: 0, th: [] };
 const TR_SLOPE = 400;          // ms of readings for the glide speed (shown in the measurement file)
 function lineFit(p, now) {   // least-squares line through the readings: { k: slope per ms, at: its value now }
   const n = p.length; if (n < 3) return null;
@@ -8355,14 +8358,14 @@ function trackLevel(rms, now) {
   const live = track.cur !== null && now - track.lastGood < 450;
   if (rms > 0.0015 && rms > low * 2.5 && (!live || rms > track.peak * 0.25)) {
     // the tick has to be earned anew, and the readings of the old ring say nothing about the new one
-    track.lv = []; track.onT = now; track.hist = []; track.pts = []; track.good = false; track.inT = -1; track.slope = null; track.line = null; track.peak = rms;
+    track.lv = []; track.onT = now; track.hist = []; track.th = []; track.pts = []; track.good = false; track.inT = -1; track.slope = null; track.line = null; track.peak = rms; track.first = null; track.hard = false;
   }
   track.lv.push({ t: now, r: rms }); while (track.lv.length && track.lv[0].t < now - 350) track.lv.shift();
 }
 function trackNew(m, now, rms) {   // the needle starts over on this reading
-  track.cur = m; track.hist = [m]; track.tUp = now; track.pending = null; track.start = null; track.peak = rms;
+  track.cur = m; track.hist = [m]; track.th = [{ t: now, m }]; track.tUp = now; track.pending = null; track.start = null; track.peak = rms;
   track.good = false; track.inT = -1; track.slope = null; track.line = null; track.t0 = now; track.pts = [{ t: now, m }];
-  track.lastGood = now; track.note = Math.round(m);
+  track.lastGood = now; track.note = Math.round(m); track.first = m; track.hard = false;
 }
 function onPitch(freq, now, r) {
   const m = 69 + 12 * Math.log2(freq / A4);
@@ -8410,7 +8413,7 @@ function onPitch(freq, now, r) {
       else if (same) { track.cur += d * (1 - Math.exp(-dt / TR_CALM)); track.good = false; track.inT = -1; track.pts = []; track.slope = null; track.line = null; }
       return true;
     }
-    if (!track.hist.length) { track.cur = m; track.hist = [m]; track.t0 = now; }      // first reading after a new pluck of the same string
+    if (!track.hist.length) { track.cur = m; track.hist = [m]; track.th = [{ t: now, m }]; track.t0 = now; track.first = m; track.hard = false; }      // first reading after a new pluck of the same string
     else {
       // two readings in a row that agree are the string (they scatter by under a cent): follow at once.
       // A reading that stands alone waits behind the median until the next one confirms it.
@@ -8418,14 +8421,24 @@ function onPitch(freq, now, r) {
       track.hist.push(m); if (track.hist.length > TR_MED) track.hist.shift();
       // The peg is being turned: three readings in a row move the same way. Each reading is the mean over
       // its 170 ms window, so the string is already further: go straight to the reading and a little ahead.
-      const h = track.hist, s1 = h.length >= 2 ? m - h[h.length - 2] : 0, s0 = h.length >= 3 ? h[h.length - 2] - h[h.length - 3] : 0;
-      const turn = s1 * s0 > 0 && Math.abs(s1) >= TR_TURN && Math.abs(s0) >= TR_TURN && Math.abs(s1) < 0.3 && Math.abs(s1) < 3 * Math.abs(s0) && Math.abs(s0) < 3 * Math.abs(s1) && (!r || !r.n || r.n >= 3 || rms > track.peak * 0.2);
-      if (turn) { track.cur = m + s1 * TR_LEAD; track.wk = null; }
+      // (steps are taken over about 50 ms, whether the phone looks every 16 or every 50 ms)
+      const back = (t) => { let b = null; for (const q of track.th) { const a = t - q.t; if (a >= 35 && a <= 80 && (!b || Math.abs(a - 50) < Math.abs(t - b.t - 50))) b = q; } return b; };
+      const e1 = back(now), e0 = e1 && back(e1.t), s1 = e1 ? m - e1.m : 0, s0 = e0 ? e1.m - e0.m : 0;
+      track.th.push({ t: now, m }); while (track.th[0].t < now - 250) track.th.shift();
+      const step = s1 * s0 > 0 && Math.abs(s1) >= TR_TURN && Math.abs(s0) >= TR_TURN && Math.abs(s1) < 0.3 && Math.abs(s1) < 3 * Math.abs(s0) && Math.abs(s0) < 3 * Math.abs(s1);
+      track.run = step ? track.run || now : 0;   // since when the readings have been moving one way
+      // a reading resting on one or two overtones can be a stray: it has to keep going the same way for a while
+      const turn = step && (!r || !r.n || r.n >= 3 || now - track.run >= 100);
+      if (turn) { const k = Math.min(1, Math.abs(s1 / s0)); track.cur = m + Math.max(-TR_LEAD_MAX, Math.min(TR_LEAD_MAX, s1 * TR_LEAD * k * k)); track.wk = null; }   // slowing down: less ahead
       const to = turn ? track.cur : agree ? m : median(track.hist), gap = Math.abs(to - track.cur) * 100;
       // resting on fewer overtones (the quiet end of a note) a reading is less exact: the needle takes its time
       const calm = TR_CALM * (!r || !r.n || r.n >= 4 || r.pure ? 1 : r.n === 3 ? 2 : 4);
-      track.cur += (to - track.cur) * (1 - Math.exp(-dt / (!agree ? calm : gap > TR_MOVE ? TR_FAST : TR_CALM)));
+      // two agreeing readings well away from the needle: the peg was moved in one go, the needle goes there
+      if (agree && gap > 2 * TR_MOVE && (!r || !r.n || r.n >= 3)) track.cur = to;
+      else track.cur += (to - track.cur) * (1 - Math.exp(-dt / (!agree ? calm : gap > TR_MOVE ? TR_FAST : TR_CALM)));
     }
+    // plucked too hard: the string starts well sharp and sinks (measured on a phone: low E from +30 to +8 ct in 1.5 s)
+    if (track.first !== null && now - track.onT < TR_HARD_MS && track.first - track.cur >= TR_HARD) track.hard = true;
     track.pts.push({ t: now, m }); while (track.pts[0].t < now - 600) track.pts.shift();
     const fit = now - track.t0 >= TR_SLOPE * 0.75 ? lineFit(track.pts.filter((q) => q.t >= now - TR_SLOPE), now) : null;
     track.slope = fit ? fit.k * 1e5 : null; track.line = fit ? fit.at : null;
@@ -9267,6 +9280,7 @@ function render(t) {
     const info = (tr ? `klingt ${concertLabel(target)}${octOf(target)} · ` : rt ? `gegriffen ${label(target + rt)}${octOf(target + rt)} · ` : '') + hz.toFixed(1).replace('.', ',') + ' Hz';
     if ($('info').textContent !== info) $('info').textContent = info;
     if (good) { setHint(isVoice() ? 'Sauber ✓' : 'Gestimmt ✓', 'good'); tuned.set(target, t); }
+    else if (track.hard && I.kind === 'strings' && (I.grp === 'guitar' || I.grp === 'bass') && t - track.onT < 4000) setHint('Sanfter anschlagen – der Ton sinkt noch', 'warn');
     else if (Math.abs(cents) <= inTune()) setHint(isVoice() ? 'Fast – Ton halten…' : 'Fast – Saite klingen lassen…');   // in the zone, not yet at rest: no "zu tief" at ±0
     else if (Math.abs(cents) > CENTS_RANGE) setHint(cents < 0 ? 'Viel zu tief' : 'Viel zu hoch', 'warn');
     else setHint(hints()[cents < 0 ? 0 : 1], 'warn');
@@ -23787,6 +23801,9 @@ const MT_NEWS = [
   ] },
   { id:'2026-12-stimmen-wirbel', steps:[
     { t:'Stimmgerät: Nadel folgt dem Wirbel', help:'Beim Drehen am Wirbel läuft die Nadel jetzt direkt mit, statt hinterherzuhängen. Auch wenn die Saite schon leise ausklingt, reagiert die Anzeige noch auf den Wirbel.', demo:'tune' },
+  ] },
+  { id:'2026-12-stimmen-sanft', steps:[
+    { t:'Stimmgerät: Hinweis bei hartem Anschlag', help:'Eine kräftig angeschlagene Saite klingt zuerst deutlich zu hoch und sinkt dann ab. Das Stimmgerät sagt jetzt „Sanfter anschlagen“, wenn es das bemerkt. Sanft angeschlagen steht der Ton sofort.', demo:'tune' },
   ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
