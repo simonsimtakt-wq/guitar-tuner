@@ -8328,6 +8328,7 @@ const TR_TURN = 0.012;         // semitones per 50 ms: readings that move this m
 const TR_LEAD = 1;              // steps of 50 ms the needle runs ahead of a turning reading (half the analysis window)
 const TR_HARD = 0.10;           // semitones the pitch sinks after the pluck: plucked too hard
 const TR_HARD_MS = 1500;       // ... within this time after the pluck
+const TR_LEAD_MAX = 0.03;      // ... but never more than this (semitones): a peg moved with a jerk must not overshoot
 const TR_ATTACK = 110;         // ms after a pluck the look still holds the pluck itself: readings 10-30 ct off (measured), not used
 const TR_RESUME = 1500;        // ms: a gap this short at the end of a note does not end it
 const TUNE_HOLD = 300;         // ms: every reading of this long inside the zone = "Gestimmt"
@@ -8428,7 +8429,7 @@ function onPitch(freq, now, r) {
       track.run = step ? track.run || now : 0;   // since when the readings have been moving one way
       // a reading resting on one or two overtones can be a stray: it has to keep going the same way for a while
       const turn = step && (!r || !r.n || r.n >= 3 || now - track.run >= 100);
-      if (turn) { const k = Math.min(1, Math.abs(s1 / s0)); track.cur = m + s1 * TR_LEAD * k * k; track.wk = null; }   // slowing down: less ahead
+      if (turn) { const k = Math.min(1, Math.abs(s1 / s0)); track.cur = m + Math.max(-TR_LEAD_MAX, Math.min(TR_LEAD_MAX, s1 * TR_LEAD * k * k)); track.wk = null; }   // slowing down: less ahead
       const to = turn ? track.cur : agree ? m : median(track.hist), gap = Math.abs(to - track.cur) * 100;
       // resting on fewer overtones (the quiet end of a note) a reading is less exact: the needle takes its time
       const calm = TR_CALM * (!r || !r.n || r.n >= 4 || r.pure ? 1 : r.n === 3 ? 2 : 4);
