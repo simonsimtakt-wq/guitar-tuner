@@ -8573,6 +8573,10 @@ function nowPlaying() {
 function audioContext() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
+  // iPhone/iPad: Web Audio counts as "ambient" and goes silent with the ring/silent switch. As a music
+  // app every sound (chords, piano, songs) plays like the metronome, also in silent mode. With the
+  // microphone open the session stays play-and-record (also not silenced).
+  try { if (navigator.audioSession && !(stream && stream.active) && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
   if (!ctx || ctx.state === 'closed') { ctx = new AC({ latencyHint: 'interactive' }); nowPlaying(); }
   return ctx;
 }
@@ -8695,7 +8699,7 @@ document.addEventListener('pointerdown', () => { if (keepAwake && (!wake || (wak
 
 $('gateBtn').addEventListener('click', start);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') { stopTone(); return; }
+  if (document.visibilityState !== 'visible') { stopTone(); if (mOn) schedule(); return; }
   if (view === 'metro' && mOn) lockScreen();
   lockScreen();
   if (ctx && ctx.state !== 'running' && stream) {
@@ -10942,7 +10946,9 @@ function schedule() {
   if (!mOn) return;
   const total = sigInfo()[1] * perBeat();
   const dt = 60 / M.bpm / perBeat();
-  while (nextT < ctx.currentTime + 0.12) {
+  // in the background (iPad/iPhone app, screen off) timers run seldom: schedule further ahead there
+  const ahead = document.hidden ? 3 : 0.12;
+  while (nextT < ctx.currentTime + ahead) {
     if (mStep >= total) { mStep = 0; mBar++; }
     if (mStep === 0) mGapSilent = calcGapBar(mBar);
     const beat = Math.floor(mStep / perBeat()), off = mStep % perBeat();
@@ -23804,6 +23810,9 @@ const MT_NEWS = [
   ] },
   { id:'2026-12-stimmen-sanft', steps:[
     { t:'Stimmgerät: Hinweis bei hartem Anschlag', help:'Eine kräftig angeschlagene Saite klingt zuerst deutlich zu hoch und sinkt dann ab. Das Stimmgerät sagt jetzt „Sanfter anschlagen“, wenn es das bemerkt. Sanft angeschlagen steht der Ton sofort.', demo:'tune' },
+  ] },
+  { id:'2026-12-ton-lautlos', steps:[
+    { t:'iPhone: Ton auch im Lautlos-Modus', help:'Griffe, Klavier und Lieder klingen jetzt wie das Metronom auch dann, wenn der Lautlos-Schalter an ist. Die Lautstärke regelst du mit den Lautstärketasten.' },
   ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
