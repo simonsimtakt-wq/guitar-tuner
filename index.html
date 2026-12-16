@@ -4775,7 +4775,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 <div class="sheet-bg" id="themeSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Einstellungen">
     <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="themeClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <div class="group"><label>Hilfe</label><div class="bk-row"><button type="button" class="bk-btn" id="gdSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-compass"/></svg>Wegweiser</button><button type="button" class="bk-btn" id="ovSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg>Wo finde ich was?</button><button type="button" class="bk-btn" id="mtSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-practice"/></svg>Einführung</button><button type="button" class="bk-btn" id="mtNewsSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-next"/></svg>Was ist neu?</button><button type="button" class="bk-btn" data-bug-report><svg aria-hidden="true" width="16" height="16"><use href="#i-mail"/></svg>Fehler melden</button></div></div>
+    <div class="group"><label>Hilfe</label><div class="bk-row"><button type="button" class="bk-btn" id="gdSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-compass"/></svg>Wegweiser</button><button type="button" class="bk-btn" id="ovSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg>Wo finde ich was?</button><button type="button" class="bk-btn" id="mtSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-practice"/></svg>Einführung</button><button type="button" class="bk-btn" id="mtNewsSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-next"/></svg>Was ist neu?</button><button type="button" class="bk-btn" data-bug-report><svg aria-hidden="true" width="16" height="16"><use href="#i-mail"/></svg>Fehler melden</button><button type="button" class="bk-btn" id="tunerDiag"><svg aria-hidden="true" width="16" height="16"><use href="#i-mic"/></svg>Stimmgerät-Messung</button></div></div>
     <div class="group"><label>Rechtliches</label><div class="bk-row"><a class="bk-btn" href="https://simonsimtakt-wq.github.io/guitar-tuner/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a><a class="bk-btn" href="https://simonsimtakt-wq.github.io/guitar-tuner/hilfe.html" target="_blank" rel="noopener">Hilfe und Kontakt</a></div></div>
     <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="group"><label>Kammerton</label><div class="refctl" data-refctl></div></div>
@@ -9093,7 +9093,8 @@ function frame(t) {
       scopeHz = r.freq || 0; scopeRms = r.rms;
       trackLevel(r.rms, t);
       if (r.freq) onPitch(r.freq, t, r);
-      else {
+      if (DIAG.on) diagLook(t, r, performance.now() - c0);
+      if (!r.freq) {
         // sound well above the room's background, but no clear pitch -> tell the player
         if (r.rms > Math.max(RMS_FLOOR * 1.5, floorRms * 2.5)) lastSound = t;
         // the fading tail of a note is no room noise: let the noise level only fall while a note just rang
@@ -23559,6 +23560,9 @@ const MT_NEWS = [
   { id:'2026-12-fehler-melden', steps:[
     { t:'Fehler melden', help:'Einstellungen › Hilfe › „Fehler melden“ öffnet eine E-Mail, in der Version und Gerät schon stehen. Schreib kurz, was passiert ist, gern mit Bildschirmfoto. Auf iPhone und iPad lässt sich die App nicht mehr versehentlich vergrößern.' },
   ] },
+  { id:'2026-12-stimmen-messung', steps:[
+    { t:'Stimmgerät-Messung', help:'Einstellungen › Hilfe › „Stimmgerät-Messung“ nimmt 20 Sekunden auf, was das Mikrofon deines Geräts wirklich liefert und was das Stimmgerät daraus liest. Die Datei bleibt bei dir, bis du sie selbst teilst. Sie hilft, das Stimmgerät für dein Gerät zu verbessern.', demo:'tune' },
+  ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
 if (!Array.isArray(MT.news)) MT.news = [];
@@ -23730,6 +23734,94 @@ async function bugReport() { location.href = await bugMailUrl(); }
 window.MWBUG = { bugMailUrl };
 document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-bug-report]')) { e.preventDefault(); bugReport(); } });
 
+
+// ---- Stimmgerät-Messung (Einstellungen › Hilfe): 20 s of what the microphone really delivers on this
+// device, plus what the tuner made of every look, in one WAV file (32-bit float, the log sits in an
+// extra "mwdg" chunk as JSON). Nothing leaves the device unless the player shares the file.
+const DIAG = { on: false, t0: 0, chunks: [], looks: [], node: null, src: null, mute: null, timer: 0, secs: 20 };
+function diagLook(t, r, cost) {
+  const n3 = (v) => v == null || !isFinite(v) ? null : +v.toFixed(3);
+  DIAG.looks.push([Math.round(t - DIAG.t0), n3(r.freq), +r.rms.toFixed(6), n3(r.conf), r.weak ? 1 : 0, +floorRms.toFixed(6),
+    n3(track.cur), track.good ? 1 : 0, n3(track.slope), +cost.toFixed(1)]);
+}
+async function diagMeta() {
+  const tr = stream && stream.getAudioTracks()[0], d = deviceText();
+  const m = { app: await appVersion(), device: d.dev, how: d.how, ua: navigator.userAgent, when: new Date().toISOString(),
+    sampleRate: ctx.sampleRate, baseLatency: ctx.baseLatency || null, inst: instKey, low: !!lowMode(), a4: A4,
+    label: tr ? tr.label : '', settings: null, inputs: [],
+    cols: ['ms', 'hz', 'rms', 'conf', 'weak', 'floor', 'midi', 'green', 'slope', 'cost'] };
+  try { m.settings = tr.getSettings(); delete m.settings.deviceId; delete m.settings.groupId; } catch (e) {}
+  try { m.inputs = (await navigator.mediaDevices.enumerateDevices()).filter((x) => x.kind === 'audioinput').map((x) => x.label); } catch (e) {}
+  return m;
+}
+function diagWav(chunks, rate, json) {
+  let n = 0; for (const c of chunks) n += c.length;
+  let meta = new TextEncoder().encode(json); if (meta.length & 1) meta = new TextEncoder().encode(json + ' ');
+  const out = new DataView(new ArrayBuffer(58 + 8 + n * 4 + 8 + meta.length));
+  const str = (o, t) => { for (let i = 0; i < t.length; i++) out.setUint8(o + i, t.charCodeAt(i)); };
+  str(0, 'RIFF'); out.setUint32(4, out.byteLength - 8, true); str(8, 'WAVE');
+  str(12, 'fmt '); out.setUint32(16, 18, true); out.setUint16(20, 3, true); out.setUint16(22, 1, true);
+  out.setUint32(24, rate, true); out.setUint32(28, rate * 4, true); out.setUint16(32, 4, true); out.setUint16(34, 32, true); out.setUint16(36, 0, true);
+  str(38, 'fact'); out.setUint32(42, 4, true); out.setUint32(46, n, true);
+  str(50, 'data'); out.setUint32(54, n * 4, true);
+  let o = 58; for (const c of chunks) for (let i = 0; i < c.length; i++, o += 4) out.setFloat32(o, c[i], true);
+  str(o, 'mwdg'); out.setUint32(o + 4, meta.length, true); new Uint8Array(out.buffer, o + 8).set(meta);
+  return new Blob([out.buffer], { type: 'audio/wav' });
+}
+function diagStop() {
+  DIAG.on = false; clearInterval(DIAG.timer);
+  try { DIAG.node.onaudioprocess = null; DIAG.src.disconnect(); DIAG.node.disconnect(); DIAG.mute.disconnect(); } catch (e) {}
+  DIAG.node = DIAG.src = DIAG.mute = null;
+}
+async function diagStart() {
+  if (DIAG.on) return;
+  $('themeSheet').hidden = true;
+  if (view !== 'tuner') goView('tuner');
+  if (!running) await start();
+  if (!running || !stream || !ctx || !ctx.createScriptProcessor) { toast('Für die Messung muss das Mikrofon laufen. Bitte erst das Stimmgerät starten.'); return; }
+  DIAG.chunks = []; DIAG.looks = []; DIAG.t0 = performance.now(); DIAG.on = true;
+  DIAG.src = ctx.createMediaStreamSource(stream);
+  DIAG.node = ctx.createScriptProcessor(4096, 1, 1);
+  DIAG.mute = ctx.createGain(); DIAG.mute.gain.value = 0;   // the node only runs when it leads somewhere; nothing is played
+  DIAG.node.onaudioprocess = (e) => { if (DIAG.on) DIAG.chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+  DIAG.src.connect(DIAG.node); DIAG.node.connect(DIAG.mute); DIAG.mute.connect(ctx.destination);
+  let left = DIAG.secs;
+  const say = () => diagBar('Messung läuft, noch ' + left + ' s: jede Saite einmal zupfen und ausklingen lassen');
+  say();
+  DIAG.timer = setInterval(async () => {
+    left--; if (left > 0) { say(); return; }
+    diagStop();
+    const blob = diagWav(DIAG.chunks, ctx.sampleRate, JSON.stringify(Object.assign(await diagMeta(), { looks: DIAG.looks })));
+    DIAG.chunks = []; DIAG.looks = [];
+    DIAG.blob = blob; DIAG.name = 'stimmgeraet-messung-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.wav';
+    diagBar('Messung fertig', 'Datei sichern', diagSave);   // sharing needs a tap of its own
+  }, 1000);
+}
+// the measurement's own bar: stays until it is done (the tuner keeps its usual hints, they are part of what is measured)
+function diagBar(msg, action, fn) {
+  let b = DIAG.bar;
+  if (!b || !b.isConnected) { b = DIAG.bar = document.createElement('div'); b.className = 'toast on'; b.id = 'diagBar'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+  b.textContent = '';
+  if (msg === null) { b.remove(); DIAG.bar = null; return; }
+  const sp = document.createElement('span'); sp.textContent = msg; b.appendChild(sp);
+  if (action) {
+    const go = document.createElement('button'); go.type = 'button'; go.textContent = action; go.addEventListener('click', fn); b.appendChild(go);
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Schließen'; x.addEventListener('click', () => diagBar(null)); b.appendChild(x);
+  }
+  toastPlace(b);
+}
+async function diagSave() {
+  const blob = DIAG.blob, name = DIAG.name; if (!blob) return;
+  const file = typeof File === 'function' ? new File([blob], name, { type: 'audio/wav' }) : null;
+  if (file && navigator.canShare && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Stimmgerät-Messung' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(`Gespeichert als ${name}`);
+}
+$('tunerDiag').addEventListener('click', diagStart);
+window.MWDIAG = { DIAG, diagStart, diagSave, diagWav };
 
 // first start: the introduction, then (on request) the guide's two questions.
 // After an update, people who know the app see only what is new, once.
