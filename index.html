@@ -4788,7 +4788,6 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       </div>
     </div>
     <div class="group"><label>Bildschirm</label><div class="segs" id="awakeSeg" role="radiogroup" aria-label="Bildschirm anlassen"><button type="button" role="radio" data-awake="1">Immer an</button><button type="button" role="radio" data-awake="0">Normal abdunkeln</button></div><p class="tip" style="margin-top:6px">Solange die App offen ist, bleibt das Display an, damit du in Ruhe alle Saiten stimmen kannst.</p></div>
-    <div class="group"><label>Mikrofon</label><div class="segs" id="micSeg" role="radiogroup" aria-label="Mikrofon-Signal"><button type="button" role="radio" data-mic="raw">Unbearbeitet</button><button type="button" role="radio" data-mic="std">Mit Aufbereitung</button></div><p class="tip" style="margin-top:6px">Unbearbeitet misst am genauesten. Manche Handys liefern so aber ein sehr leises oder abgehacktes Signal. Reagiert das Stimmgerät kaum, probier „Mit Aufbereitung“.</p></div>
     <div class="group"><label>Offline</label><p class="offline" id="offState"><i></i><span>Wird geprüft…</span></p></div>
     <div class="group"><label>Untere Leiste</label><div class="rows" id="tabOrder" aria-label="Reihenfolge der unteren Leiste"></div></div>
     <div class="group" id="midiGroup" hidden><label>MIDI-Keyboard</label><div class="bk-row"><button type="button" class="bk-btn" id="midiBtn">Verbinden</button></div><p class="tip" id="midiTxt" style="margin-top:6px">Ein angeschlossenes Keyboard spielt im Klavier und beim Mitspielen mit. Der Browser fragt dabei einmal um Erlaubnis.</p></div>
@@ -7713,6 +7712,150 @@ function voiceStep(V, m, t) {
   else { const a = V.pts.map((p) => p.m).sort((u, w) => u - w); V.line = a[a.length >> 1]; }
   return V;
 }
+// ---- Overtone measurement ----
+// Measured on a phone (three takes, Dec 2026): the period search above is exact while a string is loud,
+// but in the quiet tail it read 12-45 ct sharp (room noise and a steady room tone bend the waveform) and
+// it slipped to sub-harmonics (G3 shown as C2). The overtones themselves stayed within a cent or two the
+// whole time. So the period search only names the note; the pitch is read from the note's overtones:
+// each one is a narrow peak in the spectrum that broadband noise hardly moves.
+const HX = { N: 0, win: null, re: null, im: null, xw: null, room: null, k: 1, looks: 0, sk: {} };
+const HX_SNR = 4;        // an overtone counts when it stands this far above the noise around it
+const HX_MAX = 5;        // overtones used (higher ones run sharp on real strings)
+function hxSize(N) {
+  if (HX.N === N) return;
+  HX.N = N; HX.win = new Float32Array(N); HX.re = new Float64Array(N); HX.im = new Float64Array(N); HX.xw = new Float64Array(N);
+  HX.room = new Float32Array(N / 2 + 1); HX.looks = 0;
+  let ws = 0; for (let i = 0; i < N; i++) { HX.win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)); ws += HX.win[i]; }
+  HX.k = 2 / ws;     // a sine of amplitude A reads A
+}
+// spectrum of the buffer (length a power of two): magnitudes in HX.re[0..N/2]
+function hxSpectrum(x) {
+  const N = x.length; hxSize(N);
+  const re = HX.re, im = HX.im, xw = HX.xw, win = HX.win;
+  for (let i = 0; i < N; i++) { re[i] = xw[i] = x[i] * win[i]; im[i] = 0; }
+  for (let i = 1, j = 0; i < N; i++) { let bit = N >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { const t = re[i]; re[i] = re[j]; re[j] = t; } }
+  for (let len = 2; len <= N; len <<= 1) {
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), h = len >> 1;
+    for (let i = 0; i < N; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < h; k++) {
+        const a = i + k, b = a + h, xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+  const k = HX.k;
+  for (let i = 0; i <= N >> 1; i++) re[i] = Math.sqrt(re[i] * re[i] + im[i] * im[i]) * k;
+}
+// level of the windowed buffer at any frequency (Goertzel), same scale as the spectrum
+function hxAt(f, fs) {
+  const xw = HX.xw, N = HX.N, c = 2 * Math.cos(2 * Math.PI * f / fs); let s1 = 0, s2 = 0;
+  for (let i = 0; i < N; i++) { const s = xw[i] + c * s1 - s2; s2 = s1; s1 = s; }
+  return Math.sqrt(Math.max(0, s1 * s1 + s2 * s2 - c * s1 * s2)) * HX.k;
+}
+// the exact peak near f (within +-rel): coarse from the spectrum, then a parabola through three close points
+function hxPeak(fs, f, rel) {
+  const N = HX.N, bw = fs / N, mag = HX.re;
+  const lo = Math.max(2, Math.floor(f * (1 - rel) / bw)), hi = Math.min((N >> 1) - 2, Math.ceil(f * (1 + rel) / bw));
+  if (hi < lo) return null;
+  let bi = lo; for (let i = lo; i <= hi; i++) if (mag[i] > mag[bi]) bi = i;
+  let fc = bi * bw, d = bw * 0.5, a = mag[bi];
+  for (let it = 0; it < 3; it++) {
+    const m0 = Math.log(hxAt(fc - d, fs) + 1e-12), m1 = Math.log((a = hxAt(fc, fs)) + 1e-12), m2 = Math.log(hxAt(fc + d, fs) + 1e-12);
+    const den = m0 - 2 * m1 + m2;
+    fc += (den < 0 ? Math.max(-1, Math.min(1, 0.5 * (m0 - m2) / den)) : 0) * d; d *= 0.4;
+  }
+  if (fc < f * (1 - rel) || fc > f * (1 + rel)) return null;    // the real peak lies outside: not this overtone
+  return { f: fc, a, snr: a / (hxNoise(Math.round(fc / bw)) + 1e-12) };
+}
+// noise at a bin: the middle value of the bins around it, or the room's own steady tone at this place
+function hxNoise(c) {
+  const N = HX.N, mag = HX.re, v = hxNoise.v; let n = 0;
+  for (let i = c - 12; i <= c + 12; i++) if (Math.abs(i - c) >= 4 && i > 0 && i < N >> 1) v[n++] = mag[i];
+  for (let i = 1; i < n; i++) { const x = v[i]; let j = i - 1; while (j >= 0 && v[j] > x) { v[j + 1] = v[j]; j--; } v[j + 1] = x; }
+  let nz = n ? v[n >> 1] : 0;
+  for (let i = c - 1; i <= c + 1; i++) if (i > 0 && HX.room[i] > nz) nz = HX.room[i];
+  return nz;
+}
+hxNoise.v = new Float64Array(32);
+// the room without a note: remembered per frequency, so a fan, mains hum or a whistling charger
+// is not taken for an overtone (learn only while nothing sounds)
+function hxLearn() {
+  const mag = HX.re, room = HX.room, g = HX.looks < 6 ? 0.5 : 0.12; HX.looks++;
+  for (let i = 0; i < room.length; i++) room[i] += (mag[i] - room[i]) * g;
+}
+// pitch of the note near f0 from its overtones; null when none stands out.
+// A real string is stiff: its overtones run sharp, the n-th by (n*n - 1) times a small amount that belongs to
+// the string (a wound low E: about 0.15 ct, so the 5th overtone is 3-4 ct sharp). What counts is the
+// fundamental, so that amount (ct) is measured when three or more overtones are there and taken off. One look
+// measures it only roughly, and on a bass, where the phone hears the upper overtones best, an error there
+// would shake the reading. So it is averaged per note over many looks (HX.sk) and kept from pluck to pluck:
+// the string does not change, and a tail with only two overtones left reads the same as the full note.
+function hxFit(fs, f0, rel) {
+  const top = Math.min(0.45 * fs, 5000); let n = 0;
+  const c = hxFit.c, w = hxFit.w, q = hxFit.q; let amp = 0, best = 0, first = 0;
+  for (let h = 1; h <= HX_MAX && h * f0 <= top; h++) {
+    const p = hxPeak(fs, f0 * h, rel);
+    if (!p || p.snr < HX_SNR) continue;
+    c[n] = 1200 * Math.log2(p.f / (f0 * h)); w[n] = p.a * p.a * h * h; q[n] = h * h - 1; n++; amp += p.a * p.a; if (p.snr > best) best = p.snr; if (h === 1) first = p.snr;
+  }
+  if (!n) return null;
+  // (weights: level squared times n squared: the n-th overtone pins the pitch down n times as exactly, and
+  // mains hum right beside a low fundamental pulls that one about)
+  // overtones that disagree with the bulk are someone else's (another string still ringing): leave them out
+  let mid = 0;
+  { let bestD = Infinity; for (let i = 0; i < n; i++) { let dsum = 0; for (let j = 0; j < n; j++) dsum += w[j] * Math.abs(c[j] - c[i]); if (dsum < bestD) { bestD = dsum; mid = c[i]; } } }   // weighted median
+  let sw = 0, sq = 0, sc = 0, sqq = 0, sqc = 0, used = 0;
+  for (let i = 0; i < n; i++) if (Math.abs(c[i] - mid) <= 7) { sw += w[i]; sq += w[i] * q[i]; sc += w[i] * c[i]; sqq += w[i] * q[i] * q[i]; sqc += w[i] * q[i] * c[i]; used++; }
+  const key = Math.round(12 * Math.log2(f0 / 440)), e = HX.sk[key] || (HX.sk[key] = { k: 0, n: 0 });
+  if (used >= 3) {
+    const den = sw * sqq - sq * sq, fit = den > 1e-30 ? Math.max(0, Math.min(HX_STIFF, (sw * sqc - sq * sc) / den)) : 0;
+    e.n = Math.min(e.n + 1, 40); e.k += (fit - e.k) / e.n;
+  }
+  return { freq: f0 * Math.pow(2, (sc - e.k * sq) / sw / 1200), n: used, found: n, amp: Math.sqrt(amp), snr: best, first };
+}
+const HX_STIFF = 0.6;    // ct per (n*n - 1): more than any string of a guitar, bass or violin family has
+hxFit.q = new Float64Array(HX_MAX);
+hxFit.c = new Float64Array(HX_MAX); hxFit.w = new Float64Array(HX_MAX);
+// The period search sometimes names a sub-harmonic (a third or half of the real pitch, with full
+// confidence). Then only every k-th overtone of that guess exists: move up to the note that is really there.
+function hxFold(fs, f) {
+  const N = HX.N, bw = fs / N, mag = HX.re;
+  const lv = (j) => { const c = Math.round(j * f / bw), r = Math.max(1, Math.round(j * f * 0.02 / bw)); let m = 0; for (let i = Math.max(1, c - r); i <= Math.min((N >> 1) - 1, c + r); i++) if (mag[i] > m) m = mag[i]; return m; };
+  for (let k = 6; k >= 2; k--) {
+    if (2 * k * f > Math.min(0.45 * fs, 6000)) continue;
+    const on = Math.max(lv(k), lv(2 * k)); let gone = on > HX_SNR * hxNoise(Math.round(k * f / bw));
+    // nothing in between: every other overtone of the guess is below a tenth of the real ones or lost in the noise
+    for (let j = 1; gone && j < 2 * k; j++) if (j % k && lv(j) > Math.max(0.1 * on, 3 * hxNoise(Math.round(j * f / bw)))) gone = false;
+    if (gone) return f * k;
+  }
+  return f;
+}
+// One look at the microphone: which note (period search), then its pitch from the overtones.
+// near (Hz): the note that is sounding, followed into its tail even when the period search gives up.
+function hear(buf, fs, work, half, bass, floor, lpHz, near) {
+  const r = detectBest(buf, fs, work, half, bass, floor, lpHz, 0);
+  const out = { freq: null, rms: r.rms, conf: 0, weak: false, n: 0 };
+  if ((buf.length & (buf.length - 1)) !== 0) return r;      // odd buffer size: no spectrum, keep the period search
+  hxSpectrum(buf);
+  const same = (f) => near && Math.abs(1200 * Math.log2(f / near)) < 60;
+  let pick = null;
+  if (r.freq) {
+    const h = hxFit(fs, hxFold(fs, r.freq), 0.03);
+    if (h && h.n >= 2) pick = h;
+    else if (h && h.found === 1 && h.first >= 2.5 * HX_SNR) { pick = h; pick.pure = true; }      // a pure tone (flute, tuning fork) has only its fundamental
+  }
+  if (near && (!pick || !same(pick.freq))) {
+    // the period search found nothing, or something else: is the note that was sounding still there?
+    const h = hxFit(fs, near, 0.02);
+    if (h && h.n >= 2 && (!pick || h.amp >= 0.9 * pick.amp)) { pick = h; pick.tail = !r.freq; }
+  }
+  if (pick) {
+    out.freq = pick.freq; out.conf = Math.min(1, pick.snr / 40); out.n = pick.n; out.weak = (!!pick.tail || pick.n <= 2) && !pick.pure && pick.snr < 3 * HX_SNR; out.amp = pick.amp; out.pure = !!pick.pure;
+  }
+  return out;
+}
 /* </yin> */
 
 /* ================================================================
@@ -8177,17 +8320,18 @@ $('voiceType').addEventListener('click', (e) => {
    quickly when the change is big and settles slowly when it is small; octave slips without a new
    pluck are ignored; "in tune" has an entry and an exit threshold (Schmitt trigger) and must hold.
    ================================================================ */
-const TR_MED = 5;              // readings in the median
-const TR_SLOW = 300, TR_FAST = 45;   // ms: time constant near the line / for big moves
+const TR_MED = 3;              // readings in the median (overtone readings scatter by about a cent)
+const TR_CALM = 110, TR_FAST = 45;   // ms: time constant at rest / while the peg is being turned
+const TR_WEAK = 350;           // ms: a reading from the faint tail moves the needle only slowly
+const TR_MOVE = 3;             // cents: a change this big is the peg, follow it quickly
+const TR_ATTACK = 110;         // ms after a pluck the look still holds the pluck itself: readings 10-30 ct off (measured), not used
 const TR_RESUME = 1500;        // ms: a gap this short at the end of a note does not end it
-const TR_QUIET = 0.15, TR_TAIL = 6;   // below 15 % of the note's loudest level the needle calms down further
-const TR_BEND = 10;            // cents: changes this big already move at about half the slow time
-const TUNE_HOLD = 200;         // ms inside the in-tune zone before "Gestimmt" shows
-const TUNE_AHEAD = 0.6;        // s: where a slowly gliding pitch will settle (the glide fades with about half the string's decay time, 0.3-1 s)
-const TUNE_CALM = 12;          // ct/s: only a pitch that has stopped gliding counts (the pluck's sharp start sweeps through the zone)
-const tuneExit = (w) => w * 5 / 3; // leave the zone only clearly beyond it (3 ct -> 5 ct, voice 10 -> 17)
+const TUNE_HOLD = 300;         // ms: every reading of this long inside the zone = "Gestimmt"
+const TUNE_EDGE = 1.5;         // ct a single reading may lie beyond the zone
+const TUNE_AHEAD = 0.6;        // s: a slide's remaining way is about this times its speed (it fades with half the string's decay time)
+const tuneExit = (w) => w > 5 ? w * 5 / 3 : w + 1; // leave the zone only clearly beyond it (3 ct -> 4 ct: readings scatter by under a cent; voice 10 -> 17)
 const track = { cur: null, note: null, pending: null, start: null, lastGood: -1e9, lv: [], onT: -1e9, hist: [], pts: [], t0: 0, line: null, tUp: 0, rms: 0, peak: 0, slope: null, good: false, inT: -1, tgt: null, shown: null };
-const TR_SLOPE = 400;          // ms of readings for the glide speed
+const TR_SLOPE = 400;          // ms of readings for the glide speed (shown in the measurement file)
 function lineFit(p, now) {   // least-squares line through the readings: { k: slope per ms, at: its value now }
   const n = p.length; if (n < 3) return null;
   let st = 0, sm = 0; for (const q of p) { st += q.t; sm += q.m; } st /= n; sm /= n;
@@ -8201,93 +8345,133 @@ function harmonicJump(d) {
   const a = Math.abs(d);
   return (a > 11 && Math.abs(a - 12 * Math.round(a / 12)) < 0.6) || Math.abs(a - 19) < 0.6 || Math.abs(a - 31) < 0.6;
 }
-function trackLevel(rms, now) {   // every look's level, hit or miss: for telling a new pluck from the fading one
+// Every look's level, hit or miss. A new pluck: the level rises well above its lowest point of the last
+// ~350 ms (and, while a note rings, to a fair share of that note's loudest level: the hiss at the end of a
+// fading note also flickers). The pluck is noted here so that its time is right even when its first looks give no pitch.
+function trackLevel(rms, now) {
+  let low = Infinity; for (const v of track.lv) low = Math.min(low, v.r);
+  const live = track.cur !== null && now - track.lastGood < 450;
+  if (rms > 0.0015 && rms > low * 2.5 && (!live || rms > track.peak * 0.25)) {
+    // the tick has to be earned anew, and the readings of the old ring say nothing about the new one
+    track.lv = []; track.onT = now; track.hist = []; track.pts = []; track.good = false; track.inT = -1; track.slope = null; track.line = null; track.peak = rms;
+  }
   track.lv.push({ t: now, r: rms }); while (track.lv.length && track.lv[0].t < now - 350) track.lv.shift();
+}
+function trackNew(m, now, rms) {   // the needle starts over on this reading
+  track.cur = m; track.hist = [m]; track.tUp = now; track.pending = null; track.start = null; track.peak = rms;
+  track.good = false; track.inT = -1; track.slope = null; track.line = null; track.t0 = now; track.pts = [{ t: now, m }];
+  track.lastGood = now; track.note = Math.round(m);
 }
 function onPitch(freq, now, r) {
   const m = 69 + 12 * Math.log2(freq / A4);
   const rms = r && r.rms || 0;
   const lastRms = track.rms;
-  // a new pluck: the level rose well above its lowest point of the last ~350 ms (every look counts, also
-  // the ones without a pitch, so an attack that builds up over two or three looks is still caught)
-  let low = Infinity; for (const v of track.lv) if (v.t < now - 1) low = Math.min(low, v.r);
-  const onset = rms > 0.0015 && (rms > lastRms * 1.6 || rms > low * 2.5);
-  if (onset) { track.lv = []; track.onT = now; }
   track.rms = rms;
-  if (onset || rms > track.peak) track.peak = rms;   // loudest level of the note that sounds now
+  if (rms > track.peak) track.peak = rms;   // loudest level of the note that sounds now
   const stale = track.cur === null || now - track.lastGood > 450;
+  // A single steady tone that no pluck or breath started is the room (a charger, a fan, mains whistle:
+  // measured at 1036 Hz on a phone), not an instrument: a tuning fork or a flute begins with a rise in level.
+  if (r && r.pure && now - track.onT > 600 && (stale || Math.abs(m - track.cur) >= 0.8)) return false;
+  if (now - track.onT < TR_ATTACK) {
+    // the pluck itself: remember what it seems to be, show nothing yet
+    if (!stale && Math.abs(m - track.cur) < 0.8) track.lastGood = now;
+    else { track.start = { m, t: now }; track.cur = null; track.note = null; }      // another note: the old one leaves the display
+    return true;
+  }
+  // right after the pluck a reading resting on one or two overtones is still shaky (measured: up to 50 ct off)
+  const poor = r && r.n && r.n < 3 && !r.pure && now - track.onT < 350;
   // the end of a note on a phone: readings come and go. The same pitch again after a short gap, with no
   // new pluck, is still the same note: keep it (and its tick) instead of starting over
-  if (stale && now - track.onT > 500 && track.cur !== null && now - track.lastGood < TR_RESUME && Math.abs(m - track.cur) < 0.08 && rms <= lastRms * 1.3) {
+  if (stale && track.cur !== null && track.onT < track.lastGood && now - track.lastGood < TR_RESUME && Math.abs(m - track.cur) < 0.15) {
     track.lastGood = now; track.tUp = now; track.start = null;
-    return;
+    return true;
   }
   if (stale) {
     // a note after silence: wait for a second, matching reading so stray noise is ignored
     const st = track.start;
-    if (st && now - st.t < 300 && Math.abs(m - st.m) < 0.7) {
-      track.cur = (m + st.m) / 2; track.pending = null; track.start = null; track.hist = [st.m, m]; track.tUp = now; track.peak = rms; track.good = false; track.inT = -1; track.slope = null; track.t0 = st.t; track.pts = [{ t: st.t, m: st.m }, { t: now, m }];   // a new note earns its tick again
-      track.lastGood = now; track.note = Math.round(track.cur);
-    } else track.start = { m, t: now };
-    return;
-  }
-  track.lastGood = now;
-  // a tolerant reading from the quiet tail keeps the note on screen; near the noise its pitch is less
-  // exact (measured: it can drift 10-20 ct at the very end), so it moves the needle only slowly and only nearby
-  if (onset && Math.abs(m - track.cur) < 0.8) {
-    // the same string plucked again: a fresh start (it rings sharp again), the tick has to be earned anew
-    track.cur = m; track.hist = [m]; track.tUp = now; track.pending = null; track.peak = rms; track.good = false; track.inT = -1; track.slope = null; track.t0 = now; track.pts = [{ t: now, m }];
-    return;
-  }
-  if (r && r.weak) {
-    const dt = Math.min(200, now - track.tUp); track.tUp = now;
-    if (Math.abs(m - track.cur) < 0.05) track.cur += (m - track.cur) * (1 - Math.exp(-dt / (TR_SLOW * TR_TAIL)));
-    return;
+    if (poor) { if (!st || now - st.t >= 300) track.start = { m, t: now }; }
+    else if (st && now - st.t < 300 && Math.abs(m - st.m) < 0.7) trackNew(m, now, rms);
+    else track.start = { m, t: now };
+    return true;
   }
   const d = m - track.cur;
   if (Math.abs(d) < 0.8) {
-    track.pending = null;
-    track.hist.push(m); if (track.hist.length > TR_MED) track.hist.shift();
-    const med = median(track.hist), dt = Math.min(200, now - track.tUp), gap = Math.abs(med - track.cur) * 100;
-    let tau = TR_FAST + (TR_SLOW - TR_FAST) / (1 + (gap / TR_BEND) * (gap / TR_BEND));
-    if (track.slope !== null && Math.abs(track.slope) > 15) tau = Math.min(tau, 2 * TR_FAST);   // the pluck's glide: follow it closely, the needle must not lag behind
-    // the quiet end of a note: the string no longer moves, but each reading gets less exact as the level
-    // nears the room noise. The quieter, the calmer the needle (up to TR_TAIL times slower).
-    else if (rms < track.peak * TR_QUIET) tau = Math.max(tau, TR_SLOW * Math.min(TR_TAIL, track.peak * TR_QUIET / Math.max(rms, 1e-9)));
-    track.cur += (med - track.cur) * (1 - Math.exp(-dt / tau));
-    // how fast the pitch still moves (ct/s): straight line through the readings of the last TR_SLOPE ms
-    track.pts.push({ t: now, m }); while (track.pts[0].t < now - TR_SLOPE) track.pts.shift();
-    const fit = now - track.t0 >= TR_SLOPE * 0.75 ? lineFit(track.pts, now) : null;
+    track.lastGood = now; track.pending = null;
+    const dt = Math.min(200, now - track.tUp); track.tUp = now;
+    if (poor || (r && r.weak)) {
+      // the faint tail: still the right note, but each reading is less exact. Near ones calm the needle, far ones are noise.
+      if (Math.abs(d) < 0.05) track.cur += d * (1 - Math.exp(-dt / TR_WEAK));
+      return true;
+    }
+    if (!track.hist.length) { track.cur = m; track.hist = [m]; track.t0 = now; }      // first reading after a new pluck of the same string
+    else {
+      // two readings in a row that agree are the string (they scatter by under a cent): follow at once.
+      // A reading that stands alone waits behind the median until the next one confirms it.
+      const agree = Math.abs(m - track.hist[track.hist.length - 1]) < (!r || !r.n || r.n >= 4 || r.pure ? 0.03 : r.n === 3 ? 0.02 : 0.01);
+      track.hist.push(m); if (track.hist.length > TR_MED) track.hist.shift();
+      const to = agree ? m : median(track.hist), gap = Math.abs(to - track.cur) * 100;
+      // resting on fewer overtones (the quiet end of a note) a reading is less exact: the needle takes its time
+      const calm = TR_CALM * (!r || !r.n || r.n >= 4 || r.pure ? 1 : r.n === 3 ? 2 : 4);
+      track.cur += (to - track.cur) * (1 - Math.exp(-dt / (!agree ? calm : gap > TR_MOVE ? TR_FAST : TR_CALM)));
+    }
+    track.pts.push({ t: now, m }); while (track.pts[0].t < now - 600) track.pts.shift();
+    const fit = now - track.t0 >= TR_SLOPE * 0.75 ? lineFit(track.pts.filter((q) => q.t >= now - TR_SLOPE), now) : null;
     track.slope = fit ? fit.k * 1e5 : null; track.line = fit ? fit.at : null;
-    track.tUp = now;
   } else {
-    // big jump: a new string, or the detector slipping to an overtone / sub-octave in the fading tail.
+    // big jump: a new string, or a slip to an overtone / sub-octave in the fading tail.
     // A slip is never taken unless a new pluck starts it or it keeps coming for a long while.
     // (A wind player who overblows to the octave keeps the level up, so that still comes through.)
-    const slip = harmonicJump(d);
-    if (track.pending && Math.abs(m - track.pending.m) < 0.5) { track.pending.n++; track.pending.m = m; track.pending.on = track.pending.on || onset; }
-    else track.pending = { m, n: 1, on: onset };
+    const slip = harmonicJump(d), st = track.start;
+    if (st && now - st.t < 300 && Math.abs(m - st.m) < 0.7 && now - track.onT < 400) { trackNew(m, now, rms); return true; }   // the pluck already sounded like this
+    if (track.pending && Math.abs(m - track.pending.m) < 0.5) { track.pending.n++; track.pending.m = m; track.pending.on = track.pending.on || now - track.onT < 300; }
+    else track.pending = { m, n: 1, on: now - track.onT < 300 };
     const fading = rms < track.peak * 0.5;
     const need = !slip ? (track.pending.on ? 2 : 3) : track.pending.on ? 3 : fading ? Infinity : 5;
-    if (track.pending.n >= need) {
-      track.cur = m; track.hist = [m]; track.tUp = now; track.pending = null; track.note = Math.round(m); track.peak = rms; track.good = false; track.inT = -1; track.slope = null; track.t0 = now; track.pts = [{ t: now, m }];
-    }
+    if (track.pending.n >= need) trackNew(m, now, rms);
   }
-  if (Math.abs(track.cur - track.note) > 0.58) track.note = Math.round(track.cur);
+  if (track.cur !== null && Math.abs(track.cur - track.note) > 0.58) track.note = Math.round(track.cur);
+  return true;
 }
-// "in tune" with hysteresis: in after TUNE_HOLD ms within ±w with the pitch at rest, out only beyond ±tuneExit(w) or on another note
-function calmIn(c, w) {
-  return track.slope !== null && Math.abs(track.slope) <= TUNE_CALM && Math.abs(c) <= w && Math.abs(c + track.slope * TUNE_AHEAD) <= w;
+// "in tune": every reading of the last TUNE_HOLD ms lies in the zone, and so does the needle. Measured on a
+// phone: at a usable level single readings scatter by about a cent, so nothing has to be predicted or
+// smoothed for long; a string that is still gliding or a peg that is still turning simply is not there yet.
+// Out again only beyond tuneExit(w) or on another note (hysteresis).
+function tuneRest(target, w, now) {
+  let n = 0, out = 0, first = Infinity, last = -Infinity;
+  for (const q of track.pts) {
+    if (q.t < now - TUNE_HOLD - 60) continue;
+    let d = q.m - target; d -= 12 * Math.round(d / 12);
+    if (Math.abs(d) * 100 > w + TUNE_EDGE) out++;
+    n++; if (q.t < first) first = q.t; last = q.t;
+  }
+  // one stray reading among five or more is the detector, not the string
+  return n >= 3 && out <= (n >= 5 ? 1 : 0) && now - first >= TUNE_HOLD - 90 && now - last < 150;
 }
 function tuneGood(cents, target, now, w) {
   const a = Math.abs(cents);
   if (target !== track.tgt) { track.tgt = target; track.good = false; track.inT = -1; }
   if (track.good) { if (a > tuneExit(w)) { track.good = false; track.inT = -1; } }
-  // a plucked string's glide fades exponentially: what is still moving now lands about TUNE_AHEAD later
-  // The smoothed needle lags a little, so the check uses the fitted line (where the pitch is now) as well.
-  else if (a <= w + 1 && (isVoice() ? a <= w : calmIn(cents + (track.line - track.cur) * 100, w))) { if (track.inT < 0) track.inT = now; if (now - track.inT >= TUNE_HOLD) track.good = true; }
-  else track.inT = -1;
+  else if (isVoice()) { if (a <= w) { if (track.inT < 0) track.inT = now; if (now - track.inT >= 200) track.good = true; } else track.inT = -1; }
+  // a pitch still on its way through the zone (the slide after a hard pluck, a peg being turned) is not there yet
+  // What still moves has not arrived: after a pluck the string slides down for up to a second (measured 3-6 ct),
+  // and where it will rest is about TUNE_AHEAD times its speed away. The needle lags a little, so this uses the line through the readings.
+  else if (a <= w && track.slope !== null && tuneRest(target, w, now) && Math.abs(cents + (track.line - track.cur) * 100 + track.slope * TUNE_AHEAD) <= w + 0.5) track.good = true;
   return track.good;
+}
+// One look of the tuner: hear, then follow. floor is the room's level so far; the reading comes back with the new one.
+function tunerLook(buf, fs, work, half, t, bass, lpHz, floor, mute) {
+  const ringing = track.cur !== null && t - track.lastGood < 450;   // a note is sounding: follow it into its quiet tail
+  const r = hear(buf, fs, work, half, bass, gateFor(floor), lpHz, ringing ? A4 * Math.pow(2, (track.cur - 69) / 12) : 0);
+  if (mute) r.freq = null;   // the app's own tone still rings in the room
+  trackLevel(r.rms, t);
+  if (r.freq && !onPitch(r.freq, t, r)) r.freq = null;
+  if (!r.freq) {
+    // the fading tail of a note is no room noise: let the noise level only fall while a note just rang
+    floor = t - track.lastGood < 1500 ? Math.min(floor, trackNoise(floor, r.rms)) : trackNoise(floor, r.rms);
+    if (!mute && HX.N && t - track.lastGood > 700 && r.rms < Math.max(2 * floor, 2 * RMS_MIN)) hxLearn();   // the room as it is while nothing sounds
+  }
+  r.floor = floor;
+  return r;
 }
 // the cents number: changes only when the value has really moved (no flicker between two numbers)
 function shownCents(c) {
@@ -8368,25 +8552,12 @@ function audioContext() {
   return ctx;
 }
 
-// How the microphone is opened. 'raw': no echo canceller, noise filter or level control (most exact).
-// 'std': the phone's speech path with level control; a way out for phones whose raw signal is
-// very quiet, choppy or silent (reported for some Android models).
-let micMode = 'raw', micTail = null;
-try { if (localStorage.getItem('tuner.mic') === 'std') micMode = 'std'; } catch (e) {}
-const micAudio = () => micMode === 'std'
-  ? { echoCancellation: true, noiseSuppression: false, autoGainControl: true }
-  : { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
-function setMicMode(m, quiet) {
-  const ch = m !== micMode; micMode = m === 'std' ? 'std' : 'raw';
-  try { localStorage.setItem('tuner.mic', micMode); } catch (e) {}
-  for (const b of document.querySelectorAll('#micSeg button')) b.setAttribute('aria-checked', b.dataset.mic === micMode ? 'true' : 'false');
-  if (!ch || quiet || !stream) return;
-  // open the microphone again in the new way
-  const was = running; running = false;
-  stream.getAudioTracks().forEach((t) => { t.onended = null; t.stop(); }); stream = null;
-  floorRms = 0.001;
-  if (was) start();
-}
+// The microphone is opened without echo canceller, noise filter or level control. (A switch to the phone's
+// speech path existed for one version: measured on a real phone it gated the note away, a quarter of all
+// samples were zero. The saved choice is dropped.)
+let micTail = null;
+try { localStorage.removeItem('tuner.mic'); } catch (e) {}
+const micAudio = () => ({ echoCancellation: false, noiseSuppression: false, autoGainControl: false });
 async function start() {
   try {
     // Safari 17+: keep playback on the loudspeaker while the microphone is open
@@ -8493,8 +8664,6 @@ function setKeepAwake(on) {
 }
 for (const b of document.querySelectorAll('#awakeSeg button')) b.addEventListener('click', () => setKeepAwake(b.dataset.awake === '1'));
 setKeepAwake(keepAwake);
-for (const b of document.querySelectorAll('#micSeg button')) b.addEventListener('click', () => setMicMode(b.dataset.mic));
-setMicMode(micMode, true);
 // browsers only grant it after a touch and drop it when the app goes to the background:
 // ask again on every touch while it is missing (cheap), and whenever the app comes back
 document.addEventListener('pointerdown', () => { if (keepAwake && (!wake || (wakeVid && wakeVid.paused))) lockScreen(); }, { capture: true, passive: true });
@@ -9128,20 +9297,13 @@ function frame(t) {
       voiceFrame(t);
       detectGap = Math.max(36, Math.min(60, (performance.now() - c0) * 2));   // a voice moves faster: look often
     } else {
-      const ringing = track.cur !== null && t - track.lastGood < 450;   // a note is sounding: follow it into its quiet tail
-      const r = detectBest(buf, fs, work, half, lowMode(), gateFor(floorRms), lowPassHz(), ringing ? A4 * Math.pow(2, (track.cur - 69) / 12) : 0);
+      const r = tunerLook(buf, fs, work, half, t, lowMode(), lowPassHz(), floorRms, t - toneEnded < 400);
       detectGap = Math.max(36, Math.min(90, (performance.now() - c0) * 2));   // slower phones: look a little less often
-      if (t - toneEnded < 400) r.freq = null;   // speaker still ringing in the room
       scopeHz = r.freq || 0; scopeRms = r.rms;
-      trackLevel(r.rms, t);
-      if (r.freq) onPitch(r.freq, t, r);
+      // sound well above the room's background, but no clear pitch -> tell the player
+      if (!r.freq && r.rms > Math.max(RMS_FLOOR * 1.5, floorRms * 2.5)) lastSound = t;
+      floorRms = r.floor;
       if (DIAG.on) diagLook(t, r, performance.now() - c0);
-      if (!r.freq) {
-        // sound well above the room's background, but no clear pitch -> tell the player
-        if (r.rms > Math.max(RMS_FLOOR * 1.5, floorRms * 2.5)) lastSound = t;
-        // the fading tail of a note is no room noise: let the noise level only fall while a note just rang
-        floorRms = t - track.lastGood < 1500 ? Math.min(floorRms, trackNoise(floorRms, r.rms)) : trackNoise(floorRms, r.rms);
-      }
     }
   }
   if (tone) toneEnded = t;
@@ -23608,8 +23770,8 @@ const MT_NEWS = [
   { id:'2026-12-stimmen-mikrofon-hinweise', steps:[
     { t:'Stimmgerät: Hinweise zum Mikrofon', help:'Ist ein Bluetooth-Kopfhörer als Mikrofon verbunden oder liefert das Mikrofon gar kein Signal, sagt das Stimmgerät das jetzt. Mit Bluetooth misst jedes Stimmgerät ungenau: bitte vorher trennen.', demo:'tune' },
   ] },
-  { id:'2026-12-stimmen-mikrofon-art', steps:[
-    { t:'Mikrofon: unbearbeitet oder mit Aufbereitung', help:'Einstellungen › Mikrofon: Reagiert das Stimmgerät auf deinem Handy kaum oder abgehackt, schalte auf „Mit Aufbereitung“. Die „Stimmgerät-Messung“ merkt sich, welche Art gerade gewählt war.', demo:'tune' },
+  { id:'2026-12-stimmen-obertoene', steps:[
+    { t:'Stimmgerät neu gebaut', help:'Das Stimmgerät liest die Tonhöhe jetzt aus den Obertönen der Saite. Gemessen an Aufnahmen von einem echten Handy: Die Anzeige bleibt auch im leisen Ausklang und in lauten Räumen richtig, springt nicht mehr auf falsche Töne, die Nadel folgt dem Wirbel ohne Verzögerung und „Gestimmt“ kommt, sobald die Saite ruht.', demo:'tune' },
   ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
@@ -23790,14 +23952,14 @@ const DIAG = { on: false, t0: 0, chunks: [], looks: [], node: null, src: null, m
 function diagLook(t, r, cost) {
   const n3 = (v) => v == null || !isFinite(v) ? null : +v.toFixed(3);
   DIAG.looks.push([Math.round(t - DIAG.t0), n3(r.freq), +r.rms.toFixed(6), n3(r.conf), r.weak ? 1 : 0, +floorRms.toFixed(6),
-    n3(track.cur), track.good ? 1 : 0, n3(track.slope), +cost.toFixed(1)]);
+    n3(track.cur), track.good ? 1 : 0, n3(track.slope), +cost.toFixed(1), r.n || 0]);
 }
 async function diagMeta() {
   const tr = stream && stream.getAudioTracks()[0], d = deviceText();
   const m = { app: await appVersion(), device: d.dev, how: d.how, ua: navigator.userAgent, when: new Date().toISOString(),
-    sampleRate: ctx.sampleRate, baseLatency: ctx.baseLatency || null, mic: micMode, inst: instKey, low: !!lowMode(), a4: A4,
+    sampleRate: ctx.sampleRate, baseLatency: ctx.baseLatency || null, mic: 'raw', inst: instKey, low: !!lowMode(), a4: A4,
     label: tr ? tr.label : '', settings: null, inputs: [],
-    cols: ['ms', 'hz', 'rms', 'conf', 'weak', 'floor', 'midi', 'green', 'slope', 'cost'] };
+    cols: ['ms', 'hz', 'rms', 'conf', 'weak', 'floor', 'midi', 'green', 'slope', 'cost', 'n'] };
   try { m.settings = tr.getSettings(); delete m.settings.deviceId; delete m.settings.groupId; } catch (e) {}
   try { m.inputs = (await navigator.mediaDevices.enumerateDevices()).filter((x) => x.kind === 'audioinput').map((x) => x.label); } catch (e) {}
   return m;
