@@ -8,6 +8,17 @@ on:
         required: false
         default: false
         type: boolean
+      play_track:
+        description: 'Danach direkt zu Google Play hochladen (keine = nur bauen)'
+        required: false
+        default: 'keine'
+        type: choice
+        options: [keine, internal, production]
+      play_notes:
+        description: 'Versionshinweise (de-DE) für Google Play'
+        required: false
+        default: ''
+        type: string
   # Build check for every change to the Android shell, so a broken build shows up in the PR.
   pull_request:
     branches: [main]
@@ -91,3 +102,14 @@ jobs:
           path: |
             android-app/android/app/build/outputs/apk/release/*.apk
             android-app/android/app/build/outputs/bundle/release/*.aab
+
+      - name: Upload to Google Play
+        if: github.event_name == 'workflow_dispatch' && inputs.play_track != 'keine' && !inputs.mit_gpl
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_TRACK: ${{ inputs.play_track }}
+          PLAY_NOTES: ${{ inputs.play_notes }}
+        run: |
+          pip install --quiet google-auth requests
+          python3 android-app/scripts/play-upload.py \
+            android-app/android/app/build/outputs/bundle/release/app-release.aab "$PLAY_TRACK" "$PLAY_NOTES"

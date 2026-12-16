@@ -111,6 +111,22 @@ Texte, Antworten für die Formulare und die Liste der Grafiken: [PLAY-STORE-TEXT
 
 Die Versionsnummer kommt automatisch aus `sw.js`: `app-v164` ergibt `versionCode 164` und `versionName 1.6.4`. Nichts von Hand hochzählen.
 
+**Automatisch (empfohlen):** *Actions › Android APK & Play Store Bundle › Run workflow* auf `main`, bei **play_track** `internal` (sofort für die Tester) oder `production` (geht direkt zur Google-Prüfung) wählen, Versionshinweise eintragen. Der Ablauf baut, signiert und lädt das AAB über die Google Play Developer API hoch. Per Kommandozeile:
+
+```
+gh api -X POST repos/<owner>/<repo>/actions/workflows/android-apk.yml/dispatches \
+  -f ref=main -f 'inputs[play_track]=internal' -f 'inputs[play_notes]=Was ist neu …'
+```
+
+Dafür einmalig ein Dienstkonto einrichten:
+
+1. In der Google Cloud Console ein Projekt wählen, die **Google Play Android Developer API** aktivieren.
+2. Unter *IAM › Dienstkonten* ein Dienstkonto anlegen, einen **JSON-Schlüssel** erstellen und herunterladen.
+3. In der Play Console unter *Nutzer und Berechtigungen* die E-Mail-Adresse des Dienstkontos einladen, mit Zugriff auf die App und den Rechten für Releases (Testtracks und Produktion).
+4. Den gesamten Inhalt der JSON-Datei als Secret `PLAY_SERVICE_ACCOUNT_JSON` eintragen. Die Datei danach sicher aufbewahren oder löschen.
+
+**Von Hand:**
+
 1. Haupt-Repo aktualisieren (`git pull`).
-2. `cd android-app && npm run aab:release` (oder den GitHub-Ablauf starten).
+2. `cd android-app && npm run aab:release` (oder den GitHub-Ablauf ohne play_track starten).
 3. Die neue `.aab` in der Play Console in den gewünschten Track hochladen und kurze Versionshinweise eintragen.
