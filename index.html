@@ -4788,6 +4788,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       </div>
     </div>
     <div class="group"><label>Bildschirm</label><div class="segs" id="awakeSeg" role="radiogroup" aria-label="Bildschirm anlassen"><button type="button" role="radio" data-awake="1">Immer an</button><button type="button" role="radio" data-awake="0">Normal abdunkeln</button></div><p class="tip" style="margin-top:6px">Solange die App offen ist, bleibt das Display an, damit du in Ruhe alle Saiten stimmen kannst.</p></div>
+    <div class="group"><label>Mikrofon</label><div class="segs" id="micSeg" role="radiogroup" aria-label="Mikrofon-Signal"><button type="button" role="radio" data-mic="raw">Unbearbeitet</button><button type="button" role="radio" data-mic="std">Mit Aufbereitung</button></div><p class="tip" style="margin-top:6px">Unbearbeitet misst am genauesten. Manche Handys liefern so aber ein sehr leises oder abgehacktes Signal. Reagiert das Stimmgerät kaum, probier „Mit Aufbereitung“.</p></div>
     <div class="group"><label>Offline</label><p class="offline" id="offState"><i></i><span>Wird geprüft…</span></p></div>
     <div class="group"><label>Untere Leiste</label><div class="rows" id="tabOrder" aria-label="Reihenfolge der unteren Leiste"></div></div>
     <div class="group" id="midiGroup" hidden><label>MIDI-Keyboard</label><div class="bk-row"><button type="button" class="bk-btn" id="midiBtn">Verbinden</button></div><p class="tip" id="midiTxt" style="margin-top:6px">Ein angeschlossenes Keyboard spielt im Klavier und beim Mitspielen mit. Der Browser fragt dabei einmal um Erlaubnis.</p></div>
@@ -8367,6 +8368,25 @@ function audioContext() {
   return ctx;
 }
 
+// How the microphone is opened. 'raw': no echo canceller, noise filter or level control (most exact).
+// 'std': the phone's speech path with level control; a way out for phones whose raw signal is
+// very quiet, choppy or silent (reported for some Android models).
+let micMode = 'raw', micTail = null;
+try { if (localStorage.getItem('tuner.mic') === 'std') micMode = 'std'; } catch (e) {}
+const micAudio = () => micMode === 'std'
+  ? { echoCancellation: true, noiseSuppression: false, autoGainControl: true }
+  : { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+function setMicMode(m, quiet) {
+  const ch = m !== micMode; micMode = m === 'std' ? 'std' : 'raw';
+  try { localStorage.setItem('tuner.mic', micMode); } catch (e) {}
+  for (const b of document.querySelectorAll('#micSeg button')) b.setAttribute('aria-checked', b.dataset.mic === micMode ? 'true' : 'false');
+  if (!ch || quiet || !stream) return;
+  // open the microphone again in the new way
+  const was = running; running = false;
+  stream.getAudioTracks().forEach((t) => { t.onended = null; t.stop(); }); stream = null;
+  floorRms = 0.001;
+  if (was) start();
+}
 async function start() {
   try {
     // Safari 17+: keep playback on the loudspeaker while the microphone is open
@@ -8382,17 +8402,21 @@ async function start() {
 
     if (!stream || !stream.active || stream.getAudioTracks().every(t => t.readyState === 'ended')) {
       setHint('Bitte Mikrofon erlauben…');
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-        video: false,
-      });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: micAudio(), video: false });
       stream.getAudioTracks().forEach(t => { t.onended = () => { running = false; showGate('Das Mikrofon wurde getrennt.', 'Neu starten'); }; });
       micBt = stream.getAudioTracks().some((t) => btMic(t.label)); micZero = -1;
       if (analyser) { try { analyser.disconnect(); } catch (e) {} }
       analyser = ctx.createAnalyser();
       analyser.fftSize = 8192;
       analyser.smoothingTimeConstant = 0;
-      ctx.createMediaStreamSource(stream).connect(analyser);   // not routed to speakers
+      ctx.createMediaStreamSource(stream).connect(analyser);
+      // Mobile browsers sometimes only pull the microphone through when the chain ends at the output
+      // (otherwise: permission granted, but nothing but zeros arrive). A gain of 0 keeps it silent.
+      if (micTail) { try { micTail.disconnect(); } catch (e) {} }
+      micTail = ctx.createGain(); micTail.gain.value = 0; analyser.connect(micTail); micTail.connect(ctx.destination);
+      // a call, another app or the lock screen can pause the sound engine ("interrupted" on iOS and newer Chrome):
+      // ask for a tap to go on, the browser wants one
+      ctx.onstatechange = () => { if (running && ctx.state !== 'running' && ctx.state !== 'closed' && document.visibilityState === 'visible') { ctx.resume().catch(() => {}); setTimeout(() => { if (ctx.state !== 'running') showGate('Tippe, um weiter zuzuhören.'); }, 400); } };
       buf = new Float32Array(analyser.fftSize);
       work = new Float32Array(2 * (Math.floor(ctx.sampleRate / F_MIN_BASS) + 2));
       half = new Float32Array(analyser.fftSize / 2);
@@ -8469,6 +8493,8 @@ function setKeepAwake(on) {
 }
 for (const b of document.querySelectorAll('#awakeSeg button')) b.addEventListener('click', () => setKeepAwake(b.dataset.awake === '1'));
 setKeepAwake(keepAwake);
+for (const b of document.querySelectorAll('#micSeg button')) b.addEventListener('click', () => setMicMode(b.dataset.mic));
+setMicMode(micMode, true);
 // browsers only grant it after a touch and drop it when the app goes to the background:
 // ask again on every touch while it is missing (cheap), and whenever the app comes back
 document.addEventListener('pointerdown', () => { if (keepAwake && (!wake || (wakeVid && wakeVid.paused))) lockScreen(); }, { capture: true, passive: true });
@@ -23582,6 +23608,9 @@ const MT_NEWS = [
   { id:'2026-12-stimmen-mikrofon-hinweise', steps:[
     { t:'Stimmgerät: Hinweise zum Mikrofon', help:'Ist ein Bluetooth-Kopfhörer als Mikrofon verbunden oder liefert das Mikrofon gar kein Signal, sagt das Stimmgerät das jetzt. Mit Bluetooth misst jedes Stimmgerät ungenau: bitte vorher trennen.', demo:'tune' },
   ] },
+  { id:'2026-12-stimmen-mikrofon-art', steps:[
+    { t:'Mikrofon: unbearbeitet oder mit Aufbereitung', help:'Einstellungen › Mikrofon: Reagiert das Stimmgerät auf deinem Handy kaum oder abgehackt, schalte auf „Mit Aufbereitung“. Die „Stimmgerät-Messung“ merkt sich, welche Art gerade gewählt war.', demo:'tune' },
+  ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
 if (!Array.isArray(MT.news)) MT.news = [];
@@ -23766,7 +23795,7 @@ function diagLook(t, r, cost) {
 async function diagMeta() {
   const tr = stream && stream.getAudioTracks()[0], d = deviceText();
   const m = { app: await appVersion(), device: d.dev, how: d.how, ua: navigator.userAgent, when: new Date().toISOString(),
-    sampleRate: ctx.sampleRate, baseLatency: ctx.baseLatency || null, inst: instKey, low: !!lowMode(), a4: A4,
+    sampleRate: ctx.sampleRate, baseLatency: ctx.baseLatency || null, mic: micMode, inst: instKey, low: !!lowMode(), a4: A4,
     label: tr ? tr.label : '', settings: null, inputs: [],
     cols: ['ms', 'hz', 'rms', 'conf', 'weak', 'floor', 'midi', 'green', 'slope', 'cost'] };
   try { m.settings = tr.getSettings(); delete m.settings.deviceId; delete m.settings.groupId; } catch (e) {}
