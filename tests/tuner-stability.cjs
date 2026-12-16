@@ -129,3 +129,9 @@ test('the needle keeps up with a quick turn of the peg', () => {
   for (const v of r) if (v.t > 1.72 && v.t < 1.8) assert.ok(v.live && Math.abs(v.cents - (-30 + 100 * (v.t - 1.5))) < 12, `at ${(v.t - 1).toFixed(2)} s: ${v.cents.toFixed(1)}`);
   const q = r.find((v) => v.t >= 1 + 1.0); assert.ok(Math.abs(q.cents) < 2, `after the turn: ${q.cents.toFixed(1)}`);
 });
+test('a string plucked too hard is noticed, a normal pluck is not', () => {
+  const hard = (glide) => { S.setSeed(61); const x = S.pluck(82.41 * Math.pow(2, 6 / 1200), { dur: 4, glide, a0: 0.9, amp: 0.2 }); let h = false;
+    run(api, S.phone(x, {}), { gap: 50 }); return api.track.hard; };
+  assert.ok(hard(26), 'sinks by 26 ct');
+  assert.ok(!hard(5), 'sinks by 5 ct');
+});
