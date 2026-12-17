@@ -80,7 +80,7 @@ server.listen(0,'127.0.0.1',async () => {
     await guest.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.includes('lite=1'));
     await guest.goto(url);
     await guest.waitForSelector('#update');
-    await guest.click('#mwTourClose');
+    await guest.click('#gdClose');
     await Promise.all([guest.waitForEvent('load'), guest.click('#update')]);
     await guest.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js'));
     assert.equal(await guest.evaluate(async()=> (await caches.keys()).some(k=>k.endsWith(':full'))),true);

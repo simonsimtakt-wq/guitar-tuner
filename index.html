@@ -274,7 +274,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 #gate[hidden] { display: none; }
 #gate .mic { display: block; width: 52px; height: 52px; margin: 0 auto 16px; color: var(--fg); }
 #gateBtn { background: var(--fg); color: var(--bg); font-size: 17px; font-weight: 600; padding: 15px 30px; border-radius: 999px; }
-#gateMsg { margin-top: 16px; color: var(--muted); font-size: 15px; max-width: 320px; line-height: 1.4; }
+#gateMsg { margin-top: 16px; color: var(--muted); font-size: 14px; max-width: 320px; line-height: 1.45; }
 #gateHelp { margin-top: 10px; font-size: 13.5px; line-height: 1.45; max-width: 320px; color: var(--fg); }
 #gateHelp:empty { display: none; }
 
@@ -391,18 +391,18 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .roll i { position: relative; display: inline-grid; font-style: normal; overflow: hidden; }
 .roll b { grid-area: 1 / 1; font-weight: inherit; }
 @keyframes knobpop { 40% { r: 21; } }
-.dial-knob.pop { animation: knobpop .22s cubic-bezier(.3,1.6,.5,1); }
+.dial-knob.pop { animation: knobpop .22s var(--ease-spring); }
 #dialTicks line { transition: stroke .15s; }
 @keyframes sheetup { from { transform: translateY(100%); } }
 @keyframes fadein { from { opacity: 0; } }
 .sheet-bg:not([hidden]) { animation: fadein .2s ease-out; }
-.sheet-bg:not([hidden]) .sheet { animation: sheetup .34s cubic-bezier(.2,.95,.3,1.05); }
-.beat i { transition: background .08s, transform .18s cubic-bezier(.3,1.6,.5,1), box-shadow .2s; }
+.sheet-bg:not([hidden]) .sheet { animation: sheetup var(--t-view) var(--ease-out); }
+.beat i { transition: background .08s, transform var(--t-fast) var(--ease-out), box-shadow .2s; }
 .segs button, .chips button, #sigs button { transition: background .2s, color .2s, box-shadow .2s, transform .12s; }
 .chips button:active, #sigs button:active, .segs button:active { transform: scale(.95); }
 .nudge { transition: transform .12s, background .2s, color .2s, box-shadow .2s; }
 .nudge:active { transform: scale(.9); }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* „Bewegung reduzieren“: Regel steht im Block „Bewegung (Prüfung 5)“ am Ende */
 .tempo-name { margin-top: 8px; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--tempo-soft); color: var(--tempo); transition: color .3s, background .3s; }
 .nudge { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--soft); font-size: 22px; line-height: 1; color: var(--fg); }
 .dial .nudge { position: absolute; bottom: 2%; width: 48px; height: 48px; background: var(--card); box-shadow: var(--shadow); }
@@ -427,10 +427,10 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .ghead { display: flex; align-items: center; justify-content: space-between; margin: 0 0 7px; }
 .ghead label { margin: 0 0 0 2px !important; }
 .gtoggle { display: flex; align-items: center; gap: 6px; padding: 4px 2px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.gtoggle svg { width: 14px; height: 14px; transform: rotate(90deg); transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.gtoggle svg { width: 14px; height: 14px; transform: rotate(90deg); transition: transform .28s var(--ease-out); }
 .group.closed .gtoggle svg { transform: rotate(0deg); }
 .group.closed .gtoggle { color: var(--fg); }
-.gbody { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s cubic-bezier(.2,.8,.2,1), opacity .25s; }
+.gbody { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s var(--ease-out), opacity .25s; }
 .gbody-in { min-height: 0; overflow: hidden; margin: 0 -6px; padding: 0 6px 2px; }
 .group.closed .gbody { grid-template-rows: 0fr; opacity: 0; }
 .group.closed .ghead { margin-bottom: 0; }
@@ -447,7 +447,7 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .vrow.subrow > span { width: 100%; }
 .subrow .segs button { font-size: 12.5px; }
 .vrow.off { opacity: .4; pointer-events: none; }
-.hint-sm { margin: 2px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
+.hint-sm { margin: 2px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); text-align: center; }
 .hint-sm svg { width: 13px; height: 13px; vertical-align: -2px; }
 .group label { display: block; margin: 0 0 7px 2px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 #cfg .chips { margin-top: 0; flex-wrap: wrap; overflow: visible; }
@@ -467,9 +467,9 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .curcolor { flex: 1; display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 12px; background: var(--soft); font-size: 14px; }
 .curcolor i { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); }
 .curcolor b { flex: 1; text-align: left; font-weight: 600; }
-.curcolor svg { width: 14px; height: 14px; color: var(--muted); transform: rotate(90deg); transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.curcolor svg { width: 14px; height: 14px; color: var(--muted); transform: rotate(90deg); transition: transform .28s var(--ease-out); }
 .curcolor[aria-expanded="true"] svg { transform: rotate(-90deg); }
-.swatchwrap { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s cubic-bezier(.2,.8,.2,1), opacity .25s; }
+.swatchwrap { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s var(--ease-out), opacity .25s; }
 .swatchwrap.open { grid-template-rows: 1fr; opacity: 1; }
 .row span small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }
 .segs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--soft); }
@@ -542,7 +542,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .one-ring { position: relative; display: grid; place-items: center; width: 46px; height: 46px; }
 .one-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .8; }
 .one-btn b { font-size: 24px; font-weight: 800; line-height: 1; }
-.tip { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.tip { font-size: 12px; color: var(--muted); line-height: 1.4; }
 .brand { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 0 2px; font-size: 12.5px; color: var(--muted); }
 .brand svg { width: 26px; height: 26px; color: #105969; }
 :root[data-dark] .brand svg { color: var(--fg); }
@@ -578,7 +578,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
   .scale { max-width: 600px; height: 200px; margin-top: 28px; } .ticks { height: 130px; } .ticks i { width: 4px; } .pin { height: 170px; width: 5px; }
   .sub button { font-size: 15px; padding: 8px 16px; }
   .sheet { max-width: 560px; }
-  #viewMetro.wide { position: absolute; inset: 0; height: auto; margin: 0 auto; width: 100%; max-width: 1180px; display: grid; --cfgW: 380px; grid-template-columns: minmax(0, 1fr) var(--cfgW); transition: grid-template-columns .38s cubic-bezier(.2,.8,.2,1); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 24px; align-items: stretch; padding: 16px 28px 24px; }
+  #viewMetro.wide { position: absolute; inset: 0; height: auto; margin: 0 auto; width: 100%; max-width: 1180px; display: grid; --cfgW: 380px; grid-template-columns: minmax(0, 1fr) var(--cfgW); transition: grid-template-columns .38s var(--ease-out); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 24px; align-items: stretch; padding: 16px 28px 24px; }
   #viewMetro.wide[hidden] { display: none; }
   #viewMetro.wide > :not(.dock) { grid-column: 1; }
   #viewMetro.wide .setbar { justify-self: center; max-width: 520px; }
@@ -611,22 +611,22 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .ch-diagram { flex: 1; height: 100%; max-height: 360px; max-width: 320px; min-height: 0; display: grid; place-items: center; border-radius: 22px; transition: transform .15s; }
 .ch-diagram:active { transform: scale(.97); }
 .ch-diagram svg { width: 100%; height: 100%; }
-.ch-dot, .ch-barre { opacity: 0; transition: transform .42s cubic-bezier(.3,1.35,.5,1), opacity .25s; }
+.ch-dot, .ch-barre { opacity: 0; transition: transform .42s var(--ease-spring), opacity .25s; }
 .ch-dot.on, .ch-barre.on { opacity: 1; }
 .ch-dot circle { transition: r .3s; }
 .ch-dot:not(.on) circle { r: 4; }
-.ch-barre rect { transition: width .42s cubic-bezier(.3,1.35,.5,1); }
-.ch-mark .o, .ch-mark .x { opacity: 0; transform: scale(.4); transform-box: fill-box; transform-origin: center; transition: opacity .25s, transform .35s cubic-bezier(.3,1.5,.5,1); }
+.ch-barre rect { transition: width .42s var(--ease-spring); }
+.ch-mark .o, .ch-mark .x { opacity: 0; transform: scale(.4); transform-box: fill-box; transform-origin: center; transition: opacity .25s, transform .35s var(--ease-spring); }
 .ch-mark.is-o .o, .ch-mark.is-x .x { opacity: 1; transform: none; }
 .ch-nut { stroke: var(--tick); stroke-width: 2; transition: stroke-width .3s, stroke .3s; }
 .ch-nut.open { stroke: var(--fg); stroke-width: 7; }
 .ch-base { transition: opacity .3s; }
 .ch-str.vib { animation: chVib .7s cubic-bezier(.2,.6,.3,1) both; }
 @keyframes chVib { 0% { transform: translateX(0); } 8% { transform: translateX(2.2px); } 16% { transform: translateX(-1.9px); } 26% { transform: translateX(1.5px); } 38% { transform: translateX(-1.1px); } 52% { transform: translateX(.7px); } 68% { transform: translateX(-.4px); } 100% { transform: translateX(0); } }
-.ch-name b.pop { animation: chPop .38s cubic-bezier(.3,1.5,.5,1); display: inline-block; }
+.ch-name b.pop { animation: chPop .38s var(--ease-spring); display: inline-block; }
 @keyframes chPop { from { transform: translateY(8px) scale(.92); opacity: .2; } }
 .ch-roots, .ch-types { position: relative; }
-.ch-ind { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 12px; background: var(--fg); transition: transform .38s cubic-bezier(.3,1.3,.5,1), width .38s cubic-bezier(.3,1.3,.5,1), height .3s; pointer-events: none; }
+.ch-ind { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 12px; background: var(--fg); transition: transform var(--t-view) var(--ease-out), width var(--t-view) var(--ease-out), height .3s; pointer-events: none; }
 .ch-types .ch-ind { border-radius: 999px; }
 .ch-roots button, .ch-types button { position: relative; z-index: 1; }
 .ind-ok > button[aria-checked="true"] { background: transparent !important; border-color: transparent !important; color: var(--bg); }
@@ -648,7 +648,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .ch-roots button:active { transform: scale(.95); }
 .ch-types { margin-top: 0; }
 .chips.ch-types { flex-wrap: wrap; justify-content: center; overflow: visible; gap: 5px; }
-.chips.ch-types button { padding: 6px 11px; font-size: 13.5px; }
+.chips.ch-types button { padding: 6px 11px; font-size: 14px; }
 @media (max-height: 700px) { .ch-name b { font-size: 42px; } .ch-roots button { height: 36px; } .ch-play { height: 44px; } }
 @media (min-width: 760px) and (min-height: 600px) {
   #viewChords { max-width: 760px; }
@@ -703,12 +703,12 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .dock .grabber { display: none; }
 #cfg .sheet-title, #cfg .grabber { touch-action: none; cursor: grab; }
 #cfg .sheet.pulling { transition: none; }
-#cfg .sheet { transition: transform .3s cubic-bezier(.2,.8,.2,1), height .3s cubic-bezier(.2,.8,.2,1); }
+#cfg .sheet { transition: transform .3s var(--ease-out), height .3s var(--ease-out); }
 
 /* picked chords: a short list for the current song */
 .ch-head { position: relative; width: 100%; }
 .ch-keep { flex: none; display: flex; align-items: center; gap: 5px; padding: 7px 12px 7px 9px; border-radius: 999px; background: var(--soft); font-size: 13px; font-weight: 700; color: var(--fg); transition: background .2s, color .2s, transform .12s; }
-.ch-keep svg { width: 16px; height: 16px; transition: transform .3s cubic-bezier(.3,1.5,.5,1); }
+.ch-keep svg { width: 16px; height: 16px; transition: transform var(--t-std) var(--ease-out); }
 .ch-keep[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 .ch-keep[aria-pressed="true"] svg { transform: rotate(45deg); }
 .ch-keep:active { transform: scale(.94); }
@@ -717,7 +717,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .ch-picks:empty::before { content: "Noch keine Akkorde gemerkt"; align-self: center; font-size: 13px; color: var(--muted); padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ch-picks { flex: 1; display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
 .ch-picks::-webkit-scrollbar { display: none; }
-.ch-picks button { flex: none; display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 13px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); font-size: 16px; font-weight: 800; color: var(--fg); animation: pickIn .35s cubic-bezier(.3,1.5,.5,1); transition: background .2s, color .2s, transform .12s; }
+.ch-picks button { flex: none; display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 13px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); font-size: 16px; font-weight: 800; color: var(--fg); animation: pickIn .35s var(--ease-spring); transition: background .2s, color .2s, transform .12s; }
 .ch-picks button.cur { background: var(--fg); color: var(--bg); }
 .ch-picks button i { position: relative; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-size: 13px; font-weight: 600; opacity: .55; }
 .ch-picks button i:hover { opacity: 1; }
@@ -732,7 +732,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 
 /* floating bottom bar: a plate with a soft blob that springs under the active tab */
 .tabs { position: relative; margin: 4px 12px calc(env(safe-area-inset-bottom) + 8px); padding: 6px; gap: 4px; border: 0; border-radius: 24px; background: var(--card); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.08), 0 10px 26px -12px rgba(0,0,0,.3); align-self: center; width: calc(100% - 24px); max-width: 560px; }
-.tabs::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: 0; width: var(--bw, 0); border-radius: 18px; background: var(--fg); box-shadow: 0 1px 1px rgba(0,0,0,.18), 0 6px 14px -6px rgba(0,0,0,.45); transform: translateX(var(--bx, 0)); opacity: var(--bo, 0); transition: transform .34s cubic-bezier(.3,1.18,.5,1), width .34s cubic-bezier(.3,1.18,.5,1), opacity .2s; pointer-events: none; }
+.tabs::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: 0; width: var(--bw, 0); border-radius: 18px; background: var(--fg); box-shadow: 0 1px 1px rgba(0,0,0,.18), 0 6px 14px -6px rgba(0,0,0,.45); transform: translateX(var(--bx, 0)); opacity: var(--bo, 0); transition: transform var(--t-view) var(--ease-out), width var(--t-view) var(--ease-out), opacity .2s; pointer-events: none; }
 .tabs button { position: relative; z-index: 1; padding: 7px 4px 6px; border-radius: 18px; transition: color .22s, transform .22s ease-out; }
 .tabs button[aria-selected="true"] { color: var(--bg); transform: translateY(-1px); }
 
@@ -751,7 +751,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .quick .fan { position: relative; flex: none; width: 60px; height: 60px; margin: 0; }
 .fan-core { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
 .fan-petal { position: absolute; z-index: 30; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; padding: 0 4px; text-align: center; line-height: 1.1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--card); color: var(--fg); box-shadow: 0 0 0 1px var(--soft), 0 8px 20px -10px rgba(0,0,0,.4); font-size: 10px; font-weight: 700; opacity: 0; visibility: hidden; pointer-events: none; transform: translate(0,0) scale(.2);
-  transition: transform .3s cubic-bezier(.3,1.15,.5,1) var(--d-out, 0ms), opacity .2s ease var(--d-out, 0ms), visibility 0s linear calc(.3s + var(--d-out, 0ms)), color .2s, box-shadow .2s; }
+  transition: transform .3s var(--ease-spring) var(--d-out, 0ms), opacity .2s ease var(--d-out, 0ms), visibility 0s linear calc(.3s + var(--d-out, 0ms)), color .2s, box-shadow .2s; }
 .fan-petal svg { width: 16px; height: 16px; color: var(--muted); }
 .fan-petal b { max-width: 58px; font-size: 12px; line-height: 15px; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fan-petal span { font-size: 10px; font-weight: 600; color: var(--muted); }
@@ -759,7 +759,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .fan-petal.more { background: var(--soft); }
 .fan-petal.bump { animation: fanBump .24s ease-out; }
 @keyframes fanBump { 0% { scale: 1; } 40% { scale: 1.06; } 100% { scale: 1; } }
-.fan.open .fan-petal { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(var(--x), var(--y)) scale(1); transition: transform .3s cubic-bezier(.3,1.15,.5,1) var(--d-in, 0ms), opacity .2s ease var(--d-in, 0ms), visibility 0s, color .2s, box-shadow .2s; }
+.fan.open .fan-petal { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(var(--x), var(--y)) scale(1); transition: transform .3s var(--ease-spring) var(--d-in, 0ms), opacity .2s ease var(--d-in, 0ms), visibility 0s, color .2s, box-shadow .2s; }
 .fan-petal:active { scale: .96; }
 .fan-scrim { position: fixed; inset: 0; z-index: 29; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: opacity .25s; }
 .fan-scrim.on { opacity: 1; pointer-events: auto; }
@@ -895,7 +895,7 @@ body:has(.sheet-bg:not([hidden])) .toast { bottom: auto; top: calc(env(safe-area
 .st-chord .st-cname { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .st-chord .st-cname b { font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
 .st-chord .st-cname small { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.st-chord .st-cname b.pop { animation: chPop .38s cubic-bezier(.3,1.5,.5,1); display: inline-block; }
+.st-chord .st-cname b.pop { animation: chPop .38s var(--ease-spring); display: inline-block; }
 .st-chord .st-cbtn { flex: none; display: flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 999px; background: var(--soft); font-size: 13px; font-weight: 700; }
 .st-chord .st-cbtn svg { width: 15px; height: 15px; }
 .st-count { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; border-radius: 22px; background: color-mix(in srgb, var(--card) 88%, transparent); font-size: 64px; font-weight: 800; color: var(--fg); opacity: 0; pointer-events: none; transition: opacity .15s; font-variant-numeric: tabular-nums; }
@@ -920,7 +920,7 @@ body:has(.sheet-bg:not([hidden])) .toast { bottom: auto; top: calc(env(safe-area
 .st-card.dense .st-cell .lbl { font-size: 12.5px; }
 button.st-cell:active { transform: scale(.94); }
 .st-card.edit .st-cell { box-shadow: inset 0 0 0 1px var(--soft); }
-.st-tip { width: 100%; min-height: 34px; font-size: 13px; line-height: 1.35; color: var(--muted); text-align: center; text-wrap: balance; }
+.st-tip { width: 100%; min-height: 34px; font-size: 14px; line-height: 1.45; color: var(--muted); text-align: center; text-wrap: balance; }
 .st-custom { width: 100%; display: flex; gap: 8px; }
 .st-custom[hidden] { display: none; }
 .st-custom .segs { flex: 1; }
@@ -1140,11 +1140,11 @@ button.st-cell:active { transform: scale(.94); }
 .pn-title { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 2px 18px; border-radius: 16px; transition: transform .12s; }
 .pn-title:active { transform: scale(.96); }
 .pn-title .ch-name b { font-size: 46px; }
-.pn-title .ch-name b.pop { animation: chPop .38s cubic-bezier(.3,1.5,.5,1); display: inline-block; }
+.pn-title .ch-name b.pop { animation: chPop .38s var(--ease-spring); display: inline-block; }
 .pn-notes { font-size: 14px; color: var(--muted); letter-spacing: .04em; }
 .pn-notes b { color: var(--fg); font-weight: 700; }
 .pn-inv { width: 100%; }
-.pn-inv button { font-size: 12.5px; white-space: nowrap; }
+.pn-inv button { font-size: 13px; white-space: nowrap; }
 .pn-status { min-height: 18px; font-size: 13px; color: var(--muted); text-align: center; text-wrap: balance; transition: color .2s; }
 .pn-status.ok { color: var(--ok-ink); font-weight: 700; }
 .pn-row { width: 100%; display: flex; gap: 8px; }
@@ -1156,12 +1156,12 @@ button.st-cell:active { transform: scale(.94); }
 .pn-map { position: relative; flex: none; width: calc(100% - 16px); max-width: 980px; height: 26px; border-radius: 7px; overflow: hidden; touch-action: none; cursor: grab; background: var(--soft); }
 .pn-map svg { position: absolute; inset: 3px 0; width: 100%; height: calc(100% - 6px); }
 .pn-map .w { fill: var(--pk-w); } .pn-map .b { fill: var(--pk-b); } .pn-map .m { fill: var(--ok); } .pn-map .mb { fill: none; stroke: var(--ok); stroke-width: 1.4; }
-.pn-map i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 7px; border: 2px solid var(--fg); background: color-mix(in srgb, var(--fg) 7%, transparent); pointer-events: none; transition: transform .35s cubic-bezier(.3,1.1,.5,1); }
+.pn-map i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 7px; border: 2px solid var(--fg); background: color-mix(in srgb, var(--fg) 7%, transparent); pointer-events: none; transition: transform var(--t-view) var(--ease-out); }
 .pn-map.drag i { transition: none; }
 /* the keyboard itself */
 .pn-kb { position: relative; flex: 1 1 auto; width: calc(100% - 16px); max-width: 980px; min-height: 150px; max-height: 560px; overflow: hidden; touch-action: none; border-radius: 6px 6px 10px 10px; background: var(--pk-b); box-shadow: 0 2px 10px -4px rgba(0,0,0,.35); contain: layout paint; }
 .pn-kb::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; z-index: 3; background: linear-gradient(rgba(0,0,0,.35), transparent); pointer-events: none; }
-.pn-strip { position: absolute; top: 0; bottom: 0; left: 0; transition: transform .38s cubic-bezier(.3,1.1,.5,1); will-change: transform; }
+.pn-strip { position: absolute; top: 0; bottom: 0; left: 0; transition: transform var(--t-view) var(--ease-out); will-change: transform; }
 .pn-strip.now { transition: none; }
 .pk { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; font-weight: 700; pointer-events: none; transition: background .08s, transform .08s; }
 .pk.w { bottom: 0; background: linear-gradient(var(--pk-w2), var(--pk-w) 12%); border-right: 1px solid var(--pk-line); border-radius: 0 0 6px 6px; padding-bottom: 8px; color: #6b6b67; font-size: 11px; }
@@ -1255,7 +1255,7 @@ button.st-cell:active { transform: scale(.94); }
 #viewPractice { gap: 12px; overflow-y: auto; }
 .pr-panel { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; flex: 1; min-height: 0; }
 .pr-panel[hidden] { display: none; }
-.pr-h { align-self: flex-start; font-size: 26px; font-weight: 800; letter-spacing: -.01em; margin-top: 4px; }
+.pr-h { align-self: flex-start; font-size: 22px; font-weight: 800; letter-spacing: -.01em; margin-top: 4px; }
 .pr-inst { width: 100%; }
 .pr-inst button { font-size: 15px; padding: 11px 2px; }
 .pr-list { width: 100%; display: flex; flex-direction: column; gap: 10px; }
@@ -1278,7 +1278,7 @@ button.st-cell:active { transform: scale(.94); }
 .pr-ring.got { box-shadow: var(--shadow), 0 0 0 calc(6px + var(--lvl) * 14px) var(--ok-soft); }
 .pr-big { font-size: 64px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
 .pr-kind { font-size: 17px; font-weight: 600; color: var(--muted); min-height: 1.3em; margin-top: 4px; }
-.pr-status { min-height: 1.4em; font-size: 15px; color: var(--muted); text-align: center; }
+.pr-status { min-height: 1.45em; font-size: 14px; line-height: 1.45; color: var(--muted); text-align: center; }
 .pr-status.warn { color: var(--warn); }
 .pr-songs { width: 100%; display: flex; flex-direction: column; gap: 8px; }
 .pr-songs h3 { font-size: 14px; font-weight: 700; color: var(--muted); text-transform: none; }
@@ -1388,7 +1388,7 @@ button.st-cell:active { transform: scale(.94); }
 .sb-pane[hidden] { display: none; }
 #sbListPane { padding: 4px 16px 0; gap: 10px; }
 .sb-lhead { display: flex; align-items: center; gap: 8px; }
-.sb-lhead h2 { flex: 1; font-size: 22px; letter-spacing: -.01em; }
+.sb-lhead h2 { flex: 1; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
 .sb-btn { display: flex; align-items: center; gap: 5px; height: 38px; padding: 0 13px 0 10px; border-radius: 999px; background: var(--soft); font-size: 14px; font-weight: 700; }
 .sb-btn svg { width: 18px; height: 18px; }
 .sb-btn.dark { background: var(--fg); color: var(--bg); }
@@ -1478,7 +1478,7 @@ button.sb-ch:active { background: var(--soft); }
 .sb-cmt.comment_box { display: inline-block; padding: .15em .5em; border: 1px solid var(--tick); border-radius: 6px; }
 .sb-cmt.comment_italic { font-style: italic; font-weight: 500; }
 .sb-pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8em; white-space: pre; overflow-x: auto; }
-.sb-foot { margin-top: 2em; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.sb-foot { margin-top: 2em; font-size: 12px; color: var(--muted); line-height: 1.4; }
 .sb-go-wrap { position: absolute; right: 16px; bottom: 14px; display: flex; align-items: center; gap: 8px; pointer-events: none; }
 .sb-go-wrap > * { pointer-events: auto; }
 .sb-go { width: 56px; height: 56px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.18); transition: transform .12s; }
@@ -1915,7 +1915,7 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
 .pr-sec:first-child { margin-top: 0; }
 #prList { gap: 8px; }
 #prList .pr-item { padding: 11px 14px; gap: 12px; }
-#prList .pr-item small { margin-top: 1px; font-size: 13.5px; }
+#prList .pr-item small { margin-top: 1px; font-size: 13px; }
 @media (max-width: 380px) { #prList .pr-item b { font-size: 16.5px; } #prList .pr-item { padding: 10px 12px; } }
 
 /* ================= Design-Prüfung 3 (05.12.2026): Querformat-Handy, Tablet, neue Teile ================= */
@@ -2028,7 +2028,7 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])):not(:has(.sheet-bg:
 .py-chips { flex-wrap: wrap; gap: 8px; }
 .py-chips button { height: 38px; padding: 0 14px; border-radius: 999px; background: var(--soft); font-size: 14px; font-weight: 700; color: var(--muted); }
 .py-chips button[aria-checked="true"] { background: var(--card); color: var(--fg); box-shadow: var(--shadow), inset 0 0 0 2px var(--accent); }
-.py-what { width: 100%; margin: 0; font-size: 15px; line-height: 1.4; color: var(--muted); }
+.py-what { width: 100%; margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .py-sheet { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .py-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px 10px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); min-width: 0; transition: box-shadow .2s, transform .12s; }
 .py-card:active { transform: scale(.98); }
@@ -2040,7 +2040,7 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])):not(:has(.sheet-bg:
 .py-sheet.gtr .py-fig svg { max-width: 104px; }
 .py-hand { font-size: 12px; line-height: 1.3; color: var(--muted); text-align: center; }
 .py-hand:empty { display: none; }
-.py-now { width: 100%; margin: 0; min-height: 2.9em; padding: 10px 14px; border-radius: 14px; background: var(--accent-soft); font-size: 15px; line-height: 1.4; }
+.py-now { width: 100%; margin: 0; min-height: 2.9em; padding: 10px 14px; border-radius: 14px; background: var(--accent-soft); font-size: 14px; line-height: 1.45; }
 .py-live { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .py-live button { background: var(--soft); color: var(--fg); border-radius: 14px; min-height: 44px; padding: 6px 12px; font-size: 14px; font-weight: 700; flex: 1 1 auto; }
 .py-live button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
@@ -2072,7 +2072,7 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])):not(:has(.sheet-bg:
 .py-tips { width: 100%; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); padding: 0 16px; }
 .py-tips summary { padding: 14px 0; font-size: 15px; font-weight: 700; cursor: pointer; }
 .py-tips[open] summary { padding-bottom: 4px; }
-#pyTipBody { padding-bottom: 14px; font-size: 14.5px; line-height: 1.45; }
+#pyTipBody { padding-bottom: 14px; font-size: 14px; line-height: 1.45; }
 #pyTipBody h3 { font-size: 17px; margin: 8px 0 4px; }
 #pyTipBody h4 { font-size: 13px; font-weight: 700; color: var(--muted); margin: 14px 0 4px; }
 #pyTipBody p { margin: 0; }
@@ -2672,8 +2672,9 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .sg-lvls button small { font-size: 11px; opacity: .7; margin-right: 5px; }
 .sg-lvls button[aria-checked="true"] { background: var(--card); color: var(--fg); box-shadow: var(--shadow), inset 0 0 0 2px var(--accent); }
 .sg-lvls button.done::after { content: ''; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
-.sg-what { width: 100%; margin-top: -6px; font-size: 14px; color: var(--muted); }
+.sg-what { width: 100%; margin-top: -6px; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .sg-mode { width: 100%; }
+#sgMode button, #bsLblMode button { font-size: 14px; }   /* Typografie: Unter-Umschalter 14 px */
 .sg-stage { width: 100%; flex: 1; min-height: 210px; max-height: 360px; display: flex; gap: 10px; }
 .sg-main { position: relative; flex: 1; min-width: 0; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
 .sg-staff { position: absolute; inset: 0; display: grid; place-items: center; padding: 6px; }
@@ -2733,7 +2734,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .rh-train { flex: 1; }
 .rh-chart[hidden], .rh-train[hidden] { display: none; }
 .rh-syls button { font-size: 14px; }
-.rh-hint { font-size: 14px; line-height: 1.4; color: var(--muted); }
+.rh-hint { font-size: 14px; line-height: 1.45; color: var(--muted); }
 .rh-lv h3 { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 8px; font-size: 16px; font-weight: 800; }
 .rh-lv h3 small { font-size: 13px; font-weight: 700; color: var(--muted); }
 .rh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
@@ -2751,7 +2752,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .rh-sy span.on { background: var(--accent); color: var(--bg); }
 .rh-tips { width: 100%; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); padding: 0 16px; }
 .rh-tips summary { padding: 14px 0; font-size: 15px; font-weight: 700; cursor: pointer; }
-.rh-tips div { padding-bottom: 14px; font-size: 14.5px; line-height: 1.45; display: flex; flex-direction: column; gap: 8px; }
+.rh-tips div { padding-bottom: 14px; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column; gap: 8px; }
 .rh-lvls button, .rh-blks button { min-width: 0; }
 .rh-lvls button.done::before { content: '✓ '; color: var(--ok-ink); }
 .rh-blks button { padding: 0 6px; width: 54px; }
@@ -2819,7 +2820,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 #cjCv:active { cursor: grabbing; }
 .cj-views { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 3px; border-radius: 12px;
   background: color-mix(in srgb, var(--card) 82%, transparent); box-shadow: var(--shadow); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.cj-views button { padding: 7px 10px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.cj-views button { padding: 7px 10px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .cj-views button[aria-checked="true"] { background: color-mix(in srgb, var(--fg) 9%, var(--card)); color: var(--fg); }
 .cj-phase { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-size: 16px; font-weight: 800; color: var(--accent); pointer-events: none; }
 .cj-drag { position: absolute; left: 0; right: 0; bottom: 9px; text-align: center; font-size: 12px; color: var(--muted); pointer-events: none; }
@@ -2840,7 +2841,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .cj-k.rest { width: 6px; height: 6px; background: color-mix(in srgb, var(--fg) 18%, transparent); }
 .cj-how { padding: 14px 16px; border-radius: 18px; background: var(--soft); }
 .cj-how b { font-size: 16px; }
-.cj-how p { margin-top: 4px; font-size: 15px; line-height: 1.45; }
+.cj-how p { margin-top: 4px; font-size: 14px; line-height: 1.45; }
 .cj-again { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; }
 .cj-again svg { width: 20px; height: 20px; }
 .cj-list button.cur { box-shadow: var(--shadow), inset 0 0 0 2px var(--fg); }
@@ -2869,7 +2870,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .cj-row.dense .cj-beat { padding: 0 1px; }
 .cj-row.dense .cj-cell .cj-k { width: 19px; height: 19px; font-size: 11px; }
 .cj-row.dense .cj-cell small, .cj-row.dense .cj-cell em { font-size: 10px; }
-.cj-tip { font-size: 14px; line-height: 1.4; color: var(--muted); text-align: center; }
+.cj-tip { font-size: 14px; line-height: 1.45; color: var(--muted); text-align: center; }
 .cj-cal { display: flex; justify-content: center; margin-top: -8px; }
 .cj-cal[hidden], .cj-pads[hidden] { display: none; }
 .cj-pads { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -2889,7 +2890,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 @media (orientation: landscape) and (max-height: 500px) { .cj-stage, .cj-wrap:has(.cj-grooves:not([hidden])) .cj-stage { height: calc(100vh - 120px); min-height: 220px; } .cj-drag { display: none; } }
 #prList .pr-off { display: none; }
 #prInst[hidden] { display: none; }
-#prInst button { white-space: nowrap; font-size: 13.5px; padding: 10px 4px; }
+#prInst button { white-space: nowrap; font-size: 14px; padding: 10px 4px; }
 #prInst [data-inst="voice"] { flex: 1.55; }
 #prInst [data-inst="bass"] { flex: 0.85; }
 @media (max-width: 380px) { #prInst button { font-size: 12.5px; padding: 10px 2px; } }
@@ -2955,7 +2956,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .eg-how, .eg-recipe { padding: 14px 16px; border-radius: 18px; background: var(--soft); }
 .eg-how > b, .eg-recipe > b { font-size: 17px; }
 .eg-key { margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.eg-how p, .eg-recipe p { margin-top: 6px; font-size: 15px; line-height: 1.45; }
+.eg-how p, .eg-recipe p { margin-top: 6px; font-size: 14px; line-height: 1.45; }
 .eg-when { color: var(--muted); }
 .eg-when b { color: var(--fg); }
 .eg-snd { margin-top: 10px; width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--card); font-size: 15px; font-weight: 700; text-align: left; }
@@ -3054,7 +3055,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .bs-fg.on { background: var(--accent); color: var(--accent-ink); transform: scale(1.08); }
 .bs-fg.thumb { width: auto; padding: 0 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--soft); color: var(--fg); }
 .bs-hinfo { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.bs-hinfo small { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.bs-hinfo small { font-size: 13px; color: var(--muted); line-height: 1.35; }
 .bs-zones { display: flex; gap: 5px; }
 .bs-zones button { flex: 1; height: 30px; border-radius: 9px; background: var(--soft); font-size: 12.5px; font-weight: 700; color: var(--muted); }
 .bs-zones button[aria-checked="true"] { background: var(--fg); color: var(--bg); }
@@ -3064,7 +3065,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .bs-chords button small { font-size: 11px; font-weight: 700; color: var(--muted); }
 .bs-chords button.cur { background: var(--card); box-shadow: var(--shadow), inset 0 0 0 2px var(--accent); }
 .bs-chords button.slash b { color: var(--ok); }
-.bs-mute-tip { margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: var(--card); font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.bs-mute-tip { margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: var(--card); font-size: 14px; line-height: 1.45; color: var(--muted); }
 .bs-mute-tip b { color: var(--fg); }
 .bs-stage { width: 100%; }
 #bsFoot .eg-togs { grid-template-columns: repeat(5, 1fr); }
@@ -3617,8 +3618,8 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 #gdSheet .sheet-title { gap:8px; }
 #gdSheet .sheet-title b { min-width:0; }
 #gdSheet #gdClose, #lbSettings { flex:none; }
-#toBook { margin:-2px 0 -2px 6px; min-height:40px; position:relative; isolation:isolate; background:none; }
-#toBook::before { content:""; position:absolute; inset:3px 0; border-radius:inherit; background:var(--accent-soft); z-index:-1; }
+#toBook { margin:-4px 0 -4px 6px; min-height:44px; position:relative; isolation:isolate; background:none; }   /* 44 px to tap, 34 px to see */
+#toBook::before { content:""; position:absolute; inset:5px 0; border-radius:inherit; background:var(--accent-soft); z-index:-1; }
 #toBook:active::before { background:var(--accent); }
 .apphead:has(.navback:not([hidden])) #toBook, .presentation .app-switch, .book .apphead #toBook { display:none; }
 @media (max-width:489px) {
@@ -3637,8 +3638,8 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   .lb-title img { display:none; }
   #toBook, #guideBook { font-size:12.5px; gap:4px; padding:0 8px; }
   .apphead { gap:4px; padding-left:48px; padding-right:48px; }
-  #toBook { margin:0 0 0 4px; min-height:36px; }
-  #toBook::before { inset:2px 0; }
+  #toBook { margin:-4px 0 -4px 4px; min-height:44px; }   /* touch area stays 44 px, the visible pill stays 32 px */
+  #toBook::before { inset:6px 0; }
   #gdSheet .sheet-title { gap:4px; }
   #gdTitle { font-size:17px; }
 }
@@ -3646,8 +3647,8 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   .apphead > svg { display:none; }
 }
 @media (max-height:500px) and (orientation:landscape) {
-  #toBook { min-height:34px; margin-block:-2px; }
-  #toBook::before { inset:2px 0; }
+  #toBook { min-height:44px; margin-block:-7px; }   /* touch area stays 44 px, the visible pill stays 30 px */
+  #toBook::before { inset:7px 0; }
 }
 #lbSettings { display:grid; place-items:center; border-radius:50%; width:44px; height:44px; background:var(--card); box-shadow:var(--shadow); }
 #lbHome button:active, #lbNav button:active { opacity:.76; }
@@ -3825,6 +3826,74 @@ html[data-read="1"] { zoom: 1.1; }
 html[data-read="2"] { zoom: 1.2; }
 html[data-read] body { --muted: color-mix(in srgb, var(--fg) 74%, var(--bg)); }
 html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; bottom: -13px; }
+/* ================= Ersteinstieg (17.12.2026): E1–E7 ================= */
+/* E4: step as words, "Los geht's" stays in reach */
+.gd-dots { font-size:13px; font-weight:650; color:var(--accent); }
+#gdBody .gd-done { position:sticky; bottom:0; z-index:2; box-shadow:0 -14px 18px var(--bg); }
+/* E3: the microphone card before the first question */
+#gate.prime #gateHelp { color:var(--muted); }
+/* E5: the introduction sits at the bottom with a steady height, "Öffnen" is a short link in the place line */
+#mwTour { align-items:flex-end; }
+#mwTour .sheet { min-height:min(560px, 100%); }
+#mtWhere .mt-go { margin-left:auto; flex:none; color:var(--accent); font-size:14px; font-weight:650; white-space:nowrap; background:none; min-height:44px; padding:0 2px; }
+@media (max-width:360px), (max-height:620px) { #mwTour .sheet { min-height:0; } }
+@media (max-height:480px) and (min-width:600px) {
+  #mwTour { padding:8px; align-items:stretch; }
+  #mwTour .sheet { min-height:0; height:100%; grid-template-rows:auto auto 1fr auto auto; }
+  #mtWhere, #mwTour footer { grid-column:1; }
+  #mwTour footer { margin-top:6px; }
+  .mt-demo { grid-row:3/6; }
+  #mtHelp { font-size:15px; }
+}
+/* E7: empty song bar says what lands there */
+.ch-picks:empty::before { content:"Getippte Griffe sammeln sich hier"; }
+.pn-picks:empty::before { content:"Getippte Akkorde sammeln sich hier"; }
+.ch-pickbar:has(#chKeep:not([hidden])) .ch-picks:empty::before { content:"Mit „Merken“ landen Griffe hier"; }
+
+/* ===== Bewegung (Prüfung 5, M1–M9) ===== */
+/* M8 ein Bewegungsmaß: drei Dauern, eine Kurve für Bedienung, eine Feder für Dinge, die bewusst federn (Griffpunkte, Räder, Fächer) */
+:root { --t-fast: 120ms; --t-std: 220ms; --t-view: 300ms; --ease-out: cubic-bezier(.16,1,.3,1); --ease-in: cubic-bezier(.4,0,1,1); --ease-spring: cubic-bezier(.3,1.25,.5,1); }
+/* M5 jeder Tipp antwortet */
+.tabs button svg { transition: transform var(--t-fast) var(--ease-out); }
+.tabs button:active svg { transform: scale(.86); }
+.tabs button:active { color: var(--fg); }
+#inst button, #autoSw, #gateBtn, #refSwitch, #droneSw, #setOpen, #fanCore, #chPrev, #chNext, #chMode, .pr-fold-b { transition-property: scale, background-color, color, box-shadow, transform, opacity; transition-duration: var(--t-fast); transition-timing-function: var(--ease-out); }
+#inst button:active, #autoSw:active, #gateBtn:active, #refSwitch:active, #droneSw:active, #setOpen:active, #chPrev:active, #chNext:active, #chMode:active, .pr-fold-b:active { scale: .96; }
+#fanCore:active { scale: .92; }
+/* M6 Blätter: hinein ohne Überschwingen, beim Schließen nach unten (JS mo-Sheet) */
+.sheet-bg.mo-closing { pointer-events: none; }
+.sheet-bg.mo-closing[hidden] { display: flex !important; }
+/* M1 Mitspielen: der nächste Akkord kündigt sich auf dem letzten Schlag an */
+.pr-next { transition: box-shadow var(--t-std) var(--ease-out), background-color var(--t-std) var(--ease-out); }
+.pr-next.pre { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.pr-next.pre small { color: var(--accent); }
+.pr-now.mo-swap { transition: none; }
+/* M2 Treffer gut lesbar */
+.pr-now .pr-mark { font-size: 17px; font-weight: 800; }
+/* M3 Quiz: Linie zeigt, wann die nächste Frage kommt */
+.pr-wait { position: absolute; left: 20%; width: 60%; height: 4px; border-radius: 2px; background: var(--soft); overflow: hidden; z-index: 1; pointer-events: none; }
+.pr-wait[hidden] { display: none; }
+.pr-wait i { display: block; height: 100%; background: var(--accent); transform-origin: left; }
+/* M9 „Bewegung reduzieren“: Verschieben und Skalieren fallen weg, Farbe, Deckkraft und Zustand bleiben */
+@keyframes snPopC { 0% { background: var(--fg); color: var(--bg); } 100% { background: var(--soft); color: var(--muted); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-property: opacity, color, background-color, border-color, box-shadow, fill, stroke, outline-color !important; transition-duration: 150ms !important; transition-delay: 0s !important; transition-timing-function: ease-out !important; scroll-behavior: auto !important; }
+  .group.flashg { animation: flashg 1.1s ease .25s !important; }
+  .sn-dir.pop { animation: snPopC .4s ease-out !important; }
+  .tabs button:active svg, #fanCore:active { transform: none; scale: none; }
+}
+
+/* ===== Robustheit (R1–R6) ===== */
+.pr-status.pr-micoff { padding: 8px 12px; border-radius: 14px; background: color-mix(in srgb, var(--warn) 12%, var(--card)); color: var(--fg); font-size: 14px; line-height: 1.35; }
+.pr-status.pr-micoff .pr-link { display: inline; padding: 0; min-height: 0; color: var(--accent); font-weight: 700; text-decoration: underline; }
+.mic-err { color: var(--fg) !important; font-size: 14px; line-height: 1.45; }
+.pr-panel.lz-fail > :not(.pr-bar):not(.lz-off) { display: none !important; }
+.lz-off { margin: 20px 4px; padding: 22px 18px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); display: grid; gap: 12px; justify-items: center; text-align: center; }
+.lz-off svg { width: 40px; height: 40px; }
+.lz-off b { font-size: 18px; }
+.lz-off span { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.lz-retry { min-height: 46px; padding: 0 22px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 700; }
+.sb-ttl b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -4159,7 +4228,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
       <div class="ch-picks pn-picks" id="pnPicks" aria-label="Akkorde im Lied"></div>
     </div>
     <div class="pn-head">
-      <button class="icon-btn ch-hop" id="pnHopL" type="button" aria-label="Voriger Akkord im Lied"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <button class="icon-btn ch-hop" id="pnHopL" type="button" aria-label="Vorheriger Akkord im Lied"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
       <button class="pn-title" id="pnPick" type="button" aria-haspopup="dialog" aria-label="Akkord wählen">
         <span class="ch-name"><b id="pnName">C</b><span id="pnKind">Dur</span></span>
         <span class="pn-notes" id="pnNotes">C · E · G</span>
@@ -4194,7 +4263,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
       <a class="app-switch" id="toMusic" href="./#musikwerkzeug" aria-label="Zu Musikwerkzeug wechseln"><svg aria-hidden="true"><use href="#i-switch"/></svg>Musikwerkzeug</a>
       <button id="lbSettings" type="button" aria-label="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
     </div>
-    <div class="lb-find"><svg aria-hidden="true"><use href="#i-lb-search"/></svg><input id="lbSearch" type="search" aria-label="Im Liederbuch suchen" placeholder="Titel oder Liedtext suchen" autocomplete="off"></div>
+    <div class="lb-find"><svg aria-hidden="true"><use href="#i-lb-search"/></svg><input id="lbSearch" type="search" aria-label="Im Liederbuch suchen" placeholder="Titel oder Liedzeile suchen" autocomplete="off"></div>
     <div id="lbResults" class="lb-rows" hidden></div>
     <div id="lbShelves">
       <button id="lbLive" type="button">
@@ -4338,12 +4407,12 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
     <div class="pr-modes">
       <button class="st-tog" id="prTWait" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mic"/></svg>Warten</button>
       <button class="st-tog" id="prTRamp" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-up"/></svg>Steigern</button>
-      <button class="st-tog" id="prTLoop" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-reset"/></svg>A–B Loop</button>
+      <button class="st-tog" id="prTLoop" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-reset"/></svg>Schleife A–B</button>
     </div>
     <div class="pr-focus" id="prFocus" hidden>
       <span class="pr-focus-txt" id="prFocusTxt"></span>
       <div class="pr-focus-btns">
-        <button class="pr-focus-go" id="prFocusGo" type="button">1 Min üben</button>
+        <button class="pr-focus-go" id="prFocusGo" type="button">1 Minute üben</button>
         <button class="pr-focus-x" id="prFocusX" type="button" aria-label="Hinweis ausblenden">×</button>
       </div>
     </div>
@@ -4593,7 +4662,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
             <button class="st-tog" id="cjTClick" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-count"/></svg>Klick</button>
             <button class="st-tog" id="cjTMic" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mic"/></svg>Echtes Cajon</button>
           </div>
-          <section class="cj-coach" aria-label="Cajón-Lerncoach">
+          <section class="cj-coach" aria-label="Cajon-Lerncoach">
             <b>Lerncoach</b>
             <p id="cjHint" role="status"></p>
             <div id="cjDrills"></div>
@@ -4806,7 +4875,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
         </div>
       </div>
       <div class="eg-sound" id="bsSound" hidden>
-        <div class="pr-seq eg-list" id="bsPres" aria-label="Bass-Klang Presets"></div>
+        <div class="pr-seq eg-list" id="bsPres" aria-label="Bass-Klänge"></div>
         <div class="eg-recipe" id="bsRecipe"></div>
         <div class="eg-pickrow"><small>Bass-Typ</small>
           <div class="segs eg-pick" id="bsPick" role="radiogroup" aria-label="Bass-Tonabnehmer">
@@ -4925,10 +4994,10 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
       </div>
     </div>
     <div class="group"><label>Bildschirm</label><div class="segs" id="awakeSeg" role="radiogroup" aria-label="Bildschirm anlassen"><button type="button" role="radio" data-awake="1">Immer an</button><button type="button" role="radio" data-awake="0">Normal abdunkeln</button></div><p class="tip" style="margin-top:6px">Solange die App offen ist, bleibt das Display an, damit du in Ruhe alle Saiten stimmen kannst.</p></div>
-    <div class="group"><label>Offline</label><p class="offline" id="offState"><i></i><span>Wird geprüft…</span></p></div>
+    <div class="group"><label>Offline</label><p class="offline" id="offState"><i></i><span>Wird geprüft …</span></p></div>
     <div class="group"><label>Untere Leiste</label><div class="rows" id="tabOrder" aria-label="Reihenfolge der unteren Leiste"></div></div>
     <div class="group" id="midiGroup" hidden><label>MIDI-Keyboard</label><div class="bk-row"><button type="button" class="bk-btn" id="midiBtn">Verbinden</button></div><p class="tip" id="midiTxt" style="margin-top:6px">Ein angeschlossenes Keyboard spielt im Klavier und beim Mitspielen mit. Der Browser fragt dabei einmal um Erlaubnis.</p></div>
-    <div class="group"><label>Daten &amp; Backup</label><div class="bk-row"><button type="button" class="bk-btn" id="appBackup"><svg aria-hidden="true" width="16" height="16"><use href="#i-share"/></svg>Sichern</button><button type="button" class="bk-btn" id="appRestore"><svg aria-hidden="true" width="16" height="16"><use href="#i-import"/></svg>Wiederherstellen</button></div><input type="file" id="appRestoreFile" accept=".json,application/json" hidden></div>
+    <div class="group"><label>Daten sichern</label><div class="bk-row"><button type="button" class="bk-btn" id="appBackup"><svg aria-hidden="true" width="16" height="16"><use href="#i-share"/></svg>Sichern</button><button type="button" class="bk-btn" id="appRestore"><svg aria-hidden="true" width="16" height="16"><use href="#i-import"/></svg>Wiederherstellen</button></div><input type="file" id="appRestoreFile" accept=".json,application/json" hidden></div>
     <div class="brand"><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug · <b>DSolutions</b></span></div>
   </div>
 </div>
@@ -5069,7 +5138,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
     <div class="sb-qr" id="sbQr">
       <canvas id="sbQrCanvas" role="img" aria-label="QR-Code mit dem Link"></canvas>
       <p id="sbQrCap"></p>
-      <div class="sb-qrparts" id="sbQrParts" hidden><button type="button" id="sbQrPrev" aria-label="Voriger QR-Code"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><span id="sbQrPart"></span><button type="button" id="sbQrNext" aria-label="Nächster QR-Code"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
+      <div class="sb-qrparts" id="sbQrParts" hidden><button type="button" id="sbQrPrev" aria-label="Vorheriger QR-Code"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><span id="sbQrPart"></span><button type="button" id="sbQrNext" aria-label="Nächster QR-Code"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
     </div>
     <div class="sb-shbtns">
       <button class="sb-btn sb-shmain" id="sbShareLink" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg>Link teilen</button>
@@ -5098,7 +5167,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
 <div class="sheet-bg" id="sbLivePick" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sbLivePickT">
     <div class="sheet-title"><b id="sbLivePickT">Lied ergänzen</b><button class="icon-btn" id="sbLivePickClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <input class="sb-search" id="sbLivePickQ" type="search" placeholder="Lied suchen" autocomplete="off" aria-label="Lied suchen">
+    <input class="sb-search" id="sbLivePickQ" type="search" placeholder="Titel oder Liedzeile suchen" autocomplete="off" aria-label="Lied suchen">
     <div id="sbLivePickItems"></div>
   </div>
 </div>
@@ -5107,7 +5176,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
   <b id="sbQrBigT"></b>
   <canvas id="sbQrBigCanvas" role="img" aria-label="QR-Code mit dem Link"></canvas>
   <p id="sbQrBigCap"></p>
-  <div class="sb-qrparts" id="sbQrBigParts" hidden><button type="button" id="sbQrBigPrev" aria-label="Voriger QR-Code"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><span id="sbQrBigPart"></span><button type="button" id="sbQrBigNext" aria-label="Nächster QR-Code"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
+  <div class="sb-qrparts" id="sbQrBigParts" hidden><button type="button" id="sbQrBigPrev" aria-label="Vorheriger QR-Code"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><span id="sbQrBigPart"></span><button type="button" id="sbQrBigNext" aria-label="Nächster QR-Code"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
 </div>
 <div class="sheet-bg" id="sbEditSheet" hidden>
   <div class="sheet sb-edit" role="dialog" aria-modal="true" aria-label="Lied bearbeiten">
@@ -5129,7 +5198,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
     <div class="rows"><button class="row" id="chAuto" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Automatisch merken<small>Jeder gespielte oder im Rad gewählte Griff kommt ins Lied. Aus: Knopf „Merken“ erscheint wieder</small></span><i class="sw"></i></button></div>
     <div class="items" id="chSongList"></div>
     <form class="add" id="chSongAdd">
-      <input id="chSongNew" type="text" placeholder="Neues Lied, z. B. Songtitel" autocomplete="off" maxlength="40">
+      <input id="chSongNew" type="text" placeholder="Neues Lied, z. B. Liedtitel" autocomplete="off" maxlength="40">
       <button type="submit">Anlegen</button>
     </form>
   </div>
@@ -5213,7 +5282,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
       <p id="ltHelp"></p>
     </div>
     <div class="lt-demo" id="ltFind">
-      <label><svg aria-hidden="true"><use href="#i-lb-search"/></svg><input id="ltQuery" type="search" aria-label="Beispiellied suchen" placeholder="Titel oder Liedtext" autocomplete="off"></label>
+      <label><svg aria-hidden="true"><use href="#i-lb-search"/></svg><input id="ltQuery" type="search" aria-label="Beispiellied suchen" placeholder="Titel oder Liedzeile suchen" autocomplete="off"></label>
       <button type="button" id="ltSong"><svg aria-hidden="true"><use href="#i-eighths"/></svg>Ein neuer Morgen<svg aria-hidden="true"><use href="#i-next"/></svg></button>
       <p id="ltEmpty" role="status" hidden>Versuch es mit „Morgen“.</p>
     </div>
@@ -5287,7 +5356,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
   <button type="button" role="tab" data-view="practice"><svg aria-hidden="true"><use href="#i-practice"/></svg>Üben</button>
   <button type="button" role="tab" data-view="rhythm"><svg aria-hidden="true"><use href="#i-drum"/></svg>Rhythmus</button>
 </nav>
-<button class="pill" id="update" type="button" hidden>Neue Version – tippen</button>
+<button class="pill" id="update" type="button" hidden>Neue Version laden</button>
 <div id="flash"></div><div id="frame"></div><div class="edge" id="edgeL"></div><div class="edge" id="edgeR"></div>
 
 <div id="cfg" class="sheet-bg" hidden>
@@ -5334,9 +5403,9 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
       <button class="icon-btn" id="sheetClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="items" id="items"></div>
-    <button class="wide" id="itemUpdate" type="button" hidden>Gewählten Eintrag auf aktuelle Einstellungen setzen</button>
+    <button class="wide" id="itemUpdate" type="button" hidden>Mit aktuellen Werten überschreiben</button>
     <form class="add" id="addForm">
-      <input id="addName" type="text" placeholder="Name, z. B. Songtitel" autocomplete="off" maxlength="60">
+      <input id="addName" type="text" placeholder="Name, z. B. Liedtitel" autocomplete="off" maxlength="60">
       <button type="submit">Speichern</button>
     </form>
   </div>
@@ -8633,6 +8702,16 @@ function showGate(msg, lbl, help) {
   gate.hidden = false;
 }
 function hideGate() { gate.hidden = true; }
+// E3: on the very first start the tuner explains the microphone before the device asks
+let micPrime = false;
+function micGo() {
+  if (!micPrime) { start(); return; }
+  micAsked = true;
+  showGate('Zum Stimmen hört die App über das Mikrofon zu. Es wird nichts aufgenommen oder gesendet.', '', 'Dein Gerät fragt gleich einmal nach der Erlaubnis.');
+  $('gateBtn').textContent = 'Mikrofon starten';
+  gate.classList.add('prime');
+}
+$('gateBtn').addEventListener('click', () => { micPrime = false; gate.classList.remove('prime'); }, true);
 function micHelp() {
   const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -8641,9 +8720,9 @@ function micHelp() {
     : 'So geht’s: Android-Einstellungen › Apps › Musikwerkzeug › Berechtigungen › Mikrofon erlauben. Dann die App neu öffnen.';
   if (ios) return standalone
     ? 'So geht’s: iPhone-Einstellungen › Datenschutz & Sicherheit › Mikrofon, bzw. Einstellungen › Safari › Mikrofon › „Erlauben“. Dann die App neu öffnen.'
-    : 'So geht’s: In Safari links in der Adressleiste auf „aA“ tippen › Website-Einstellungen › Mikrofon › „Erlauben“.';
-  if (/Android/.test(ua)) return 'So geht’s: Oben auf das Symbol links neben der Adresse tippen › Berechtigungen › Mikrofon › „Zulassen“.';
-  return 'So geht’s: Auf das Symbol links neben der Adresse klicken und das Mikrofon für diese Seite erlauben.';
+    : 'Erlauben: in Safari „aA“ links in der Adressleiste › Website-Einstellungen › Mikrofon.';
+  if (/Android/.test(ua)) return 'Erlauben: Symbol links neben der Adresse › Berechtigungen › Mikrofon.';
+  return 'Erlauben: Symbol links neben der Adresse › Mikrofon.';
 }
 const hintEl = $('hint');
 function setHint(msg, cls) {
@@ -8687,17 +8766,17 @@ async function start() {
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     micAsked = true;
     if (!audioContext() || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setHint('Mikrofon braucht eine sichere (https) Adresse', 'warn');
-      showGate('Das Mikrofon funktioniert nur, wenn die Seite über eine sichere (https) Adresse geöffnet wird.', 'Erneut versuchen');
+      setHint('Mikrofon braucht https', 'warn');
+      showGate('Mikrofon geht nur über eine sichere Adresse (https).', 'Erneut versuchen');
       return;
     }
     // Create + resume the context first, inside the tap, so iOS lets it run.
     const resumed = ctx.resume ? ctx.resume() : null;
 
     if (!stream || !stream.active || stream.getAudioTracks().every(t => t.readyState === 'ended')) {
-      setHint('Bitte Mikrofon erlauben…');
+      setHint('Warte auf die Mikrofon-Freigabe …');
       stream = await navigator.mediaDevices.getUserMedia({ audio: micAudio(), video: false });
-      stream.getAudioTracks().forEach(t => { t.onended = () => { running = false; showGate('Das Mikrofon wurde getrennt.', 'Neu starten'); }; });
+      stream.getAudioTracks().forEach(t => { t.onended = () => { running = false; showGate('Mikrofon getrennt.', 'Mikrofon starten'); }; });
       micBt = stream.getAudioTracks().some((t) => btMic(t.label)); micZero = -1;
       if (analyser) { try { analyser.disconnect(); } catch (e) {} }
       analyser = ctx.createAnalyser();
@@ -8734,11 +8813,11 @@ async function start() {
     const name = err && err.name;
     if (name === 'NotAllowedError' || name === 'SecurityError') {
       setHint('Mikrofon blockiert', 'warn');
-      showGate('Das Mikrofon ist blockiert. Die Töne unten kannst du dir trotzdem vorspielen lassen.', 'Erneut versuchen', micHelp());
+      showGate('Mikrofon blockiert. Die Töne unten kannst du trotzdem anhören.', 'Mikrofon starten', micHelp());
     } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-      setHint('Kein Mikrofon gefunden', 'warn'); showGate('Auf diesem Gerät wurde kein Mikrofon gefunden.', 'Erneut versuchen');
+      setHint('Kein Mikrofon gefunden', 'warn'); showGate('Auf diesem Gerät gibt es kein Mikrofon.', 'Erneut suchen', 'Nach Gehör stimmen: Tippe unten auf eine Saite, der Ton erklingt. Stimme, bis beide gleich klingen.');
     } else {
-      setHint('Mikrofon startet nicht', 'warn'); showGate('Beim Starten des Mikrofons ist etwas schiefgegangen.', 'Erneut versuchen');
+      setHint('Mikrofon startet nicht', 'warn'); showGate('Schließ andere Apps, die das Mikrofon nutzen.', 'Mikrofon starten');
     }
   }
 }
@@ -9343,7 +9422,7 @@ function render(t) {
     if (running) {
       if (tone) setHint('Referenzton spielt…');
       else if (micDead) setHint('Das Mikrofon liefert kein Signal. Ist es am Gerät stummgeschaltet?', 'warn');
-      else if (micBt) setHint('Bluetooth-Kopfhörer ist das Mikrofon. Bitte trennen, sonst misst das Stimmgerät ungenau.', 'warn');
+      else if (micBt) setHint('Bluetooth-Mikrofon aktiv. Trenn den Kopfhörer, sonst misst das Stimmgerät ungenau.', 'warn');
       else if (t - lastSound < 900) setHint('Ich höre etwas – spiel einen Ton');
       else if (I.kind === 'strings' && refButtons.length && refButtons.every((r) => (t - (tuned.get(r.midi) || -1e9)) < 60000)) setHint('Alle Saiten gestimmt ✓', 'good');
       else if (I.kind === 'strings' && !autoMode) {
@@ -9702,7 +9781,7 @@ try { const v = +localStorage.getItem('tuner.ref'); if (v) setReference(v, false
 function showOffline(ok) {
   const el = $('offState'); if (!el) return;
   el.classList.toggle('ok', ok);
-  el.querySelector('span').textContent = ok ? 'Bereit: Die App läuft auch ohne Internet (alle Bereiche, auch die Klänge).' : 'Offline-Paket nicht bestätigt. Bitte Internetverbindung und Updates prüfen.';
+  el.querySelector('span').textContent = ok ? 'Bereit: Die App läuft auch ohne Internet (alle Bereiche, auch die Klänge).' : 'Noch nicht offline bereit. Öffne die App einmal mit Internet.';
 }
 // a short note at the bottom; with an action ("Rückgängig") it stays a little longer
 let toastEl = null;
@@ -9783,10 +9862,11 @@ function toastPlace(t) {
   if (Math.abs(best.x - (vw - best.w) / 2) > 1) t.style.left = Math.round(best.x + best.w / 2) + 'px';
 }
 function offlineToast() {
+  if (!$('gdSheet').hidden || !$('mwTour').hidden) { setTimeout(offlineToast, 1500); return; }   // E6: the name first
   try { if (localStorage.getItem('app.offlineSeen')) return; localStorage.setItem('app.offlineSeen', '1'); } catch (e) { return; }
   // G5: a quiet one-line note in the header instead of a toast over the tuner
   const hd = document.querySelector('.apphead > span');
-  if (!hd || !$('navBack').hidden) { toast('✓ Offline bereit: Die App funktioniert jetzt auch ohne Internet'); return; }
+  if (!hd || !$('navBack').hidden) { toast('✓ Geht jetzt auch ohne Internet'); return; }
   const orig = hd.textContent;
   hd.textContent = '✓ Offline bereit'; hd.classList.add('hd-note');
   setTimeout(() => { hd.textContent = orig; hd.classList.remove('hd-note'); }, 4500);
@@ -9826,13 +9906,14 @@ function showView(v) {
     document.body.classList.toggle('lb-active',v==='songs');
     if (v !== 'songs') $('lbNav').hidden = $('lbSongNav').hidden = true;
   }
-  if (v === 'tuner') { metroStop(); chStopSound(); if (!micAsked) start(); }
+  if (v === 'tuner') { metroStop(); chStopSound(); if (!micAsked) micGo(); }
   else if (v === 'metro') { stopTone(); chStopSound(); resetTrack(); placeDial(); loadKit(); }
   else if (v === 'piano') { stopTone(); chStopSound(); pnEnter(); }
   else if (v === 'songs') { stopTone(); sbEnter(); }   // the metronome may keep running while playing a song
   else if (isPrV(v)) { stopTone(); chStopSound(); metroStop(); resetTrack(); if (PR_READY) prEnter(); }
   else if (v === 'strum') { stopTone(); chStopSound(); resetTrack(); metroStop(); psListen = false; stStepReset(); stSync(); stShownChord = -1; stShowChord(0, true); if (ST.inst === 'piano' && PN_READY) loadPiano(); }
   else { stopTone(); slideInd($('chRoots')); slideInd($('chTypes')); }   // chords: the metronome may keep running for practice
+  if (prev !== v) moView(v); else moDir = '';
 }
 // the bottom bar can be rearranged in the settings ("Untere Leiste")
 (function tabOrder() {
@@ -11445,11 +11526,13 @@ function saveEntries(entries) {
         else localStorage.setItem(key, previous);
       } catch (e) { restored = false; }
     }
-    toast(restored ? 'Speichern fehlgeschlagen. Bitte Speicherplatz und Browserzugriff prüfen.'
-      : 'Daten nur teilweise wiederhergestellt. Bitte vor weiteren Änderungen prüfen.');
+    const out = saveFail;
+    toast(restored ? (out ? 'Gerätespeicher voll. Dein Text ist noch da.' : 'Nicht gespeichert. Ist der Speicher voll?')
+      : 'Nur ein Teil ist zurück. Prüf Lieder und Listen.', out && out[0], out && out[1]);
     return false;
   }
 }
+var saveFail = null;   // Robustheit R6: [label, fn] of a way out while a save may fail (the song editor: save as file)
 function validBackupEntry(key, value) {
   if (typeof value !== 'string') return false;
   if (key === 'app.startMode') return ['last', 'home', 'book'].includes(value);
@@ -11498,7 +11581,7 @@ function validBackupEntry(key, value) {
         const k = localStorage.key(i);
         if (k && rx.test(k)) keys[k] = localStorage.getItem(k);
       }
-    } catch (e) { toast('Daten konnten nicht gelesen werden'); return; }
+    } catch (e) { toast('Daten nicht lesbar, keine Sicherung erstellt'); return; }
     if (!Object.keys(keys).length) { toast('Keine Daten zum Sichern vorhanden'); return; }
     const d = new Date().toISOString().slice(0, 10);
     dl(JSON.stringify({ app: 'Musikwerkzeug', format: 'backup-v1', exportedAt: new Date().toISOString(), keys }, null, 2), `musikwerkzeug-backup-${d}.json`);
@@ -11512,18 +11595,18 @@ function validBackupEntry(key, value) {
     try {
       const obj = JSON.parse(await f.text());
       if (!obj || obj.app !== 'Musikwerkzeug' || obj.format !== 'backup-v1' || !obj.keys || typeof obj.keys !== 'object' || Array.isArray(obj.keys)) {
-        toast('Keine gültige Sicherungsdatei'); return;
+        toast('Das ist keine Sicherung dieser App'); return;
       }
       const entries = Object.entries(obj.keys).filter(([key]) => rx.test(key));
       if (!entries.length) { toast('Sicherung enthält keine Einstellungen'); return; }
       if (!entries.every(([key, value]) => validBackupEntry(key, value))) {
-        toast('Ungültige Daten in der Sicherung'); return;
+        toast('Sicherung beschädigt. Nimm eine ältere Datei.'); return;
       }
       if (!saveEntries(entries)) return;
-      toast('Backup geladen – App startet neu');
+      toast('Sicherung geladen. App startet neu.');
       setTimeout(() => location.reload(), 650);
     } catch (err) {
-      toast('Sicherung konnte nicht gelesen werden');
+      toast('Sicherung beschädigt. Nimm eine ältere Datei.');
     }
   });
 })();
@@ -11593,7 +11676,7 @@ function rollDigits(v) {
       const slot = box.children[i], old = slot.lastElementChild, nb = document.createElement('b');
       nb.textContent = c; slot.appendChild(nb);
       for (const b of slot.querySelectorAll('b')) if (b !== nb && b !== old) b.remove();
-      const opt = { duration: 220, easing: 'cubic-bezier(.2,.9,.25,1.2)' };
+      const opt = { duration: 220, easing: 'cubic-bezier(.3,1.25,.5,1)' };
       nb.animate([{ transform: `translateY(${up ? 60 : -60}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], opt);
       const an = old.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${up ? -60 : 60}%)`, opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
       an.onfinish = () => old.remove();
@@ -11768,7 +11851,7 @@ function renderSheet() {
       const dy = before.get(k) - k.getBoundingClientRect().top;
       if (!dy || k.classList.contains('dragging')) continue;
       k.classList.add('flipping');
-      k.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' })
+      k.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.16,1,.3,1)' })
         .finished.finally(() => k.classList.remove('flipping'));
     }
   }
@@ -12920,7 +13003,7 @@ async function strumStart(preview) {
     const ld = loadPiano();
     if (ld && Object.keys(pnBufs).length < PIANO_SAMPLES.length) await Promise.race([ld, new Promise((r) => setTimeout(r, 5000))]);
     if (request !== stRequest) return;
-    if (!Object.keys(pnBufs).length) return toast('Der Klavierklang ist noch nicht geladen. Bitte gleich noch einmal.');
+    if (!Object.keys(pnBufs).length) return toast('Klavierklang lädt noch. Tippe gleich noch mal.');
   } else if (!T.piano) {
     // render the string samples before the clock starts, so the first bars don't stutter
     for (const ch of T.chords) for (const m of stMidi(ch.voicing)) if (m !== null) { const fr = A4 * Math.pow(2, (m - 69) / 12); stringBuf(fr, 3, 0.5); stringBuf(fr, 3, 0.62); stringBuf(fr, 3, 0.45); stringBuf(fr, 3, 0.25); }
@@ -13670,7 +13753,7 @@ function stStep(d) {
 $('stPlay').addEventListener('click', () => { if (T.on && !T.preview) strumStop(); else { strumStop(); if (ST.sensor && !stPiano()) snAsk(); strumStart(false); } });
 $('stTSensor').addEventListener('click', () => {
   if (ST.sensor) { ST.sensor = false; saveST(); snEnd(); snListen(false); stSync(); return; }
-  if (!('DeviceMotionEvent' in window)) { toast('Dieses Gerät hat keinen Bewegungssensor.'); return; }
+  if (!('DeviceMotionEvent' in window)) { toast('Dieses Gerät hat keinen Bewegungssensor'); return; }
   ST.sensor = true; saveST(); stSync();
   snAsk().then((ok) => { if (!ok) snFail('Der Zugriff auf den Bewegungssensor wurde nicht erlaubt.'); else if (T.on && !T.preview) snBegin(); else snProbe(); });
 });
@@ -14351,7 +14434,7 @@ $('pnTRotate').addEventListener('click', async () => {
     await pnTurn(toLand); pnTurned = toLand;
     if (!toLand && pnFull && document.fullscreenElement) { pnFull = false; document.exitFullscreen().catch(() => {}); }
   } catch (e) {
-    toast(toLand ? 'Bitte das Handy quer drehen (automatisches Drehen muss an sein)' : 'Bitte das Handy wieder hochkant drehen');
+    toast(toLand ? 'Dreh das Handy quer (automatisches Drehen an)' : 'Dreh das Handy wieder hochkant');
   }
 });
 function pnUnturn() {
@@ -14485,8 +14568,18 @@ async function prMic() {
   await start();
   return !!(running && analyser);
 }
+// Robustheit R1: Mitspielen without a microphone says so, „Zuhören“ shows off, no score at the end
+function prMicOff(st) {
+  st.className = 'pr-status warn pr-micoff';
+  st.innerHTML = '<b>Mikrofon aus:</b> Ich höre nicht zu, du spielst ohne Bewertung. <button type="button" class="pr-link" id="prMicRetry">Mikrofon erlauben</button>';
+  const t = $('prTListen'); t.setAttribute('aria-pressed', 'false'); t.classList.add('mic-off');
+  $('prMicRetry').addEventListener('click', async () => {
+    if (await prMic()) { st.className = 'pr-status'; st.textContent = 'Ich höre zu …'; t.classList.remove('mic-off'); t.setAttribute('aria-pressed', PR.listen); }
+    else { st.querySelector('button').remove(); st.append(' ' + micHelp()); }
+  });
+}
 function prMicFail(el) {
-  el.textContent = 'Das Mikrofon ist aus. ' + (micAsked ? micHelp() : 'Tippe auf „Start“, um es einzuschalten.');
+  el.textContent = 'Mikrofon ist aus. ' + (micAsked ? micHelp() : 'Tippe auf „Start“, um es einzuschalten.');
   el.className = 'pr-status warn';
 }
 // one look at the sound: null while quiet
@@ -14527,7 +14620,7 @@ function lzLoad(n) {
   return LZ[n] || (LZ[n] = fetch(`./lazy/${n}.js`, { cache: 'no-cache' })
     .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
     .then((code) => { LZ_TAKE[n](lzRun(code + `\n//# sourceURL=lazy/${n}.js`)); })
-    .catch((e) => { delete LZ[n]; toast('Dieser Teil braucht einmal Internet zum Laden.'); throw e; }));
+    .catch((e) => { delete LZ[n]; throw e; }));
 }
 // open screen s once its part is there (it may still be loading, or the person may have moved on)
 function lzOpen(n, s, ok, open) {
@@ -14535,10 +14628,28 @@ function lzOpen(n, s, ok, open) {
   lzLoad(n).then(() => {
     if (prScreen === s && ok() && !$('viewPractice').hidden) open();
     const h = document.documentElement; h.dataset.lz = ((h.dataset.lz || '') + ' ' + n).trim();   // loaded parts (tests wait for it)
-  }, () => {});
+  }, () => lzOff(n, s, ok, open));
+}
+// Robustheit R2: a part that could not load shows a card with a retry, and loads by itself once online
+const LZ_NAME = { rhythm: 'Rhythmus', cajon: 'Cajon', egit: 'E-Gitarre', impro: 'Improvisieren' };
+function lzOff(n, s, ok, open) {
+  const p = $('pr' + s[0].toUpperCase() + s.slice(1));
+  if (!p || prScreen !== s) return;
+  let c = p.querySelector(':scope > .lz-off');
+  if (!c) {
+    c = document.createElement('div'); c.className = 'lz-off'; c.setAttribute('role', 'status');
+    c.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.4a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/><path d="M3 3l18 18"/></svg>'
+      + `<b>${LZ_NAME[n] || 'Dieser Teil'} lädt beim ersten Öffnen</b><span>Dafür braucht die App einmal Internet. Danach geht es auch offline. Sobald du wieder online bist, lädt es von selbst.</span><button type="button" class="lz-retry">Erneut versuchen</button>`;
+    p.querySelector('.pr-bar').after(c);
+  }
+  p.classList.add('lz-fail');
+  const retry = () => { removeEventListener('online', retry); c.remove(); p.classList.remove('lz-fail'); if (prScreen === s) lzOpen(n, s, ok, open); };
+  c.querySelector('.lz-retry').onclick = retry;
+  addEventListener('online', retry, { once: true });
 }
 function prShow(s) {
   document.body.classList.remove('pr-away');
+  const moPrev = prScreen;
   prScreen = s;
   $('prHome').hidden = s !== 'home'; $('prPlay').hidden = s !== 'play'; $('prDrill').hidden = s !== 'drill'; $('prDraw').hidden = s !== 'draw';
   $('prPray').hidden = s !== 'pray';
@@ -14558,6 +14669,7 @@ function prShow(s) {
   if (s !== 'drill') Q.cur = null;
   if (s !== 'play') prStop();
   if (s === 'play') prPlayRender();
+  if (moPrev && moPrev !== s && isPrV(view)) moPanel($('pr' + s[0].toUpperCase() + s.slice(1)), s === 'home');
 }
 var PRF = 'guitar';   // filter in Üben: guitar | piano | bass | voice
 try { const f = localStorage.getItem('practice.filter'); if (f === 'guitar' || f === 'piano' || f === 'bass' || f === 'voice') PRF = f; } catch (e) {}
@@ -14635,7 +14747,7 @@ function prRecentRender() {
 }
 function gdEscTxt(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 $('prRecentList').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; const it = $('prList').querySelector(`.pr-item[data-go="${b.dataset.go}"]`); if (it) it.click(); });
-function prFoldToggle(h) { const t = h.dataset.t; if (PR_OPEN.has(t)) PR_OPEN.delete(t); else PR_OPEN.add(t); prFold(view === 'rhythm'); }
+function prFoldToggle(h) { const t = h.dataset.t; if (PR_OPEN.has(t)) PR_OPEN.delete(t); else PR_OPEN.add(t); prFold(view === 'rhythm'); moFold(h); }
 function prEnter() {
   if (prScreen !== 'home' && PR_RSCR.includes(prScreen) !== (view === 'rhythm')) prScreen = 'home';
   prShow(prScreen); prSyncInst();
@@ -14771,7 +14883,7 @@ function prPlayRender() {
       b.addEventListener('click', () => {
         if (loopPick === 'A') {
           prLoop = { a: i, b: i }; loopPick = 'B'; prPlayRender();
-          toast('Jetzt letzten Akkord (B) antippen'); return;
+          toast('Jetzt den letzten Akkord antippen'); return;
         }
         if (loopPick === 'B') {
           const a = Math.min(prLoop.a, i), z = Math.max(prLoop.a, i);
@@ -14890,10 +15002,10 @@ function prWaitAdvance() {
   clearTimeout(P.waitTimer);
   P.waitTimer = setTimeout(() => {
     if (!P.on || !PR.wait) return;
-    prIdx = idxs[nextPos]; prShown = ''; prShowChord();
+    prIdx = idxs[nextPos]; prShown = ''; prShowChord(); moChord();
     if (nextPos === 0 && P.stats.n >= idxs.length) {
       $('prPlayStatus').className = 'pr-status';
-      $('prPlayStatus').textContent = `Runde geschafft (${P.stats.n} Akkorde) – weiter mit ` + prLabel(s.chords[prIdx]);
+      $('prPlayStatus').textContent = `Runde geschafft (${P.stats.n} Akkorde) · weiter mit ` + prLabel(s.chords[prIdx]);
       if (!prLoop && !s.id.startsWith('m:') && PR.listen) { PR.songBest[s.id] = Math.max(PR.songBest[s.id] || 0, PR.bpm); prSave(); }
     } else {
       $('prPlayStatus').className = 'pr-status';
@@ -14918,9 +15030,9 @@ async function prStart() {
   if (!PR.wait) {
     prSchedule();
     P.timer = setInterval(prSchedule, 25);
-    st.textContent = PR.listen && running ? 'Ich höre zu …' : '';
+    if (PR.listen && !running) prMicOff(st); else st.textContent = PR.listen ? 'Ich höre zu …' : '';
   } else {
-    st.textContent = running ? 'Warte auf ' + prLabel(s.chords[prIdx]) + ' …' : 'Spiele per MIDI oder schalte das Mikro ein.';
+    st.textContent = running ? 'Warte auf ' + prLabel(s.chords[prIdx]) + ' …' : 'Schalte das Mikrofon ein oder spiel auf dem Keyboard.';
   }
   $('prStart').classList.add('on'); $('prStart').querySelector('span').textContent = 'Stopp'; $('prStart').querySelector('use').setAttribute('href', '#i-stop');
   lockScreen();
@@ -14933,8 +15045,11 @@ function prStop() {
   $('prStart').classList.remove('on'); $('prStart').querySelector('span').textContent = 'Start'; $('prStart').querySelector('use').setAttribute('href', '#i-play');
   $('prCount').hidden = true;
   for (const i of $('prBeats').children) i.classList.remove('on');
+  moPre(false);
   if (PN_READY) pnSilence();
-  const st = P.stats; if (st && st.n) { $('prPlayStatus').className = 'pr-status'; $('prPlayStatus').textContent = prScoreText(st); }
+  const tl = $('prTListen'), off = tl.classList.contains('mic-off');
+  if (off) { tl.classList.remove('mic-off'); tl.setAttribute('aria-pressed', PR.listen); }
+  const st = P.stats; if (st && st.n && !off) { $('prPlayStatus').className = 'pr-status'; $('prPlayStatus').textContent = prScoreText(st); }
 }
 function prScoreText(st) { return `${st.ok + st.late} von ${st.n} Akkorden richtig` + (st.late ? `, ${st.late} davon etwas spät` : '') + (st.ok + st.late === st.n && st.n >= 4 ? ' – stark!' : ''); }
 $('prStart').addEventListener('click', () => (P.on ? prStop() : prStart()));
@@ -14943,13 +15058,13 @@ $('prSlower').addEventListener('click', () => prTempo(-4));
 $('prFaster').addEventListener('click', () => prTempo(4));
 $('prTListen').addEventListener('click', () => {
   PR.listen = !PR.listen;
-  if (PR.listen && PR.piano) { PR.piano = false; toast('Klavier aus: Beim Zuhören würde sich die App sonst selbst hören'); }
+  if (PR.listen && PR.piano) { PR.piano = false; toast('Klavier stumm, solange das Mikrofon zuhört'); }
   prSave(); prPlayRender(); if (PR.listen && P.on) prMic();
 });
 $('prTDrums').addEventListener('click', () => { PR.drums = !PR.drums; prSave(); prPlayRender(); if (PR.drums) loadKit(); });
 $('prTPiano').addEventListener('click', () => {
   PR.piano = !PR.piano;
-  if (PR.piano && PR.listen) { PR.listen = false; toast('Zuhören aus, solange das Klavier mitspielt'); }
+  if (PR.piano && PR.listen) { PR.listen = false; toast('Mikrofon aus, solange das Klavier spielt'); }
   if (PR.piano && PR.wait) PR.wait = false;
   prSave(); prPlayRender(); if (PR.piano) loadPiano();
 });
@@ -14973,7 +15088,7 @@ $('prTLoop').addEventListener('click', () => {
     toast('A–B Loop aus');
   } else {
     loopPick = 'A'; prPlayRender();
-    toast('Tippe ersten Akkord (A) in der Leiste');
+    toast('Tippe den ersten Akkord der Schleife');
   }
 });
 $('prFocusGo').addEventListener('click', () => {
@@ -14982,7 +15097,7 @@ $('prFocusGo').addEventListener('click', () => {
   prStop();
   P.drillEnd = performance.now() + 60000;
   prOpenSong({ id: 'm:pendel:' + f.sId, name: `Wechsel: ${prLabel(f.ca)} ↔ ${prLabel(f.cb)}`, time: prSong().time || '4/4', chords: [f.ca, f.cb] }, true);
-  toast('1 Minute Wechsel-Drill gestartet');
+  toast('1 Minute Wechsel-Training läuft');
 });
 $('prFocusX').addEventListener('click', () => { P.focus = null; $('prFocus').hidden = true; });
 // song list
@@ -15101,7 +15216,8 @@ function prPlayFrame(t) {
     if (k < mn) { cnt.hidden = false; cnt.textContent = mn - k; }
     else {
       cnt.hidden = true;
-      if ((k - mn) % per === 0) { prIdx = idxs[Math.floor((k - mn) / per) % idxs.length]; prShown = ''; prShowChord(); }
+      if ((k - mn) % per === 0) { prIdx = idxs[Math.floor((k - mn) / per) % idxs.length]; prShown = ''; prShowChord(); moChord(); }
+      else moPre((k - mn) % per === per - 1 && $('prNextName').textContent !== $('prNowName').textContent);
     }
   }
   // listen: which slot is sounding now (a little grace at both ends for slow hands and audio delay)
@@ -15423,6 +15539,7 @@ function prDrillNext() {
     b.addEventListener('click', () => prAnswer(a, b));
     ans.appendChild(b);
   }
+  moQuestion();
 }
 function prAnswer(a, btn) {
   if (Q.locked) return; Q.locked = true;
@@ -15438,7 +15555,7 @@ function prAnswer(a, btn) {
   st.className = 'pr-status' + (a.ok ? '' : ' warn');
   try { navigator.vibrate && navigator.vibrate(a.ok ? 10 : [20, 40, 20]); } catch (e) {}
   if (Q.kind === 'quiz' && !q.hear) prHearChord([q.chord], false);   // hear what it looks like
-  Q.n++; prDots();
+  Q.n++; prDots(); moAnswer(a.ok ? 1100 : 2200);
   setTimeout(() => { if (Q.cur === q && isPrV(view) && prScreen === 'drill') prDrillNext(); }, a.ok ? 1100 : 2200);
 }
 function prDrillDone() {
@@ -16118,7 +16235,7 @@ function pyBuild() {
   $('pySongKey').addEventListener('click', () => {
     const k = chCapoKey(), t = k.minor ? (k.t + 3) % 12 : k.t;
     pySetKey(PYS.keyFor, t); pySave(); $('pyKeySheet').hidden = true; pyRender(); pyRestart();
-    toast(k.minor ? `Lied in Moll: Folgen in ${pyKeyName(t)}-Dur, die Sechs ist dein Moll-Akkord` : `Tonart vom Lied: ${pyKeyName(t)}-Dur`);
+    toast(k.minor ? `Moll-Lied: Folgen in ${pyKeyName(t)}-Dur, dein Akkord ist die Sechs` : `Tonart vom Lied: ${pyKeyName(t)}-Dur`);
   });
   $('pyShare').addEventListener('click', pyExport);
   $('pyBassStyle').addEventListener('click', (e) => { const b = e.target.closest('[data-bs]'); if (!b) return; PY.bassStyle = b.dataset.bs; PYS.bassEv = null; if (PY.bassStyle === 'swell') bsPreApply('prayer', true); pySave(); pyRender(); pyRestart(); });
@@ -16798,7 +16915,7 @@ function pyPng() {
 }
 async function pyExport() {
   let r;
-  try { r = await pyPng(); } catch (e) { toast('Das Bild ließ sich nicht erstellen'); return; }
+  try { r = await pyPng(); } catch (e) { toast('Bild ging nicht. Mach ein Bildschirmfoto.'); return; }
   const name = r.D.file;
   const file = typeof File === 'function' ? new File([r.blob], name, { type: 'image/png' }) : null;
   if (file && navigator.canShare && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [file] })) {
@@ -18027,9 +18144,9 @@ function bsPickLesson(id) {
 
 // ---- Live-Mikrofon „Im Pocket“: Tonhöhe und Timing jedes Anschlags gegen Kick und Bass-Raster ----
 async function bsMicOn() {
-  if (!(await prMic())) { toast('Das Mikrofon ist aus. ' + (micAsked ? micHelp() : 'Bitte erlauben.')); return; }
+  if (!(await prMic())) { toast('Mikrofon ist aus. ' + (micAsked ? micHelp() : 'Erlaube es, dann hört die App zu.')); return; }
   Object.assign(BSM, { on: true, env: 0, last: 0, stats: { n: 0, pocket: 0, early: 0, late: 0 } });
-  if (BS.piano) { BS.piano = false; bsSave(); toast('Klavier aus: sonst hört sich die App selbst'); }
+  if (BS.piano) { BS.piano = false; bsSave(); toast('Klavier stumm, solange das Mikrofon zuhört'); }
   $('bsPkLbl').textContent = BSR.on ? 'Zuhören … spiel mit!' : 'Start drücken und mitspielen';
   $('bsPkNote').textContent = ''; $('bsPkSum').textContent = '';
   $('bsPocket').classList.remove('pocket');
@@ -19231,7 +19348,7 @@ function sbModulate(d) {
 function sbModReset() {
   const pts = sbModFor(SB.st.cur); if (!pts.length) return;
   const keep = pts.slice(); pts.length = 0; sbRenderSong();
-  toast('Modulation aufgehoben, wieder in der Ausgangstonart', 'Rückgängig', () => { const p = sbModFor(SB.st.cur); p.push(...keep); sbRenderSong(); });
+  toast('Zurück in der Ausgangstonart', 'Rückgängig', () => { const p = sbModFor(SB.st.cur); p.push(...keep); sbRenderSong(); });
 }
 function sbSyncMod(V, mods) {
   $('sbModChip').hidden = $('sbMMod').hidden = !V.key || SB.st.plain;
@@ -19424,7 +19541,7 @@ function sbAdoptPack(nid) {
 }
 function sbSaveEdit() {
   const text = $('sbEditText').value;
-  if (!text.trim()) { toast('Das Lied ist leer'); return; }
+  if (!text.trim()) { toast('Das Lied hat noch keinen Text'); return; }
   const g = sbEditId && sbGet(sbEditId);
   const snap = sbSnapshot();
   let id;
@@ -19434,7 +19551,9 @@ function sbSaveEdit() {
     sbListsRename(g.rec.id, id, false);
   } else id = sbStore(text, g ? sbEditId : null);
   SB.st.cur = id;
-  if (!sbCommitChange(snap)) return;
+  saveFail = ['Als Datei sichern', () => sbShareText(text, (text.match(/\{\s*(?:title|t)\s*:\s*([^}]*)\}/i) || [])[1] || 'Lied')];
+  const saved = sbCommitChange(snap); saveFail = null;
+  if (!saved) return;
   $('sbEditSheet').hidden = true;
   sbShow();
   toast(g ? (g.rec.pd ? 'Als eigenes Lied gespeichert' : 'Gespeichert') : 'Lied angelegt', 'Rückgängig', () => sbUndoChange(snap));
@@ -19478,8 +19597,8 @@ async function sbImportFiles(files) {
   const items = [];
   for (const f of files) {
     if (/\.zip$/i.test(f.name) || f.type === 'application/zip' || f.type === 'application/x-zip-compressed') {
-      if (f.size > 50e6) { toast(`„${f.name}“ ist zu groß`); continue; }
-      try { items.push(...await sbUnzip(await f.arrayBuffer())); } catch (e) { toast(`„${f.name}“ ließ sich nicht öffnen`); }
+      if (f.size > 50e6) { toast(`„${f.name}“ ist zu groß (höchstens 50 MB)`); continue; }
+      try { items.push(...await sbUnzip(await f.arrayBuffer())); } catch (e) { toast(`„${f.name}“ enthält keine lesbaren Lieder`); }
       continue;
     }
     if (f.size > 2e6) { bad++; continue; }
@@ -19511,7 +19630,7 @@ async function sbImportFiles(files) {
   try { localStorage.setItem('songbook.songs', JSON.stringify({ songs: SB.songs })); }
   catch (e) {   // localStorage is full: keep what was there before and say so
     SB.songs = JSON.parse(snap); sbCache.clear();
-    toast(`Speicher voll: ${n} Lieder passen nicht mehr auf dieses Gerät. Bitte in kleineren Teilen importieren.`);
+    toast(`Speicher voll: ${n} Lieder nicht importiert`);
     return;
   }
   if (heads.length) { const lt = sbListsApply(heads); if (lt) extra += ', ' + lt; }
@@ -19520,7 +19639,9 @@ async function sbImportFiles(files) {
   toast((n === 1 ? 'Lied importiert' : `${n} Lieder importiert`) + extra, 'Rückgängig', () => { SB.songs = JSON.parse(snap); sbSave('songs'); SB.st.cur = ''; sbShow(); });
 }
 async function sbExport(ids, name, head) {
-  const text = (head ? head + '\n' : '') + ids.map((id) => sbGet(id).rec.src.trim()).join('\n\n{new_song}\n');
+  return sbShareText((head ? head + '\n' : '') + ids.map((id) => sbGet(id).rec.src.trim()).join('\n\n{new_song}\n'), name);
+}
+async function sbShareText(text, name) {
   const fname = sbSlug(name) + '.cho';
   const file = typeof File === 'function' ? new File([text + '\n'], fname, { type: 'text/plain' }) : null;
   if (file && navigator.canShare && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [file] })) {
@@ -19549,7 +19670,7 @@ function sbToGriffe() {
   sbPopClose();
   goView('chords');
   chUseSong(gid);
-  toast(`Akkorde von „${name}“ in Griffe, Klavier und Anschlag${capo ? `, mit Kapo ${capo}` : ''}`);
+  toast(`„${name}“ in Griffe übernommen${capo ? ` · Kapo ${capo}` : ''}`);
 }
 
 /* ---------- Favoriten und eigene Listen ----------
@@ -19745,7 +19866,7 @@ function sbShUntil(ms) {
   return d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' }) + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
 }
 function sbShareOpen(name, ids) {
-  if (!window.MWSING || !MWSING.canPack()) { toast('Dieser Browser kann keine Mitsing-Links erzeugen'); return; }
+  if (!window.MWSING || !MWSING.canPack()) { toast('Dieser Browser kann das nicht. Nimm Chrome oder Safari.'); return; }
   if (!SB_SH.lic) {   // SongSelect files carry the church's licence number
     for (const id of ids) { const g = sbGet(id), m = g && /\{\s*(?:meta\s*:?\s*)?ccli_license\s*[:\s]\s*(\d{3,9})\s*\}/i.exec(g.rec.src); if (m) { SB_SH.lic = m[1]; break; } }
   }
@@ -19986,7 +20107,7 @@ function sbScheduleExpiry() {
     if (sbSh?.url?.includes('#live/')) $('sbQrBig').hidden = true;
     $('sbLiveSheet').hidden = true;
     if (SB_READY) sbRenderList();
-    toast('Die Live-Sitzung ist abgelaufen.');
+    toast('Live-Sitzung abgelaufen');
   },Math.max(0,session.exp-Date.now()));
 }
 if (SBL) sbScheduleExpiry(); else sbLiveSave();
@@ -20096,8 +20217,8 @@ async function sbLiveStart(name, ids, code) {
       sbLiveGrant(null);
       sbLiveAccess(true,code ? 'Der Gemeindecode stimmt nicht. Bitte erneut eingeben.' : 'Bitte gib den aktuellen Gemeindecode ein.');
     } else {
-      sbLiveAccess(!sbLiveGrant(),e.status === 429 ? 'Zu viele Versuche. Bitte eine Minute warten.'
-        : e.status === 413 ? 'Bitte weniger Lieder wählen.' : 'Start fehlgeschlagen. Prüfe die Internetverbindung und versuche es erneut.');
+      sbLiveAccess(!sbLiveGrant(),e.status === 429 ? 'Zu viele Versuche. Warte eine Minute.'
+        : e.status === 413 ? 'Wähl weniger Lieder.' : 'Start ging nicht. Prüf das Internet und versuch es noch mal.');
     }
   } finally {
     sbLiveStarting = false;
@@ -20174,7 +20295,7 @@ function sbLivePickRender() {
   for (const s of list) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = s.title; b.disabled = SBL.ids.includes(s.id);
     b.addEventListener('click', async () => {
-      if (!sbSingSong(s.id)) { toast('Dieses Lied hat keinen Text'); return; }
+      if (!sbSingSong(s.id)) { toast('Das Lied hat noch keinen Text'); return; }
       SBL.ids.push(s.id); sbLiveSave(); $('sbLivePick').hidden = true;
       const session = SBL;
       sbLiveData();
@@ -20191,11 +20312,11 @@ async function sbLiveEnd() {
   if (Date.now() > sbLiveEndArm) { sbLiveEndArm = Date.now() + 4000; $('sbLiveEnd').textContent = 'Wirklich beenden? Nochmal tippen'; setTimeout(() => { if (Date.now() >= sbLiveEndArm) $('sbLiveEnd').textContent = 'Sitzung beenden'; }, 4100); return; }
   clearTimeout(liveRetryTimer); clearTimeout(sbExpiryTimer);
   const old = SBL; SBL = null; sbLiveSave(); $('sbLiveSheet').hidden = true; sbRenderList();
-  try { await MWSING.live.remove(old.room, old.s); toast('Sitzung beendet.'); }
+  try { await MWSING.live.remove(old.room, old.s); toast('Sitzung beendet'); }
   catch (e) {
     if (!SBL && old.exp > Date.now() && e.status !== 410) {
       SBL = old; sbLiveSave(); sbScheduleExpiry(); sbLiveOpen();
-      toast('Sitzung noch aktiv. Bitte mit Internet erneut beenden.');
+      toast('Sitzung läuft noch. Mit Internet noch mal beenden.');
     }
   }
 }
@@ -20214,7 +20335,7 @@ $('sbLiveShare').addEventListener('click', async () => {
   if (!SBL) return;
   const url = sbLiveUrl(), text = `Gemeinsam singen: ${SBL.name}`;
   if (navigator.share) { try { await navigator.share({ title: text, text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(url); toast('Link kopiert'); } catch (e) { toast('Kopieren ging nicht'); }
+  try { await navigator.clipboard.writeText(url); toast('Link kopiert'); } catch (e) { toast('Kopieren ging nicht. Nimm „Link teilen“.'); }
 });
 $('sbLiveAdd').addEventListener('click', () => { $('sbLivePickQ').value = ''; sbLivePickRender(); $('sbLivePick').hidden = false; });
 $('sbLivePickClose').addEventListener('click', () => { $('sbLivePick').hidden = true; });
@@ -20306,7 +20427,7 @@ async function sbaStart() {
   stopTone(); metroStop(); chStopSound(); prStop(); sbStop();
   try { if (PYS && PYS.on) pyStop(); } catch (e) {}
   if ($('sbMetroBtn')) sbMetroSync();
-  const B = sbaBuild(); if (!B || !B.items.length) { sbaStop(); toast('In diesem Lied stehen keine Akkorde'); return; }
+  const B = sbaBuild(); if (!B || !B.items.length) { sbaStop(); toast('Dieses Lied hat keine Akkorde'); return; }
   SBA.items = B.items; SBA.meter = B.meter;
   if (SBA.id !== SB.st.cur || !SBA.bpm) { SBA.bpm = Math.max(30, Math.min(220, parseInt(B.V.P.meta.tempo, 10) || 84)); SBA.id = SB.st.cur; }
   if (SBA.snd !== 'pad') {
@@ -20314,7 +20435,7 @@ async function sbaStart() {
     await loadPiano();
     if (SBA.gen !== gen) return;
     if (SBA.snd !== 'pad' && !Object.keys(pnBufs).length) {
-      sbaStop(); toast('Klavierklang fehlt. Bitte online neu laden oder „Pad“ wählen.'); return;
+      sbaStop(); toast('Klavierklang fehlt. Mit Internet neu laden oder „Pad“ wählen.'); return;
     }
   }
   SBA.loading = false;
@@ -20467,7 +20588,7 @@ for (const b of $('sbAccSnd').children) b.addEventListener('click', () => {
       const gen = SBA.gen;
       loadPiano().then(() => {
         if (SBA.gen !== gen || SBA.snd === 'pad') return;
-        if (!Object.keys(pnBufs).length) toast('Klavierklang fehlt. Bitte online neu laden.');
+        if (!Object.keys(pnBufs).length) toast('Klavierklang fehlt. Mit Internet neu laden.');
         else SBA.restrike = true;
       });
     }
@@ -20533,7 +20654,7 @@ $('sbMBass').addEventListener('click', () => {
   SBB.on = !SBB.on;
   try { localStorage.setItem('songbook.bassMode', SBB.on ? 'true' : 'false'); } catch (e) {}
   sbBassSync(); sbPopClose(); sbRenderSong();
-  toast(SBB.on ? 'Bass-Ansicht an: Basstöne hervorgehoben, Antippen zeigt das Bass-Griffbrett' : 'Bass-Ansicht aus');
+  toast(SBB.on ? 'Bass-Ansicht an · Akkord antippen' : 'Bass-Ansicht aus');
 });
 $('sbMNash').addEventListener('click', () => {
   SBB.nash = !SBB.nash;
@@ -20605,17 +20726,17 @@ function goView(v) {   // a jump from one area to another (the bar is navTab)
     NAV_STACK.push(e); if (NAV_STACK.length > 8) NAV_STACK.shift();
     queueMicrotask(() => { if (e.arr === null) e.arr = navSub(); });   // after the caller opened its song or screen
   }
-  showView(v); navSync();
+  moDir = 'fwd'; showView(v); navSync();
 }
-function navReturn(i) {   // back to the area of NAV_STACK[i]
+function navReturn(i, tab) {   // back to the area of NAV_STACK[i] (tab: from the bar, the screen just fades)
   const e = NAV_STACK[i]; NAV_STACK.length = i;
   if (e.v === 'songs' && e.sb && SB_READY && sbGet(e.sb)) { SB.st.cur = e.sb; sbSave('st'); }
-  if (e.v === view) { if (e.v === 'songs') sbShow(); } else showView(e.v);
+  if (e.v === view) { if (e.v === 'songs') sbShow(); } else { moDir = tab ? '' : 'back'; showView(e.v); }
   navSync();
 }
 function navTab(v) {
   const i = NAV_STACK.findIndex((e) => e.v === v);
-  if (i >= 0) navReturn(i); else { NAV_STACK.length = 0; showView(v); navSync(); }
+  if (i >= 0) navReturn(i, true); else { NAV_STACK.length = 0; showView(v); navSync(); }
 }
 // the newest open card/sheet/popover, with how to close it
 function navOverlay() {
@@ -20629,7 +20750,7 @@ function navOverlay() {
   if (top) {
     if (top.id === 'sbEditSheet') {
       const t = $('sbEditText');
-      if (t.value !== t.dataset.orig) return () => toast('Noch nicht gespeichert: „Speichern“ oder ✕ tippen');
+      if (t.value !== t.dataset.orig) return () => toast('Noch nicht gespeichert', 'Speichern', sbSaveEdit);
     }
     const x = top.querySelector('[id$="Close"], [data-pyclose]');
     return () => { if (x) x.click(); else top.hidden = true; };
@@ -20751,7 +20872,7 @@ const GD_ITEMS = [
   { id: 'songs-lists', v: 'songs', t: 'Favoriten und Listen', s: 'Eigene Listen, z. B. für den Sonntag.', k: 'favorit liste setliste sonntag gottesdienst', spot: '#sbLists' },
   { id: 'songs-share', v: 'songs', t: 'Zum Mitsingen teilen', s: 'Liedtexte als Link oder QR-Code für alle Handys. Im Lied unter ⋯.', k: 'teilen qr link beamer mitsingen gemeinde', hint: 'Lied öffnen, dann ⋯ › Zum Mitsingen teilen' },
   { id: 'songs-mod', v: 'songs', t: 'Transponieren und Modulieren', s: 'Im offenen Lied: Tonart ändern, +½ oder +1 für die letzte Strophe.', k: 'tonart transponieren modulieren rückung halbton', hint: 'Lied öffnen: oben Tonart und +½/+1' },
-  { id: 'settings', t: 'Einstellungen', s: 'Farbschema, Leiste sortieren und ausblenden, Bildschirm anlassen, Backup.', k: 'einstellungen farbe dunkel leiste backup sichern bildschirm midi', set: true },
+  { id: 'settings', t: 'Einstellungen', s: 'Farbschema, Leiste sortieren und ausblenden, Bildschirm anlassen, Sicherung.', k: 'einstellungen farbe dunkel leiste backup sichern bildschirm midi', set: true },
 ];
 // words for the entries in Üben (they come from the page, so only search words here)
 const GD_PRK = { bass: 'bass bassgitarre e-bass walking groove pocket nashville gospel slap spannungsbogen lektion 4 saiten 5 saiten drop d zupfhand muting worship box slash chord octaver synth pedal kompressor preamp', strum: 'schlagmuster zupfmuster anschlag begleitmuster rhythmus rechte hand', play: 'mitspielen schlagzeug lied begleiten', memo: 'auswendig', pray: 'gebet untermalung übergang pad tonart wechsel lobpreis', rhythm: 'rhythmus noten klatschen silben', cajon: 'cajon trommel percussion groove', sing: 'singen solmisation do re mi noten lesen vom blatt', quiz: 'quiz akkord benennen griffbrett finder töne finden', ear: 'gehör hören intervall dur moll basston slash', draw: 'zeichnen griff setzen walk-up walk-down übergang bass lauf', impro: 'improvisieren solo skala pentatonik tonleiter lauf griffbrett', egit: 'e-gitarre egitarre elektrische gitarre effekte pedal delay echo hall reverb overdrive verzerrung swell volumenpedal verstärker sound klang lobpreis worship' };
@@ -20893,35 +21014,56 @@ function renderHome(body) {
     <button class="gd-link muted" type="button" data-gd="restart">Instrument und Ziel ändern</button></div>`;
 }
 let gdStep = 1, gdReturnHome = false;
-function gdDots(n) { return `<div class="gd-dots" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</div>`; }
+function gdDots(n) { return `<div class="gd-dots">Schritt ${n} von 3</div>`; }
+// E1: the first start is one question; the answer opens the place to begin with
+let gdFirstRun = false;
+const GD_FIRST = { piano: ['piano', 'Tippe auf einen Akkord.'], voice: ['songs', 'Tippe auf ein Lied.'], cajon: ['pr:cajon', ''], none: ['practice', 'Kurze Lernwege für Gehör, Rhythmus und Singen.'] };
+function gdStartInst(k) {
+  gdFirstRun = false; GD.inst = k; GD.done = 1; gdSave();
+  gdApplyInst(k);
+  $('gdSheet').hidden = true;
+  const f = GD_FIRST[k];
+  if (!f) { gdMic(); return; }   // string and wind players start at the tuner, the microphone card explains
+  gdMicWait = false; micAsked = false;
+  const it = f[0] === 'practice' ? null : gdFind(f[0]);
+  if (it) gdGo(it); else navTab(f[0] === 'songs' || f[0] === 'piano' ? f[0] : 'practice');
+  if (f[1] || !it) toast((f[1] || '') + (f[1] ? ' ' : '') + 'Der Kompass oben links zeigt, wo was ist.');
+}
 function gdRender() {
   const body = $('gdBody'), T = $('gdTitle');
+  $('guideBook').style.display = gdStep === 'home' ? '' : 'none';   // E4: no way out of the questions
   if (gdStep === 'home') {
     T.textContent = 'Mein Start';
     renderHome(body);
     return;
   }
-  if (gdStep === 1) {
+  if (gdStep === 1 && gdFirstRun) {
+    T.textContent = 'Willkommen';
+    body.innerHTML = `<div class="gd-sheet" style="display:flex;flex-direction:column;gap:14px">
+      <p class="gd-lead">Stimmen, Metronom, Griffe, Lieder und Üben in einer App.<br><b style="color:var(--fg)">Was spielst du?</b> Dann öffnet sich gleich die passende Stelle.</p>
+      <div class="gd-tiles" role="group" aria-label="Instrument">${GD_INST.map((x) => `<button class="gd-tile" type="button" data-inst="${x.k}" aria-pressed="false">${gdIc(x.ic)}<span>${x.t}</span></button>`).join('')}</div>
+      <div class="gd-links">${MT.done ? '' : '<button class="gd-link" type="button" data-gd="tour">Kurze Einführung ansehen (1 Min.)</button>'}<button class="gd-link muted" type="button" data-gd="skip">Selbst umschauen</button></div></div>`;
+  } else if (gdStep === 1) {
     T.textContent = GD.done ? 'Wegweiser' : 'Willkommen';
     body.innerHTML = `<div class="gd-sheet" style="display:flex;flex-direction:column;gap:14px">${gdDots(1)}
       <p class="gd-lead">Die App kann viel. Zwei kurze Fragen, dann zeigt sie dir, womit du anfangen kannst.<br><b style="color:var(--fg)">Was spielst du?</b></p>
       <div class="gd-tiles" role="group" aria-label="Instrument">${GD_INST.map((x) => `<button class="gd-tile" type="button" data-inst="${x.k}" aria-pressed="${GD.inst === x.k}">${gdIc(x.ic)}<span>${x.t}</span></button>`).join('')}</div>
-      <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen ansehen</button><button class="gd-link muted" type="button" data-gd="skip">Nein danke, ich schaue selbst</button></div></div>`;
+      <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen</button><button class="gd-link muted" type="button" data-gd="skip">Selbst umschauen</button></div></div>`;
   } else if (gdStep === 2) {
     T.textContent = 'Was hast du vor?';
     body.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${gdDots(2)}
       <div class="gd-tiles" role="group" aria-label="Ziel">${GD_GOAL.map((x) => `<button class="gd-tile" type="button" data-goal="${x.k}" aria-pressed="${GD.goal === x.k}"><span>${x.t}<small>${x.s}</small></span></button>`).join('')}
-      <button class="gd-tile wide" type="button" data-gd="all">${gdIc('i-list')}<span>Alles erkunden<small>Alle Funktionen und wo sie liegen</small></span></button></div>
-      <div class="gd-links"><button class="gd-link muted" type="button" data-gd="back">‹ Zurück</button><button class="gd-link muted" type="button" data-gd="skip">Ich schaue selbst</button></div></div>`;
+      <button class="gd-tile wide" type="button" data-gd="all">${gdIc('i-list')}<span>Alle Funktionen<small>Und wo sie liegen</small></span></button></div>
+      <div class="gd-links"><button class="gd-link muted" type="button" data-gd="back">‹ Zurück</button><button class="gd-link muted" type="button" data-gd="skip">Selbst umschauen</button></div></div>`;
   } else {
-    const path = ((GD_PATHS[GD.inst] || GD_PATHS.none)[GD.goal] || []).map(gdFind).filter(Boolean);
-    T.textContent = 'Dein Weg';
+    const path = ((GD_PATHS[GD.inst] || GD_PATHS.none)[GD.goal] || []).map(gdFind).filter(Boolean).slice(0, 3);
+    T.textContent = 'Dein Start';
     const ii = GD_INST.find((x) => x.k === GD.inst), gg = GD_GOAL.find((x) => x.k === GD.goal);
     body.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${gdDots(3)}
-      <p class="gd-lead">${ii ? ii.t : ''}${gg ? ' · ' + gg.t : ''}. Antippen öffnet die Stelle, der Kompass oben links bringt dich hierher zurück.</p>
+      <p class="gd-lead">${ii ? ii.t : ''}${gg ? ' · ' + gg.t : ''}. Drei Stellen für den Anfang, der Kompass oben links bringt dich zurück.</p>
       <div class="gd-path">${path.map((it, i) => `<button class="gd-step${GD.seen.includes(it.id) ? ' done' : ''}" type="button" data-id="${gdEsc(it.id)}"><span class="n">${GD.seen.includes(it.id) ? '✓' : i + 1}</span><span><em>${gdEsc(gdWhere(it))}</em><b>${gdEsc(it.t)}</b><small>${gdEsc(it.s)}</small></span>${gdIc('i-next')}</button>`).join('')}</div>
-      <button class="gd-done" type="button" data-gd="go">Los geht's mit ${gdEsc(path[0] ? path[0].t : 'der App')}</button>
-      <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen ansehen</button><button class="gd-link muted" type="button" data-gd="restart">Neu wählen</button></div></div>`;
+      <button class="gd-done" type="button" data-gd="go">Los geht’s mit ${gdEsc(path[0] ? path[0].t : 'der App')}</button>
+      <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen</button><button class="gd-link muted" type="button" data-gd="restart">Neu wählen</button></div></div>`;
   }
 }
 function gdOpen(step) {
@@ -20930,13 +21072,14 @@ function gdOpen(step) {
   gdStep = step || (GD.inst && GD.goal ? 3 : 1);
   gdRender(); $('ovSheet').hidden = true; $('gdSheet').hidden = false;
 }
-function gdClose() { $('gdSheet').hidden = true; if (!GD.done) { GD.done = 1; gdSave(); } gdMic(); }
+function gdClose() { $('gdSheet').hidden = true; gdFirstRun = false; if (!GD.done) { GD.done = 1; gdSave(); } gdMic(); }
 // the tuner waits with the microphone until the guide is closed (and asks inside that tap)
 let gdMicWait = false;
-function gdMic() { if (gdMicWait && $('gdSheet').hidden && $('ovSheet').hidden && $('mwTour').hidden) { gdMicWait = false; micAsked = false; if (view === 'tuner') start(); } }
+function gdMic() { if (gdMicWait && $('gdSheet').hidden && $('ovSheet').hidden && $('mwTour').hidden) { gdMicWait = false; micAsked = false; if (view === 'tuner') micGo(); } }
 $('gdClose').addEventListener('click', gdClose);
 $('gdBody').addEventListener('click', (e) => {
   const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.inst && gdFirstRun) { gdStartInst(t.dataset.inst); return; }
   if (t.dataset.inst) { GD.inst = t.dataset.inst; gdSave(); gdApplyInst(GD.inst); gdStep = 2; gdRender(); return; }
   if (t.dataset.goal) { GD.goal = t.dataset.goal; GD.done = 1; gdSave(); gdStep = gdReturnHome ? 'home' : 3; gdRender(); return; }
   if (t.dataset.id === 'practice') { gdGo({ id: 'practice', v: 'practice' }); return; }
@@ -20949,6 +21092,7 @@ $('gdBody').addEventListener('click', (e) => {
     if (!song || !sbOpen(song.rec.id)) gdGo(gdFind('songs'));
     return;
   }
+  if (a === 'tour') { $('gdSheet').hidden = true; mtStart('tour'); return; }
   if (a === 'skip') { gdClose(); toast('Der Kompass oben links zeigt jederzeit, wo was ist'); }
   else if (a === 'back') { gdStep = 1; gdRender(); }
   else if (a === 'restart') { gdReturnHome = gdStep === 'home'; GD.goal = ''; gdStep = 1; gdRender(); }
@@ -21009,7 +21153,7 @@ function showCoach() {
     const item = gdFind(id);
     if (!item) {
       list.replaceChildren();
-      $('coachGoal').textContent = 'Eine Übung fehlt. Bitte die App aktualisieren.';
+      $('coachGoal').textContent = 'Übung fehlt. Lade die App neu.';
       $('coachSummary').textContent = $('coachWeek').textContent = '';
       $('coachProgress').value = 0;
       $('coachSheet').hidden = false;
@@ -21073,7 +21217,7 @@ async function listenTool(button, sheet, status, interval, onFrame, stop) {
       session.source = ac.createMediaStreamSource(owned);
       session.source.connect(input);
     }
-    button.disabled = false;
+    button.disabled = false; status.classList.remove('mic-err');
     button.textContent = button === $('chordListen') ? 'Erkennung anhalten' : 'Messung beenden';
     session.timer = setInterval(() => {
       if (sheet.hidden || !(session.owned || stream)?.active) { stop(); return; }
@@ -21082,7 +21226,13 @@ async function listenTool(button, sheet, status, interval, onFrame, stop) {
   } catch (e) {
     if (session !== toolMic) return;
     releaseToolMic();
-    status.textContent = 'Mikrofon nicht verfügbar. Bitte die Berechtigung und das Eingabegerät prüfen.';
+    // Robustheit R4: the same words and help as in Stimmen
+    const name = e && e.name;
+    status.textContent = name === 'NotAllowedError' || name === 'SecurityError' ? 'Kein Zugriff aufs Mikrofon. ' + micHelp()
+      : name === 'NotFoundError' || name === 'OverconstrainedError' ? 'Auf diesem Gerät gibt es kein Mikrofon.'
+      : 'Das Mikrofon startet nicht. Tippe auf „Erneut versuchen“.';
+    status.classList.add('mic-err');
+    button.textContent = 'Erneut versuchen';
   }
 }
 addEventListener('pagehide', () => { if (toolMic) endRange(); });
@@ -21352,6 +21502,18 @@ const MT_NEWS = [
   { id:'2026-12-haende', steps:[
     { t:'Hände mit beweglichen Fingern', help:'Im Klavier und bei den Begleitmustern beugt sich jeder Finger, der gerade eine Taste drückt. Am Cajon holen die Finger beim Slap Schwung und liegen beim Aufschlag flach auf.' },
   ] },
+  { id:'2026-12-texte', steps:[
+    { t:'Kürzere Hinweise', help:'Hinweise und Fehlermeldungen sind kürzer und einheitlicher. Wo etwas schiefgeht, steht jetzt dabei, was du tun kannst, zum Beispiel beim Mikrofon oder beim Speichern.' },
+  ] },
+  { id:'2026-12-schrift', steps:[
+    { t:'Ruhigere Schrift', help:'Erklärtexte in Üben haben jetzt überall dieselbe Größe, Unterzeilen und Kleingedrucktes ebenso. Die kleinen Umschalter (Ansicht, Akkordart, Instrument) sind etwas größer und einheitlich.' },
+  ] },
+  { id:'2026-12-bewegung', steps:[
+    { t:'Ruhigere Übergänge, klarere Treffer', help:'Beim Mitspielen leuchtet „Als Nächstes“ auf dem letzten Schlag auf, dann rückt der Akkord nach. Ein Treffer zeigt einen kurzen grünen Puls. Im Quiz zeigt eine Linie, wann die nächste Frage kommt. Unterseiten kommen von rechts, Zurück geht nach links. Ist am Gerät „Bewegung reduzieren“ an, bleibt nur sanftes Überblenden.' },
+  ] },
+  { id:'2026-12-robust', steps:[
+    { t:'Hilfe, wenn etwas fehlt', help:'Ohne Mikrofon sagt Mitspielen das jetzt, du spielst dann ohne Bewertung. Ohne Netz zeigt ein Bereich, dass er noch nicht geladen ist, mit „Erneut versuchen“. Ist der Speicher voll, kannst du dein Lied als Datei sichern.' },
+  ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
 if (!Array.isArray(MT.news)) MT.news = [];
@@ -21366,7 +21528,7 @@ function mtGauge(cents) {
   return `<svg viewBox="0 0 200 104" width="200" height="104" aria-hidden="true">
     <path d="M20 96 A80 80 0 0 1 180 96" fill="none" stroke="var(--tick)" stroke-width="10" stroke-linecap="round"/>
     <path d="M93 17 A80 80 0 0 1 107 17" fill="none" stroke="var(--ok)" stroke-width="10"/>
-    <g style="transform:rotate(${a}deg);transform-origin:100px 96px;transition:transform .5s cubic-bezier(.2,.9,.3,1.2)">
+    <g style="transform:rotate(${a}deg);transform-origin:100px 96px;transition:transform .5s cubic-bezier(.3,1.25,.5,1)">
     <line x1="100" y1="96" x2="100" y2="26" stroke="${ok ? 'var(--ok)' : 'var(--fg)'}" stroke-width="4" stroke-linecap="round"/></g>
     <circle cx="100" cy="96" r="7" fill="var(--fg)"/></svg>`;
 }
@@ -21397,13 +21559,13 @@ const MT_HEAD = {
 };
 function mtDemo(st) {
   clearInterval(mtTimer);
-  const d = $('mtDemo'), open = st.open ? `<button type="button" class="mt-open" data-open="${st.v}">${st.open}<svg aria-hidden="true"><use href="#i-next"/></svg></button>` : '';
+  const d = $('mtDemo'), open = '';
   if (st.demo === 'tune') { d.dataset.c = '-1'; mtTune(d); }
   else if (st.demo === 'chord') d.innerHTML = mtFret('G') + mtSel(Object.keys(MT_CHORDS), 'G', 'chord');
   else if (st.demo === 'piano') d.innerHTML = mtKeys('C') + mtSel(Object.keys(MT_PIANO), 'C', 'piano');
   else if (st.demo === 'key') { d.dataset.k = '0'; mtKey(d); }
   else if (st.demo === 'metro') d.innerHTML = `<div class="mt-beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="mt-row"><button type="button" data-metro="1" aria-pressed="false">Start · 90 BPM</button></div>`;
-  else if (st.demo === 'head') d.innerHTML = `<div class="mt-head">${Object.entries(MT_HEAD).map(([k, [ic, t]]) => `<button type="button" data-head="${k}" aria-pressed="false"${k === 'book' ? '' : ` aria-label="${t}"`}><svg aria-hidden="true"><use href="#${ic}"/></svg>${k === 'book' ? t : ''}</button>`).join('')}</div><p class="mt-say" role="status" aria-live="polite">Antippen zum Ausprobieren</p>${st.last ? `<button type="button" class="mt-open" data-way="1">Meinen Weg finden<svg aria-hidden="true"><use href="#i-next"/></svg></button>` : ''}`;
+  else if (st.demo === 'head') d.innerHTML = `<div class="mt-head">${Object.entries(MT_HEAD).map(([k, [ic, t]]) => `<button type="button" data-head="${k}" aria-pressed="false"${k === 'book' ? '' : ` aria-label="${t}"`}><svg aria-hidden="true"><use href="#${ic}"/></svg>${k === 'book' ? t : ''}</button>`).join('')}</div><p class="mt-say" role="status" aria-live="polite">Antippen zum Ausprobieren</p>`;
   else if (st.demo === 'tour') d.innerHTML = `<button type="button" class="mt-open" data-tour="1">Einführung jetzt ansehen<svg aria-hidden="true"><use href="#i-next"/></svg></button>`;
   if (open) d.insertAdjacentHTML('beforeend', open);
 }
@@ -21441,6 +21603,7 @@ function mtWhere(st) {
   const tb = gdTab(st.v);
   w.innerHTML = tb && !tb.hidden ? `${gdIc(gdAreaIcon(st.v))}<span>Unten in der Leiste: <b>${gdEsc(gdAreaName(st.v))}</b></span>`
     : `${gdIc('i-compass')}<span>In der Leiste ausgeblendet. Du erreichst es über den Kompass oben links.</span>`;
+  if (st.open) w.insertAdjacentHTML('beforeend', `<button type="button" class="mt-go" data-open="${st.v}" aria-label="${gdEsc(st.open)}">Öffnen ›</button>`);
 }
 function mtShow(n) {
   mtI = n;
@@ -21452,8 +21615,10 @@ function mtShow(n) {
   if (mtMode === 'tour') mtWhere(st); else $('mtWhere').innerHTML = '';
   $('mtWhere').hidden = mtMode !== 'tour';
   $('mtBack').hidden = n === 0;
-  $('mtNext').textContent = end ? (mtMode === 'tour' ? 'Fertig' : 'Verstanden') : 'Weiter';
-  $('mwTourClose').textContent = end ? 'Schließen' : 'Überspringen';
+  const way = end && mtMode === 'tour' && !GD.inst;   // E2: the main button leads to the question
+  $('mtNext').textContent = end ? (way ? 'Was spielst du? ›' : mtMode === 'tour' ? 'Fertig' : 'Verstanden') : 'Weiter';
+  $('mtNext').dataset.way = way ? '1' : '';
+  $('mwTourClose').textContent = end ? (way ? 'Fertig' : 'Schließen') : 'Überspringen';
   $('mwTour').hidden = false;
   $('mwTour').querySelector('.sheet').scrollTop = 0;
   requestAnimationFrame(() => { if (!$('mwTour').hidden) $('mtTitle').focus({ preventScroll: true }); });
@@ -21488,8 +21653,9 @@ function mtGo(v) {
   if (v !== view) navTab(v);
 }
 $('mwTourClose').addEventListener('click', () => mtFinish());
+$('mtWhere').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) mtGo(b.dataset.open); });
 $('mtBack').addEventListener('click', () => mtShow(mtI - 1));
-$('mtNext').addEventListener('click', () => mtI === mtSteps.length - 1 ? mtFinish() : mtShow(mtI + 1));
+$('mtNext').addEventListener('click', () => { if (mtI < mtSteps.length - 1) { mtShow(mtI + 1); return; } if ($('mtNext').dataset.way) mtAfter = () => gdOpen(1); mtFinish(); });
 $('mtSettings').addEventListener('click', () => { $('themeSheet').hidden = true; mtStart('tour'); });
 $('mtNewsSettings').addEventListener('click', () => { $('themeSheet').hidden = true; mtStart('news'); });
 // ---- Fehler melden: E-Mail mit Version und Gerät vorausgefüllt (Einstellungen › Hilfe, Einklang › Mehr) ----
@@ -21567,7 +21733,7 @@ async function diagStart() {
   $('themeSheet').hidden = true;
   if (view !== 'tuner') goView('tuner');
   if (!running) await start();
-  if (!running || !stream || !ctx || !ctx.createScriptProcessor) { toast('Für die Messung muss das Mikrofon laufen. Bitte erst das Stimmgerät starten.'); return; }
+  if (!running || !stream || !ctx || !ctx.createScriptProcessor) { toast('Starte erst das Stimmgerät, dann die Messung'); return; }
   DIAG.chunks = []; DIAG.looks = []; DIAG.t0 = performance.now(); DIAG.on = true;
   DIAG.src = ctx.createMediaStreamSource(stream);
   DIAG.node = ctx.createScriptProcessor(4096, 1, 1);
@@ -21620,8 +21786,9 @@ window.MWDIAG = { DIAG, diagStart, diagSave, diagWav, btMic, setBt: (v) => { mic
   let used = false;
   try { used = !!(localStorage.getItem('app.view') || localStorage.getItem('app.offlineSeen') || localStorage.getItem('tuner.inst')); } catch (e) { return; }
   if (!GD.done && !used && !MT.done) {
-    gdMicWait = true; micAsked = true;   // no microphone question under the introduction
-    mtStart('tour');
+    gdMicWait = true; micAsked = true; micPrime = true;   // no microphone question under the welcome
+    gdFirstRun = true; mtMarkNews(); mtSave();   // new here: nothing is "new in this version"
+    gdOpen(1);
     return;
   }
   if (!GD.done) { GD.done = 1; gdSave(); }
@@ -21710,6 +21877,132 @@ function lbInitTour() {
   try { if (localStorage.getItem(key)) return; } catch { return; }
   start();
 }
+
+/* ================================================================
+   Bewegung (Prüfung 5, M1–M9): Übergänge und Rückmeldungen.
+   Alles hier ist Zusatz: ohne Web Animations läuft die App wie vorher.
+   ================================================================ */
+// var, not const: showView runs before this part of the script is reached
+var MO_RM = matchMedia('(prefers-reduced-motion: reduce)');
+var MO_EASE = 'cubic-bezier(.16,1,.3,1)', MO_IN = 'cubic-bezier(.4,0,1,1)';
+var moReady = false, moDir = '';
+setTimeout(() => { moReady = true; }, 600);
+const moCan = (el) => moReady && !!el && typeof el.animate === 'function' && !document.hidden;
+// M4: a screen comes in from its direction (forward from the right, back from the left, tabs fade)
+function moEnter(el, dir) {
+  if (!moCan(el)) return;
+  const rm = MO_RM.matches, dx = dir === 'fwd' ? 36 : dir === 'back' ? -36 : 0;
+  const k = rm ? [{ opacity: 0 }, { opacity: 1 }]
+    : dx ? [{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }]
+    : [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }];
+  const o = { duration: rm ? 150 : dx ? 300 : 220, easing: MO_EASE };
+  // the children move, not the screen: fixed parts (Fächer, bars) keep their place
+  for (const c of el.children) {
+    if (c.hidden || c.nodeName === 'SCRIPT' || c.nodeName === 'TEMPLATE') continue;
+    const pos = getComputedStyle(c).position;
+    if (pos === 'fixed' || pos === 'sticky') continue;
+    c.animate(k, o);
+  }
+}
+function moViewEl(v) {
+  return v === 'tuner' ? $('viewTuner') : v === 'metro' ? $('viewMetro') : v === 'chords' ? $('viewChords') : v === 'strum' ? $('viewStrum')
+    : v === 'piano' ? $('viewPiano') : v === 'songs' ? $('viewSongs') : $('viewPractice');
+}
+function moView(v) { const d = moDir; moDir = ''; moEnter(moViewEl(v), d); }
+function moPanel(el, back) { moEnter(el, back ? 'back' : 'fwd'); }
+// M6: sheets slide down when they close. `hidden` is set at once (the app sees the sheet closed),
+// the class mo-closing keeps it on screen for the short exit.
+(function moSheets() {
+  const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
+  if (!d || !d.get || !d.set) return;
+  for (const bg of document.querySelectorAll('.sheet-bg')) {
+    let timer = 0;
+    const done = () => { clearTimeout(timer); bg.classList.remove('mo-closing'); for (const a of bg.getAnimations({ subtree: true })) if (a.id === 'mo') a.cancel(); };
+    Object.defineProperty(bg, 'hidden', { configurable: true,
+      get() { return d.get.call(bg); },
+      set(v) {
+        const was = d.get.call(bg);
+        if (bg.classList.contains('mo-closing')) done();
+        d.set.call(bg, !!v);
+        if (!v || was || !moCan(bg)) return;
+        bg.classList.add('mo-closing');
+        const rm = MO_RM.matches, sh = bg.querySelector('.sheet');
+        bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rm ? 150 : 200, easing: 'ease-in', fill: 'forwards', id: 'mo' });
+        if (sh && !rm) sh.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 200, easing: MO_IN, fill: 'forwards', id: 'mo' });
+        timer = setTimeout(done, rm ? 150 : 200);
+      } });
+  }
+})();
+// M1: the next chord announces itself on the last beat and moves up when it is time
+function moPre(on) { const n = $('prPlay').querySelector('.pr-next'); if (n) n.classList.toggle('pre', !!on); }
+function moChord() {
+  moPre(false);
+  const now = $('prNow'), nx = $('prPlay').querySelector('.pr-next');
+  now.classList.add('mo-swap'); requestAnimationFrame(() => now.classList.remove('mo-swap'));
+  if (!moCan(now) || !nx) return;
+  if (MO_RM.matches) { now.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 150 }); return; }
+  const a = now.getBoundingClientRect(), b = nx.getBoundingClientRect();
+  if (!a.width || !b.width) return;
+  now.animate([{ transform: `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.width / a.width})`, opacity: .6, transformOrigin: 'left top' },
+    { transform: 'none', opacity: 1, transformOrigin: 'left top' }], { duration: 300, easing: MO_EASE });
+  nx.animate([{ transform: 'translateX(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: 60, easing: MO_EASE, fill: 'backwards' });
+}
+// M2: a hit gets a short pulse, the mark pops, the dot in the chord row pops with it
+(function moHits() {
+  const now = $('prNow'), seq = $('prSeq'); if (!now || !seq) return;
+  let was = false;
+  new MutationObserver(() => {
+    const ok = now.classList.contains('ok');
+    if (ok && !was && moCan(now)) {
+      if (MO_RM.matches) now.animate([{ boxShadow: 'var(--shadow), inset 0 0 0 6px var(--ok)' }, { boxShadow: 'var(--shadow), inset 0 0 0 3px var(--ok)' }], { duration: 300, easing: 'ease-out' });
+      else {
+        now.animate([{ boxShadow: '0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent), inset 0 0 0 3px var(--ok)' }, { boxShadow: '0 0 0 16px color-mix(in srgb, var(--ok) 0%, transparent), inset 0 0 0 3px var(--ok)' }], { duration: 450, easing: 'ease-out' });
+        $('prNowMark').animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 260, easing: MO_EASE });
+      }
+    }
+    was = ok;
+  }).observe(now, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver((ms) => {
+    if (MO_RM.matches) return;
+    for (const m of ms) {
+      const b = m.target;
+      if (b.parentNode === seq && b.classList.contains('ok') && !(m.oldValue || '').split(' ').includes('ok') && moCan(b))
+        try { b.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.7)', offset: .5 }, { transform: 'none' }], { duration: 360, easing: MO_EASE, pseudoElement: '::after' }); } catch (e) {}
+    }
+  }).observe(seq, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+})();
+// M3: the answer gets its moment, a line runs until the next question, the next question comes in
+function moAnswer(ms) {
+  const ans = $('prAns'), bs = [...ans.children], ok = bs.find((b) => b.classList.contains('ok')), bad = bs.find((b) => b.classList.contains('bad'));
+  if (moCan(ans) && !MO_RM.matches) {
+    if (ok) ok.animate([{ transform: 'none' }, { transform: 'scale(1.05)', offset: .4 }, { transform: 'none' }], { duration: 280, delay: bad ? 120 : 0, easing: MO_EASE });
+    if (bad) bad.animate([{ transform: 'none' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-2px)' }, { transform: 'none' }], { duration: 240, easing: 'ease-out' });
+  }
+  let w = $('prWait');
+  if (!w) { w = document.createElement('span'); w.id = 'prWait'; w.className = 'pr-wait'; w.setAttribute('aria-hidden', 'true'); w.innerHTML = '<i></i>'; $('prDrillStatus').after(w); }
+  w.hidden = false;
+  const st = $('prDrillStatus'), par = w.parentNode;
+  if (getComputedStyle(par).position === 'static') par.style.position = 'relative';
+  w.style.top = (st.getBoundingClientRect().bottom - par.getBoundingClientRect().top + par.scrollTop + 2) + 'px';
+  if (typeof w.firstChild.animate === 'function') { const a = w.firstChild.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: ms, easing: 'linear', fill: 'forwards' }); a.finished.then(() => { w.hidden = true; }, () => {}); }
+}
+function moQuestion() {
+  const w = $('prWait'); if (w) w.hidden = true;
+  const box = $('prQ'), ans = $('prAns'), rm = MO_RM.matches;
+  if (!moCan(box) || Q.n === 0) return;
+  box.animate(rm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: rm ? 150 : 260, easing: MO_EASE });
+  [...ans.children].forEach((b, i) => b.animate(rm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: rm ? 150 : 220, delay: rm ? 0 : 60 + i * 30, easing: MO_EASE, fill: 'backwards' }));
+}
+// M7: an opened section scrolls into view and its entries come in one after another
+function moFold(h) {
+  if (!h || h.classList.contains('closed') || !moCan(h)) return;
+  const rm = MO_RM.matches, items = [];
+  for (let n = h.nextElementSibling; n && n.classList.contains('pr-item'); n = n.nextElementSibling) if (n.offsetParent) items.push(n);
+  items.forEach((it, i) => it.animate(rm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: rm ? 150 : 240, delay: rm ? 0 : Math.min(i * 35, 140), easing: MO_EASE, fill: 'backwards' }));
+  const vp = $('viewPractice'), y = h.getBoundingClientRect().top - vp.getBoundingClientRect().top + vp.scrollTop - 16;
+  if (y > vp.scrollTop + 8 && vp.scrollHeight > vp.clientHeight) vp.scrollTo({ top: y, behavior: rm ? 'auto' : 'smooth' });
+}
+
 
 })();
 
