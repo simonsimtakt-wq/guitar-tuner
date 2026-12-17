@@ -3673,6 +3673,43 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   #lbHome[data-page="home"] #lbLists { grid-column:2; grid-row:2/span 2; }
   #lbRecent { grid-column:1; }
 }
+/* ================= Design-Prüfung 4 (17.12.2026): J1 Querformat Üben, J2 Bass-Auswahl, J5 Anschlag ================= */
+/* J1: phone in landscape, a page inside Üben/Rhythmus (and Anschlag): no app header, the bar steps aside while reading down */
+@media (orientation: landscape) and (max-height: 500px) {
+  body:has(#viewPractice:not([hidden]) #prHome[hidden]) .apphead, body:has(#viewStrum:not([hidden])) .apphead { display: none; }
+  body:has(#viewPractice:not([hidden]) #prHome[hidden]) #viewPractice, body:has(#viewStrum:not([hidden])) #viewStrum { padding-top: calc(env(safe-area-inset-top) + 4px); }
+  body.pr-away:has(#viewPractice:not([hidden]) #prHome[hidden]) .tabs, body.pr-away:has(#viewStrum:not([hidden])) .tabs { display: none; }
+  #viewPractice .pr-bar { min-height: 36px; margin: 0; } #viewPractice .pr-back { height: 36px; }
+  #viewPractice .pr-panel .segs button { min-height: 32px; padding-top: 4px; padding-bottom: 4px; }
+}
+/* J2: Bass-Studio, lesson and string count as two pickers; their choices open in place */
+.bs-pick { display: flex; gap: 8px; width: 100%; }
+.bs-pbtn { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); text-align: left; color: var(--fg); }
+.bs-pbtn[hidden] { display: none; }
+.bs-pbtn small { font-size: 12px; font-weight: 600; color: var(--muted); }
+.bs-pbtn b { display: flex; align-items: center; gap: 6px; max-width: 100%; font-size: 15px; }
+.bs-pbtn b span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-pbtn .eg-chv { flex: none; font-size: 12px; color: var(--muted); transition: transform .2s; }
+.bs-pbtn[aria-expanded="true"] { box-shadow: var(--shadow), inset 0 0 0 2px var(--accent); }
+.bs-pbtn[aria-expanded="true"] .eg-chv { transform: rotate(180deg); }
+.bs-prig { flex: 0 0 auto; align-items: center; }
+.bs-rig[hidden], .bs-lespanel[hidden] { display: none; }
+.bs-lespanel { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 10px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+.bs-lespanel .bs-stage { background: var(--soft); }
+.bs-lespanel #bsLessons { flex-wrap: wrap; overflow: visible; }
+/* J5: Anschlag on a phone held upright, tempo and Start share one row, the tip moves under the switches */
+@media (max-width: 759px) and (orientation: portrait) {
+  #viewStrum:not(.piano):not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; }
+  #viewStrum:not(.piano) > * { grid-column: 1 / -1; min-width: 0; }
+  #viewStrum:not(.piano) > .st-tempo { grid-column: 1; order: 10; width: auto; gap: 2px; }
+  #viewStrum:not(.piano) > .transport { grid-column: 2; order: 10; margin: 0; }
+  #viewStrum:not(.piano) > .st-tip, #viewStrum:not(.piano) > .st-score { order: 11; }
+  #viewStrum:not(.piano) .st-tempo .nudge { width: 40px; height: 40px; }
+  #viewStrum:not(.piano) .st-bpm { min-width: 58px; } #viewStrum:not(.piano) .st-bpm b { font-size: 26px; }
+  #viewStrum:not(.piano) .play { flex: 1; width: auto; min-width: 0; height: 56px; font-size: 18px; }
+  #viewStrum:not(.piano) .st-stepbtn { width: 52px; font-size: 0; gap: 0; }
+  #viewStrum:not(.piano) .st-stepbtn svg { width: 22px; height: 22px; }
+}
 </style>
 </head>
 <body>
@@ -4580,26 +4617,33 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   </div>
   <div class="pr-panel" id="prBass" hidden>
     <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Bassgitarre</b><span></span></div>
-    <div class="segs bs-rig" id="bsRig" role="radiogroup" aria-label="Bass-Stimmung">
-      <button type="button" role="radio" data-rig="4" aria-checked="true">4 Saiten</button>
-      <button type="button" role="radio" data-rig="4d" aria-checked="false">Drop D</button>
-      <button type="button" role="radio" data-rig="5" aria-checked="false">5 Saiten (H)</button>
-    </div>
     <div class="segs eg-mode" id="bsMode" role="radiogroup" aria-label="Bereich im Bass-Studio">
       <button type="button" role="radio" data-m="play" aria-checked="true">Einstieg &amp; Technik</button>
       <button type="button" role="radio" data-m="sound" aria-checked="false">Klang &amp; Pedale</button>
       <button type="button" role="radio" data-m="gear" aria-checked="false">Praxis &amp; Rig</button>
     </div>
+    <!-- J2 (Design-Prüfung 4): lesson and string count as two pickers instead of three rows of switches -->
+    <div class="bs-pick" id="bsPickRow">
+      <button type="button" class="bs-pbtn" id="bsLesBtn" aria-expanded="false" aria-controls="bsLesPanel"><small id="bsLesSub">Einstieg</small><b><span id="bsLesName">Lektion</span><span class="eg-chv" aria-hidden="true">▾</span></b></button>
+      <button type="button" class="bs-pbtn bs-prig" id="bsRigBtn" aria-expanded="false" aria-controls="bsRig"><small>Bass</small><b><span id="bsRigName">4 Saiten</span><span class="eg-chv" aria-hidden="true">▾</span></b></button>
+    </div>
+    <div class="segs bs-rig" id="bsRig" role="radiogroup" aria-label="Bass-Stimmung" hidden>
+      <button type="button" role="radio" data-rig="4" aria-checked="true">4 Saiten</button>
+      <button type="button" role="radio" data-rig="4d" aria-checked="false">Drop D</button>
+      <button type="button" role="radio" data-rig="5" aria-checked="false">5 Saiten (H)</button>
+    </div>
+    <div class="bs-lespanel" id="bsLesPanel" hidden>
+      <div class="segs bs-stage" id="bsStage" role="radiogroup" aria-label="Stufe">
+        <button type="button" role="radio" data-st="1" aria-checked="true">Einstieg</button>
+        <button type="button" role="radio" data-st="2" aria-checked="false">Mittelstufe</button>
+        <button type="button" role="radio" data-st="3" aria-checked="false">Profi</button>
+        <button type="button" role="radio" data-st="4" aria-checked="false">Riffs</button>
+      </div>
+      <div class="pr-seq eg-list" id="bsLessons" aria-label="Lektionen"></div>
+    </div>
     <div class="eg-wrap">
       <div class="eg-play bs-play" id="bsPlay">
-        <div class="segs bs-stage" id="bsStage" role="radiogroup" aria-label="Stufe">
-          <button type="button" role="radio" data-st="1" aria-checked="true">Einstieg</button>
-          <button type="button" role="radio" data-st="2" aria-checked="false">Mittelstufe</button>
-          <button type="button" role="radio" data-st="3" aria-checked="false">Profi</button>
-          <button type="button" role="radio" data-st="4" aria-checked="false">Riffs</button>
-        </div>
         <div class="bs-arc" id="bsArc" hidden aria-label="Worship Dynamic Arc: antippen spielt Stil, Lage und Klang vor"></div>
-        <div class="pr-seq eg-list" id="bsLessons" aria-label="Lektionen"></div>
         <div class="bs-row">
           <div class="segs" id="bsLblMode" role="radiogroup" aria-label="Griffbrett-Beschriftung">
             <button type="button" role="radio" data-l="note" aria-checked="true">Noten</button>
@@ -9630,6 +9674,7 @@ let view = 'tuner', micAsked = false;
 try { const v = localStorage.getItem('app.view'); if (v === 'metro' || v === 'chords' || v === 'strum' || v === 'piano' || v === 'songs' || v === 'practice' || v === 'rhythm') view = v; } catch (e) {}
 function isPrV(v) { return v === 'practice' || v === 'rhythm'; }   // Üben and Rhythmus share one screen with different lists
 function showView(v) {
+  document.body.classList.remove('pr-away');
   const prev = view;
   view = v;
   $('viewTuner').hidden = v !== 'tuner';
@@ -14304,6 +14349,7 @@ var EG_OK = false;   // and E-Gitarre
 var BS_OK = false;   // and Bassgitarre
 var IM_OK = false;   // same for Improvisieren
 function prShow(s) {
+  document.body.classList.remove('pr-away');
   prScreen = s;
   $('prHome').hidden = s !== 'home'; $('prPlay').hidden = s !== 'play'; $('prDrill').hidden = s !== 'drill'; $('prDraw').hidden = s !== 'draw';
   $('prPray').hidden = s !== 'pray';
@@ -19515,6 +19561,14 @@ function bsApplyAudio() {
 
 function bsRigRender() {
   for (const b of $('bsRig').children) b.setAttribute('aria-checked', b.dataset.rig === BS.rig ? 'true' : 'false');
+  const cur = $('bsRig').querySelector(`[data-rig="${BS.rig}"]`);
+  $('bsRigName').textContent = cur ? cur.textContent : '4 Saiten';
+}
+// J2: the two pickers open their choices in place; only one is open at a time
+function bsPickOpen(which) {
+  const les = which === 'les' && $('bsLesPanel').hidden, rig = which === 'rig' && $('bsRig').hidden;
+  $('bsLesPanel').hidden = !les; $('bsLesBtn').setAttribute('aria-expanded', les ? 'true' : 'false');
+  $('bsRig').hidden = !rig; $('bsRigBtn').setAttribute('aria-expanded', rig ? 'true' : 'false');
 }
 function bsHandUpdate(hand, sIdx) {
   $('bsFgZ').classList.toggle('on', hand === 'Z');
@@ -19743,6 +19797,9 @@ function bsLessonRender() {
     cat = x.cat;
     return head + `<button type="button" data-l="${x.id}" class="${x.id === L.id ? 'cur' : ''}">${x.nr} ${x.name}</button>`;
   }).join('');
+  const inStage = BassData.ALL.filter((x) => x.stage === BS.stage), stName = $('bsStage').querySelector(`[data-st="${BS.stage}"]`);
+  $('bsLesName').textContent = `${L.nr} ${L.name}`;
+  $('bsLesSub').textContent = `${stName ? stName.textContent : ''} · Lektion ${inStage.findIndex((x) => x.id === L.id) + 1} von ${inStage.length}`;
   $('bsArc').hidden = BS.stage !== 3;
   if (BS.stage === 3) bsArcRender();
   for (const b of $('bsLblMode').children) b.setAttribute('aria-checked', b.dataset.l === BS.lbl ? 'true' : 'false');
@@ -19831,6 +19888,7 @@ function bsModeSet(m) {
   BS.mode = m; bsSave();
   for (const b of $('bsMode').children) b.setAttribute('aria-checked', b.dataset.m === m ? 'true' : 'false');
   $('bsPlay').hidden = m !== 'play';
+  $('bsLesBtn').hidden = m !== 'play'; if (m !== 'play') $('bsLesPanel').hidden = true;
   $('bsSound').hidden = m !== 'sound';
   $('bsGear').hidden = m !== 'gear';
   $('bsFoot').hidden = m === 'gear';
@@ -19995,11 +20053,15 @@ $('bsRig').addEventListener('click', (e) => {
   bsApplyRigToTuner(BS.rig);
   bsRigRender();
   bsLessonRender();
+  bsPickOpen('');
 });
 $('bsMode').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b) bsModeSet(b.dataset.m); });
+$('bsLesBtn').addEventListener('click', () => bsPickOpen('les'));
+$('bsRigBtn').addEventListener('click', () => bsPickOpen('rig'));
 $('bsLessons').addEventListener('click', (e) => {
   const b = e.target.closest('[data-l]'); if (!b) return;
   const was = bsPickLesson(b.dataset.l);
+  bsPickOpen('');
   bsLessonRender();
   bsCtlSync();
   if (was) bsStart();
@@ -21228,6 +21290,19 @@ function sbLeave() { sbStop(); sbPopClose(); document.body.classList.remove('bar
     if (d > 4) document.body.classList.add('bar-away'); else if (d < -6) document.body.classList.remove('bar-away');
   }, { passive: true });
   mq.addEventListener('change', () => document.body.classList.remove('bar-away'));
+})();
+// J1 (Design-Prüfung 4): the same for pages inside Üben/Rhythmus and for Anschlag
+(function prBarAway() {
+  const mq = matchMedia('(orientation: landscape) and (max-height: 500px)');
+  for (const sc of [document.getElementById('viewPractice'), document.getElementById('viewStrum')]) {
+    let y = 0;
+    sc.addEventListener('scroll', () => {
+      const d = sc.scrollTop - y; y = sc.scrollTop;
+      if (!mq.matches || sc.scrollTop < 8) { document.body.classList.remove('pr-away'); return; }
+      if (d > 4) document.body.classList.add('pr-away'); else if (d < -6) document.body.classList.remove('pr-away');
+    }, { passive: true });
+  }
+  mq.addEventListener('change', () => document.body.classList.remove('pr-away'));
 })();
 // The book is a second entry into the same local collection and live controller.
 let lbPage = 'home';
@@ -23714,6 +23789,8 @@ const MT_NEWS = [
   ] },
   { id:'2026-12-singen-schlanker', steps:[
     { t:'Vom Blatt singen: Noten und Hören', help:'Die Handzeichen und der Modus „Gesang“ im Stimmgerät sind herausgenommen. Vom Blatt singen bleibt mit Noten und Hören, die App hört weiter zu, ob du die Töne triffst.' },
+  ] },  { id:'2026-12-design-4', steps:[
+    { t:'Mehr Platz zum Üben', help:'Handy quer: In den Übungen verschwindet der Kopf, und die Leiste weicht beim Runterscrollen. Bassgitarre: Lektion und Saitenzahl wählst du jetzt über zwei Knöpfe statt über drei Reihen. Anschlag: Tempo und Start stehen in einer Zeile.' },
   ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });

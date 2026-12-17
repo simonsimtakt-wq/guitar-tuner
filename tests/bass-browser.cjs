@@ -5,6 +5,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+// every "Neu in dieser Version" entry counts as seen, so the news card never covers the page
+const NEWS = [...fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').matchAll(/\{ id:'(20\d\d-[\w-]+)'/g)].map((m) => m[1]);
 
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
@@ -38,12 +40,12 @@ server.listen(0, '127.0.0.1', async () => {
         };
       });
       await p.goto(url);
-      await p.evaluate(() => {
+      await p.evaluate((news) => {
         localStorage.setItem('guide', JSON.stringify({ done: 1, inst: 'bass', goal: 'learn' }));
-        localStorage.setItem('mw.tour', JSON.stringify({ done: 1, news: ['2026-12-einfuehrung', '2026-12-begleitmuster-hoeren', '2026-12-begleitmuster-lernweg', '2026-12-stimmen-ruhig', '2026-12-stimmen-ausklang', '2026-12-bass-phase2-4'] }));
+        localStorage.setItem('mw.tour', JSON.stringify({ done: 1, news }));
         localStorage.setItem('app.view', 'practice');
         localStorage.setItem('practice.filter', 'bass');
-      });
+      }, NEWS);
       await p.reload();
       await p.waitForSelector('#prHome:not([hidden])');
       // the bass list shows the new entries
@@ -53,6 +55,11 @@ server.listen(0, '127.0.0.1', async () => {
       // Bass-Studio: stages, lessons, grid, arc
       await p.click('#prList [data-go="bass"]');
       await p.waitForSelector('#prBass:not([hidden])');
+      // stage and lesson live behind one picker button (Design-Prüfung 4, J2)
+      const lesOpen = async () => { if (await p.isHidden('#bsLesPanel')) await p.click('#bsLesBtn'); };
+      assert.equal(await p.isVisible('#bsStage'), false, 'lesson choices folded away');
+      assert.match(await p.innerText('#bsLesBtn'), /1\.1 Basis & Haltung/);
+      await lesOpen();
       for (const st of ['2', '3', '1']) {
         await p.click(`#bsStage [data-st="${st}"]`);
         const n = await p.locator('#bsLessons [data-l]').count();
@@ -61,7 +68,10 @@ server.listen(0, '127.0.0.1', async () => {
       }
       await p.click('#bsStage [data-st="2"]');
       for (const id of ['st-blues', 'w-hymn', 'st-reggae', 'run-down']) {
+        await lesOpen();
         await p.click(`#bsLessons [data-l="${id}"]`);
+        assert.equal(await p.isVisible('#bsLesPanel'), false, 'picking a lesson folds the list');
+        assert.match(await p.innerText('#bsLesSub'), /Mittelstufe · Lektion \d+ von \d+/);
         assert.ok(await p.locator('#bsGrid svg rect').count() > 10, 'pocket grid drawn');
         if (w === 390) await p.locator('#bsPlay').screenshot({ path: `/tmp/bt/play-${id}.png` }).catch(() => {});
       }
@@ -70,12 +80,17 @@ server.listen(0, '127.0.0.1', async () => {
       assert.equal(await p.isVisible('#bsPocket'), true);
       await p.click('#bsTMic'); if (await p.evaluate(() => document.querySelector('#bsStart span').textContent === 'Stopp')) await p.click('#bsStart');
       await p.screenshot({ path: `/tmp/bt/studio2-${w}.png`, fullPage: true }).catch(() => {});
+      await lesOpen();
       await p.click('#bsStage [data-st="3"]');
       await p.click('#bsArc [data-a="chorus"]'); await p.waitForTimeout(400);
       assert.match(await p.innerText('#bsArc p'), /Refrain/);
       await p.screenshot({ path: `/tmp/bt/studio3-${w}.png` }).catch(() => {});
       await p.click('#bsStart');
-      for (const rig of ['5', '4d', '4']) await p.click(`#bsRig [data-rig="${rig}"]`);
+      for (const rig of ['5', '4d', '4']) {
+        await p.click('#bsRigBtn'); await p.click(`#bsRig [data-rig="${rig}"]`);
+        assert.equal(await p.isVisible('#bsRig'), false);
+      }
+      assert.equal(await p.innerText('#bsRigName'), '4 Saiten');
       await p.click('#prBass [data-back]');
       console.log(w, 'Bass-Studio OK');
       // Improvisieren on the bass neck
