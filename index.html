@@ -391,18 +391,18 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .roll i { position: relative; display: inline-grid; font-style: normal; overflow: hidden; }
 .roll b { grid-area: 1 / 1; font-weight: inherit; }
 @keyframes knobpop { 40% { r: 21; } }
-.dial-knob.pop { animation: knobpop .22s cubic-bezier(.3,1.6,.5,1); }
+.dial-knob.pop { animation: knobpop .22s var(--ease-spring); }
 #dialTicks line { transition: stroke .15s; }
 @keyframes sheetup { from { transform: translateY(100%); } }
 @keyframes fadein { from { opacity: 0; } }
 .sheet-bg:not([hidden]) { animation: fadein .2s ease-out; }
-.sheet-bg:not([hidden]) .sheet { animation: sheetup .34s cubic-bezier(.2,.95,.3,1.05); }
-.beat i { transition: background .08s, transform .18s cubic-bezier(.3,1.6,.5,1), box-shadow .2s; }
+.sheet-bg:not([hidden]) .sheet { animation: sheetup var(--t-view) var(--ease-out); }
+.beat i { transition: background .08s, transform var(--t-fast) var(--ease-out), box-shadow .2s; }
 .segs button, .chips button, #sigs button { transition: background .2s, color .2s, box-shadow .2s, transform .12s; }
 .chips button:active, #sigs button:active, .segs button:active { transform: scale(.95); }
 .nudge { transition: transform .12s, background .2s, color .2s, box-shadow .2s; }
 .nudge:active { transform: scale(.9); }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* „Bewegung reduzieren“: Regel steht im Block „Bewegung (Prüfung 5)“ am Ende */
 .tempo-name { margin-top: 8px; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--tempo-soft); color: var(--tempo); transition: color .3s, background .3s; }
 .nudge { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--soft); font-size: 22px; line-height: 1; color: var(--fg); }
 .dial .nudge { position: absolute; bottom: 2%; width: 48px; height: 48px; background: var(--card); box-shadow: var(--shadow); }
@@ -427,10 +427,10 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .ghead { display: flex; align-items: center; justify-content: space-between; margin: 0 0 7px; }
 .ghead label { margin: 0 0 0 2px !important; }
 .gtoggle { display: flex; align-items: center; gap: 6px; padding: 4px 2px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.gtoggle svg { width: 14px; height: 14px; transform: rotate(90deg); transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.gtoggle svg { width: 14px; height: 14px; transform: rotate(90deg); transition: transform .28s var(--ease-out); }
 .group.closed .gtoggle svg { transform: rotate(0deg); }
 .group.closed .gtoggle { color: var(--fg); }
-.gbody { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s cubic-bezier(.2,.8,.2,1), opacity .25s; }
+.gbody { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s var(--ease-out), opacity .25s; }
 .gbody-in { min-height: 0; overflow: hidden; margin: 0 -6px; padding: 0 6px 2px; }
 .group.closed .gbody { grid-template-rows: 0fr; opacity: 0; }
 .group.closed .ghead { margin-bottom: 0; }
@@ -467,9 +467,9 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 
 .curcolor { flex: 1; display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 12px; background: var(--soft); font-size: 14px; }
 .curcolor i { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); }
 .curcolor b { flex: 1; text-align: left; font-weight: 600; }
-.curcolor svg { width: 14px; height: 14px; color: var(--muted); transform: rotate(90deg); transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.curcolor svg { width: 14px; height: 14px; color: var(--muted); transform: rotate(90deg); transition: transform .28s var(--ease-out); }
 .curcolor[aria-expanded="true"] svg { transform: rotate(-90deg); }
-.swatchwrap { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s cubic-bezier(.2,.8,.2,1), opacity .25s; }
+.swatchwrap { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s var(--ease-out), opacity .25s; }
 .swatchwrap.open { grid-template-rows: 1fr; opacity: 1; }
 .row span small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }
 .segs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--soft); }
@@ -578,7 +578,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
   .scale { max-width: 600px; height: 200px; margin-top: 28px; } .ticks { height: 130px; } .ticks i { width: 4px; } .pin { height: 170px; width: 5px; }
   .sub button { font-size: 15px; padding: 8px 16px; }
   .sheet { max-width: 560px; }
-  #viewMetro.wide { position: absolute; inset: 0; height: auto; margin: 0 auto; width: 100%; max-width: 1180px; display: grid; --cfgW: 380px; grid-template-columns: minmax(0, 1fr) var(--cfgW); transition: grid-template-columns .38s cubic-bezier(.2,.8,.2,1); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 24px; align-items: stretch; padding: 16px 28px 24px; }
+  #viewMetro.wide { position: absolute; inset: 0; height: auto; margin: 0 auto; width: 100%; max-width: 1180px; display: grid; --cfgW: 380px; grid-template-columns: minmax(0, 1fr) var(--cfgW); transition: grid-template-columns .38s var(--ease-out); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 24px; align-items: stretch; padding: 16px 28px 24px; }
   #viewMetro.wide[hidden] { display: none; }
   #viewMetro.wide > :not(.dock) { grid-column: 1; }
   #viewMetro.wide .setbar { justify-self: center; max-width: 520px; }
@@ -611,22 +611,22 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .ch-diagram { flex: 1; height: 100%; max-height: 360px; max-width: 320px; min-height: 0; display: grid; place-items: center; border-radius: 22px; transition: transform .15s; }
 .ch-diagram:active { transform: scale(.97); }
 .ch-diagram svg { width: 100%; height: 100%; }
-.ch-dot, .ch-barre { opacity: 0; transition: transform .42s cubic-bezier(.3,1.35,.5,1), opacity .25s; }
+.ch-dot, .ch-barre { opacity: 0; transition: transform .42s var(--ease-spring), opacity .25s; }
 .ch-dot.on, .ch-barre.on { opacity: 1; }
 .ch-dot circle { transition: r .3s; }
 .ch-dot:not(.on) circle { r: 4; }
-.ch-barre rect { transition: width .42s cubic-bezier(.3,1.35,.5,1); }
-.ch-mark .o, .ch-mark .x { opacity: 0; transform: scale(.4); transform-box: fill-box; transform-origin: center; transition: opacity .25s, transform .35s cubic-bezier(.3,1.5,.5,1); }
+.ch-barre rect { transition: width .42s var(--ease-spring); }
+.ch-mark .o, .ch-mark .x { opacity: 0; transform: scale(.4); transform-box: fill-box; transform-origin: center; transition: opacity .25s, transform .35s var(--ease-spring); }
 .ch-mark.is-o .o, .ch-mark.is-x .x { opacity: 1; transform: none; }
 .ch-nut { stroke: var(--tick); stroke-width: 2; transition: stroke-width .3s, stroke .3s; }
 .ch-nut.open { stroke: var(--fg); stroke-width: 7; }
 .ch-base { transition: opacity .3s; }
 .ch-str.vib { animation: chVib .7s cubic-bezier(.2,.6,.3,1) both; }
 @keyframes chVib { 0% { transform: translateX(0); } 8% { transform: translateX(2.2px); } 16% { transform: translateX(-1.9px); } 26% { transform: translateX(1.5px); } 38% { transform: translateX(-1.1px); } 52% { transform: translateX(.7px); } 68% { transform: translateX(-.4px); } 100% { transform: translateX(0); } }
-.ch-name b.pop { animation: chPop .38s cubic-bezier(.3,1.5,.5,1); display: inline-block; }
+.ch-name b.pop { animation: chPop .38s var(--ease-spring); display: inline-block; }
 @keyframes chPop { from { transform: translateY(8px) scale(.92); opacity: .2; } }
 .ch-roots, .ch-types { position: relative; }
-.ch-ind { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 12px; background: var(--fg); transition: transform .38s cubic-bezier(.3,1.3,.5,1), width .38s cubic-bezier(.3,1.3,.5,1), height .3s; pointer-events: none; }
+.ch-ind { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 12px; background: var(--fg); transition: transform var(--t-view) var(--ease-out), width var(--t-view) var(--ease-out), height .3s; pointer-events: none; }
 .ch-types .ch-ind { border-radius: 999px; }
 .ch-roots button, .ch-types button { position: relative; z-index: 1; }
 .ind-ok > button[aria-checked="true"] { background: transparent !important; border-color: transparent !important; color: var(--bg); }
@@ -703,12 +703,12 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .dock .grabber { display: none; }
 #cfg .sheet-title, #cfg .grabber { touch-action: none; cursor: grab; }
 #cfg .sheet.pulling { transition: none; }
-#cfg .sheet { transition: transform .3s cubic-bezier(.2,.8,.2,1), height .3s cubic-bezier(.2,.8,.2,1); }
+#cfg .sheet { transition: transform .3s var(--ease-out), height .3s var(--ease-out); }
 
 /* picked chords: a short list for the current song */
 .ch-head { position: relative; width: 100%; }
 .ch-keep { flex: none; display: flex; align-items: center; gap: 5px; padding: 7px 12px 7px 9px; border-radius: 999px; background: var(--soft); font-size: 13px; font-weight: 700; color: var(--fg); transition: background .2s, color .2s, transform .12s; }
-.ch-keep svg { width: 16px; height: 16px; transition: transform .3s cubic-bezier(.3,1.5,.5,1); }
+.ch-keep svg { width: 16px; height: 16px; transition: transform var(--t-std) var(--ease-out); }
 .ch-keep[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 .ch-keep[aria-pressed="true"] svg { transform: rotate(45deg); }
 .ch-keep:active { transform: scale(.94); }
@@ -717,7 +717,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .ch-picks:empty::before { content: "Noch keine Akkorde gemerkt"; align-self: center; font-size: 13px; color: var(--muted); padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ch-picks { flex: 1; display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
 .ch-picks::-webkit-scrollbar { display: none; }
-.ch-picks button { flex: none; display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 13px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); font-size: 16px; font-weight: 800; color: var(--fg); animation: pickIn .35s cubic-bezier(.3,1.5,.5,1); transition: background .2s, color .2s, transform .12s; }
+.ch-picks button { flex: none; display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 13px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); font-size: 16px; font-weight: 800; color: var(--fg); animation: pickIn .35s var(--ease-spring); transition: background .2s, color .2s, transform .12s; }
 .ch-picks button.cur { background: var(--fg); color: var(--bg); }
 .ch-picks button i { position: relative; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-size: 13px; font-weight: 600; opacity: .55; }
 .ch-picks button i:hover { opacity: 1; }
@@ -732,7 +732,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 
 /* floating bottom bar: a plate with a soft blob that springs under the active tab */
 .tabs { position: relative; margin: 4px 12px calc(env(safe-area-inset-bottom) + 8px); padding: 6px; gap: 4px; border: 0; border-radius: 24px; background: var(--card); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.08), 0 10px 26px -12px rgba(0,0,0,.3); align-self: center; width: calc(100% - 24px); max-width: 560px; }
-.tabs::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: 0; width: var(--bw, 0); border-radius: 18px; background: var(--fg); box-shadow: 0 1px 1px rgba(0,0,0,.18), 0 6px 14px -6px rgba(0,0,0,.45); transform: translateX(var(--bx, 0)); opacity: var(--bo, 0); transition: transform .34s cubic-bezier(.3,1.18,.5,1), width .34s cubic-bezier(.3,1.18,.5,1), opacity .2s; pointer-events: none; }
+.tabs::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: 0; width: var(--bw, 0); border-radius: 18px; background: var(--fg); box-shadow: 0 1px 1px rgba(0,0,0,.18), 0 6px 14px -6px rgba(0,0,0,.45); transform: translateX(var(--bx, 0)); opacity: var(--bo, 0); transition: transform var(--t-view) var(--ease-out), width var(--t-view) var(--ease-out), opacity .2s; pointer-events: none; }
 .tabs button { position: relative; z-index: 1; padding: 7px 4px 6px; border-radius: 18px; transition: color .22s, transform .22s ease-out; }
 .tabs button[aria-selected="true"] { color: var(--bg); transform: translateY(-1px); }
 
@@ -751,7 +751,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .quick .fan { position: relative; flex: none; width: 60px; height: 60px; margin: 0; }
 .fan-core { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
 .fan-petal { position: absolute; z-index: 30; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; padding: 0 4px; text-align: center; line-height: 1.1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--card); color: var(--fg); box-shadow: 0 0 0 1px var(--soft), 0 8px 20px -10px rgba(0,0,0,.4); font-size: 10px; font-weight: 700; opacity: 0; visibility: hidden; pointer-events: none; transform: translate(0,0) scale(.2);
-  transition: transform .3s cubic-bezier(.3,1.15,.5,1) var(--d-out, 0ms), opacity .2s ease var(--d-out, 0ms), visibility 0s linear calc(.3s + var(--d-out, 0ms)), color .2s, box-shadow .2s; }
+  transition: transform .3s var(--ease-spring) var(--d-out, 0ms), opacity .2s ease var(--d-out, 0ms), visibility 0s linear calc(.3s + var(--d-out, 0ms)), color .2s, box-shadow .2s; }
 .fan-petal svg { width: 16px; height: 16px; color: var(--muted); }
 .fan-petal b { max-width: 58px; font-size: 12px; line-height: 15px; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fan-petal span { font-size: 10px; font-weight: 600; color: var(--muted); }
@@ -759,7 +759,7 @@ body { background-color: var(--bg); background-image: var(--bgimg, none); backgr
 .fan-petal.more { background: var(--soft); }
 .fan-petal.bump { animation: fanBump .24s ease-out; }
 @keyframes fanBump { 0% { scale: 1; } 40% { scale: 1.06; } 100% { scale: 1; } }
-.fan.open .fan-petal { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(var(--x), var(--y)) scale(1); transition: transform .3s cubic-bezier(.3,1.15,.5,1) var(--d-in, 0ms), opacity .2s ease var(--d-in, 0ms), visibility 0s, color .2s, box-shadow .2s; }
+.fan.open .fan-petal { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(var(--x), var(--y)) scale(1); transition: transform .3s var(--ease-spring) var(--d-in, 0ms), opacity .2s ease var(--d-in, 0ms), visibility 0s, color .2s, box-shadow .2s; }
 .fan-petal:active { scale: .96; }
 .fan-scrim { position: fixed; inset: 0; z-index: 29; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: opacity .25s; }
 .fan-scrim.on { opacity: 1; pointer-events: auto; }
@@ -895,7 +895,7 @@ body:has(.sheet-bg:not([hidden])) .toast { bottom: auto; top: calc(env(safe-area
 .st-chord .st-cname { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .st-chord .st-cname b { font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
 .st-chord .st-cname small { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.st-chord .st-cname b.pop { animation: chPop .38s cubic-bezier(.3,1.5,.5,1); display: inline-block; }
+.st-chord .st-cname b.pop { animation: chPop .38s var(--ease-spring); display: inline-block; }
 .st-chord .st-cbtn { flex: none; display: flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 999px; background: var(--soft); font-size: 13px; font-weight: 700; }
 .st-chord .st-cbtn svg { width: 15px; height: 15px; }
 .st-count { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; border-radius: 22px; background: color-mix(in srgb, var(--card) 88%, transparent); font-size: 64px; font-weight: 800; color: var(--fg); opacity: 0; pointer-events: none; transition: opacity .15s; font-variant-numeric: tabular-nums; }
@@ -1140,7 +1140,7 @@ button.st-cell:active { transform: scale(.94); }
 .pn-title { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 2px 18px; border-radius: 16px; transition: transform .12s; }
 .pn-title:active { transform: scale(.96); }
 .pn-title .ch-name b { font-size: 46px; }
-.pn-title .ch-name b.pop { animation: chPop .38s cubic-bezier(.3,1.5,.5,1); display: inline-block; }
+.pn-title .ch-name b.pop { animation: chPop .38s var(--ease-spring); display: inline-block; }
 .pn-notes { font-size: 14px; color: var(--muted); letter-spacing: .04em; }
 .pn-notes b { color: var(--fg); font-weight: 700; }
 .pn-inv { width: 100%; }
@@ -1156,12 +1156,12 @@ button.st-cell:active { transform: scale(.94); }
 .pn-map { position: relative; flex: none; width: calc(100% - 16px); max-width: 980px; height: 26px; border-radius: 7px; overflow: hidden; touch-action: none; cursor: grab; background: var(--soft); }
 .pn-map svg { position: absolute; inset: 3px 0; width: 100%; height: calc(100% - 6px); }
 .pn-map .w { fill: var(--pk-w); } .pn-map .b { fill: var(--pk-b); } .pn-map .m { fill: var(--ok); } .pn-map .mb { fill: none; stroke: var(--ok); stroke-width: 1.4; }
-.pn-map i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 7px; border: 2px solid var(--fg); background: color-mix(in srgb, var(--fg) 7%, transparent); pointer-events: none; transition: transform .35s cubic-bezier(.3,1.1,.5,1); }
+.pn-map i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 7px; border: 2px solid var(--fg); background: color-mix(in srgb, var(--fg) 7%, transparent); pointer-events: none; transition: transform var(--t-view) var(--ease-out); }
 .pn-map.drag i { transition: none; }
 /* the keyboard itself */
 .pn-kb { position: relative; flex: 1 1 auto; width: calc(100% - 16px); max-width: 980px; min-height: 150px; max-height: 560px; overflow: hidden; touch-action: none; border-radius: 6px 6px 10px 10px; background: var(--pk-b); box-shadow: 0 2px 10px -4px rgba(0,0,0,.35); contain: layout paint; }
 .pn-kb::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; z-index: 3; background: linear-gradient(rgba(0,0,0,.35), transparent); pointer-events: none; }
-.pn-strip { position: absolute; top: 0; bottom: 0; left: 0; transition: transform .38s cubic-bezier(.3,1.1,.5,1); will-change: transform; }
+.pn-strip { position: absolute; top: 0; bottom: 0; left: 0; transition: transform var(--t-view) var(--ease-out); will-change: transform; }
 .pn-strip.now { transition: none; }
 .pk { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; font-weight: 700; pointer-events: none; transition: background .08s, transform .08s; }
 .pk.w { bottom: 0; background: linear-gradient(var(--pk-w2), var(--pk-w) 12%); border-right: 1px solid var(--pk-line); border-radius: 0 0 6px 6px; padding-bottom: 8px; color: #6b6b67; font-size: 11px; }
@@ -3807,6 +3807,39 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
 .ch-picks:empty::before { content:"Getippte Griffe sammeln sich hier"; }
 .pn-picks:empty::before { content:"Getippte Akkorde sammeln sich hier"; }
 .ch-pickbar:has(#chKeep:not([hidden])) .ch-picks:empty::before { content:"Mit „Merken“ landen Griffe hier"; }
+
+/* ===== Bewegung (Prüfung 5, M1–M9) ===== */
+/* M8 ein Bewegungsmaß: drei Dauern, eine Kurve für Bedienung, eine Feder für Dinge, die bewusst federn (Griffpunkte, Räder, Fächer) */
+:root { --t-fast: 120ms; --t-std: 220ms; --t-view: 300ms; --ease-out: cubic-bezier(.16,1,.3,1); --ease-in: cubic-bezier(.4,0,1,1); --ease-spring: cubic-bezier(.3,1.25,.5,1); }
+/* M5 jeder Tipp antwortet */
+.tabs button svg { transition: transform var(--t-fast) var(--ease-out); }
+.tabs button:active svg { transform: scale(.86); }
+.tabs button:active { color: var(--fg); }
+#inst button, #autoSw, #gateBtn, #refSwitch, #droneSw, #setOpen, #fanCore, #chPrev, #chNext, #chMode, .pr-fold-b { transition-property: scale, background-color, color, box-shadow, transform, opacity; transition-duration: var(--t-fast); transition-timing-function: var(--ease-out); }
+#inst button:active, #autoSw:active, #gateBtn:active, #refSwitch:active, #droneSw:active, #setOpen:active, #chPrev:active, #chNext:active, #chMode:active, .pr-fold-b:active { scale: .96; }
+#fanCore:active { scale: .92; }
+/* M6 Blätter: hinein ohne Überschwingen, beim Schließen nach unten (JS mo-Sheet) */
+.sheet-bg.mo-closing { pointer-events: none; }
+.sheet-bg.mo-closing[hidden] { display: flex !important; }
+/* M1 Mitspielen: der nächste Akkord kündigt sich auf dem letzten Schlag an */
+.pr-next { transition: box-shadow var(--t-std) var(--ease-out), background-color var(--t-std) var(--ease-out); }
+.pr-next.pre { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.pr-next.pre small { color: var(--accent); }
+.pr-now.mo-swap { transition: none; }
+/* M2 Treffer gut lesbar */
+.pr-now .pr-mark { font-size: 17px; font-weight: 800; }
+/* M3 Quiz: Linie zeigt, wann die nächste Frage kommt */
+.pr-wait { position: absolute; left: 20%; width: 60%; height: 4px; border-radius: 2px; background: var(--soft); overflow: hidden; z-index: 1; pointer-events: none; }
+.pr-wait[hidden] { display: none; }
+.pr-wait i { display: block; height: 100%; background: var(--accent); transform-origin: left; }
+/* M9 „Bewegung reduzieren“: Verschieben und Skalieren fallen weg, Farbe, Deckkraft und Zustand bleiben */
+@keyframes snPopC { 0% { background: var(--fg); color: var(--bg); } 100% { background: var(--soft); color: var(--muted); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-property: opacity, color, background-color, border-color, box-shadow, fill, stroke, outline-color !important; transition-duration: 150ms !important; transition-delay: 0s !important; transition-timing-function: ease-out !important; scroll-behavior: auto !important; }
+  .group.flashg { animation: flashg 1.1s ease .25s !important; }
+  .sn-dir.pop { animation: snPopC .4s ease-out !important; }
+  .tabs button:active svg, #fanCore:active { transform: none; scale: none; }
+}
 </style>
 </head>
 <body>
@@ -9825,6 +9858,7 @@ function showView(v) {
   else if (isPrV(v)) { stopTone(); chStopSound(); metroStop(); resetTrack(); if (PR_READY) prEnter(); }
   else if (v === 'strum') { stopTone(); chStopSound(); resetTrack(); metroStop(); psListen = false; stStepReset(); stSync(); stShownChord = -1; stShowChord(0, true); if (ST.inst === 'piano' && PN_READY) loadPiano(); }
   else { stopTone(); slideInd($('chRoots')); slideInd($('chTypes')); }   // chords: the metronome may keep running for practice
+  if (prev !== v) moView(v); else moDir = '';
 }
 // the bottom bar can be rearranged in the settings ("Untere Leiste")
 (function tabOrder() {
@@ -11585,7 +11619,7 @@ function rollDigits(v) {
       const slot = box.children[i], old = slot.lastElementChild, nb = document.createElement('b');
       nb.textContent = c; slot.appendChild(nb);
       for (const b of slot.querySelectorAll('b')) if (b !== nb && b !== old) b.remove();
-      const opt = { duration: 220, easing: 'cubic-bezier(.2,.9,.25,1.2)' };
+      const opt = { duration: 220, easing: 'cubic-bezier(.3,1.25,.5,1)' };
       nb.animate([{ transform: `translateY(${up ? 60 : -60}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], opt);
       const an = old.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(${up ? -60 : 60}%)`, opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
       an.onfinish = () => old.remove();
@@ -11760,7 +11794,7 @@ function renderSheet() {
       const dy = before.get(k) - k.getBoundingClientRect().top;
       if (!dy || k.classList.contains('dragging')) continue;
       k.classList.add('flipping');
-      k.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' })
+      k.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.16,1,.3,1)' })
         .finished.finally(() => k.classList.remove('flipping'));
     }
   }
@@ -14531,6 +14565,7 @@ function lzOpen(n, s, ok, open) {
 }
 function prShow(s) {
   document.body.classList.remove('pr-away');
+  const moPrev = prScreen;
   prScreen = s;
   $('prHome').hidden = s !== 'home'; $('prPlay').hidden = s !== 'play'; $('prDrill').hidden = s !== 'drill'; $('prDraw').hidden = s !== 'draw';
   $('prPray').hidden = s !== 'pray';
@@ -14550,6 +14585,7 @@ function prShow(s) {
   if (s !== 'drill') Q.cur = null;
   if (s !== 'play') prStop();
   if (s === 'play') prPlayRender();
+  if (moPrev && moPrev !== s && isPrV(view)) moPanel($('pr' + s[0].toUpperCase() + s.slice(1)), s === 'home');
 }
 var PRF = 'guitar';   // filter in Üben: guitar | piano | bass | voice
 try { const f = localStorage.getItem('practice.filter'); if (f === 'guitar' || f === 'piano' || f === 'bass' || f === 'voice') PRF = f; } catch (e) {}
@@ -14627,7 +14663,7 @@ function prRecentRender() {
 }
 function gdEscTxt(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 $('prRecentList').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; const it = $('prList').querySelector(`.pr-item[data-go="${b.dataset.go}"]`); if (it) it.click(); });
-function prFoldToggle(h) { const t = h.dataset.t; if (PR_OPEN.has(t)) PR_OPEN.delete(t); else PR_OPEN.add(t); prFold(view === 'rhythm'); }
+function prFoldToggle(h) { const t = h.dataset.t; if (PR_OPEN.has(t)) PR_OPEN.delete(t); else PR_OPEN.add(t); prFold(view === 'rhythm'); moFold(h); }
 function prEnter() {
   if (prScreen !== 'home' && PR_RSCR.includes(prScreen) !== (view === 'rhythm')) prScreen = 'home';
   prShow(prScreen); prSyncInst();
@@ -14882,7 +14918,7 @@ function prWaitAdvance() {
   clearTimeout(P.waitTimer);
   P.waitTimer = setTimeout(() => {
     if (!P.on || !PR.wait) return;
-    prIdx = idxs[nextPos]; prShown = ''; prShowChord();
+    prIdx = idxs[nextPos]; prShown = ''; prShowChord(); moChord();
     if (nextPos === 0 && P.stats.n >= idxs.length) {
       $('prPlayStatus').className = 'pr-status';
       $('prPlayStatus').textContent = `Runde geschafft (${P.stats.n} Akkorde) · weiter mit ` + prLabel(s.chords[prIdx]);
@@ -14925,6 +14961,7 @@ function prStop() {
   $('prStart').classList.remove('on'); $('prStart').querySelector('span').textContent = 'Start'; $('prStart').querySelector('use').setAttribute('href', '#i-play');
   $('prCount').hidden = true;
   for (const i of $('prBeats').children) i.classList.remove('on');
+  moPre(false);
   if (PN_READY) pnSilence();
   const st = P.stats; if (st && st.n) { $('prPlayStatus').className = 'pr-status'; $('prPlayStatus').textContent = prScoreText(st); }
 }
@@ -15093,7 +15130,8 @@ function prPlayFrame(t) {
     if (k < mn) { cnt.hidden = false; cnt.textContent = mn - k; }
     else {
       cnt.hidden = true;
-      if ((k - mn) % per === 0) { prIdx = idxs[Math.floor((k - mn) / per) % idxs.length]; prShown = ''; prShowChord(); }
+      if ((k - mn) % per === 0) { prIdx = idxs[Math.floor((k - mn) / per) % idxs.length]; prShown = ''; prShowChord(); moChord(); }
+      else moPre((k - mn) % per === per - 1 && $('prNextName').textContent !== $('prNowName').textContent);
     }
   }
   // listen: which slot is sounding now (a little grace at both ends for slow hands and audio delay)
@@ -15415,6 +15453,7 @@ function prDrillNext() {
     b.addEventListener('click', () => prAnswer(a, b));
     ans.appendChild(b);
   }
+  moQuestion();
 }
 function prAnswer(a, btn) {
   if (Q.locked) return; Q.locked = true;
@@ -15430,7 +15469,7 @@ function prAnswer(a, btn) {
   st.className = 'pr-status' + (a.ok ? '' : ' warn');
   try { navigator.vibrate && navigator.vibrate(a.ok ? 10 : [20, 40, 20]); } catch (e) {}
   if (Q.kind === 'quiz' && !q.hear) prHearChord([q.chord], false);   // hear what it looks like
-  Q.n++; prDots();
+  Q.n++; prDots(); moAnswer(a.ok ? 1100 : 2200);
   setTimeout(() => { if (Q.cur === q && isPrV(view) && prScreen === 'drill') prDrillNext(); }, a.ok ? 1100 : 2200);
 }
 function prDrillDone() {
@@ -20449,17 +20488,17 @@ function goView(v) {   // a jump from one area to another (the bar is navTab)
     NAV_STACK.push(e); if (NAV_STACK.length > 8) NAV_STACK.shift();
     queueMicrotask(() => { if (e.arr === null) e.arr = navSub(); });   // after the caller opened its song or screen
   }
-  showView(v); navSync();
+  moDir = 'fwd'; showView(v); navSync();
 }
-function navReturn(i) {   // back to the area of NAV_STACK[i]
+function navReturn(i, tab) {   // back to the area of NAV_STACK[i] (tab: from the bar, the screen just fades)
   const e = NAV_STACK[i]; NAV_STACK.length = i;
   if (e.v === 'songs' && e.sb && SB_READY && sbGet(e.sb)) { SB.st.cur = e.sb; sbSave('st'); }
-  if (e.v === view) { if (e.v === 'songs') sbShow(); } else showView(e.v);
+  if (e.v === view) { if (e.v === 'songs') sbShow(); } else { moDir = tab ? '' : 'back'; showView(e.v); }
   navSync();
 }
 function navTab(v) {
   const i = NAV_STACK.findIndex((e) => e.v === v);
-  if (i >= 0) navReturn(i); else { NAV_STACK.length = 0; showView(v); navSync(); }
+  if (i >= 0) navReturn(i, true); else { NAV_STACK.length = 0; showView(v); navSync(); }
 }
 // the newest open card/sheet/popover, with how to close it
 function navOverlay() {
@@ -21223,6 +21262,9 @@ const MT_NEWS = [
   { id:'2026-12-schrift', steps:[
     { t:'Ruhigere Schrift', help:'Erklärtexte in Üben haben jetzt überall dieselbe Größe, Unterzeilen und Kleingedrucktes ebenso. Die kleinen Umschalter (Ansicht, Akkordart, Instrument) sind etwas größer und einheitlich.' },
   ] },
+  { id:'2026-12-bewegung', steps:[
+    { t:'Ruhigere Übergänge, klarere Treffer', help:'Beim Mitspielen leuchtet „Als Nächstes“ auf dem letzten Schlag auf, dann rückt der Akkord nach. Ein Treffer zeigt einen kurzen grünen Puls. Im Quiz zeigt eine Linie, wann die nächste Frage kommt. Unterseiten kommen von rechts, Zurück geht nach links. Ist am Gerät „Bewegung reduzieren“ an, bleibt nur sanftes Überblenden.' },
+  ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
 if (!Array.isArray(MT.news)) MT.news = [];
@@ -21237,7 +21279,7 @@ function mtGauge(cents) {
   return `<svg viewBox="0 0 200 104" width="200" height="104" aria-hidden="true">
     <path d="M20 96 A80 80 0 0 1 180 96" fill="none" stroke="var(--tick)" stroke-width="10" stroke-linecap="round"/>
     <path d="M93 17 A80 80 0 0 1 107 17" fill="none" stroke="var(--ok)" stroke-width="10"/>
-    <g style="transform:rotate(${a}deg);transform-origin:100px 96px;transition:transform .5s cubic-bezier(.2,.9,.3,1.2)">
+    <g style="transform:rotate(${a}deg);transform-origin:100px 96px;transition:transform .5s cubic-bezier(.3,1.25,.5,1)">
     <line x1="100" y1="96" x2="100" y2="26" stroke="${ok ? 'var(--ok)' : 'var(--fg)'}" stroke-width="4" stroke-linecap="round"/></g>
     <circle cx="100" cy="96" r="7" fill="var(--fg)"/></svg>`;
 }
@@ -21586,6 +21628,132 @@ function lbInitTour() {
   try { if (localStorage.getItem(key)) return; } catch { return; }
   start();
 }
+
+/* ================================================================
+   Bewegung (Prüfung 5, M1–M9): Übergänge und Rückmeldungen.
+   Alles hier ist Zusatz: ohne Web Animations läuft die App wie vorher.
+   ================================================================ */
+// var, not const: showView runs before this part of the script is reached
+var MO_RM = matchMedia('(prefers-reduced-motion: reduce)');
+var MO_EASE = 'cubic-bezier(.16,1,.3,1)', MO_IN = 'cubic-bezier(.4,0,1,1)';
+var moReady = false, moDir = '';
+setTimeout(() => { moReady = true; }, 600);
+const moCan = (el) => moReady && !!el && typeof el.animate === 'function' && !document.hidden;
+// M4: a screen comes in from its direction (forward from the right, back from the left, tabs fade)
+function moEnter(el, dir) {
+  if (!moCan(el)) return;
+  const rm = MO_RM.matches, dx = dir === 'fwd' ? 36 : dir === 'back' ? -36 : 0;
+  const k = rm ? [{ opacity: 0 }, { opacity: 1 }]
+    : dx ? [{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }]
+    : [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }];
+  const o = { duration: rm ? 150 : dx ? 300 : 220, easing: MO_EASE };
+  // the children move, not the screen: fixed parts (Fächer, bars) keep their place
+  for (const c of el.children) {
+    if (c.hidden || c.nodeName === 'SCRIPT' || c.nodeName === 'TEMPLATE') continue;
+    const pos = getComputedStyle(c).position;
+    if (pos === 'fixed' || pos === 'sticky') continue;
+    c.animate(k, o);
+  }
+}
+function moViewEl(v) {
+  return v === 'tuner' ? $('viewTuner') : v === 'metro' ? $('viewMetro') : v === 'chords' ? $('viewChords') : v === 'strum' ? $('viewStrum')
+    : v === 'piano' ? $('viewPiano') : v === 'songs' ? $('viewSongs') : $('viewPractice');
+}
+function moView(v) { const d = moDir; moDir = ''; moEnter(moViewEl(v), d); }
+function moPanel(el, back) { moEnter(el, back ? 'back' : 'fwd'); }
+// M6: sheets slide down when they close. `hidden` is set at once (the app sees the sheet closed),
+// the class mo-closing keeps it on screen for the short exit.
+(function moSheets() {
+  const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
+  if (!d || !d.get || !d.set) return;
+  for (const bg of document.querySelectorAll('.sheet-bg')) {
+    let timer = 0;
+    const done = () => { clearTimeout(timer); bg.classList.remove('mo-closing'); for (const a of bg.getAnimations({ subtree: true })) if (a.id === 'mo') a.cancel(); };
+    Object.defineProperty(bg, 'hidden', { configurable: true,
+      get() { return d.get.call(bg); },
+      set(v) {
+        const was = d.get.call(bg);
+        if (bg.classList.contains('mo-closing')) done();
+        d.set.call(bg, !!v);
+        if (!v || was || !moCan(bg)) return;
+        bg.classList.add('mo-closing');
+        const rm = MO_RM.matches, sh = bg.querySelector('.sheet');
+        bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rm ? 150 : 200, easing: 'ease-in', fill: 'forwards', id: 'mo' });
+        if (sh && !rm) sh.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 200, easing: MO_IN, fill: 'forwards', id: 'mo' });
+        timer = setTimeout(done, rm ? 150 : 200);
+      } });
+  }
+})();
+// M1: the next chord announces itself on the last beat and moves up when it is time
+function moPre(on) { const n = $('prPlay').querySelector('.pr-next'); if (n) n.classList.toggle('pre', !!on); }
+function moChord() {
+  moPre(false);
+  const now = $('prNow'), nx = $('prPlay').querySelector('.pr-next');
+  now.classList.add('mo-swap'); requestAnimationFrame(() => now.classList.remove('mo-swap'));
+  if (!moCan(now) || !nx) return;
+  if (MO_RM.matches) { now.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 150 }); return; }
+  const a = now.getBoundingClientRect(), b = nx.getBoundingClientRect();
+  if (!a.width || !b.width) return;
+  now.animate([{ transform: `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.width / a.width})`, opacity: .6, transformOrigin: 'left top' },
+    { transform: 'none', opacity: 1, transformOrigin: 'left top' }], { duration: 300, easing: MO_EASE });
+  nx.animate([{ transform: 'translateX(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: 60, easing: MO_EASE, fill: 'backwards' });
+}
+// M2: a hit gets a short pulse, the mark pops, the dot in the chord row pops with it
+(function moHits() {
+  const now = $('prNow'), seq = $('prSeq'); if (!now || !seq) return;
+  let was = false;
+  new MutationObserver(() => {
+    const ok = now.classList.contains('ok');
+    if (ok && !was && moCan(now)) {
+      if (MO_RM.matches) now.animate([{ boxShadow: 'var(--shadow), inset 0 0 0 6px var(--ok)' }, { boxShadow: 'var(--shadow), inset 0 0 0 3px var(--ok)' }], { duration: 300, easing: 'ease-out' });
+      else {
+        now.animate([{ boxShadow: '0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent), inset 0 0 0 3px var(--ok)' }, { boxShadow: '0 0 0 16px color-mix(in srgb, var(--ok) 0%, transparent), inset 0 0 0 3px var(--ok)' }], { duration: 450, easing: 'ease-out' });
+        $('prNowMark').animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 260, easing: MO_EASE });
+      }
+    }
+    was = ok;
+  }).observe(now, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver((ms) => {
+    if (MO_RM.matches) return;
+    for (const m of ms) {
+      const b = m.target;
+      if (b.parentNode === seq && b.classList.contains('ok') && !(m.oldValue || '').split(' ').includes('ok') && moCan(b))
+        try { b.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.7)', offset: .5 }, { transform: 'none' }], { duration: 360, easing: MO_EASE, pseudoElement: '::after' }); } catch (e) {}
+    }
+  }).observe(seq, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+})();
+// M3: the answer gets its moment, a line runs until the next question, the next question comes in
+function moAnswer(ms) {
+  const ans = $('prAns'), bs = [...ans.children], ok = bs.find((b) => b.classList.contains('ok')), bad = bs.find((b) => b.classList.contains('bad'));
+  if (moCan(ans) && !MO_RM.matches) {
+    if (ok) ok.animate([{ transform: 'none' }, { transform: 'scale(1.05)', offset: .4 }, { transform: 'none' }], { duration: 280, delay: bad ? 120 : 0, easing: MO_EASE });
+    if (bad) bad.animate([{ transform: 'none' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-2px)' }, { transform: 'none' }], { duration: 240, easing: 'ease-out' });
+  }
+  let w = $('prWait');
+  if (!w) { w = document.createElement('span'); w.id = 'prWait'; w.className = 'pr-wait'; w.setAttribute('aria-hidden', 'true'); w.innerHTML = '<i></i>'; $('prDrillStatus').after(w); }
+  w.hidden = false;
+  const st = $('prDrillStatus'), par = w.parentNode;
+  if (getComputedStyle(par).position === 'static') par.style.position = 'relative';
+  w.style.top = (st.getBoundingClientRect().bottom - par.getBoundingClientRect().top + par.scrollTop + 2) + 'px';
+  if (typeof w.firstChild.animate === 'function') { const a = w.firstChild.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: ms, easing: 'linear', fill: 'forwards' }); a.finished.then(() => { w.hidden = true; }, () => {}); }
+}
+function moQuestion() {
+  const w = $('prWait'); if (w) w.hidden = true;
+  const box = $('prQ'), ans = $('prAns'), rm = MO_RM.matches;
+  if (!moCan(box) || Q.n === 0) return;
+  box.animate(rm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: rm ? 150 : 260, easing: MO_EASE });
+  [...ans.children].forEach((b, i) => b.animate(rm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: rm ? 150 : 220, delay: rm ? 0 : 60 + i * 30, easing: MO_EASE, fill: 'backwards' }));
+}
+// M7: an opened section scrolls into view and its entries come in one after another
+function moFold(h) {
+  if (!h || h.classList.contains('closed') || !moCan(h)) return;
+  const rm = MO_RM.matches, items = [];
+  for (let n = h.nextElementSibling; n && n.classList.contains('pr-item'); n = n.nextElementSibling) if (n.offsetParent) items.push(n);
+  items.forEach((it, i) => it.animate(rm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: rm ? 150 : 240, delay: rm ? 0 : Math.min(i * 35, 140), easing: MO_EASE, fill: 'backwards' }));
+  const vp = $('viewPractice'), y = h.getBoundingClientRect().top - vp.getBoundingClientRect().top + vp.scrollTop - 16;
+  if (y > vp.scrollTop + 8 && vp.scrollHeight > vp.clientHeight) vp.scrollTo({ top: y, behavior: rm ? 'auto' : 'smooth' });
+}
+
 
 })();
 
