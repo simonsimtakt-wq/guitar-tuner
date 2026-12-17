@@ -2,10 +2,12 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+// every "Neu in dieser Version" entry counts as seen, so the news card never covers the page
+const NEWS = [...fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8').matchAll(/\{ id:'(20\d\d-[\w-]+)'/g)].map((m) => m[1]);
 const http=require('node:http');
 const server=http.createServer((req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
-  if(!/^(index\.html|music\.js|band\.js|practice\.js|sw\.js|(?:liederbuch|manifest)\.webmanifest|(?:icons|sounds|lazy)\/[\w.-]+)$/.test(path)||!fs.existsSync(path)){
+  if(!/^(index\.html|music\.js|band\.js|practice\.js|bass-(?:theory|data|audio)\.js|sw\.js|(?:liederbuch|manifest)\.webmanifest|(?:icons|sounds|lazy)\/[\w.-]+)$/.test(path)||!fs.existsSync(path)){
     res.writeHead(404);res.end();return;
   }
   const mime={html:'text/html; charset=utf-8',js:'application/javascript',webmanifest:'application/manifest+json',png:'image/png'};
@@ -72,16 +74,16 @@ server.listen(0,'127.0.0.1',async()=>{
     assert.equal(await p.isVisible('#ltLyrics b'),false);
     await click('#ltNext');await click('#ltNext');
     await p.waitForFunction(()=>!history.state?.mwBack);
-    assert.equal(await p.isVisible('#lbTour'),false);
+    await p.waitForSelector('#lbTour',{state:'hidden'});   // the sheet fades out for 200 ms
     assert.equal(await p.evaluate(()=>localStorage.getItem('guide')),null);
     await shot('lb-first');
     assert.equal(await p.isVisible('#gdSheet'),false);
     assert.equal(await p.isVisible('.tabs'),false);
     assert.equal(await p.evaluate(()=>localStorage.getItem('app.view')),null);
     assert.ok((await p.getAttribute('link[rel="manifest"]','href')).endsWith('liederbuch.webmanifest'));
-    await p.evaluate(()=>{
+    await p.evaluate((news)=>{
       localStorage.setItem('guide',JSON.stringify({done:1,goal:'church',inst:'piano'}));
-      localStorage.setItem('mw.tour',JSON.stringify({done:1,news:['2026-12-einfuehrung']}));
+      localStorage.setItem('mw.tour',JSON.stringify({done:1,news}));
       localStorage.setItem('app.view','practice');
       localStorage.setItem('app.startMode','home');
       localStorage.setItem('app.tabsHidden','["songs"]');
@@ -95,13 +97,13 @@ server.listen(0,'127.0.0.1',async()=>{
         {id:'prayer',name:'Gebetsabend',ids:['custom2']}
       ]}));
       localStorage.setItem('app.lastSong','custom1');
-    });
+    },NEWS);
     const manifest=JSON.parse(fs.readFileSync('liederbuch.webmanifest'));
     assert.equal(manifest.name,'Einklang');
     assert.equal(manifest.short_name,'Einklang');
     assert.equal(manifest.id,'./?liederbuch=1');
     await p.goto(new URL(manifest.start_url,base).href);
-    assert.equal(await p.isVisible('#lbTour'),false);
+    await p.waitForSelector('#lbTour',{state:'hidden'});   // the sheet fades out for 200 ms
     await visible('#lbLast button');
     for(const [width,height] of [[320,568],[375,667],[667,375],[1024,768]]){
       await p.setViewportSize({width,height}); await check();

@@ -2,6 +2,8 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+// every "Neu in dieser Version" entry counts as seen, so the news card never covers the page
+const NEWS = [...fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8').matchAll(/\{ id:'(20\d\d-[\w-]+)'/g)].map((m) => m[1]);
 const http = require('node:http');
 const startLive = require('./live-helper.cjs');
 let live;
@@ -52,14 +54,14 @@ server.listen(0,'127.0.0.1',async () => {
     }
     const home = await client();
     await home.goto(url);
-    await home.evaluate(()=>{
+    await home.evaluate((news)=>{
       localStorage.setItem('guide',JSON.stringify({done:1,inst:'guitar',goal:'church'}));
-      localStorage.setItem('mw.tour',JSON.stringify({done:1,news:['2026-12-einfuehrung']}));
+      localStorage.setItem('mw.tour',JSON.stringify({done:1,news}));
       localStorage.setItem('app.startMode','home');
       localStorage.setItem('app.lastSong','deleted');
       localStorage.setItem('app.tabsHidden','["songs","piano"]');
       localStorage.setItem('app.view','practice');
-    });
+    },NEWS);
     await home.reload();
     await home.waitForSelector('#gdBody [data-id=songs]');
     assert.equal(await home.locator('[data-gd=resume]').count(),0);
@@ -134,15 +136,18 @@ server.listen(0,'127.0.0.1',async () => {
     await p.click('#prList [data-go=coach]');
     assert.match(await p.innerText('#coachWeek'), /2 Min/);
     await p.click('#coachClose');
+    // closing a card takes back its history entry: let that finish before reloading
+    await p.waitForFunction(()=>!(history.state && history.state.mwBack));
     console.log('Coach resumed');
     // After an update: only the news, once, then the chosen start screen
-    await p.evaluate(()=>{localStorage.setItem('mw.tour',JSON.stringify({done:1,news:[]}));localStorage.setItem('app.startMode','home');});
+    await p.evaluate((news)=>{localStorage.setItem('mw.tour',JSON.stringify({done:1,news}));localStorage.setItem('app.startMode','home');},NEWS.slice(0,-2));
     await p.reload();
     await p.waitForSelector('#mwTour:not([hidden])');
     assert.equal(await p.innerText('#mtHead'),'Neu in dieser Version');
     assert.equal(await p.isVisible('#mtWhere'),false);
     assert.equal(await p.isVisible('#gdSheet'),false);
-    await p.click('#mtNext');assert.equal(await p.innerText('#mtNext'),'Verstanden');
+    for (let i=0;i<20 && await p.innerText('#mtNext')!=='Verstanden';i++) await p.click('#mtNext');
+    assert.equal(await p.innerText('#mtNext'),'Verstanden');
     await p.click('#mtNext');
     await p.waitForSelector('#gdSheet:not([hidden])');
     assert.equal(await p.innerText('#gdTitle'),'Mein Start');
