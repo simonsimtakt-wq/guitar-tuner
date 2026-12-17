@@ -21842,7 +21842,7 @@ window.MWDIAG = { DIAG, diagStart, diagSave, diagWav, btMic, setBt: (v) => { mic
 // the app is in the stores, the website ends. Shown only in a browser (not in the store app, Einklang, the sing-along
 // page or the demo). Google Play comes later: put its address into STORE.play and its badge shows up by itself.
 const STORE = {
-  ios: 'https://apps.apple.com/de/app/id6846776086', iosBadge: 'icons/badge-appstore-de.svg',
+  ios: 'https://apps.apple.com/de/app/id6846776086', iosBadge: 'icons/badge-appstore.png',
   play: '', playBadge: 'icons/badge-googleplay-de.png',
   end: '2026-12-31',
 };
@@ -21858,7 +21858,7 @@ const STORE = {
   };
   const links = () => {
     const out = [];
-    const ios = () => out.push(badge(STORE.ios, STORE.iosBadge, 'Laden im App Store', 'Im App Store laden'));
+    const ios = () => out.push(badge(STORE.ios, STORE.iosBadge, 'Download on the App Store', 'Im App Store laden'));
     const play = () => { if (STORE.play) out.push(badge(STORE.play, STORE.playBadge, 'Jetzt bei Google Play', 'Bei Google Play laden')); };
     if (android) play(); else if (IOS) ios(); else { ios(); play(); }
     return out;
