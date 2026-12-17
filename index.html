@@ -169,6 +169,27 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .apphead .navback svg { width: 18px; height: 18px; flex: none; color: inherit; }
 .navback[hidden] { display: none; }
 .apphead:has(.navback:not([hidden])) > svg, .apphead:has(.navback:not([hidden])) > span { display: none; }
+/* browser only: the app is in the stores now, the website ends (STORE below). Slim, in the flow, closes for good with ×.
+   The badges are Apple's and Google's official artwork, unchanged, at least 40 px high with a quarter of their height free around them. */
+.storehint { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; margin: 6px 12px 0; padding: 8px 40px 8px 14px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--soft); font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+.storehint[hidden], #storeGroup[hidden], .sh-stores[hidden] { display: none; }
+.storehint:has(.sh-stores[hidden]) { grid-template-columns: 1fr; }
+.sh-text b { display: block; font-size: 13.5px; color: var(--fg); }
+.sh-link { padding: 0; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.sh-stores { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.sh-stores a { display: block; padding: 10px 0; margin: -10px 0; line-height: 0; border-radius: 8px; }
+.sh-stores img { height: 40px; width: auto; display: block; }
+.sh-stores .sh-fallback { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 9px; background: var(--fg); color: var(--bg); font-weight: 600; line-height: 1; }
+.sh-x { position: absolute; top: 0; right: 0; width: 40px; height: 40px; display: grid; place-items: center; color: var(--muted); border-radius: 12px; }
+.sh-x svg { width: 16px; height: 16px; }
+.sh-x:active { background: var(--soft); }
+#storeLinksSet img { height: 40px; width: auto; display: block; }
+#storeLinksSet { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+#storeLinksSet a { line-height: 0; padding: 10px 0; }
+@media (min-width: 780px) { .storehint { width: min(740px, calc(100% - 24px)); margin-inline: auto; } }
+@media (max-width: 359px) { .storehint { grid-template-columns: 1fr; } .sh-stores { align-items: flex-start; } }
+@media (max-height: 500px) and (orientation: landscape) { .storehint { margin-top: 4px; padding-top: 5px; padding-bottom: 5px; } .sh-text b { display: inline; } .sh-text b::after { content: " · "; } }
+body:has(#viewPiano:not([hidden])) .storehint, html.book .storehint { display: none; }
 .views { flex: 1; min-height: 0; position: relative; }
 .app {
   position: relative; height: 100%; display: flex; flex-direction: column; align-items: center;
@@ -4030,6 +4051,11 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
 </svg>
 
 <header class="apphead"><button class="hd-guide" id="gdOpen" type="button" aria-haspopup="dialog" aria-label="Wegweiser: wo finde ich was?" title="Wegweiser"><svg aria-hidden="true"><use href="#i-compass"/></svg></button><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug</span><a class="app-switch" id="toBook" href="./#einklang" aria-label="Zu Einklang wechseln"><svg aria-hidden="true"><use href="#i-switch"/></svg>Einklang</a><button class="navback" id="navBack" type="button" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg><span id="navBackLbl"></span></button><button class="hd-gear" id="themeOpen" type="button" aria-haspopup="dialog" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></header>
+<aside class="storehint" id="storeHint" aria-label="Hinweis: Musikwerkzeug als App" hidden>
+  <div class="sh-text"><b id="storeHintT">Musikwerkzeug als App</b><span><span id="storeSoon"></span>Die Webseite endet am <time datetime="2026-12-31">31.12.2026</time>. <button type="button" class="sh-link" id="storeBackup">Daten mitnehmen</button></span></div>
+  <div class="sh-stores" id="storeLinks"></div>
+  <button type="button" class="sh-x" id="storeHintX" aria-label="Hinweis ausblenden"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+</aside>
 <div class="views">
 <main class="app" id="viewTuner">
   <div class="seg" role="radiogroup" aria-label="Instrument" id="inst">
@@ -4993,6 +5019,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Einstellungen">
     <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="themeClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="group"><label>Hilfe</label><div class="bk-row"><button type="button" class="bk-btn" id="gdSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-compass"/></svg>Wegweiser</button><button type="button" class="bk-btn" id="ovSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg>Wo finde ich was?</button><button type="button" class="bk-btn" id="mtSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-practice"/></svg>Einführung</button><button type="button" class="bk-btn" id="mtNewsSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-next"/></svg>Was ist neu?</button><button type="button" class="bk-btn" data-bug-report><svg aria-hidden="true" width="16" height="16"><use href="#i-mail"/></svg>Fehler melden</button><button type="button" class="bk-btn" id="tunerDiag"><svg aria-hidden="true" width="16" height="16"><use href="#i-mic"/></svg>Stimmgerät-Messung</button></div></div>
+    <div class="group" id="storeGroup" hidden><label>App</label><div class="bk-row" id="storeLinksSet"></div><p class="hint-sm" id="storeSetNote"></p></div>
     <div class="group"><label>Rechtliches</label><div class="bk-row"><a class="bk-btn" href="https://simonsimtakt-wq.github.io/guitar-tuner/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a><a class="bk-btn" href="https://simonsimtakt-wq.github.io/guitar-tuner/hilfe.html" target="_blank" rel="noopener">Hilfe und Kontakt</a></div></div>
     <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="group"><label>Lesehilfe</label><div class="segs" id="readSeg" role="radiogroup" aria-label="Lesehilfe"><button type="button" role="radio" data-read="0">Aus</button><button type="button" role="radio" data-read="1">Größer</button><button type="button" role="radio" data-read="2">Am größten</button></div><p class="tip" style="margin-top:6px">Schrift und Knöpfe werden größer, graue Texte kräftiger, Akkorde im Lied leichter zu treffen. Dafür passt etwas weniger auf den Bildschirm.</p></div>
@@ -21811,6 +21838,53 @@ async function diagSave() {
 }
 $('tunerDiag').addEventListener('click', diagStart);
 window.MWDIAG = { DIAG, diagStart, diagSave, diagWav, btMic, setBt: (v) => { micBt = !!v; } };
+
+// the app is in the stores, the website ends. Shown only in a browser (not in the store app, Einklang, the sing-along
+// page or the demo). Google Play comes later: put its address into STORE.play and its badge shows up by itself.
+const STORE = {
+  ios: 'https://apps.apple.com/de/app/id6846776086', iosBadge: 'icons/badge-appstore-de.svg',
+  play: '', playBadge: 'icons/badge-googleplay-de.png',
+  end: '2026-12-31',
+};
+(function storeHint() {
+  if (NATIVE || BOOK || window.__DEMO || document.documentElement.classList.contains('sing')) return;
+  const ua = navigator.userAgent, android = /Android/.test(ua);
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+  const badge = (href, src, alt, label) => {
+    const a = el('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener';
+    const img = el('img'); img.src = src; img.alt = alt; img.height = 40;
+    img.addEventListener('error', () => { a.replaceChildren(el('span', 'sh-fallback', label)); a.style.lineHeight = ''; });
+    a.append(img); return a;
+  };
+  const links = () => {
+    const out = [];
+    const ios = () => out.push(badge(STORE.ios, STORE.iosBadge, 'Laden im App Store', 'Im App Store laden'));
+    const play = () => { if (STORE.play) out.push(badge(STORE.play, STORE.playBadge, 'Jetzt bei Google Play', 'Bei Google Play laden')); };
+    if (android) play(); else if (IOS) ios(); else { ios(); play(); }
+    return out;
+  };
+  // Google Play not open yet: Android hears "kommt", computers get a short line under the App Store badge
+  if (!STORE.play) {
+    if (android) { $('storeHintT').textContent = 'Musikwerkzeug kommt als App'; $('storeSoon').textContent = 'Google Play: in Vorbereitung. '; }
+    else if (!IOS) $('storeSoon').textContent = 'Android: Google Play in Vorbereitung. ';
+  }
+  $('storeLinks').replaceChildren(...links());
+  $('storeLinks').hidden = !$('storeLinks').children.length;
+  $('storeLinksSet').replaceChildren(...links());
+  if (!STORE.play) $('storeLinksSet').append(Object.assign(el('span', 'hint-sm', 'Android: Google Play in Vorbereitung')));
+  $('storeSetNote').textContent = 'Diese Webseite wird am 31.12.2026 abgeschaltet. Mit „Daten sichern“ unten nimmst du Lieder, Listen und Einstellungen in die App mit (dort „Wiederherstellen“).';
+  $('storeGroup').hidden = false;
+  $('storeBackup').addEventListener('click', () => $('appBackup').click());
+  let gone = false;
+  try { gone = localStorage.getItem('app.storeHint') === '0'; } catch (e) {}
+  if (gone || new Date() > new Date(STORE.end + 'T23:59:59')) return;
+  $('storeHint').hidden = false;
+  $('storeHintX').addEventListener('click', () => {
+    $('storeHint').hidden = true;
+    try { localStorage.setItem('app.storeHint', '0'); } catch (e) {}
+    toast('Ausgeblendet. Du findest den Link unter Einstellungen › App.');
+  });
+})();
 
 // first start: the introduction, then (on request) the guide's two questions.
 // After an update, people who know the app see only what is new, once.
