@@ -20431,11 +20431,13 @@ $('sbModBack').addEventListener('click', () => { sbModPopClose(); sbModReset(); 
 const SBH_DAY = 864e5, SBH_WIN = 15 * SBH_DAY;
 let SBH = null, sbhCur = '', sbhAt = 0, sbhTimer = 0, sbhTip = null, sbhShown = new Set(), sbhSpdN = 0, sbhModDone = false;
 let sbhPending = null, sbhFrom = null, sbhImp = '', sbhEndSeen = false, sbhCheckT = 0;
+let sbhSes = { ids: [], t: 0, list: false, asked: false };   // songs played one after another (a rehearsal), only in memory
+const SBH_GAP = 20 * 60e3;
 function sbhLoad() {
   if (SBH) return SBH;
   const rd = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch (e) { return null; } };
   const u = rd('songbook.use') || {}, h = rd('songbook.hints') || {};
-  SBH = { use: { s: u.s && typeof u.s === 'object' ? u.s : {}, g: u.g && typeof u.g === 'object' ? u.g : {}, bk: +u.bk || 0 },
+  SBH = { use: { s: u.s && typeof u.s === 'object' ? u.s : {}, g: u.g && typeof u.g === 'object' ? u.g : {}, bk: +u.bk || 0, lp: u.lp && typeof u.lp.id === 'string' ? u.lp : null },
     set: { on: h.on !== false, no: h.no && typeof h.no === 'object' ? h.no : {}, shut: h.shut && typeof h.shut === 'object' ? h.shut : {} } };
   // old entries fall out, so the store stays small
   const now = Date.now();
@@ -20522,6 +20524,16 @@ function sbhSong(V, mods) {
     sbhFrom = sbhPending && sbhPending.ids.includes(id) ? sbhPending : null; sbhPending = null;
     const u = sbhUse(id), last = u.o[u.o.length - 1] || 0;
     if (Date.now() - last > 30 * 60e3) { u.o.push(Date.now()); if (u.o.length > 12) u.o.shift(); }
+    // what follows what: song B right after song A (within 20 min) counts for "Danach meist …"
+    const now = Date.now(), lp = SBH.use.lp;
+    if (lp && lp.id !== id && now - lp.t < SBH_GAP && SBH.use.s[lp.id]) {
+      const pu = SBH.use.s[lp.id], nx = pu.nx && typeof pu.nx === 'object' ? pu.nx : (pu.nx = {});
+      nx[id] = (nx[id] || 0) + 1;
+      const keys = Object.keys(nx).sort((a, b) => nx[b] - nx[a]); for (const k of keys.slice(5)) delete nx[k];
+    }
+    SBH.use.lp = { id, t: now };
+    if (now - sbhSes.t > SBH_GAP) sbhSes = { ids: [], t: now, list: false, asked: false };
+    sbhSes.t = now; if (!sbhSes.ids.includes(id)) sbhSes.ids.push(id); if (sbhPending && sbhPending.ids.includes(id)) sbhSes.list = true;
     if (Number.isInteger(u.spd) && u.spd >= 0 && u.spd < SB_SPEED.length && SB.st.speed !== u.spd) { SB.st.speed = u.spd; sbSyncGo(); }
     sbhSave();
     if (sbhFrom) sbhAwake(true);
@@ -20587,6 +20599,19 @@ function sbhEnd(V, mods) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-act'; b.textContent = 'Zum Mitsingen teilen';
       b.addEventListener('click', () => sbShareOpen(L.name, L.ids.filter((x) => sbView(x))));
       r.append(p, b); box.appendChild(r);
+    }
+  }
+  // without a list: the song that usually comes next (3 times or more right after this one)
+  if (!box.querySelector('.sbh-next') && sbhAllowed()) {
+    const nx = (SBH.use.s[id] || {}).nx || {};
+    const best = Object.keys(nx).filter((k) => k !== id && nx[k] >= 3 && sbView(k)).sort((a, b) => nx[b] - nx[a])[0];
+    if (best) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-next';
+      const sm = document.createElement('small'); sm.textContent = 'Danach spielst du meist';
+      const t = document.createElement('b'); t.textContent = sbView(best).P.meta.title || 'Ohne Titel';
+      b.append(sm, t); b.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#i-next"/></svg>');
+      b.addEventListener('click', () => { sbStop(); SB.st.cur = best; sbSave('st'); sbScrollPos = 0; sbShow(); $('sbScroll').scrollTop = 0; });
+      box.prepend(b);
     }
   }
   if (box.childElementCount) { const f = body.querySelector('.sb-foot'); body.insertBefore(box, f || null); }
@@ -20754,7 +20779,24 @@ function sbhAwake(on) {
 
 /* ---------- many own songs, never saved ---------- */
 function sbhList() {
-  if (!sbhAllowed() || view !== 'songs' || $('sbListPane').hidden || sbhNo('backup', '*') || SBH.use.bk) return;
+  if (!sbhAllowed() || view !== 'songs' || $('sbListPane').hidden) return;
+  // back in the list after 3 or more songs one after another (not from a list): keep them as a list
+  const S = sbhSes, ids = S.ids.filter((x) => sbView(x)), key = 's' + S.ids[0] + S.ids.length;
+  if (ids.length >= 3 && !S.list && !S.asked && Date.now() - S.t < SBH_GAP && !sbhNo('session', key)) {
+    S.asked = true;
+    clearTimeout(sbhTimer);
+    sbhTimer = setTimeout(() => {
+      if (sbhTip || $('sbListPane').hidden || document.querySelector('.sheet-bg:not([hidden])')) return;
+      sbhShow('session', key, $('sbListPane').querySelector('.sb-lhead h2'), `Diese ${ids.length} Lieder als Liste speichern?`, 'Speichern', () => {
+        const d = new Date(); let name = `Gespielt am ${d.getDate()}.${d.getMonth() + 1}.`, n = 2;
+        while (SB.lists.lists.some((L) => L.name === name)) name = `Gespielt am ${d.getDate()}.${d.getMonth() + 1}. (${n++})`;
+        const L = sbListNew(name, ids.slice()); sbSave('lists'); sbSetList(L.id);
+        toast(`Liste „${name}“ angelegt`, 'Rückgängig', () => { SB.lists.lists = SB.lists.lists.filter((x) => x.id !== L.id); sbSetList('all'); });
+      });
+    }, 1200);
+    return;
+  }
+  if (sbhNo('backup', '*') || SBH.use.bk) return;
   const own = SB.songs.length; if (own < 20) return;
   clearTimeout(sbhTimer);
   sbhTimer = setTimeout(() => {

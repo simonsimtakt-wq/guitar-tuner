@@ -140,6 +140,17 @@ server.listen(0,'127.0.0.1',async()=>{
     await T(`{ sbModState={id:'',pts:[]}; SB.st.cur=''; sbShow(); SB.st.cur='u2'; sbShow(); }`);
     assert.match(await p.textContent('.sbh-modmark'),/Hier sonst \+½/);
 
+    // 6b) "Danach meist …": u3 came after u1 three times → card at the end of u1 (no list)
+    await T(`{ SBH.use.s.u1.nx={u3:3}; sbhFrom=null; SB.st.cur=''; sbShow(); SB.st.cur='u1'; sbShow(); }`);
+    assert.match(await p.textContent('.sbh-next'),/Danach spielst du meistOhne Akkorde/);
+    // 6c) three songs one after another, back to the list: keep them as a list
+    await T(`{ sbhSes={ids:[],t:0,list:false,asked:false}; for (const id of ['u3','u1','u2']) { SB.st.cur=''; sbShow(); SB.st.cur=id; sbShow(); } SB.st.cur=''; sbShow(); }`);
+    await p.waitForSelector('.sbh-tip.on',{timeout:4000});
+    assert.equal(await tip(),'Diese 3 Lieder als Liste speichern?');
+    await shot('7-als-liste');
+    await p.click('.sbh-tip .sbh-act');
+    assert.deepEqual(await T(`SB.lists.lists.find(L=>/^Gespielt am/.test(L.name)).ids`),['u3','u1','u2']);
+
     // 7) Einstellungen › Hinweise aus: nothing shows
     await T(`{ $('themeOpen').click(); }`);
     await p.click('#hintSeg [data-on="0"]');
