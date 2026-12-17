@@ -1576,21 +1576,24 @@ button.sb-ch:active { background: var(--soft); }
   body.bar-away:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .tabs { display: none; }
 }
 /* Lied lesen (17.12.2026): beim Runterscrollen weichen App-Kopf, Tonart-Zeile und Akkord-Leiste,
-   die untere Leiste fällt zu ihrem gewählten Knopf unten links zusammen. Hochscrollen oder Antippen holt alles zurück.
+   die untere Leiste fällt zu ihrem gewählten Knopf unten rechts zusammen. Hochscrollen oder Antippen holt alles zurück.
    Nur Hochformat und Tablet; im Querformat-Handy gilt weiter bar-away. JS: sbBarAway. */
 .apphead, #sbSongPane .sb-tools, #sbSongPane .sb-chordrow { transition: margin .32s var(--rd-ease), max-height .32s var(--rd-ease), padding .32s var(--rd-ease), opacity .2s; }
 :root { --rd-ease: cubic-bezier(.16,1,.3,1); }
 #sbSongPane .sb-tools, #sbSongPane .sb-chordrow { max-height: 140px; }
 body.rd-away .apphead { margin-top: calc(-1 * var(--rd-hh, 48px)); opacity: 0; pointer-events: none; }
 body.rd-away #sbSongPane .sb-tools, body.rd-away #sbSongPane .sb-chordrow { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; pointer-events: none; }
-/* Leiste zu (wie Musikbereich der Planning-App): nur der aktive Reiter als runder Knopf links unten */
-body.rd-away .tabs { position: fixed; z-index: 30; left: 12px; bottom: calc(env(safe-area-inset-bottom) + 10px); width: auto; margin: 0; padding: 5px; gap: 0; border-radius: 999px; animation: rd-zu .4s cubic-bezier(.3,1.4,.6,1); }
+/* Leiste zu (wie Musikbereich der Planning-App): nur der aktive Reiter als runder Knopf unten rechts, unter dem Play-Knopf */
+body.rd-away .tabs { position: fixed; z-index: 30; left: auto; right: var(--rd-r, 12px); bottom: calc(env(safe-area-inset-bottom) + 10px); width: auto; margin: 0; padding: 5px; gap: 0; border-radius: 999px; animation: rd-zu .4s cubic-bezier(.3,1.4,.6,1); }
 body.rd-away .tabs::before, body.rd-away .tabs button:not([aria-selected="true"]) { display: none; }
 body.rd-away .tabs button[aria-selected="true"] { flex: 0 0 52px; width: 52px; min-height: 52px; padding: 0; justify-content: center; border-radius: 999px; font-size: 0; gap: 0; color: var(--bg); background: var(--fg); transform: none; }
 body.rd-away .tabs button[aria-selected="true"] svg { width: 24px; height: 24px; }
 body.rd-auf .tabs { animation: rd-auf .45s cubic-bezier(.3,1.3,.6,1); }
 @keyframes rd-zu { 0% { transform: scale(.7); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
-@keyframes rd-auf { 0% { transform: scaleX(.5); transform-origin: left center; } 60% { transform: scaleX(1.03); transform-origin: left center; } 100% { transform: none; } }
+@keyframes rd-auf { 0% { transform: scaleX(.5); transform-origin: right center; } 60% { transform: scaleX(1.03); transform-origin: right center; } 100% { transform: none; } }
+/* rechts, damit der Knopf nicht über dem Liedtext liegt (DimSim, 17.12.); Play rückt darüber */
+#sbSongPane .sb-go-wrap { transition: transform .38s var(--rd-ease); }
+body.rd-away #sbSongPane .sb-go-wrap { transform: translateY(calc(-72px - env(safe-area-inset-bottom))); }
 body.rd-away #sbSongPane .sb-scroll { padding-bottom: 160px; }
 ::view-transition-group(rd-title) { animation-duration: .32s; animation-timing-function: var(--rd-ease); }
 ::view-transition-old(rd-title), ::view-transition-new(rd-title) { height: 100%; object-fit: none; object-position: left center; }
@@ -3894,6 +3897,12 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
 .lz-off span { color: var(--muted); font-size: 14px; line-height: 1.45; }
 .lz-retry { min-height: 46px; padding: 0 22px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 700; }
 .sb-ttl b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; overflow-wrap: anywhere; }
+/* Stimmgerät-Hinweis (17.12.2026): „Ich höre etwas – spiel einen Ton“ wurde unten abgeschnitten, weil Ton, Skala,
+   Signal und Hinweis zusammen höher waren als .readout (overflow: hidden, mittig ausgerichtet). Der Ton richtet sich
+   auch auf Tablets nach der Höhe von .readout (cqh), und das Signal-Feld darf schrumpfen (notfalls bis es ausgeblendet ist), damit der Hinweis immer Platz hat. */
+@media (min-width: 760px) and (min-height: 600px) { .note .l { font-size: min(210px, 18vh, 34cqh); } }
+.readout > .scope { flex: 0 1 auto; min-height: 0; }   /* unter 32 px blendet es sich selbst aus (.tiny) */
+.readout > .hint { padding-bottom: 2px; }
 </style>
 </head>
 <body>
@@ -18790,7 +18799,7 @@ function sbLeave() { sbStop(); sbPopClose(); document.body.classList.remove('bar
     if (d > 4) document.body.classList.add('bar-away'); else if (d < -6) document.body.classList.remove('bar-away');
   }, { passive: true });
   mq.addEventListener('change', () => document.body.classList.remove('bar-away'));
-  // Hochformat/Tablet (Lied lesen, 17.12.2026): Kopf und Werkzeuge weichen, die Leiste fällt zu ihrem Knopf unten links zusammen
+  // Hochformat/Tablet (Lied lesen, 17.12.2026): Kopf und Werkzeuge weichen, die Leiste fällt zu ihrem Knopf unten rechts zusammen
   const B = document.body, bar = document.querySelector('.tabs'), rm = matchMedia('(prefers-reduced-motion: reduce)');
   let back = 0;
   const reading = () => !mq.matches && !$('viewSongs').hidden && !$('sbSongPane').hidden;
@@ -18798,6 +18807,8 @@ function sbLeave() { sbStop(); sbPopClose(); document.body.classList.remove('bar
     if (B.classList.contains('rd-away') || !reading()) return;
     clearTimeout(back); B.classList.remove('rd-auf');
     B.style.setProperty('--rd-hh', document.querySelector('.apphead').offsetHeight + 'px');
+    const go = $('sbGo').getBoundingClientRect();   // the button sits right under Play (Tablet: the song column's edge)
+    B.style.setProperty('--rd-r', Math.max(8, innerWidth - (go.width ? go.right : innerWidth - 16) - 3) + 'px');
     B.classList.add('rd-away');
   };
   // back: the bar unfolds from the left again
@@ -21532,7 +21543,7 @@ const MT_NEWS = [
     { t:'Teilen als PDF, Bild oder Text', help:'Lied › ⋯ › Teilen oder speichern: als ChordPro, PDF, Bild, Text mit Akkorden oder nur Text, auf Wunsch in der Tonart, die du gerade siehst.', demo:'key' },
   ] },
   { id:'2026-12-bewegung-2', steps:[
-    { t:'Mehr Platz beim Lesen', help:'Scrollst du im Lied nach unten, weichen Kopf und Leisten. Unten bleibt ein runder Knopf, ein Tipp klappt alles wieder auf. Beim Transponieren rollen die Akkorde. Im Lied heißt der Knopf jetzt „Diese Akkorde jetzt üben“.' },
+    { t:'Mehr Platz beim Lesen', help:'Scrollst du im Lied nach unten, weichen Kopf und Leisten. Unten rechts bleibt ein runder Knopf, ein Tipp klappt alles wieder auf. Beim Transponieren rollen die Akkorde. Im Lied heißt der Knopf jetzt „Diese Akkorde jetzt üben“.' },
   ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
