@@ -1,8 +1,8 @@
 Schlagzeug-Klänge in diesem Ordner
 ==================================
 
-1) kick-*, snare-*, rim-*, hat-*, pedal-*, open-*, ride-*, rideb-*, brush-*, swish-*.mp3
-   (rideb, brush, swish: Ride und Snare mit Besen gespielt, Wischer über das Snare-Fell):
+1) kick-*, snare-*, rim-*, hat-*, pedal-*, open-*, ride-*, rideb-*.mp3
+   (rideb: Ride mit Besen gespielt):
    "Big Rusty Drums" von Karoryfer Samples (ein Schlagzeug, ein Raum, ein Spieler).
    Quelle: https://github.com/sfzinstruments/karoryfer.big-rusty-drums
    Lizenz: CC0 1.0 (gemeinfrei), https://creativecommons.org/publicdomain/zero/1.0/
