@@ -2619,7 +2619,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .sg-msg { margin: auto; max-width: 22em; padding: 24px; text-align: center; }
 .sg-msg b { display: block; font-size: 20px; margin-bottom: 8px; }
 .sg-msg p { font-size: 16px; line-height: 1.45; color: var(--sg-muted); }
-/* ================= Üben › Vom Blatt singen (Solmisation, Handzeichen) ================= */
+/* ================= Üben › Vom Blatt singen (Solmisation) ================= */
 .sg-voice { justify-self: end; display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; padding: 4px 12px; border-radius: 12px; background: var(--soft); font-size: 14px; font-weight: 700; }
 .sg-voice small { font-size: 10px; font-weight: 600; color: var(--muted); }
 .sg-lvls { width: 100%; flex: none; min-height: 42px; display: flex; gap: 6px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
@@ -2632,28 +2632,15 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .sg-mode { width: 100%; }
 .sg-stage { width: 100%; flex: 1; min-height: 210px; max-height: 360px; display: flex; gap: 10px; }
 .sg-main { position: relative; flex: 1; min-width: 0; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
-.sg-sign { position: absolute; left: 50%; top: 50%; width: 118px; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -50%); transition: top .35s cubic-bezier(.3,.7,.3,1); }
-.sg-sign b { font-size: 26px; font-weight: 800; line-height: 1; margin-top: 6px; }
-.sg-sign.ok svg { color: var(--ok-ink); }
-.sg-hand { display: block; color: var(--fg); overflow: visible; }
-.sg-hand * { fill: var(--card); stroke: currentColor; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
-.sg-hand .a { fill: var(--soft); }
-.sg-hand .l { fill: none; stroke-width: 2; }
-.sg-hand .o { fill: none; stroke-width: 22.4; }
-.sg-hand .i { fill: none; stroke: var(--card); stroke-width: 16; }
-.sg-sign .sg-hand { width: 118px; height: 118px; }
 .sg-staff { position: absolute; inset: 0; display: grid; place-items: center; padding: 6px; }
 .sg-staff svg { width: 100%; height: 100%; max-height: 260px; color: var(--fg); }
 .sg-ans { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); align-content: center; gap: 8px; padding: 10px; }
 .sg-ans button { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 6px 2px 7px; border-radius: 14px; background: var(--soft); font-size: 15px; font-weight: 800; transition: transform .1s, background .2s; }
-.sg-ans button .sg-hand { width: 44px; height: 44px; }
-.sg-ans button .sg-hand * { stroke-width: 4; }
-.sg-ans button .sg-hand .i { stroke: var(--soft); }
 .sg-ans button:active { transform: scale(.95); }
 .sg-ans button.ok { background: var(--ok-soft); }
 .sg-ans button.bad { background: color-mix(in srgb, #d9534f 22%, var(--card)); }
 .sg-ans[aria-disabled="true"] button { opacity: .45; }
-.sg-main[data-m="hand"] .sg-staff, .sg-main[data-m="hand"] .sg-ans, .sg-main[data-m="note"] .sg-sign, .sg-main[data-m="note"] .sg-ans, .sg-main[data-m="hear"] .sg-sign, .sg-main[data-m="hear"] .sg-staff { display: none; }
+.sg-main[data-m="note"] .sg-ans, .sg-main[data-m="hear"] .sg-staff { display: none; }
 .sg-ladder { position: relative; flex: none; width: 62px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
 .sg-ladder[hidden] { display: none; }
 .sg-ladder button { position: absolute; left: 6px; right: 6px; height: 17px; margin-top: -9px; padding: 0; font-size: 12px; line-height: 15px; font-weight: 700; color: var(--muted); border-bottom: 2px solid var(--tick); border-radius: 5px 5px 2px 2px; }
@@ -2665,11 +2652,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .sg-seq { width: 100%; flex: none; display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; min-height: 50px; }
 .sg-seq[hidden] { display: none; }
 .sg-seq span { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 38px; height: 50px; padding: 2px 3px; border-radius: 11px; background: var(--soft); font-size: 12px; font-weight: 700; color: var(--muted); }
-.sg-seq span .sg-hand { width: 28px; height: 28px; }
-.sg-seq span .sg-hand * { stroke-width: 5; }
-.sg-seq span .sg-hand .i { stroke: var(--soft); }
 .sg-seq span.cur { background: var(--card); color: var(--fg); box-shadow: var(--shadow), inset 0 0 0 2px var(--fg); }
-.sg-seq span.cur .sg-hand .i { stroke: var(--card); }
 .sg-seq span.ok { color: var(--ok-ink); } .sg-seq span.late { color: var(--warn); } .sg-seq span.bad { color: #d9534f; }
 .sg-seq span::after { content: ''; position: absolute; bottom: 3px; width: 5px; height: 5px; border-radius: 50%; }
 .sg-seq span.ok::after { background: var(--ok); } .sg-seq span.late::after { background: var(--warn); } .sg-seq span.bad::after { background: #d9534f; }
@@ -2681,7 +2664,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .sg-syl[hidden], .sg-ctl[hidden], .sg-stage[hidden], #sgNext[hidden] { display: none; }
 .sg-again { width: 100%; flex: none; }
 .sg-staff .sg-cur { fill: var(--accent); } .sg-staff .sg-ok { fill: var(--ok); } .sg-staff .sg-late { fill: var(--warn); } .sg-staff .sg-bad { fill: #d9534f; }
-@media (min-width: 700px) and (min-height: 700px) { .sg-stage { max-height: 520px; } .sg-sign, .sg-sign .sg-hand { width: 150px; } .sg-sign .sg-hand { height: 150px; } }
+@media (min-width: 700px) and (min-height: 700px) { .sg-stage { max-height: 520px; } }
 @media (orientation: landscape) and (max-height: 500px) {
   #viewPractice:has(#prSing:not([hidden])) { max-width: 860px; padding-top: 4px; padding-bottom: 6px; }
   #prSing:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto auto auto 1fr auto; column-gap: 14px; row-gap: 8px; align-items: start; }
@@ -2695,9 +2678,8 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
   #prSing > .sg-ctl { grid-column: 1; grid-row: 6; }
   #prSing > .sg-stage { grid-column: 2; grid-row: 1 / 7; height: 100%; min-height: 0; max-height: none; }
   #prSing > .pr-result { grid-column: 2; grid-row: 1 / 7; }
-  .sg-sign, .sg-sign .sg-hand { width: 92px; } .sg-sign .sg-hand { height: 92px; } .sg-sign b { font-size: 20px; }
   .sg-ctl .pillbtn { height: 48px; } .sg-ctl .icon-btn { width: 44px; height: 44px; } .sg-syl { padding: 10px 2px 8px; }
-  .sg-seq span { height: 40px; min-width: 34px; } .sg-seq span .sg-hand { width: 22px; height: 22px; }
+  .sg-seq span { height: 40px; min-width: 34px; }
 }
 /* ---- Üben › Rhythmus ---- */
 #viewPractice:has(#prRhythm:not([hidden])) { max-width: 980px; }
@@ -3792,7 +3774,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path style="fill: var(--star-fill, none)" d="M12 3.6l2.55 5.2 5.7.83-4.13 4.02.98 5.68L12 16.65l-5.1 2.68.98-5.68-4.13-4.02 5.7-.83z"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5V5.8a1.4 1.4 0 0 1 2.8 0V11M10.8 10.5V4.4a1.4 1.4 0 0 1 2.8 0v6.1M13.6 10.5V5.6a1.4 1.4 0 0 1 2.8 0v6.9M16.4 11.2V8.4a1.4 1.4 0 0 1 2.8 0v5.4c0 4.2-2.6 7.2-6.6 7.2-2.6 0-4.2-1.2-5.4-3.2L4.6 13.6a1.4 1.4 0 0 1 2.3-1.6L8 13.5"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h7M3 12h7M3 16h6"/><ellipse cx="15" cy="17.5" rx="3.2" ry="2.4" transform="rotate(-20 15 17.5)"/><path d="M18 16.6V4.5l3 1.6"/></symbol>
     <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
     <symbol id="i-shake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="4" width="7" height="16" rx="1.8"/><path d="M3.5 9v6m-1.6-4.4L3.5 9l1.6 1.6M20.5 15V9m-1.6 4.4 1.6 1.6 1.6-1.6"/></symbol>
@@ -3822,13 +3804,8 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <button type="button" role="radio" data-grp="bass"><svg aria-hidden="true"><use href="#i-bass"/></svg>Bass</button>
     <button type="button" role="radio" data-grp="str"><svg aria-hidden="true"><use href="#i-violin"/></svg>Streicher</button>
     <button type="button" role="radio" data-grp="wind"><svg aria-hidden="true"><use href="#i-brass"/></svg>Bläser</button>
-    <button type="button" role="radio" data-grp="voice"><svg aria-hidden="true"><use href="#i-mic"/></svg>Gesang</button>
   </div>
   <div class="subs">
-  <div class="sub" role="radiogroup" aria-label="Stimmlage" id="voiceType" hidden>
-    <button type="button" role="radio" data-vt="low">Tiefe Stimme</button>
-    <button type="button" role="radio" data-vt="high">Hohe Stimme</button>
-  </div>
   <div class="sub" role="radiogroup" aria-label="Bass-Art" id="bassType" hidden>
     <button type="button" role="radio" data-bass="4">4 Saiten</button>
     <button type="button" role="radio" data-bass="5" aria-label="5 Saiten (tiefes H)">5 Saiten</button>
@@ -4175,7 +4152,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       <button class="pr-item" type="button" data-go="rhythm"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-drum"/></svg></span><span><b>Rhythmustrainer</b><small>Bausteine mit Silben: sprechen, klatschen, klopfen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="cajon"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-cajon"/></svg></span><span><b>Cajon</b><small>3D-Cajon mit Händen: Schläge und Grooves Schritt für Schritt.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="egit"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-egit"/></svg></span><span><b>E-Gitarre</b><small>Moderne Begleitung: Spielweisen, Effekte und wie man sie einstellt.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
-      <button class="pr-item" type="button" data-go="sing"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-hand"/></svg></span><span><b>Vom Blatt singen</b><small>Solmisation mit Handzeichen, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="pr-item" type="button" data-go="sing"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-note"/></svg></span><span><b>Vom Blatt singen</b><small>Noten in Solmisation lesen, die App hört zu.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="impro"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-impro"/></svg></span><span><b>Improvisieren</b><small>Großes Griffbrett: passende Töne, Skalen und Läufe zur Begleitung.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="quiz"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-chord"/></svg></span><span><b>Akkord-Quiz</b><small>Griffbild sehen, benennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="pr-item" type="button" data-go="ear"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-sound"/></svg></span><span><b>Gehörtraining</b><small>Akkorde hören und erkennen.</small></span><svg class="pr-chev" aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -4325,13 +4302,11 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <div class="sg-lvls" id="sgLvls" role="radiogroup" aria-label="Stufe"></div>
     <p class="sg-what" id="sgWhat"></p>
     <div class="segs sg-mode" id="sgMode" role="radiogroup" aria-label="Übung">
-      <button type="button" role="radio" data-m="hand">Handzeichen</button>
       <button type="button" role="radio" data-m="note">Noten</button>
       <button type="button" role="radio" data-m="hear">Hören</button>
     </div>
     <div class="sg-stage" id="sgStage">
       <div class="sg-main" id="sgMain">
-        <div class="sg-sign" id="sgSign" aria-hidden="true"></div>
         <div class="sg-staff" id="sgStaff"></div>
         <div class="sg-ans" id="sgAns" role="group" aria-label="Silben"></div>
       </div>
@@ -7882,11 +7857,7 @@ const INSTRUMENTS = {
             low: BOW_LOW, high: BOW_HIGH, idle: 'Streich eine Saite an', voice: 'bow' },
   // winds (Bläser): the instrument itself is WINDS[windKey]
   wind:   { kind: 'wind', grp: 'wind', idle: 'Spiel einen langen Ton', voice: 'reed' },
-  // singing voice: own detection (detectVoice + voiceStep), wider "in tune", reference tones per voice range
-  voice:  { kind: 'voice', grp: 'voice', idle: 'Sing einen langen Ton, z. B. auf „a“', voice: 'sing',
-            low: 'Zu tief – etwas höher singen', high: 'Zu hoch – etwas tiefer singen' },
 };
-const VOICE_REFS = { low: [48, 50, 52, 53, 55, 57], high: [60, 62, 64, 65, 67, 69] };   // C3–A3 · C4–A4
 const STR_KEYS = ['violin', 'viola', 'cello', 'contrabass', 'gamba'];
 const BASS = { 4: [28, 33, 38, 43], 5: [23, 28, 33, 38, 43] };   // (H0) E1 A1 D2 G2
 // tunings per string set, low → high string; sp: how black keys are spelled ('b' Es/As/B…, '#' Fis/Gis…)
@@ -7984,7 +7955,6 @@ function strName(midi, tun) {
 
 let A4 = 440;
 const IN_TUNE_CENTS = 3;
-const VOICE_IN_TUNE = 10;     // a voice is "clean" within ±10 cents; even trained singers average ~19 off (Mauch et al. 2014)
 const STRING_WINDOW = 3.5;   // semitones: closer than this to a string counts as tuning that string
 const HOLD_MS = 800;
 
@@ -8010,7 +7980,7 @@ function loadSaved(key, into) {
   }
   return into;
 }
-let instKey = 'guitar', windKey = 'alto', strKey = 'violin', bassKey = '4', voiceKey = 'high';
+let instKey = 'guitar', windKey = 'alto', strKey = 'violin', bassKey = '4';
 let concertMode = false;       // winds: show sounding (concert) note names instead of fingered ones
 let tuningSel = {};            // string set → chosen tuning key, e.g. { guitar: 'dropd' }
 let autoMode = true;           // true: the nearest string is the target · false: the string picked on the headstock
@@ -8025,7 +7995,7 @@ try {
   else { const sk = localStorage.getItem('tuner.str'); if (STR_KEYS.includes(sk)) strKey = sk; }
   concertMode = localStorage.getItem('tuner.concert') === '1';
   const bk = localStorage.getItem('tuner.bass'); if (BASS[bk]) bassKey = bk;
-  const vk = localStorage.getItem('tuner.voice'); if (VOICE_REFS[vk]) voiceKey = vk;
+  try { localStorage.removeItem('tuner.voice'); } catch (e) {}   // the singing mode left the tuner (17.12.2026)
   const ts = JSON.parse(localStorage.getItem('tuner.tuning') || '{}'); if (ts && typeof ts === 'object' && !Array.isArray(ts)) tuningSel = ts;
   autoMode = localStorage.getItem('tuner.auto') !== '0';
   droneMode = localStorage.getItem('tuner.drone') === '1';
@@ -8035,8 +8005,7 @@ const tuningSet = () => instKey === 'bass' ? 'bass' + bassKey : instKey;
 const tunings = () => TUNINGS[tuningSet()] || null;
 const tuning = () => { const l = tunings(); return l ? (l.find((x) => x.k === tuningSel[tuningSet()]) || l[0]) : null; };
 const stringsOf = () => { const t = tuning(); return t ? t.s : inst().strings || []; };
-const isVoice = () => inst().kind === 'voice';
-const inTune = () => isVoice() ? VOICE_IN_TUNE : IN_TUNE_CENTS;
+const inTune = () => IN_TUNE_CENTS;
 const wind = () => WINDS[windKey];
 const realTranspose = () => inst().kind === 'wind' ? wind().tr : 0;   // fingered vs sounding
 const transpose = () => concertMode ? 0 : realTranspose();           // what the display shows
@@ -8084,18 +8053,6 @@ function buildRefs() {
   refButtons = [];
   if (inst().kind === 'strings') { buildHead(box); prewarmBow(); return; }
   box.classList.remove('head');
-  if (isVoice()) {
-    for (const midi of VOICE_REFS[voiceKey]) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.textContent = label(midi);
-      b.setAttribute('aria-label', `${SPOKEN[midi % 12]} ${octOf(midi)} anhören`);
-      bindRefPress(b, () => toggleTone(midi, b), () => toggleTone(midi, b, true));
-      box.appendChild(b);
-      refButtons.push({ el: b, midi });
-    }
-    $('refsLabel').textContent = 'Ton antippen zum Anhören, dann nachsingen';
-    return;
-  }
   const tr = transpose(), rt = realTranspose();
   const list = (wind().refs || TREBLE).map((w) => w - rt);
   for (const midi of list) {
@@ -8221,8 +8178,6 @@ function syncSwitches() {
   for (const b of $('bassType').children) b.setAttribute('aria-checked', b.dataset.bass === bassKey ? 'true' : 'false');
   $('bassType').hidden = instKey !== 'bass';
   if ($('tunerBassTip')) $('tunerBassTip').hidden = instKey !== 'bass';
-  for (const b of $('voiceType').children) b.setAttribute('aria-checked', b.dataset.vt === voiceKey ? 'true' : 'false');
-  $('voiceType').hidden = !isVoice();
   // tunings + Auto switch: string instruments only; the tuning picker only when there is a choice
   $('strTools').hidden = inst().kind !== 'strings';
   const list = tunings(), sel = $('tuning'), cur = tuning();
@@ -8304,12 +8259,6 @@ function chooseBass(k) {
   syncSwitches(); buildRefs();
 }
 $('bassType').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) chooseBass(b.dataset.bass); });
-$('voiceType').addEventListener('click', (e) => {
-  const b = e.target.closest('button'); if (!b || !VOICE_REFS[b.dataset.vt]) return;
-  voiceKey = b.dataset.vt; stopTone();
-  try { localStorage.setItem('tuner.voice', voiceKey); } catch (er) {}
-  syncSwitches(); buildRefs();
-});
 
 /* ================================================================
    Pitch tracking: smoothing + hysteresis so the display is calm
@@ -8334,7 +8283,7 @@ const TR_RESUME = 1500;        // ms: a gap this short at the end of a note does
 const TUNE_HOLD = 300;         // ms: every reading of this long inside the zone = "Gestimmt"
 const TUNE_EDGE = 1.5;         // ct a single reading may lie beyond the zone
 const TUNE_AHEAD = 0.6;        // s: a slide's remaining way is about this times its speed (it fades with half the string's decay time)
-const tuneExit = (w) => w > 5 ? w * 5 / 3 : w + 1; // leave the zone only clearly beyond it (3 ct -> 4 ct: readings scatter by under a cent; voice 10 -> 17)
+const tuneExit = (w) => w > 5 ? w * 5 / 3 : w + 1; // leave the zone only clearly beyond it (3 ct -> 4 ct: readings scatter by under a cent)
 const track = { cur: null, note: null, pending: null, start: null, lastGood: -1e9, lv: [], onT: -1e9, hist: [], pts: [], t0: 0, line: null, tUp: 0, rms: 0, peak: 0, slope: null, good: false, inT: -1, tgt: null, shown: null, wk: null, wkT: 0, wkN: 0, first: null, hard: false, run: 0, th: [] };
 const TR_SLOPE = 400;          // ms of readings for the glide speed (shown in the measurement file)
 function lineFit(p, now) {   // least-squares line through the readings: { k: slope per ms, at: its value now }
@@ -8476,7 +8425,6 @@ function tuneGood(cents, target, now, w) {
   const a = Math.abs(cents);
   if (target !== track.tgt) { track.tgt = target; track.good = false; track.inT = -1; }
   if (track.good) { if (a > tuneExit(w)) { track.good = false; track.inT = -1; } }
-  else if (isVoice()) { if (a <= w) { if (track.inT < 0) track.inT = now; if (now - track.inT >= 200) track.good = true; } else track.inT = -1; }
   // a pitch still on its way through the zone (the slide after a hard pluck, a peg being turned) is not there yet
   // What still moves has not arrived: after a pluck the string slides down for up to a second (measured 3-6 ct),
   // and where it will rest is about TUNE_AHEAD times its speed away. The needle lags a little, so this uses the line through the readings.
@@ -8504,24 +8452,7 @@ function shownCents(c) {
   return track.shown;
 }
 const TUNERX = { reset() {}, good: (c, tg, t) => tuneGood(c, tg, t, IN_TUNE_CENTS), shown: shownCents };
-// singing: the needle follows the averaged line (one vibrato cycle), the trace below shows the raw voice
-let voiceTr = voiceNew(), voiceRaw = null, voiceTarget = 0;
-function voiceFrame(t) {
-  const r = detectVoice(buf, ctx.sampleRate, work, gateFor(floorRms));
-  if (t - toneEnded < 400) r.freq = null;   // speaker still ringing in the room
-  scopeHz = r.freq || 0; scopeRms = r.rms;
-  if (!r.freq) {
-    if (r.rms > Math.max(RMS_FLOOR * 1.5, floorRms * 2.5)) lastSound = t;
-    floorRms = trackNoise(floorRms, r.rms);
-  }
-  const V = voiceStep(voiceTr, r.freq ? 69 + 12 * Math.log2(r.freq / A4) : null, t);
-  voiceRaw = r.freq && V.line !== null ? V.raw : null;
-  if (!V.settled || V.line === null) return;
-  if (track.cur === null || t - track.lastGood > 450) track.note = Math.round(V.line);
-  track.cur = V.line; track.lastGood = t;
-  if (Math.abs(track.cur - track.note) > 0.6) track.note = Math.round(track.cur);   // a little hysteresis between two notes
-}
-function resetTrack() { voiceTr = voiceNew(); voiceRaw = null; track.cur = null; track.note = null; track.pending = null; track.start = null; track.lastGood = -1e9; track.hist = []; track.good = false; track.inT = -1; track.tgt = null; track.shown = null; }
+function resetTrack() { track.cur = null; track.note = null; track.pending = null; track.start = null; track.lastGood = -1e9; track.hist = []; track.good = false; track.inT = -1; track.tgt = null; track.shown = null; }
 
 /* ================================================================
    Audio in
@@ -9096,7 +9027,7 @@ function bowBuf(f, dur) {
    Audio out: reference tones
    ================================================================ */
 let tone = null;   // { stop(), btn, until }
-const TONE_SECONDS = { pluck: 3.5, bow: 4, reed: 4, sing: 3 };
+const TONE_SECONDS = { pluck: 3.5, bow: 4, reed: 4 };
 const waves = {};
 function wave(voice) {
   if (waves[voice]) return waves[voice];
@@ -9105,7 +9036,6 @@ function wave(voice) {
     pluck: [0, 1, .55, .3, .2, .12, .08, .05, .03],
     bow:   [0, 1, .7, .55, .4, .32, .25, .2, .15, .1, .08, .06],
     reed:  [0, 1, .35, .55, .2, .3, .12, .15, .06, .08],
-    sing:  [0, 1, .45, .22, .12, .06, .03],     // soft, round "oo"-like tone to sing along with
   }[voice];
   const real = new Float32Array(amps.length), imag = Float32Array.from(amps);
   return (waves[voice] = ctx.createPeriodicWave(real, imag));
@@ -9241,7 +9171,7 @@ function render(t) {
       if (tone) setHint('Referenzton spielt…');
       else if (micDead) setHint('Das Mikrofon liefert kein Signal. Ist es am Gerät stummgeschaltet?', 'warn');
       else if (micBt) setHint('Bluetooth-Kopfhörer ist das Mikrofon. Bitte trennen, sonst misst das Stimmgerät ungenau.', 'warn');
-      else if (t - lastSound < 900) setHint(isVoice() ? 'Ich höre etwas – sing einen langen Ton' : 'Ich höre etwas – spiel einen Ton');
+      else if (t - lastSound < 900) setHint('Ich höre etwas – spiel einen Ton');
       else if (I.kind === 'strings' && refButtons.length && refButtons.every((r) => (t - (tuned.get(r.midi) || -1e9)) < 60000)) setHint('Alle Saiten gestimmt ✓', 'good');
       else if (I.kind === 'strings' && !autoMode) {
         const m = stringsOf()[selIdx], nm = strName(m), sn = nm.L + nm.acc + octOf(m);
@@ -9268,7 +9198,7 @@ function render(t) {
         if (Math.abs(cur - best) < STRING_WINDOW) { target = best; str = best; }
       }
     }
-    lastStr = str; voiceTarget = target;
+    lastStr = str;
     cents = (cur - target) * 100;
     const good = tuneGood(cents, target, t, inTune());
     const written = target + tr;
@@ -9283,9 +9213,9 @@ function render(t) {
     const rt = realTranspose();
     const info = (tr ? `klingt ${concertLabel(target)}${octOf(target)} · ` : rt ? `gegriffen ${label(target + rt)}${octOf(target + rt)} · ` : '') + hz.toFixed(1).replace('.', ',') + ' Hz';
     if ($('info').textContent !== info) $('info').textContent = info;
-    if (good) { setHint(isVoice() ? 'Sauber ✓' : 'Gestimmt ✓', 'good'); tuned.set(target, t); }
+    if (good) { setHint('Gestimmt ✓', 'good'); tuned.set(target, t); }
     else if (track.hard && I.kind === 'strings' && (I.grp === 'guitar' || I.grp === 'bass') && t - track.onT < 4000) setHint('Sanfter anschlagen – der Ton sinkt noch', 'warn');
-    else if (Math.abs(cents) <= inTune()) setHint(isVoice() ? 'Fast – Ton halten…' : 'Fast – Saite klingen lassen…');   // in the zone, not yet at rest: no "zu tief" at ±0
+    else if (Math.abs(cents) <= inTune()) setHint('Fast – Saite klingen lassen…');   // in the zone, not yet at rest: no "zu tief" at ±0
     else if (Math.abs(cents) > CENTS_RANGE) setHint(cents < 0 ? 'Viel zu tief' : 'Viel zu hoch', 'warn');
     else setHint(hints()[cents < 0 ? 0 : 1], 'warn');
     for (const r of refButtons) {
@@ -9323,18 +9253,13 @@ function frame(t) {
     micDead = micSilent(buf, t);
     const fs = ctx.sampleRate;
     const c0 = performance.now();
-    if (isVoice()) {
-      voiceFrame(t);
-      detectGap = Math.max(36, Math.min(60, (performance.now() - c0) * 2));   // a voice moves faster: look often
-    } else {
-      const r = tunerLook(buf, fs, work, half, t, lowMode(), lowPassHz(), floorRms, t - toneEnded < 400);
-      detectGap = Math.max(36, Math.min(90, (performance.now() - c0) * 2));   // slower phones: look a little less often
-      scopeHz = r.freq || 0; scopeRms = r.rms;
-      // sound well above the room's background, but no clear pitch -> tell the player
-      if (!r.freq && r.rms > Math.max(RMS_FLOOR * 1.5, floorRms * 2.5)) lastSound = t;
-      floorRms = r.floor;
-      if (DIAG.on) diagLook(t, r, performance.now() - c0);
-    }
+    const r = tunerLook(buf, fs, work, half, t, lowMode(), lowPassHz(), floorRms, t - toneEnded < 400);
+    detectGap = Math.max(36, Math.min(90, (performance.now() - c0) * 2));   // slower phones: look a little less often
+    scopeHz = r.freq || 0; scopeRms = r.rms;
+    // sound well above the room's background, but no clear pitch -> tell the player
+    if (!r.freq && r.rms > Math.max(RMS_FLOOR * 1.5, floorRms * 2.5)) lastSound = t;
+    floorRms = r.floor;
+    if (DIAG.on) diagLook(t, r, performance.now() - c0);
   }
   if (tone) toneEnded = t;
   render(t);
@@ -9385,7 +9310,7 @@ function drawScope(t) {
   if (!scopeCol || t - scopeColT > 1000) scopeColors();   // theme switches are picked up within a second
   const q = scopeNear, C = scopeCol, acc = C.far.map((v, i) => Math.round(v + (C.ok[i] - v) * q)).join(',');
   // pitch history: one sample per frame, gaps where nothing was heard or the target string changed
-  const hv = live && pinShown ? (isVoice() && voiceRaw !== null ? (voiceRaw - voiceTarget) * 100 : lastCents) : NaN, tk = live && pinShown ? lastKey.replace(/g$/, '') : '';
+  const hv = live && pinShown ? lastCents : NaN, tk = live && pinShown ? lastKey.replace(/g$/, '') : '';
   if (tk && tk !== histKey && histKey) pushHist(NaN);
   if (tk) histKey = tk;
   pushHist(hv);
@@ -16588,30 +16513,14 @@ async function pyExport() {
   toast(`Gespeichert als ${name}`);
 }
 /* ================================================================
-   Üben › Vom Blatt singen: relative Solmisation (bewegliches Do) mit
-   eigenen Handzeichen-Bildern. Stufen nach Kodály / Tonika-Do: so–mi,
+   Üben › Vom Blatt singen: relative Solmisation (bewegliches Do),
+   Noten lesen und Hören. (Die Handzeichen liegen seit 17.12.2026 in
+   docs/ausgelagert/handzeichen/.) Stufen nach Kodály / Tonika-Do: so–mi,
    la, do, re (Pentatonik), tiefe und hohe Töne, fa, ti, Moll, Sprünge.
    Die App prüft gesungene Töne per Mikrofon (YIN wie das Stimmgerät),
    oktavunabhängig: Ton für Ton, sie wartet, bis der Ton sitzt.
    ================================================================ */
 var SG_READY = false;   // var: prShow may ask before this part has run
-const SG_HAND = {
-  // do: closed fist, knuckles toward the viewer, thumb across
-  do: '<path class="a" d="M42 70 L40 100 H62 L60 70Z"/><rect x="25" y="26" width="50" height="48" rx="15"/><path class="l" d="M38 31v20M50 30v21M62 31v20"/><rect x="29" y="52" width="38" height="14" rx="7"/>',
-  // re: flat hand, palm down, fingers slanting up
-  re: '<path class="a" d="M60 64 L82 100 H100 V88 L76 56Z"/><g transform="rotate(-32 62 60)"><path d="M15 50 Q11 50 11 55 V65 Q11 70 16 70 H68 Q78 70 78 60 Q78 50 68 50Z"/><path class="l" d="M14 55.5H46M14 60H46M14 64.5H44"/><rect x="44" y="65" width="20" height="10" rx="5"/></g>',
-  // mi: flat hand, palm down, level
-  mi: '<path class="a" d="M62 52 L84 100 H100 V84 L78 46Z"/><path d="M13 40 Q9 40 9 45 V55 Q9 60 14 60 H70 Q80 60 80 50 Q80 40 70 40Z"/><path class="l" d="M12 45.5H44M12 50H44M12 54.5H42"/><rect x="42" y="55" width="22" height="10" rx="5"/>',
-  // fa: fist, thumb pointing down
-  fa: '<path class="a" d="M60 40 L88 70 L98 58 L70 30Z"/><rect x="24" y="22" width="46" height="40" rx="13"/><path class="l" d="M36 27v18M47 26v19M58 27v18"/><rect x="30" y="52" width="13" height="38" rx="6.5"/>',
-  // so: flat hand upright, palm toward the singer, fingers sideways
-  so: '<path class="a" d="M64 44 L86 100 H100 V80 L78 38Z"/><path d="M14 30 H66 Q78 30 78 42 V60 Q78 72 66 72 H14 Q8 72 8 66 V36 Q8 30 14 30Z"/><path class="l" d="M10 41H46M10 51H46M10 61H46"/><rect x="50" y="18" width="11" height="24" rx="5.5"/>',
-  // la: hand hanging loosely from the wrist, fingers down
-  la: '<path class="a" d="M60 40 L84 100 H100 V80 L74 30Z"/><path class="o" d="M70 36 L42 38 Q32 39 31 50 L30 76"/><path class="i" d="M70 36 L42 38 Q32 39 31 50 L30 76"/><path class="l" d="M27 54 L26.5 80M34 54 L33.5 80"/>',
-  // ti: fist, index finger pointing up at a slant
-  ti: '<path class="a" d="M48 74 L52 100 H72 L66 70Z"/><rect x="32" y="40" width="44" height="40" rx="13"/><path class="l" d="M46 58v18M57 56v20M67 58v18"/><g transform="rotate(-38 40 46)"><rect x="34" y="6" width="12" height="44" rx="6"/></g>',
-};
-const sgHand = (syl, cls) => `<svg class="sg-hand${cls ? ' ' + cls : ''}" viewBox="0 0 100 100" aria-hidden="true">${SG_HAND[syl.replace(/[,']/g, '')]}</svg>`;
 // semitones above do; "la," = low la, "do'" = high do (Tonika-Do writing)
 const SG_DEG = { 'so,': -5, 'la,': -3, 'ti,': -1, do: 0, re: 2, mi: 4, fa: 5, so: 7, la: 9, ti: 11, "do'": 12, "re'": 14 };
 const SG_STEP = { do: 0, re: 1, mi: 2, fa: 3, so: 4, la: 5, ti: 6 };
@@ -16635,10 +16544,10 @@ const SG_KEYS = [
 ];
 const SG_KEYN = [3, 5, 7];
 const SG_ROUND = 5;
-const SG = { lv: 0, mode: 'hand', voice: 'high', syl: true, best: {} };
+const SG = { lv: 0, mode: 'note', voice: 'high', syl: true, best: {} };
 loadSaved('sing.prefs', SG);
 if (!Number.isInteger(SG.lv) || SG.lv < 0 || SG.lv >= SG_LV.length) SG.lv = 0;
-if (!['hand', 'note', 'hear'].includes(SG.mode)) SG.mode = 'hand';
+if (!['note', 'hear'].includes(SG.mode)) SG.mode = 'note';   // 'hand' (Handzeichen) left the app on 17.12.2026
 if (SG.voice !== 'high' && SG.voice !== 'low') SG.voice = 'high';
 SG.syl = SG.syl === true || SG.syl === 'true';
 if (!SG.best || typeof SG.best !== 'object') SG.best = {};
@@ -16769,7 +16678,7 @@ function sgRenderLvls() {
   for (const b of box.children) {
     const i = +b.dataset.lv;
     b.setAttribute('aria-checked', i === SG.lv ? 'true' : 'false');
-    b.classList.toggle('done', ['hand', 'note', 'hear'].some((m) => (SG.best[i + ':' + m] || 0) >= 80));
+    b.classList.toggle('done', ['note', 'hear'].some((m) => (SG.best[i + ':' + m] || 0) >= 80));
   }
   const L = sgLv();
   $('sgWhat').textContent = `Stufe ${SG.lv + 1}: ${L.w}`;
@@ -16781,16 +16690,6 @@ function sgRenderLvls() {
 function sgRender() {
   const M = $('sgMain'); M.dataset.m = SG.mode;
   const cur = SGR.mel[SGR.i], live = SGR.phase === 'sing' || SGR.phase === 'ref' || SGR.phase === 'idle';
-  // hand sign, at the height of its tone
-  if (SG.mode === 'hand' && cur) {
-    const sg = $('sgSign');
-    const want = sgHand(cur) + (SG.syl ? `<b>${cur}</b>` : '');
-    if (sg.dataset.k !== cur + SG.syl) { sg.innerHTML = want; sg.dataset.k = cur + SG.syl; }
-    const p = sgPct(SG_DEG[cur]);
-    const hh = Math.round((sg.offsetHeight || 140) / 2) + 6;
-    sg.style.top = `clamp(${hh}px, ${p}%, calc(100% - ${hh}px))`;
-    sg.classList.toggle('ok', SGR.phase === 'done');
-  }
   if (SG.mode === 'note') $('sgStaff').innerHTML = sgStaffSvg();
   if (SG.mode === 'hear') sgRenderAns();
   $('sgLadder').hidden = SG.mode === 'hear';
@@ -16803,7 +16702,7 @@ function sgRender() {
     seq.replaceChildren(...SGR.mel.map((syl, i) => {
       const e = document.createElement('span');
       const shown = SG.mode === 'hear' ? !!SGR.marks[i] : true;
-      e.innerHTML = shown ? sgHand(syl) + (SG.syl || SG.mode === 'hear' ? syl : '') : '?';
+      e.textContent = shown ? syl : '?';
       if (SGR.marks[i]) e.classList.add(SGR.marks[i]); else if (i === SGR.i && (SGR.phase === 'sing' || SGR.phase === 'answer')) e.classList.add('cur');
       return e;
     }));
@@ -16825,7 +16724,7 @@ function sgRenderAns() {
   const box = $('sgAns'), set = sgLv().s.slice().sort((a, b) => SG_DEG[a] - SG_DEG[b]);
   if (box.dataset.k !== SG.lv + '') {
     box.dataset.k = SG.lv + '';
-    box.replaceChildren(...set.map((syl) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.syl = syl; b.innerHTML = sgHand(syl) + syl; return b; }));
+    box.replaceChildren(...set.map((syl) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.syl = syl; b.textContent = syl; return b; }));
   }
   box.setAttribute('aria-disabled', SGR.phase === 'ref' || SGR.phase === 'play' ? 'true' : 'false');
 }
@@ -16864,7 +16763,7 @@ function sgNewRound() {
   sgClear(); SGR.n = 0; SGR.ok = 0; SGR.tot = 0; SGR.phase = 'idle';
   sgNewMelody();
   $('sgResult').hidden = true; $('sgCtl').hidden = false; $('sgStage').hidden = false;
-  sgStatus(SG.mode === 'hear' ? 'Die App spielt erst den Grundton, dann eine Melodie. Tippe die Silben in der richtigen Reihenfolge.' : SG.mode === 'note' ? 'Lies die Noten in Silben. Die App spielt den Grundton, dann singst du Ton für Ton.' : 'Sing die Handzeichen in Silben. Die App spielt den Grundton, dann hört sie zu.');
+  sgStatus(SG.mode === 'hear' ? 'Die App spielt erst den Grundton, dann eine Melodie. Tippe die Silben in der richtigen Reihenfolge.' : 'Lies die Noten in Silben. Die App spielt den Grundton, dann singst du Ton für Ton.');
   sgRender();
 }
 async function sgGo() {
@@ -16988,7 +16887,7 @@ function sgSetup(change) { change(); sgSave(); sgRenderLvls(); sgBuildLadder(); 
 $('sgLvls').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) sgSetup(() => { SG.lv = +b.dataset.lv; }); b && b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); });
 $('sgMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) sgSetup(() => { SG.mode = b.dataset.m; }); });
 $('sgVoice').addEventListener('click', () => sgSetup(() => { SG.voice = SG.voice === 'low' ? 'high' : 'low'; toast(SG.voice === 'low' ? 'Tiefe Stimme: eine Oktave tiefer, Violinschlüssel mit 8' : 'Hohe Stimme'); }));
-$('sgSyl').addEventListener('click', () => { SG.syl = !SG.syl; sgSave(); sgRenderLvls(); $('sgSign').dataset.k = ''; sgRender(); });
+$('sgSyl').addEventListener('click', () => { SG.syl = !SG.syl; sgSave(); sgRenderLvls(); sgRender(); });
 $('sgGo').addEventListener('click', sgGo);
 $('sgHear').addEventListener('click', async () => {
   if (!(await sgSoundReady())) return;
@@ -23208,8 +23107,7 @@ new MutationObserver(() => {
 // act = extra step before (e.g. choose the instrument)
 const GD_ITEMS = [
   { id: 'tuner', v: 'tuner', t: 'Stimmgerät', s: 'Mikrofon an, Saite anschlagen, die Nadel zeigt zu hoch oder zu tief.', k: 'stimmen gitarre bass geige saite' },
-  { id: 'tuner-inst', v: 'tuner', t: 'Instrument wählen', s: 'Gitarre, Bass, Streicher, Bläser (auch Saxofon, Trompete), Gesang.', k: 'bass geige bratsche cello saxofon trompete posaune klarinette querflöte bläser streicher', spot: '#inst' },
-  { id: 'tuner-voice', v: 'tuner', t: 'Stimme prüfen (Gesang)', s: 'Einen Ton singen, die App zeigt, wie sauber er sitzt. Vibrato wird ausgeglichen.', k: 'gesang singen stimme intonation ton treffen sänger chor vibrato', act: () => { const b = $('inst').querySelector('[data-grp="voice"]'); if (b && b.getAttribute('aria-checked') !== 'true') b.click(); }, spot: '#inst' },
+  { id: 'tuner-inst', v: 'tuner', t: 'Instrument wählen', s: 'Gitarre, Bass, Streicher, Bläser (auch Saxofon, Trompete).', k: 'bass geige bratsche cello saxofon trompete posaune klarinette querflöte bläser streicher', spot: '#inst' },
   { id: 'tuner-bass', v: 'tuner', t: 'Bass stimmen (4 & 5 Saiten)', s: 'E-Bass mit 4 Saiten, Drop D, BEAD oder 5 Saiten (tiefes H) sauber stimmen.', k: 'bass e-bass 4 saiten 5 saiten drop d bead tiefes h stimmen', act: () => { const b = $('inst').querySelector('[data-grp="bass"]'); if (b && b.getAttribute('aria-checked') !== 'true') b.click(); }, spot: '#bassType' },
   { id: 'tuner-tuning', v: 'tuner', t: 'Andere Stimmungen', s: 'Drop D, Open G und mehr für Gitarre und Bass.', k: 'drop d open g dadgad stimmung', spot: '#tunPill' },
   { id: 'tuner-ref', v: 'tuner', t: 'Kammerton', s: 'A4 frei von 415 bis 466 Hz, z. B. 442 Hz.', k: 'kammerton 440 442 hz a4', spot: '#refSwitch' },
@@ -23235,7 +23133,7 @@ const GD_ITEMS = [
   { id: 'settings', t: 'Einstellungen', s: 'Farbschema, Leiste sortieren und ausblenden, Bildschirm anlassen, Backup.', k: 'einstellungen farbe dunkel leiste backup sichern bildschirm midi', set: true },
 ];
 // words for the entries in Üben (they come from the page, so only search words here)
-const GD_PRK = { bass: 'bass bassgitarre e-bass walking groove pocket nashville gospel slap spannungsbogen lektion 4 saiten 5 saiten drop d zupfhand muting worship box slash chord octaver synth pedal kompressor preamp', strum: 'schlagmuster zupfmuster anschlag begleitmuster rhythmus rechte hand', play: 'mitspielen schlagzeug lied begleiten', memo: 'auswendig', pray: 'gebet untermalung übergang pad tonart wechsel lobpreis', rhythm: 'rhythmus noten klatschen silben', cajon: 'cajon trommel percussion groove', sing: 'singen solmisation do re mi handzeichen vom blatt', quiz: 'quiz akkord benennen griffbrett finder töne finden', ear: 'gehör hören intervall dur moll basston slash', draw: 'zeichnen griff setzen walk-up walk-down übergang bass lauf', impro: 'improvisieren solo skala pentatonik tonleiter lauf griffbrett', egit: 'e-gitarre egitarre elektrische gitarre effekte pedal delay echo hall reverb overdrive verzerrung swell volumenpedal verstärker sound klang lobpreis worship' };
+const GD_PRK = { bass: 'bass bassgitarre e-bass walking groove pocket nashville gospel slap spannungsbogen lektion 4 saiten 5 saiten drop d zupfhand muting worship box slash chord octaver synth pedal kompressor preamp', strum: 'schlagmuster zupfmuster anschlag begleitmuster rhythmus rechte hand', play: 'mitspielen schlagzeug lied begleiten', memo: 'auswendig', pray: 'gebet untermalung übergang pad tonart wechsel lobpreis', rhythm: 'rhythmus noten klatschen silben', cajon: 'cajon trommel percussion groove', sing: 'singen solmisation do re mi noten lesen vom blatt', quiz: 'quiz akkord benennen griffbrett finder töne finden', ear: 'gehör hören intervall dur moll basston slash', draw: 'zeichnen griff setzen walk-up walk-down übergang bass lauf', impro: 'improvisieren solo skala pentatonik tonleiter lauf griffbrett', egit: 'e-gitarre egitarre elektrische gitarre effekte pedal delay echo hall reverb overdrive verzerrung swell volumenpedal verstärker sound klang lobpreis worship' };
 // what the first questions offer; path = steps (GD_ITEMS ids or 'pr:<data-go>')
 const GD_INST = [
   { k: 'guitar', t: 'Gitarre', ic: 'i-guitar' }, { k: 'piano', t: 'Klavier', ic: 'i-piano' },
@@ -23255,7 +23153,7 @@ const GD_PATHS = {
   bass: { learn: ['tuner-bass', 'pr:bass', 'pr:rhythm', 'metro'], church: ['tuner-bass', 'pr:bass', 'songs', 'metro-fan'], train: ['pr:coach', 'pr:bass', 'pr:rhythm', 'pr:ear'], tools: ['tuner-bass', 'metro'] },
   str: { learn: ['tuner', 'tuner-drone', 'pr:sing', 'pr:ear'], church: ['tuner', 'songs', 'metro'], train: ['pr:ear', 'pr:sing', 'pr:rhythm'], tools: ['tuner', 'tuner-ref', 'metro'] },
   wind: { learn: ['tuner', 'pr:sing', 'pr:rhythm', 'pr:ear'], church: ['tuner', 'songs', 'metro'], train: ['pr:ear', 'pr:sing', 'pr:rhythm'], tools: ['tuner', 'tuner-ref', 'metro'] },
-  voice: { learn: ['tuner-voice', 'pr:ear', 'pr:sing', 'songs'], church: ['songs', 'songs-share', 'pr:sing'], train: ['pr:coach', 'pr:sing', 'pr:ear', 'pr:rhythm'], tools: ['metro', 'songs'] },
+  voice: { learn: ['pr:sing', 'pr:ear', 'songs'], church: ['songs', 'songs-share', 'pr:sing'], train: ['pr:coach', 'pr:sing', 'pr:ear', 'pr:rhythm'], tools: ['metro', 'songs'] },
   cajon: { learn: ['pr:cajon', 'pr:rhythm', 'metro'], church: ['pr:cajon', 'songs', 'metro-fan'], train: ['pr:rhythm', 'pr:cajon', 'metro-tap'], tools: ['metro', 'metro-fan'] },
   none: { learn: ['pr:rhythm', 'pr:ear', 'pr:sing', 'chords'], church: ['songs', 'pr:sing', 'metro'], train: ['pr:rhythm', 'pr:ear', 'pr:sing'], tools: ['tuner', 'metro'] },
 };
@@ -23326,7 +23224,7 @@ function gdApplyInst(k) {
     try { localStorage.setItem('practice.filter', k); } catch (e) {}
     prSyncInst();
   }
-  if (k === 'guitar' || k === 'bass' || k === 'str' || k === 'wind' || k === 'voice') {
+  if (k === 'guitar' || k === 'bass' || k === 'str' || k === 'wind') {
     const b = $('inst').querySelector(`[data-grp="${k}"]`);
     if (b && b.getAttribute('aria-checked') !== 'true') { const m = micAsked; b.click(); micAsked = m; }
   }
@@ -23813,6 +23711,9 @@ const MT_NEWS = [
   ] },
   { id:'2026-12-ton-lautlos', steps:[
     { t:'iPhone: Ton auch im Lautlos-Modus', help:'Griffe, Klavier und Lieder klingen jetzt wie das Metronom auch dann, wenn der Lautlos-Schalter an ist. Die Lautstärke regelst du mit den Lautstärketasten.' },
+  ] },
+  { id:'2026-12-singen-schlanker', steps:[
+    { t:'Vom Blatt singen: Noten und Hören', help:'Die Handzeichen und der Modus „Gesang“ im Stimmgerät sind herausgenommen. Vom Blatt singen bleibt mit Noten und Hören, die App hört weiter zu, ob du die Töne triffst.' },
   ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
