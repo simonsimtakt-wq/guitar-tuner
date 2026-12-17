@@ -5088,8 +5088,8 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
       <button class="row" id="rangeOpen" type="button"><svg aria-hidden="true"><use href="#i-mic"/></svg><span>Tonart für meine Stimme<small>Singlage und Melodie vergleichen</small></span></button>
       <button class="row" id="sbMMod" type="button"><svg aria-hidden="true"><use href="#i-up"/></svg><span>Ab hier höher<small>+½ oder +1 Ton an der Lesestelle, mit Übergang</small></span></button>
       <button class="row" id="sbMGriffe" type="button"><svg aria-hidden="true"><use href="#i-chord"/></svg><span>In Griffe üben<small>Die Akkorde kommen als Lied in Griffe, Klavier und Anschlag</small></span></button>
-      <button class="row" id="sbMEdit" type="button"><svg aria-hidden="true"><use href="#i-pen"/></svg><span>Bearbeiten<small>Text und Akkorde im ChordPro-Format</small></span></button>
-      <button class="row" id="sbMExport" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Teilen oder speichern<small>Als ChordPro-Datei (.cho)</small></span></button>
+      <button class="row" id="sbMEdit" type="button"><svg aria-hidden="true"><use href="#i-pen"/></svg><span>Bearbeiten<small>Text ändern, Akkorde antippen oder einfügen</small></span></button>
+      <button class="row" id="sbMExport" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Teilen oder speichern<small>Als ChordPro, PDF, Bild oder Text</small></span></button>
       <button class="row" id="sbMSing" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Zum Mitsingen teilen<small>Nur der Text, als Link oder QR-Code</small></span></button>
       <button class="row" id="sbMPlain" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-letter"/></svg><span>Nur Text<small>Akkorde ausblenden, zum Singen</small></span><i class="sw"></i></button>
       <button class="row" id="sbMBass" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-bass"/></svg><span>Bass-Ansicht<small>Basston nach dem / hervorheben, Bass-Griffbrett beim Antippen</small></span><i class="sw"></i></button>
@@ -14607,12 +14607,13 @@ var BS_OK = false;   // and Bassgitarre
 var IM_OK = false;   // same for Improvisieren
 // Rarely used parts (Rhythmus, Cajon, E-Gitarre, Improvisieren) live in lazy/*.js and arrive on first open, so the
 // start file is smaller. Direct eval inside this script, so a part sees the names here; it returns what we call.
-let rhOpen, rhStop, cjOpen, cjStop, cjMicOff, CJM, egOpen, egStop, imOpen, imClose;
+let rhOpen, rhStop, cjOpen, cjStop, cjMicOff, CJM, egOpen, egStop, imOpen, imClose, edOpen, edBack, edDirty, exOpen;
 const LZ_TAKE = {
   rhythm: (m) => { ({ rhOpen, rhStop } = m); },
   cajon: (m) => { ({ cjOpen, cjStop, cjMicOff, CJM } = m); },
   egit: (m) => { ({ egOpen, egStop } = m); },
   impro: (m) => { ({ imOpen, imClose } = m); },
+  editor: (m) => { ({ edOpen, edBack, edDirty, exOpen } = m); },
 };
 const LZ = {};
 function lzRun(lz$code) { return eval(lz$code); }
@@ -18608,7 +18609,8 @@ function sbFromPlain(text, fallbackTitle) {
   }
   return `{title: ${title || fallbackTitle || 'Neues Lied'}}\n\n` + out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
-const sbHasChordPro = (t) => /^\s*\{\s*[a-zA-Z_]+[:\s}]/m.test(t) || /\[[A-Ha-h][^\]\s]{0,9}\]/.test(t);
+// [Chorus] or [Bridge] is a heading of copied text, not a chord in brackets
+const sbHasChordPro = (t) => /^\s*\{\s*[a-zA-Z_]+[:\s}]/m.test(t) || [...String(t).matchAll(/\[([A-Ha-h][^\]\s]{0,9})\]/g)].some((m) => sbChord(m[1], true));
 
 /* ---------- storage ---------- */
 function sbPack() {
@@ -19510,8 +19512,10 @@ function sbEdit(id) {
   const g = id && sbGet(id);
   $('sbEditText').value = $('sbEditText').dataset.orig = g ? g.rec.src : SB_TEMPLATE;
   $('sbEditTitle').textContent = g ? 'Lied bearbeiten' : 'Neues Lied';
-  $('sbEditSheet').hidden = false;
-  requestAnimationFrame(() => { const t = $('sbEditText'); t.focus(); if (!g) { t.setSelectionRange(8, 18); } });
+  // the easy editor (lazy/editor.js); without it the plain ChordPro text field
+  const plain = () => { $('sbEditSheet').hidden = false; requestAnimationFrame(() => { const t = $('sbEditText'); t.focus(); if (!g) { t.setSelectionRange(8, 18); } }); };
+  if (edOpen) { edOpen(g ? g.rec.src : ''); return; }
+  lzLoad('editor').then(() => { if (sbEditId === id) edOpen(g ? g.rec.src : ''); const h = document.documentElement; h.dataset.lz = ((h.dataset.lz || '') + ' editor').trim(); }, plain);
 }
 function sbNewId() { return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 function sbStore(src, id) {
@@ -19557,6 +19561,7 @@ function sbSaveEdit() {
   $('sbEditSheet').hidden = true;
   sbShow();
   toast(g ? (g.rec.pd ? 'Als eigenes Lied gespeichert' : 'Gespeichert') : 'Lied angelegt', 'Rückgängig', () => sbUndoChange(snap));
+  return true;
 }
 function sbDecode(buf) {
   let t = new TextDecoder('utf-8').decode(buf);
@@ -20643,7 +20648,11 @@ $('sbMore').addEventListener('click', () => {
 $('sbMoreClose').addEventListener('click', () => { $('sbMoreSheet').hidden = true; });
 $('sbMEdit').addEventListener('click', () => { $('sbMoreSheet').hidden = true; sbEdit(SB.st.cur); });
 $('sbMGriffe').addEventListener('click', () => { $('sbMoreSheet').hidden = true; sbToGriffe(); });
-$('sbMExport').addEventListener('click', () => { $('sbMoreSheet').hidden = true; const V = sbView(SB.st.cur); sbExport([SB.st.cur], V.P.meta.title || 'lied'); });
+$('sbMExport').addEventListener('click', () => {
+  $('sbMoreSheet').hidden = true; const id = SB.st.cur, V = sbView(id);
+  // choose ChordPro, PDF, picture or text (lazy/editor.js); without it the ChordPro file as before
+  lzLoad('editor').then(() => exOpen(id), () => sbExport([id], V.P.meta.title || 'lied'));
+});
 $('sbMPlain').addEventListener('click', () => { SB.st.plain = !SB.st.plain; sbSave('st'); $('sbMPlain').setAttribute('aria-pressed', SB.st.plain ? 'true' : 'false'); sbRenderSong(); });
 function sbBassSync() {
   $('sbMBass').setAttribute('aria-pressed', SBB.on ? 'true' : 'false');
@@ -20748,6 +20757,10 @@ function navOverlay() {
   const open = [...document.querySelectorAll('.sheet-bg:not([hidden])')];
   const top = open[open.length - 1];
   if (top) {
+    if (top.id === 'edSheet') {
+      const f = edBack && edBack(); if (f) return f;
+      if (edDirty && edDirty()) return () => toast('Nicht gespeichert: „Fertig“ oder ✕ tippen');
+    }
     if (top.id === 'sbEditSheet') {
       const t = $('sbEditText');
       if (t.value !== t.dataset.orig) return () => toast('Noch nicht gespeichert', 'Speichern', sbSaveEdit);
@@ -21501,6 +21514,9 @@ const MT_NEWS = [
   ] },
   { id:'2026-12-haende', steps:[
     { t:'Hände mit beweglichen Fingern', help:'Im Klavier und bei den Begleitmustern beugt sich jeder Finger, der gerade eine Taste drückt. Am Cajon holen die Finger beim Slap Schwung und liegen beim Aufschlag flach auf.' },
+  ] },  { id:'2026-12-lied-editor', steps:[
+    { t:'Lieder bearbeiten ohne Klammern', help:'Lied › ⋯ › Bearbeiten: Tippe ein Wort an und wähle den Akkord am Quintenzirkel. Akkorde ziehst du mit dem Finger an die richtige Silbe, Text mit Akkorden darüber fügst du einfach ein.', demo:'key' },
+    { t:'Teilen als PDF, Bild oder Text', help:'Lied › ⋯ › Teilen oder speichern: als ChordPro, PDF, Bild, Text mit Akkorden oder nur Text, auf Wunsch in der Tonart, die du gerade siehst.', demo:'key' },
   ] },
   { id:'2026-12-texte', steps:[
     { t:'Kürzere Hinweise', help:'Hinweise und Fehlermeldungen sind kürzer und einheitlicher. Wo etwas schiefgeht, steht jetzt dabei, was du tun kannst, zum Beispiel beim Mikrofon oder beim Speichern.' },

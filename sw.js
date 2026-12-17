@@ -12,7 +12,7 @@ const APP_SHELL = [
   './index.html',
   './music.js', './practice.js', './band.js',
   './bass-theory.js', './bass-data.js', './bass-audio.js',
-  './lazy/rhythm.js', './lazy/cajon.js', './lazy/egit.js', './lazy/impro.js',   // loaded on first open
+  './lazy/rhythm.js', './lazy/cajon.js', './lazy/egit.js', './lazy/impro.js', './lazy/editor.js',   // loaded on first open
   './manifest.webmanifest', './liederbuch.webmanifest',
   './icons/liederbuch-32.png', './icons/liederbuch-180.png',
   './icons/liederbuch-192.png', './icons/liederbuch-512.png',
