@@ -62,7 +62,8 @@ await p.addInitScript(()=>{
  navigator.mediaDevices.getUserMedia=async()=>{await new Promise(r=>setTimeout(r,700));const ac=new AudioContext();return window.micStream=ac.createMediaStreamDestination().stream};
 });
 await p.goto('http://127.0.0.1:'+server.address().port+'/');
-for (let i=0;i<5;i++) await click('#mtNext');await click('#mtDemo [data-way]');
+// first start: one question; the answer opens the place to start, the guide then asks for the goal
+await click('#gdBody [data-inst=guitar]');await p.waitForSelector('#gdSheet',{state:'hidden'});await click('#gdOpen');
 await click('#gdBody [data-inst=guitar]');await click('#gdBody [data-goal=church]');await click('#gdBody [data-id=songs]');
 await click('[data-view=rhythm]');await click('#prList [data-go=rhythm]');
 assert.equal(await p.locator('.rh-card').count(),20);
