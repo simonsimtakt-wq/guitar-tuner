@@ -3783,6 +3783,18 @@ html[data-read="1"] { zoom: 1.1; }
 html[data-read="2"] { zoom: 1.2; }
 html[data-read] body { --muted: color-mix(in srgb, var(--fg) 74%, var(--bg)); }
 html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; bottom: -13px; }
+
+/* ===== Robustheit (R1–R6) ===== */
+.pr-status.pr-micoff { padding: 8px 12px; border-radius: 14px; background: color-mix(in srgb, var(--warn) 12%, var(--card)); color: var(--fg); font-size: 14px; line-height: 1.35; }
+.pr-status.pr-micoff .pr-link { display: inline; padding: 0; min-height: 0; color: var(--accent); font-weight: 700; text-decoration: underline; }
+.mic-err { color: var(--fg) !important; font-size: 14px; line-height: 1.45; }
+.pr-panel.lz-fail > :not(.pr-bar):not(.lz-off) { display: none !important; }
+.lz-off { margin: 20px 4px; padding: 22px 18px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); display: grid; gap: 12px; justify-items: center; text-align: center; }
+.lz-off svg { width: 40px; height: 40px; }
+.lz-off b { font-size: 18px; }
+.lz-off span { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.lz-retry { min-height: 46px; padding: 0 22px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 700; }
+.sb-ttl b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -8694,7 +8706,7 @@ async function start() {
       setHint('Mikrofon blockiert', 'warn');
       showGate('Das Mikrofon ist blockiert. Die Töne unten kannst du dir trotzdem vorspielen lassen.', 'Erneut versuchen', micHelp());
     } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-      setHint('Kein Mikrofon gefunden', 'warn'); showGate('Auf diesem Gerät wurde kein Mikrofon gefunden.', 'Erneut versuchen');
+      setHint('Kein Mikrofon gefunden', 'warn'); showGate('Auf diesem Gerät wurde kein Mikrofon gefunden.', 'Erneut suchen', 'Nach Gehör stimmen: Tippe unten auf eine Saite, der Ton erklingt. Stimme, bis beide gleich klingen.');
     } else {
       setHint('Mikrofon startet nicht', 'warn'); showGate('Beim Starten des Mikrofons ist etwas schiefgegangen.', 'Erneut versuchen');
     }
@@ -11383,6 +11395,7 @@ $('themeOpen').addEventListener('click', () => { $('themeSheet').hidden = false;
 $('themeClose').addEventListener('click', () => { $('themeSheet').hidden = true; });
 $('themeSheet').addEventListener('click', (e) => { if (e.target === $('themeSheet')) $('themeSheet').hidden = true; });
 // Keep the previous values until every write has succeeded.
+let saveFail = null;   // Robustheit R6: [label, fn] of a way out while a save may fail (the song editor: save as file)
 function saveEntries(entries) {
   const written = [];
   try {
@@ -11402,8 +11415,9 @@ function saveEntries(entries) {
         else localStorage.setItem(key, previous);
       } catch (e) { restored = false; }
     }
-    toast(restored ? 'Speichern fehlgeschlagen. Bitte Speicherplatz und Browserzugriff prüfen.'
-      : 'Daten nur teilweise wiederhergestellt. Bitte vor weiteren Änderungen prüfen.');
+    const out = saveFail;
+    toast(restored ? (out ? 'Gerätespeicher voll. Dein Text ist noch da.' : 'Speichern ging nicht. Ist der Speicher voll?')
+      : 'Daten nur teilweise wiederhergestellt. Bitte vor weiteren Änderungen prüfen.', out && out[0], out && out[1]);
     return false;
   }
 }
@@ -14442,6 +14456,16 @@ async function prMic() {
   await start();
   return !!(running && analyser);
 }
+// Robustheit R1: Mitspielen without a microphone says so, „Zuhören“ shows off, no score at the end
+function prMicOff(st) {
+  st.className = 'pr-status warn pr-micoff';
+  st.innerHTML = '<b>Mikrofon aus:</b> Ich höre nicht zu, du spielst ohne Bewertung. <button type="button" class="pr-link" id="prMicRetry">Mikrofon erlauben</button>';
+  const t = $('prTListen'); t.setAttribute('aria-pressed', 'false'); t.classList.add('mic-off');
+  $('prMicRetry').addEventListener('click', async () => {
+    if (await prMic()) { st.className = 'pr-status'; st.textContent = 'Ich höre zu …'; t.classList.remove('mic-off'); t.setAttribute('aria-pressed', PR.listen); }
+    else { st.querySelector('button').remove(); st.append(' ' + micHelp()); }
+  });
+}
 function prMicFail(el) {
   el.textContent = 'Das Mikrofon ist aus. ' + (micAsked ? micHelp() : 'Tippe auf „Start“, um es einzuschalten.');
   el.className = 'pr-status warn';
@@ -14484,7 +14508,7 @@ function lzLoad(n) {
   return LZ[n] || (LZ[n] = fetch(`./lazy/${n}.js`, { cache: 'no-cache' })
     .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
     .then((code) => { LZ_TAKE[n](lzRun(code + `\n//# sourceURL=lazy/${n}.js`)); })
-    .catch((e) => { delete LZ[n]; toast('Dieser Teil braucht einmal Internet zum Laden.'); throw e; }));
+    .catch((e) => { delete LZ[n]; throw e; }));
 }
 // open screen s once its part is there (it may still be loading, or the person may have moved on)
 function lzOpen(n, s, ok, open) {
@@ -14492,7 +14516,24 @@ function lzOpen(n, s, ok, open) {
   lzLoad(n).then(() => {
     if (prScreen === s && ok() && !$('viewPractice').hidden) open();
     const h = document.documentElement; h.dataset.lz = ((h.dataset.lz || '') + ' ' + n).trim();   // loaded parts (tests wait for it)
-  }, () => {});
+  }, () => lzOff(n, s, ok, open));
+}
+// Robustheit R2: a part that could not load shows a card with a retry, and loads by itself once online
+const LZ_NAME = { rhythm: 'Rhythmus', cajon: 'Cajon', egit: 'E-Gitarre', impro: 'Improvisieren' };
+function lzOff(n, s, ok, open) {
+  const p = $('pr' + s[0].toUpperCase() + s.slice(1));
+  if (!p || prScreen !== s) return;
+  let c = p.querySelector(':scope > .lz-off');
+  if (!c) {
+    c = document.createElement('div'); c.className = 'lz-off'; c.setAttribute('role', 'status');
+    c.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.4a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/><path d="M3 3l18 18"/></svg>'
+      + `<b>${LZ_NAME[n] || 'Dieser Teil'} lädt beim ersten Öffnen</b><span>Dafür braucht die App einmal Internet. Danach geht es auch offline. Sobald du wieder online bist, lädt es von selbst.</span><button type="button" class="lz-retry">Erneut versuchen</button>`;
+    p.querySelector('.pr-bar').after(c);
+  }
+  p.classList.add('lz-fail');
+  const retry = () => { removeEventListener('online', retry); c.remove(); p.classList.remove('lz-fail'); if (prScreen === s) lzOpen(n, s, ok, open); };
+  c.querySelector('.lz-retry').onclick = retry;
+  addEventListener('online', retry, { once: true });
 }
 function prShow(s) {
   document.body.classList.remove('pr-away');
@@ -14875,7 +14916,7 @@ async function prStart() {
   if (!PR.wait) {
     prSchedule();
     P.timer = setInterval(prSchedule, 25);
-    st.textContent = PR.listen && running ? 'Ich höre zu …' : '';
+    if (PR.listen && !running) prMicOff(st); else st.textContent = PR.listen ? 'Ich höre zu …' : '';
   } else {
     st.textContent = running ? 'Warte auf ' + prLabel(s.chords[prIdx]) + ' …' : 'Spiele per MIDI oder schalte das Mikro ein.';
   }
@@ -14891,7 +14932,9 @@ function prStop() {
   $('prCount').hidden = true;
   for (const i of $('prBeats').children) i.classList.remove('on');
   if (PN_READY) pnSilence();
-  const st = P.stats; if (st && st.n) { $('prPlayStatus').className = 'pr-status'; $('prPlayStatus').textContent = prScoreText(st); }
+  const tl = $('prTListen'), off = tl.classList.contains('mic-off');
+  if (off) { tl.classList.remove('mic-off'); tl.setAttribute('aria-pressed', PR.listen); }
+  const st = P.stats; if (st && st.n && !off) { $('prPlayStatus').className = 'pr-status'; $('prPlayStatus').textContent = prScoreText(st); }
 }
 function prScoreText(st) { return `${st.ok + st.late} von ${st.n} Akkorden richtig` + (st.late ? `, ${st.late} davon etwas spät` : '') + (st.ok + st.late === st.n && st.n >= 4 ? ' – stark!' : ''); }
 $('prStart').addEventListener('click', () => (P.on ? prStop() : prStart()));
@@ -19243,7 +19286,9 @@ function sbSaveEdit() {
     sbListsRename(g.rec.id, id, false);
   } else id = sbStore(text, g ? sbEditId : null);
   SB.st.cur = id;
-  if (!sbCommitChange(snap)) return;
+  saveFail = ['Als Datei sichern', () => sbShareText(text, (text.match(/\{\s*(?:title|t)\s*:\s*([^}]*)\}/i) || [])[1] || 'Lied')];
+  const saved = sbCommitChange(snap); saveFail = null;
+  if (!saved) return;
   $('sbEditSheet').hidden = true;
   sbShow();
   toast(g ? (g.rec.pd ? 'Als eigenes Lied gespeichert' : 'Gespeichert') : 'Lied angelegt', 'Rückgängig', () => sbUndoChange(snap));
@@ -19329,7 +19374,9 @@ async function sbImportFiles(files) {
   toast((n === 1 ? 'Lied importiert' : `${n} Lieder importiert`) + extra, 'Rückgängig', () => { SB.songs = JSON.parse(snap); sbSave('songs'); SB.st.cur = ''; sbShow(); });
 }
 async function sbExport(ids, name, head) {
-  const text = (head ? head + '\n' : '') + ids.map((id) => sbGet(id).rec.src.trim()).join('\n\n{new_song}\n');
+  return sbShareText((head ? head + '\n' : '') + ids.map((id) => sbGet(id).rec.src.trim()).join('\n\n{new_song}\n'), name);
+}
+async function sbShareText(text, name) {
   const fname = sbSlug(name) + '.cho';
   const file = typeof File === 'function' ? new File([text + '\n'], fname, { type: 'text/plain' }) : null;
   if (file && navigator.canShare && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [file] })) {
@@ -20880,7 +20927,7 @@ async function listenTool(button, sheet, status, interval, onFrame, stop) {
       session.source = ac.createMediaStreamSource(owned);
       session.source.connect(input);
     }
-    button.disabled = false;
+    button.disabled = false; status.classList.remove('mic-err');
     button.textContent = button === $('chordListen') ? 'Erkennung anhalten' : 'Messung beenden';
     session.timer = setInterval(() => {
       if (sheet.hidden || !(session.owned || stream)?.active) { stop(); return; }
@@ -20889,7 +20936,13 @@ async function listenTool(button, sheet, status, interval, onFrame, stop) {
   } catch (e) {
     if (session !== toolMic) return;
     releaseToolMic();
-    status.textContent = 'Mikrofon nicht verfügbar. Bitte die Berechtigung und das Eingabegerät prüfen.';
+    // Robustheit R4: the same words and help as in Stimmen
+    const name = e && e.name;
+    status.textContent = name === 'NotAllowedError' || name === 'SecurityError' ? 'Das Mikrofon ist blockiert. ' + micHelp()
+      : name === 'NotFoundError' || name === 'OverconstrainedError' ? 'Auf diesem Gerät wurde kein Mikrofon gefunden.'
+      : 'Das Mikrofon startet nicht. Tippe auf „Erneut versuchen“.';
+    status.classList.add('mic-err');
+    button.textContent = 'Erneut versuchen';
   }
 }
 addEventListener('pagehide', () => { if (toolMic) endRange(); });
