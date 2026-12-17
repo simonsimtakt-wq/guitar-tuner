@@ -9,7 +9,13 @@ server.listen(0,'127.0.0.1',async()=>{
 const browser=await chromium.launch({channel:'chrome',headless:true});
 const p=await browser.newPage({viewport:{width:375,height:667},serviceWorkers:'block'}), errors=[];
 p.setDefaultTimeout(10000);p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
-const click=sel=>p.click(sel);
+// Design-Prüfung 4: Rhythmus is a pill in Üben (J4), sections after the first are folded (J9)
+const click=async sel=>{
+ if(sel==='[data-view=rhythm]'&&!(await p.isVisible(sel))){await p.click('[data-view=practice]');return p.click('#prInst [data-inst=rhythm]');}
+ const m=/^#prList \[data-go=(\w+)\]$/.exec(sel);
+ if(m)await p.evaluate(g=>{let sec=null;for(const el of document.getElementById('prList').children){if(el.matches('.pr-sec'))sec=el;else if(el.dataset.go===g)break;}if(sec&&sec.classList.contains('closed'))sec.click();},m[1]);
+ return p.click(sel);
+};
 try{
 await p.addInitScript(()=>{
  const connect=AudioNode.prototype.connect;

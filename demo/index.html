@@ -903,8 +903,22 @@ function makeA(token) {
       await A.wait(120);
       return true;
     },
-    async tab(v) { const b = A.q(`.tabs [data-view="${v}"]`); if (b && b.getAttribute('aria-selected') !== 'true') { await A.tap(null, { el: () => b }); await A.wait(500); } },
-    async go(k) { await A.tap(null, { el: () => A.qa(`#prList [data-go="${k}"]`).find((e) => !e.classList.contains('pr-off')) }); await A.wait(400); },
+    async tab(v) {
+      const b = A.q(`.tabs [data-view="${v}"]`);
+      if (v === 'rhythm' && b && b.hidden) {   // Rhythmus as a pill in Üben (app-v180)
+        await A.tab('practice');
+        const pill = A.q('#prInst [data-inst="rhythm"]');
+        if (pill && pill.getAttribute('aria-checked') !== 'true') { await A.tap(null, { el: () => pill }); await A.wait(500); }
+        return;
+      }
+      if (b && b.getAttribute('aria-selected') !== 'true') { await A.tap(null, { el: () => b }); await A.wait(500); }
+    },
+    async go(k) {
+      const it = A.qa(`#prList [data-go="${k}"]`).find((e) => !e.classList.contains('pr-off'));
+      let sec = null; for (const el of A.q('#prList').children) { if (el.matches('.pr-sec')) sec = el; else if (el === it) break; }
+      if (sec && sec.classList.contains('closed')) { await A.tap(null, { el: () => sec }); await A.wait(350); }   // folded section (app-v180)
+      await A.tap(null, { el: () => it }); await A.wait(400);
+    },
     async back() { const b = A.qa('#viewPractice [data-back]').find((e) => A.visible(e)); if (b) { await A.tap(null, { el: () => b, quick: true }); await A.wait(500); } },
     scroll(s, dy) { const e = A.q(s); if (!e) return; const sc = scrollParent(e); sc.scrollBy({ top: dy, behavior: 'smooth' }); },
     // the daily plan (15 Minuten üben): a lesson by its name, its open button, its check box

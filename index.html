@@ -3676,7 +3676,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 /* ================= Design-Prüfung 4 (17.12.2026): J1 Querformat Üben, J2 Bass-Auswahl, J5 Anschlag ================= */
 /* J1: phone in landscape, a page inside Üben/Rhythmus (and Anschlag): no app header, the bar steps aside while reading down */
 @media (orientation: landscape) and (max-height: 500px) {
-  body:has(#viewPractice:not([hidden]) #prHome[hidden]) .apphead, body:has(#viewStrum:not([hidden])) .apphead { display: none; }
+  body:has(#viewPractice:not([hidden]) #prHome[hidden]):has(#navBack[hidden]) .apphead, body:has(#viewStrum:not([hidden])):has(#navBack[hidden]) .apphead { display: none; }
   body:has(#viewPractice:not([hidden]) #prHome[hidden]) #viewPractice, body:has(#viewStrum:not([hidden])) #viewStrum { padding-top: calc(env(safe-area-inset-top) + 4px); }
   body.pr-away:has(#viewPractice:not([hidden]) #prHome[hidden]) .tabs, body.pr-away:has(#viewStrum:not([hidden])) .tabs { display: none; }
   #viewPractice .pr-bar { min-height: 36px; margin: 0; } #viewPractice .pr-back { height: 36px; }
@@ -3710,6 +3710,61 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   #viewStrum:not(.piano) .st-stepbtn { width: 52px; font-size: 0; gap: 0; }
   #viewStrum:not(.piano) .st-stepbtn svg { width: 22px; height: 22px; }
 }
+/* J3: key change ("ab hier höher") behind a button in the song; its card opens above the bar */
+.sb-modchip svg { width: 16px; height: 16px; }
+.sb-modchip[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+.sb-modpop { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 96px); width: min(calc(100vw - 24px), 420px); padding: 14px; border-radius: 20px; background: var(--card); box-shadow: 0 14px 40px -10px rgba(0,0,0,.45), 0 0 0 1px color-mix(in srgb, var(--fg) 6%, transparent); }
+.sb-modpop[hidden] { display: none; }
+.sb-modpop > b { display: block; font-size: 15px; }
+.sb-modpop > p { margin: 2px 0 10px; font-size: 13px; color: var(--muted); }
+.sb-modpop .sb-mod { flex-direction: row; width: auto; gap: 8px; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.sb-modpop .sb-mod-cap { display: none; }
+.sb-modpop .sb-mod button, .sb-modpop .sb-mod #sbMod1, .sb-modpop .sb-mod #sbMod2 { flex: 1; height: 56px; flex-direction: column; gap: 3px; padding: 0 8px; border: 0; border-radius: 14px; background: var(--accent-soft); color: var(--accent); font-size: 16px; }
+.sb-modpop .sb-mod button + button { border-top: 0; }
+.sb-modpop .sb-mod small { font-size: 12px; font-weight: 600; color: var(--muted); }
+.sb-modpop .sb-mod #sbModBack { order: 3; flex: 0 1 auto; background: var(--soft); color: var(--fg); font-size: 14px; }
+@media (orientation: landscape) and (max-height: 500px) { .sb-modpop { bottom: calc(env(safe-area-inset-bottom) + 70px); } }
+/* J4: Rhythmus is a pill in Üben; with 6 tabs or fewer the words get bigger */
+@media (max-width: 440px) { .tabs:not([data-n="7"]):not([data-n="8"]) button { font-size: 12px; letter-spacing: 0; } }
+@media (max-width: 340px) { .tabs:not([data-n="7"]):not([data-n="8"]) button { font-size: 11px; letter-spacing: -.02em; } }
+.pr-inst button { padding-left: 4px; padding-right: 4px; }
+/* J6: tablets held upright, the tuner grows with the screen; Rhythmus as tiles */
+@media (min-width: 760px) and (min-height: 1000px) and (orientation: portrait) { #viewTuner { zoom: 1.3; } }
+@media (min-width: 760px) and (min-height: 600px) {
+  #prList:has(.pr-item[data-go="cajon"]:not(.pr-off)) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  #prList:has(.pr-item[data-go="cajon"]:not(.pr-off)) .pr-item { min-height: 150px; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px; }
+  #prList:has(.pr-item[data-go="cajon"]:not(.pr-off)) .pr-chev { display: none; }
+}
+/* J7: one style for "chosen": a soft accent fill, no black ring */
+.eg-list button.cur { background: var(--accent-soft); color: var(--accent); box-shadow: none; }
+.cj-card.cur { background: color-mix(in srgb, var(--accent) 8%, var(--card)); box-shadow: var(--shadow), inset 0 0 0 2px var(--accent); }
+/* J8 */
+#bsChords small { line-height: 1.25; white-space: nowrap; }
+#bsChords button:has(small br) { height: auto; min-height: 46px; padding: 6px 2px; }
+/* J9: "Zuletzt" tiles, folded sections */
+.pr-recentbox { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.pr-recentbox[hidden] { display: none; }
+.pr-recentbox .pr-sec { margin-top: 0; }
+.pr-recent { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.pr-recent button { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 76px; padding: 10px 6px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); font-size: 13px; font-weight: 650; color: var(--fg); transition: transform .12s; }
+.pr-recent button:active { transform: scale(.97); }
+.pr-recent .mi { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--soft); }
+.pr-recent .mi svg { width: 18px; height: 18px; }
+.pr-recent .pr-rt { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-align: center; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.pr-sec.pr-fold-h { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.pr-sec.pr-fold-h.closed { margin: 6px 0 0; padding: 12px 14px 12px 16px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+.pr-sec.pr-fold-h .pr-cnt { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px 3px 10px; border-radius: 999px; background: var(--soft); font-size: 12px; letter-spacing: 0; text-transform: none; }
+.pr-sec.pr-fold-h .pr-cnt svg { width: 14px; height: 14px; transform: rotate(90deg); transition: transform .2s; }
+.pr-sec.pr-fold-h.closed .pr-cnt svg { transform: none; }
+.pr-sec.pr-fold-h:not(.closed) .pr-cnt { background: none; }
+.pr-item.pr-fold { display: none; }
+.sb-modpop .sb-mod #sbMod1 { order: 1; } .sb-modpop .sb-mod #sbMod2 { order: 2; }
+/* J10: inside Üben, one header row: back, title, gear (the app header stays on the main pages and after a jump) */
+.pr-gear { justify-self: end; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); }
+.pr-gear svg { width: 22px; height: 22px; }
+body:has(#viewPractice:not([hidden]) #prHome[hidden]):has(#navBack[hidden]) .apphead { display: none; }
+body:has(#viewPractice:not([hidden]) #prHome[hidden]):has(#navBack[hidden]) #viewPractice { padding-top: calc(env(safe-area-inset-top) + 6px); }
+body:has(#navBack:not([hidden])) .pr-gear { visibility: hidden; }
 </style>
 </head>
 <body>
@@ -4141,7 +4196,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       <button class="sb-practice" id="sbPractice" type="button"><svg aria-hidden="true"><use href="#i-chord"/></svg>Üben</button>
     </div>
     <div class="sb-scroll" id="sbScroll">
-      <div class="sb-meta-row"><button type="button" class="sb-mbtn" id="sbMetroBtn" hidden aria-pressed="false" aria-label="Metronom"><svg aria-hidden="true"><use href="#i-metro"/></svg><span>Metronom</span></button><button type="button" class="sb-mbtn" id="sbAccBtn" hidden aria-pressed="false"><svg aria-hidden="true"><use href="#i-piano"/></svg><span>Begleitung</span></button></div>
+      <div class="sb-meta-row"><button type="button" class="sb-mbtn" id="sbMetroBtn" hidden aria-pressed="false" aria-label="Metronom"><svg aria-hidden="true"><use href="#i-metro"/></svg><span>Metronom</span></button><button type="button" class="sb-mbtn" id="sbAccBtn" hidden aria-pressed="false"><svg aria-hidden="true"><use href="#i-piano"/></svg><span>Begleitung</span></button><button type="button" class="sb-mbtn sb-modchip" id="sbModChip" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="sbModPop"><svg aria-hidden="true"><use href="#i-up"/></svg><span>Ab hier höher</span></button></div>
       <div class="sb-body" id="sbBody"></div>
     </div>
     <div class="sb-acc" id="sbAcc" hidden role="region" aria-label="Begleitung">
@@ -4160,7 +4215,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       </div>
     </div>
     <div class="sb-go-wrap">
-      <div class="sb-mod" id="sbMod" role="group" aria-label="Ab der Lesestelle modulieren"><span class="sb-mod-cap" aria-hidden="true">ab hier</span><button type="button" id="sbModBack" hidden aria-label="Modulation aufheben, zurück zur Ausgangstonart"></button><button type="button" id="sbMod2" aria-label="Ab der Lesestelle einen Ganzton höher modulieren">+1<small>Ton</small></button><button type="button" id="sbMod1" aria-label="Ab der Lesestelle einen Halbton höher modulieren">+½<small>Ton</small></button></div>
+      <div class="sb-modpop" id="sbModPop" role="dialog" aria-labelledby="sbModPopT" hidden><b id="sbModPopT">Ab hier höher</b><p id="sbModPopS">An der Lesestelle, mit der Dominante als Übergang.</p><div class="sb-mod" id="sbMod" role="group" aria-label="Ab der Lesestelle modulieren"><span class="sb-mod-cap" aria-hidden="true">ab hier</span><button type="button" id="sbModBack" hidden aria-label="Modulation aufheben, zurück zur Ausgangstonart"></button><button type="button" id="sbMod2" aria-label="Ab der Lesestelle einen Ganzton höher modulieren">+1<small>Ton</small></button><button type="button" id="sbMod1" aria-label="Ab der Lesestelle einen Halbton höher modulieren">+½<small>Ton</small></button></div></div>
       <div class="sb-spd" id="sbSpd" hidden><button type="button" id="sbSpdDown" aria-label="Langsamer scrollen">−</button><b id="sbSpdVal"></b><button type="button" id="sbSpdUp" aria-label="Schneller scrollen">+</button></div>
       <button class="sb-go" id="sbGo" type="button" aria-pressed="false"></button>
     </div>
@@ -4174,8 +4229,10 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
       <button type="button" role="radio" data-inst="guitar" aria-checked="true">Gitarre</button>
       <button type="button" role="radio" data-inst="piano" aria-checked="false">Klavier</button>
       <button type="button" role="radio" data-inst="bass" aria-checked="false">Bass</button>
-      <button type="button" role="radio" data-inst="voice" aria-checked="false">Singen &amp; Gehör</button>
+      <button type="button" role="radio" data-inst="voice" aria-checked="false">Singen</button>
+      <button type="button" role="radio" data-inst="rhythm" aria-checked="false">Rhythmus</button>
     </div>
+    <div class="pr-recentbox" id="prRecent" hidden><h3 class="pr-sec">Zuletzt</h3><div class="pr-recent" id="prRecentList"></div></div>
     <div class="pr-list" id="prList">
       <button class="pr-item" type="button" data-go="coach"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-list"/></svg></span><span><b>15 Minuten üben</b><small id="coachHint">Tagesplan mit Übungen zum Abhaken</small></span></button>
       <button class="pr-item" type="button" data-go="detect"><span class="pr-ic"><svg aria-hidden="true"><use href="#i-mic"/></svg></span><span><b>Akkord erkennen</b><small>Spiele einen Dur- oder Mollgriff auf der Gitarre</small></span></button>
@@ -4199,7 +4256,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
   </div>
 
   <div class="pr-panel" id="prPlay" hidden>
-    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><button class="pr-songbtn" id="prSongPick" type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-list"/></svg><span id="prSongName">Lied</span></button><span></span></div>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><button class="pr-songbtn" id="prSongPick" type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-list"/></svg><span id="prSongName">Lied</span></button><button class="pr-gear" type="button" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
     <div class="pr-seq" id="prSeq" aria-label="Akkordfolge"></div>
     <div class="pr-stage">
       <div class="pr-now" id="prNow">
@@ -4239,7 +4296,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     </div>
   </div>
   <div class="pr-panel" id="prDrill" hidden>
-    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b id="prDrillTitle">Akkord-Quiz</b><span></span></div>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b id="prDrillTitle">Akkord-Quiz</b><button class="pr-gear" type="button" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
     <div class="segs pr-lvl" id="prLvl" role="radiogroup" aria-label="Stufe"></div>
     <div class="pr-dots" id="prDots" aria-hidden="true"></div>
     <div class="pr-q" id="prQ"></div>
@@ -4252,7 +4309,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     </div>
   </div>
   <div class="pr-panel" id="prDraw" hidden>
-    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b id="prDTitle">Akkord zeichnen</b><span></span></div>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b id="prDTitle">Akkord zeichnen</b><button class="pr-gear" type="button" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
     <div class="segs pr-lvl" id="prDLvl" role="radiogroup" aria-label="Stufe"></div>
     <div class="pr-dots" id="prDDots" aria-hidden="true"></div>
     <div class="pr-dhead"><span class="pr-big" id="prDName">G</span><span class="pr-kind" id="prDKind">G-Dur</span></div>
@@ -4420,7 +4477,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     </div>
   </div>
   <div class="pr-panel" id="prCajon" hidden>
-    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Cajon</b><span></span></div>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Cajon</b><button class="pr-gear" type="button" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
     <div class="segs cj-mode" id="cjMode" role="radiogroup" aria-label="Was üben">
       <button type="button" role="radio" data-m="strokes">Schläge</button>
       <button type="button" role="radio" data-m="grooves">Grooves</button>
@@ -4486,7 +4543,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     </div>
   </div>
   <div class="pr-panel" id="prEgit" hidden>
-    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>E-Gitarre</b><span></span></div>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>E-Gitarre</b><button class="pr-gear" type="button" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
     <div class="segs eg-mode" id="egMode" role="radiogroup" aria-label="Was üben">
       <button type="button" role="radio" data-m="play">Spielweisen</button>
       <button type="button" role="radio" data-m="sound">Klang</button>
@@ -4616,7 +4673,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     </div>
   </div>
   <div class="pr-panel" id="prBass" hidden>
-    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Bassgitarre</b><span></span></div>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Bassgitarre</b><button class="pr-gear" type="button" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
     <div class="segs eg-mode" id="bsMode" role="radiogroup" aria-label="Bereich im Bass-Studio">
       <button type="button" role="radio" data-m="play" aria-checked="true">Einstieg &amp; Technik</button>
       <button type="button" role="radio" data-m="sound" aria-checked="false">Klang &amp; Pedale</button>
@@ -4721,7 +4778,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     </div>
   </div>
   <div class="pr-panel" id="prImpro" hidden>
-    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Improvisieren</b><span></span></div>
+    <div class="pr-bar"><button class="pr-back" type="button" data-back><svg aria-hidden="true"><use href="#i-prev"/></svg>Üben</button><b>Improvisieren</b><button class="pr-gear" type="button" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
     <div class="segs im-inst" id="imInst" role="radiogroup" aria-label="Instrument">
       <button type="button" role="radio" data-i="guitar">Gitarre</button>
       <button type="button" role="radio" data-i="bass">Bass</button>
@@ -4899,6 +4956,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
     <div class="rows">
       <button class="row" id="sbMList" type="button"><svg aria-hidden="true"><use href="#i-list"/></svg><span>Zu Liste hinzufügen<small id="sbMListSub">Favoriten oder eigene Liste</small></span></button>
       <button class="row" id="rangeOpen" type="button"><svg aria-hidden="true"><use href="#i-mic"/></svg><span>Tonart für meine Stimme<small>Singlage und Melodie vergleichen</small></span></button>
+      <button class="row" id="sbMMod" type="button"><svg aria-hidden="true"><use href="#i-up"/></svg><span>Ab hier höher<small>+½ oder +1 Ton an der Lesestelle, mit Übergang</small></span></button>
       <button class="row" id="sbMGriffe" type="button"><svg aria-hidden="true"><use href="#i-chord"/></svg><span>In Griffe üben<small>Die Akkorde kommen als Lied in Griffe, Klavier und Anschlag</small></span></button>
       <button class="row" id="sbMEdit" type="button"><svg aria-hidden="true"><use href="#i-pen"/></svg><span>Bearbeiten<small>Text und Akkorde im ChordPro-Format</small></span></button>
       <button class="row" id="sbMExport" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Teilen oder speichern<small>Als ChordPro-Datei (.cho)</small></span></button>
@@ -9672,6 +9730,7 @@ else if (!('serviceWorker' in navigator) || !window.isSecureContext) showOffline
    ================================================================ */
 let view = 'tuner', micAsked = false;
 try { const v = localStorage.getItem('app.view'); if (v === 'metro' || v === 'chords' || v === 'strum' || v === 'piano' || v === 'songs' || v === 'practice' || v === 'rhythm') view = v; } catch (e) {}
+function rhTabOn() { const b = document.querySelector('.tabs button[data-view="rhythm"]'); return !!b && !b.hidden; }   // J4: is Rhythmus a tab of its own, or a pill in Üben?
 function isPrV(v) { return v === 'practice' || v === 'rhythm'; }   // Üben and Rhythmus share one screen with different lists
 function showView(v) {
   document.body.classList.remove('pr-away');
@@ -9688,7 +9747,8 @@ function showView(v) {
   if (v !== 'songs' && SB_READY) sbLeave();
   if (PR_READY && (isPrV(v) ? isPrV(prev) && prev !== v : true)) prLeave();
   strumStop();   // the trainer (and the pattern preview in Griffe) belongs to the view it was started in
-  for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.view === (v === 'strum' ? 'practice' : v) ? 'true' : 'false');   // Anschlag lives in Üben
+  const selV = v === 'strum' || (v === 'rhythm' && !rhTabOn()) ? 'practice' : v;
+  for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', b.dataset.view === selV ? 'true' : 'false');   // Anschlag lives in Üben
   if (!BOOK) try { localStorage.setItem('app.view', v); } catch (e) {}
   if (BOOK) {
     document.body.classList.toggle('lb-active',v==='songs');
@@ -9724,6 +9784,13 @@ function showView(v) {
       if (off.includes('practice') && !off.includes('strum')) { off = off.filter((x) => x !== 'practice'); localStorage.setItem('app.tabsHidden', JSON.stringify(off)); }
     }
   } catch (e) {}
+  // Design-Prüfung 4 (J4): Rhythmus became a pill in Üben, its own tab is off once (it can be switched on again)
+  try {
+    if (!localStorage.getItem('app.rhythmPill')) {
+      localStorage.setItem('app.rhythmPill', '1');
+      if (!off.includes('rhythm')) { off.push('rhythm'); localStorage.setItem('app.tabsHidden', JSON.stringify(off)); }
+    }
+  } catch (e) {}
   off = off.filter((x) => x !== 'strum');
   const views = () => [...bar.children].filter((b) => b.dataset.view);
   const apply = () => {
@@ -9732,7 +9799,7 @@ function showView(v) {
     bar.dataset.n = [...bar.children].filter((b) => !b.hidden).length;
   };
   apply();
-  if (off.includes(view === 'strum' ? 'practice' : view)) view = views().find((b) => !b.hidden).dataset.view;
+  if (off.includes(view === 'strum' ? 'practice' : view) && !(view === 'rhythm' && !off.includes('practice'))) view = views().find((b) => !b.hidden).dataset.view;
   const render = (focusKey) => {
     box.textContent = '';
     [...bar.children].forEach((b, i) => {
@@ -14377,10 +14444,11 @@ const PR_GRP = { coach: 'gpbv', detect: 'g', bass: 'b', strum: 'gp', play: 'gpb'
 const PR_RSCR = ['rhythm', 'cajon'];   // screens that belong to Rhythmus
 function prGrpOf(go) { return PR_GRP[go] || 'gp'; }
 function prFilter() {
-  const rh = view === 'rhythm', key = rh ? 'r' : PRF[0];
-  $('viewPractice').setAttribute('aria-label', rh ? 'Rhythmus' : 'Üben');
-  $('prHome').querySelector('.pr-h').textContent = rh ? 'Rhythmus' : 'Üben';
-  $('prInst').hidden = rh;
+  const rh = view === 'rhythm', key = rh ? 'r' : PRF[0], own = rh && rhTabOn();
+  $('viewPractice').setAttribute('aria-label', own ? 'Rhythmus' : 'Üben');
+  $('prHome').querySelector('.pr-h').textContent = own ? 'Rhythmus' : 'Üben';
+  $('prInst').hidden = own;
+  for (const b of $('prInst').children) b.setAttribute('aria-checked', b.dataset.inst === (rh ? 'rhythm' : PRF) ? 'true' : 'false');
   let sec = null, any = false;
   const flush = () => { if (sec) sec.classList.toggle('pr-off', rh || !any); };
   for (const el of $('prList').children) {
@@ -14390,8 +14458,62 @@ function prFilter() {
     el.classList.toggle('pr-off', !on); if (on) any = true;
   }
   flush();
-  for (const b of document.querySelectorAll('#viewPractice .pr-back')) { const t = b.lastChild; const want = rh ? 'Rhythmus' : 'Üben'; if (t && t.nodeType === 3 && t.textContent !== want) t.textContent = want; }
+  prFold(rh); prRecentRender();
+  for (const b of document.querySelectorAll('#viewPractice .pr-back')) { const t = b.lastChild; const want = own ? 'Rhythmus' : 'Üben'; if (t && t.nodeType === 3 && t.textContent !== want) t.textContent = want; }
 }
+// J9 (Design-Prüfung 4): the three last opened entries on top; sections after the first one folded, a tap opens them
+const PR_OPEN = new Set();
+function prFold(rh) {
+  let first = true, head = null, n = 0;
+  const done = () => { if (!head) return; const c = head.querySelector('.pr-cnt'); if (c) c.firstChild.textContent = `${n} ${n === 1 ? 'Übung' : 'Übungen'}`; };
+  for (const el of $('prList').children) {
+    if (el.matches('.pr-sec')) {
+      done(); head = null; n = 0;
+      el.classList.remove('pr-fold-h', 'closed'); el.removeAttribute('role'); el.removeAttribute('tabindex'); el.removeAttribute('aria-expanded');
+      if (el.classList.contains('pr-off') || rh) continue;
+      if (first) { first = false; continue; }
+      head = el;
+      if (!el.dataset.t) el.dataset.t = el.textContent.trim();
+      if (!el.querySelector('.pr-cnt')) el.insertAdjacentHTML('beforeend', '<span class="pr-cnt"> <svg aria-hidden="true"><use href="#i-next"/></svg></span>');
+      const open = PR_OPEN.has(el.dataset.t);
+      el.classList.add('pr-fold-h'); el.classList.toggle('closed', !open);
+      el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-expanded', open ? 'true' : 'false');
+      continue;
+    }
+    if (!el.dataset.go) continue;
+    const fold = !!head && head.classList.contains('closed');
+    el.classList.toggle('pr-fold', fold);
+    if (head && !el.classList.contains('pr-off')) n++;
+  }
+  done();
+}
+function prUnfold(go) {   // open the section of an entry (Wegweiser, "Zuletzt")
+  let sec = null;
+  for (const el of $('prList').children) { if (el.matches('.pr-sec')) sec = el; else if (el.dataset.go === go) break; }
+  if (sec && sec.dataset.t && !PR_OPEN.has(sec.dataset.t)) { PR_OPEN.add(sec.dataset.t); prFold(view === 'rhythm'); }
+}
+function prRecentLoad() { try { const a = JSON.parse(localStorage.getItem('practice.recent') || '[]'); return Array.isArray(a) ? a.filter((x) => typeof x === 'string') : []; } catch (e) { return []; } }
+function prRecentAdd(go) {
+  if (go === 'coach' || go === 'detect' || go === 'metro') return;
+  const a = [go, ...prRecentLoad().filter((x) => x !== go)].slice(0, 8);
+  try { localStorage.setItem('practice.recent', JSON.stringify(a)); } catch (e) {}
+}
+function prRecentRender() {
+  const out = [];
+  for (const go of prRecentLoad()) {
+    const it = $('prList').querySelector(`.pr-item[data-go="${go}"]`);
+    if (!it || it.classList.contains('pr-off')) continue;
+    out.push(it); if (out.length === 3) break;
+  }
+  $('prRecent').hidden = out.length < 1 || view === 'rhythm';
+  $('prRecentList').innerHTML = out.map((it) => {
+    const u = it.querySelector('.pr-ic use'), t = it.querySelector('b');
+    return `<button type="button" data-go="${it.dataset.go}"><span class="mi"><svg aria-hidden="true"><use href="${u ? u.getAttribute('href') : '#i-practice'}"/></svg></span><span class="pr-rt">${gdEscTxt(t ? t.textContent : '')}</span></button>`;
+  }).join('');
+}
+function gdEscTxt(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+$('prRecentList').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; const it = $('prList').querySelector(`.pr-item[data-go="${b.dataset.go}"]`); if (it) it.click(); });
+function prFoldToggle(h) { const t = h.dataset.t; if (PR_OPEN.has(t)) PR_OPEN.delete(t); else PR_OPEN.add(t); prFold(view === 'rhythm'); }
 function prEnter() {
   if (prScreen !== 'home' && PR_RSCR.includes(prScreen) !== (view === 'rhythm')) prScreen = 'home';
   prShow(prScreen); prSyncInst();
@@ -14445,10 +14567,16 @@ $('stBack').addEventListener('click', () => { if (NAV_STACK.length) navReturn(NA
 function goMoreName() { const n = chNameOf({ root: CH.root, type: CH.type }); for (const id of ['chMoreH', 'pnMoreH']) { const b = $(id).querySelector('b'); if (b.textContent !== n) b.textContent = n; } }
 $('chMore').addEventListener('click', (e) => { const b = e.target.closest('button[data-go]'); if (b) goMore(b.dataset.go, 'guitar'); });
 $('pnMore').addEventListener('click', (e) => { const b = e.target.closest('button[data-go]'); if (b) goMore(b.dataset.go, 'piano'); });
-$('prInst').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; PRF = b.dataset.inst; if (PRF !== 'voice' && PRF !== 'bass') { PR.inst = PRF; prSave(); } try { localStorage.setItem('practice.filter', PRF); } catch (er) {} prSyncInst(); });
+$('prInst').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.inst === 'rhythm') { if (view !== 'rhythm') navTab('rhythm'); return; }
+  if (view === 'rhythm') { PRF = b.dataset.inst; if (PRF !== 'voice' && PRF !== 'bass') { PR.inst = PRF; prSave(); } try { localStorage.setItem('practice.filter', PRF); } catch (er) {} navTab('practice'); return; }
+  PRF = b.dataset.inst; if (PRF !== 'voice' && PRF !== 'bass') { PR.inst = PRF; prSave(); } try { localStorage.setItem('practice.filter', PRF); } catch (er) {} prSyncInst(); });
+$('prList').addEventListener('keydown', (e) => { const h = e.target.closest('.pr-fold-h'); if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); prFoldToggle(h); } });
 $('prList').addEventListener('click', (e) => {
+  const h = e.target.closest('.pr-fold-h'); if (h) { prFoldToggle(h); return; }
   const b = e.target.closest('[data-go]'); if (!b) return;
   const go = b.dataset.go;
+  prRecentAdd(go); queueMicrotask(prRecentRender);
   if (go === 'coach') { showCoach(); return; }
   if (go === 'detect') { $('detectSheet').hidden = false; return; }
   if (go === 'metro') { goView('metro'); return; }
@@ -14459,6 +14587,7 @@ $('prList').addEventListener('click', (e) => {
   else prShow(go);
 });
 for (const b of document.querySelectorAll('#viewPractice [data-back]')) b.addEventListener('click', () => prShow('home'));
+for (const b of document.querySelectorAll('#viewPractice .pr-gear')) b.addEventListener('click', () => $('themeOpen').click());   // J10: the gear moves into the bar of a page inside Üben
 
 // a chord counts once the same one is heard several times in a row (a strum rings ~ a second)
 function prJudge(an, need, openChords = false) {
@@ -19559,6 +19688,12 @@ function bsApplyAudio() {
   BassAudio.setVoiceOpts({ pickup: BS.pickup, zone: BS.zone, fx: bsActiveFx() });
 }
 
+// J8: a plain number under a bar is the bar, not a finger; one-note bars also name the finger
+function bsBarSub(b) {
+  if (!/^\d+$/.test(String(b.deg))) return b.deg;
+  const n = b.notes && b.notes.length === 1 ? b.notes[0] : null;
+  return `Takt ${b.deg}` + (n && n.finger ? `<br>Finger ${n.finger}` : '');
+}
 function bsRigRender() {
   for (const b of $('bsRig').children) b.setAttribute('aria-checked', b.dataset.rig === BS.rig ? 'true' : 'false');
   const cur = $('bsRig').querySelector(`[data-rig="${BS.rig}"]`);
@@ -19664,7 +19799,7 @@ function bsFbRender(bi) {
       : [['Db', 'C♯'], ['Eb', 'D♯'], ['Gb', 'F♯'], ['Ab', 'G♯'], ['Bb', 'A♯']];
     return map.reduce((s, [a, b]) => s.replaceAll(a, b), lbl);
   };
-  $('bsChords').innerHTML = bars.map((b, i) => `<button type="button" data-i="${i}" class="${i === bi ? 'cur' : ''}${b.slash ? ' slash' : ''}"><b>${fmtBar(b.label)}</b><small>${b.deg}</small></button>`).join('');
+  $('bsChords').innerHTML = bars.map((b, i) => `<button type="button" data-i="${i}" class="${i === bi ? 'cur' : ''}${b.slash ? ' slash' : ''}"><b>${fmtBar(b.label)}</b><small>${bsBarSub(b)}</small></button>`).join('');
   if (cur.notes[0]) bsHandUpdate(BSR.lastHand === 'Z' ? 'Z' : 'M', cur.notes[0].s);
   bsGridRender(bi);
 }
@@ -21706,7 +21841,8 @@ function sbModReset() {
   toast('Modulation aufgehoben, wieder in der Ausgangstonart', 'Rückgängig', () => { const p = sbModFor(SB.st.cur); p.push(...keep); sbRenderSong(); });
 }
 function sbSyncMod(V, mods) {
-  $('sbMod').hidden = !V.key || SB.st.plain;
+  $('sbModChip').hidden = $('sbMMod').hidden = !V.key || SB.st.plain;
+  if ($('sbModChip').hidden) sbModPopClose();
   const b = $('sbModBack'); b.hidden = !mods.length;
   if (V.key) { const kr = (V.key.root + V.sound + 120) % 12, kn = sbNames(kr, V.key.min)[kr]; b.textContent = '↺ ' + kn + (V.key.min ? 'm' : ''); b.setAttribute('aria-label', `Modulation aufheben, zurück nach ${kn}${V.key.min ? '-Moll' : '-Dur'}`); }
 }
@@ -22703,9 +22839,26 @@ $('sbBackup').addEventListener('click', () => {
 $('sbBack').addEventListener('click', () => { sbStop(); sbPopClose(); SB.st.cur = ''; sbSave('st'); sbShow(); });
 $('sbTrDown').addEventListener('click', () => sbTranspose(-1));
 $('sbTrUp').addEventListener('click', () => sbTranspose(1));
-$('sbMod1').addEventListener('click', () => sbModulate(1));
-$('sbMod2').addEventListener('click', () => sbModulate(2));
-$('sbModBack').addEventListener('click', sbModReset);
+$('sbMod1').addEventListener('click', () => { sbModPopClose(); sbModulate(1); });
+$('sbMod2').addEventListener('click', () => { sbModPopClose(); sbModulate(2); });
+$('sbModBack').addEventListener('click', () => { sbModPopClose(); sbModReset(); });
+// J3 (Design-Prüfung 4): the key change sits behind a button, its card opens over the bar and covers no lyrics while reading
+function sbModPopOpen() {
+  const V = sbView(SB.st.cur); if (!V || !V.key) return;
+  const total = sbModFor(SB.st.cur).reduce((a, x) => a + x.d, 0);
+  for (const [id, d] of [['sbMod1', 1], ['sbMod2', 2]]) {
+    const kr = (V.key.root + V.sound + total + d + 120) % 12;
+    $(id).innerHTML = `+${d === 1 ? '½' : '1'} Ton<small>${sbNames(kr, V.key.min)[kr]}${V.key.min ? '-Moll' : '-Dur'}</small>`;
+  }
+  const blk = $('sbBody').querySelector(`.sb-sec[data-blk="${sbModReadBlk()}"]`), lbl = blk && blk.querySelector('.sb-lab');
+  const lt = lbl ? lbl.textContent.trim() : '';
+  $('sbModPopT').textContent = lt ? `Ab ${lt.charAt(0).toUpperCase() + lt.slice(1).toLowerCase()} höher` : 'Ab hier höher';
+  $('sbModPop').hidden = false; $('sbModChip').setAttribute('aria-expanded', 'true');
+}
+function sbModPopClose() { if ($('sbModPop').hidden) return; $('sbModPop').hidden = true; $('sbModChip').setAttribute('aria-expanded', 'false'); }
+$('sbModChip').addEventListener('click', (e) => { e.stopPropagation(); $('sbModPop').hidden ? sbModPopOpen() : sbModPopClose(); });
+$('sbMMod').addEventListener('click', () => { $('sbMoreSheet').hidden = true; sbModPopOpen(); });
+document.addEventListener('pointerdown', (e) => { if (!$('sbModPop').hidden && !e.target.closest('#sbModPop, #sbModChip')) sbModPopClose(); });
 $('sbKey').addEventListener('click', () => { const p = sbPrefs(SB.st.cur); if (!p.tr) return; p.tr = 0; sbSave('prefs'); sbRenderSong(); toast('Originaltonart'); });
 $('sbCapo').addEventListener('click', sbCapoSheet);
 $('sbCapoClose').addEventListener('click', () => { $('sbCapoSheet').hidden = true; });
@@ -23280,6 +23433,7 @@ function gdGo(it) {
     if (prScreen !== 'home') prShow('home');
     const g = prGrpOf(it.pr);
     if (it.v === 'practice' && !g.includes(PRF[0])) { PRF = g.includes(PR.inst[0]) ? PR.inst : 'voice'; prSyncInst(); }
+    prUnfold(it.pr);
     const b = $('prList').querySelector(`[data-go="${it.pr}"]`); if (b) b.click();
     return;
   }
@@ -23791,6 +23945,10 @@ const MT_NEWS = [
     { t:'Vom Blatt singen: Noten und Hören', help:'Die Handzeichen und der Modus „Gesang“ im Stimmgerät sind herausgenommen. Vom Blatt singen bleibt mit Noten und Hören, die App hört weiter zu, ob du die Töne triffst.' },
   ] },  { id:'2026-12-design-4', steps:[
     { t:'Mehr Platz zum Üben', help:'Handy quer: In den Übungen verschwindet der Kopf, und die Leiste weicht beim Runterscrollen. Bassgitarre: Lektion und Saitenzahl wählst du jetzt über zwei Knöpfe statt über drei Reihen. Anschlag: Tempo und Start stehen in einer Zeile.' },
+  ] },
+  { id:'2026-12-design-4b', steps:[
+    { t:'Üben aufgeräumt', help:'Oben stehen deine zuletzt geöffneten Übungen. Weitere Abschnitte sind eingeklappt, ein Tipp öffnet sie. Rhythmus ist jetzt eine Pille in Üben, die Leiste hat dadurch sechs Bereiche und größere Schrift. Unter Einstellungen › Untere Leiste kannst du den Reiter Rhythmus wieder einschalten.' },
+    { t:'Lied: ab hier höher', help:'„Ab hier höher“ steht als Knopf unter Takt und Begleitung und im ⋯-Menü. Er öffnet +½ und +1 Ton für die Stelle, an der du gerade liest. Der Liedtext bleibt frei.' },
   ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });

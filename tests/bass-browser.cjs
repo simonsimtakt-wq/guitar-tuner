@@ -6,6 +6,11 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 // every "Neu in dieser Version" entry counts as seen, so the news card never covers the page
+// Design-Prüfung 4 (J9): sections after the first are folded; open the one that holds the entry, then tap it
+async function openGo(p, go) {
+  await p.evaluate((g) => { let sec = null; for (const el of document.getElementById('prList').children) { if (el.matches('.pr-sec')) sec = el; else if (el.dataset.go === g) break; } if (sec && sec.classList.contains('closed')) sec.click(); }, go);
+  await p.click(`#prList [data-go="${go}"]`);
+}
 const NEWS = [...fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').matchAll(/\{ id:'(20\d\d-[\w-]+)'/g)].map((m) => m[1]);
 
 const ROOT = path.resolve(__dirname, '..');
@@ -53,7 +58,7 @@ server.listen(0, '127.0.0.1', async () => {
         assert.equal(await p.locator(`#prList [data-go="${go}"]:not(.pr-off)`).count(), 1, `${go} visible for bass`);
       }
       // Bass-Studio: stages, lessons, grid, arc
-      await p.click('#prList [data-go="bass"]');
+      await openGo(p, 'bass');
       await p.waitForSelector('#prBass:not([hidden])');
       // stage and lesson live behind one picker button (Design-Prüfung 4, J2)
       const lesOpen = async () => { if (await p.isHidden('#bsLesPanel')) await p.click('#bsLesBtn'); };
@@ -94,7 +99,7 @@ server.listen(0, '127.0.0.1', async () => {
       await p.click('#prBass [data-back]');
       console.log(w, 'Bass-Studio OK');
       // Improvisieren on the bass neck
-      await p.click('#prList [data-go="impro"]');
+      await openGo(p, 'impro');
       await p.waitForSelector('#prImpro:not([hidden])');
       assert.equal(await p.getAttribute('#imInst [data-i="bass"]', 'aria-checked'), 'true');
       assert.match(await p.getAttribute('#imBoard svg', 'aria-label'), /Bass-Griffbrett/);
@@ -109,7 +114,7 @@ server.listen(0, '127.0.0.1', async () => {
       await p.click('#imInst [data-i="bass"]');
       await p.click('#prImpro [data-back]');
       // Mitspielen with the bass picture and bass mic check
-      await p.click('#prList [data-go="play"]');
+      await openGo(p, 'play');
       await p.waitForSelector('#prPlay:not([hidden])');
       assert.equal(await p.locator('#prNowFig .pr-bassfig').count(), 1, 'bass picture instead of guitar grip');
       assert.match(await p.innerText('#prPlayStatus'), /Bass/);
@@ -120,7 +125,7 @@ server.listen(0, '127.0.0.1', async () => {
       assert.match(await p.innerText('#prList [data-go="draw"] b'), /Übergang zeichnen/);
       assert.match(await p.innerText('#prList [data-go="quiz"] b'), /Griffbrett-Finder/);
       // Untermalung: bass line, styles, approach into the new key
-      await p.click('#prList [data-go="pray"]');
+      await openGo(p, 'pray');
       await p.waitForSelector('#pyBass:not([hidden])');
       for (const bs of ['pedal', 'swell', 'puls', 'root']) { await p.click(`#pyBassStyle [data-bs="${bs}"]`); assert.ok(await p.locator('#pyBLine *').count() > 0, 'bass line ' + bs); }
       await p.click('#pyStart'); await p.waitForTimeout(800); await p.click('#pyStart');
@@ -131,7 +136,7 @@ server.listen(0, '127.0.0.1', async () => {
       if (w === 390) await p.locator('#prPray').screenshot({ path: '/tmp/bt/pray.png' }).catch(() => {});
       await p.click('#prPray [data-back]');
       // Griffbrett-Finder: tap a fret, wrong or right, the board answers
-      await p.click('#prList [data-go="quiz"]');
+      await openGo(p, 'quiz');
       await p.waitForSelector('#prDrill:not([hidden])');
       assert.equal(await p.innerText('#prDrillTitle'), 'Griffbrett-Finder');
       for (const l of ['ball', 'bfind']) {
@@ -142,7 +147,7 @@ server.listen(0, '127.0.0.1', async () => {
       if (w === 390) await p.locator('#prDrill').screenshot({ path: '/tmp/bt/quiz.png' }).catch(() => {});
       await p.click('#prDrill [data-back]');
       // Bass-Gehörtraining: three levels with answers
-      await p.click('#prList [data-go="ear"]');
+      await openGo(p, 'ear');
       await p.waitForSelector('#prDrill:not([hidden])');
       assert.equal(await p.innerText('#prDrillTitle'), 'Bass-Gehörtraining');
       for (const l of ['bslash', 'bint', 'broot']) {
@@ -152,7 +157,7 @@ server.listen(0, '127.0.0.1', async () => {
       }
       await p.click('#prDrill [data-back]');
       // Übergang zeichnen: wrong twice shows the solution, right counts
-      await p.click('#prList [data-go="draw"]');
+      await openGo(p, 'draw');
       await p.waitForSelector('#prDraw:not([hidden])');
       assert.equal(await p.innerText('#prDTitle'), 'Übergang zeichnen');
       for (const l of ['wdown', 'chrom', 'wup']) {
@@ -170,7 +175,7 @@ server.listen(0, '127.0.0.1', async () => {
       await p.click('#prDraw [data-back]');
       // guitar filter: the draw panel is the chord grip again
       await p.click('#prInst [data-inst="guitar"]');
-      await p.click('#prList [data-go="draw"]');
+      await openGo(p, 'draw');
       assert.equal(await p.innerText('#prDTitle'), 'Akkord zeichnen');
       assert.equal(await p.isVisible('#prDUndo'), false);
       await p.click('#prDraw [data-back]');
