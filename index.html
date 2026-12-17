@@ -11395,7 +11395,6 @@ $('themeOpen').addEventListener('click', () => { $('themeSheet').hidden = false;
 $('themeClose').addEventListener('click', () => { $('themeSheet').hidden = true; });
 $('themeSheet').addEventListener('click', (e) => { if (e.target === $('themeSheet')) $('themeSheet').hidden = true; });
 // Keep the previous values until every write has succeeded.
-let saveFail = null;   // Robustheit R6: [label, fn] of a way out while a save may fail (the song editor: save as file)
 function saveEntries(entries) {
   const written = [];
   try {
@@ -11421,6 +11420,7 @@ function saveEntries(entries) {
     return false;
   }
 }
+var saveFail = null;   // Robustheit R6: [label, fn] of a way out while a save may fail (the song editor: save as file)
 function validBackupEntry(key, value) {
   if (typeof value !== 'string') return false;
   if (key === 'app.startMode') return ['last', 'home', 'book'].includes(value);
