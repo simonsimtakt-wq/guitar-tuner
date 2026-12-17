@@ -22,6 +22,7 @@ const APP_SHELL = [
   './icons/maskable-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
+  './icons/hands-piano.webp',   // piano hands, every combination of pressed fingers
 ];
 const SOUND_SHELL = [
   // electric bass (CC0 1.0, Karoryfer Black And Blue Basses)
