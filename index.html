@@ -9334,7 +9334,7 @@ const KIT = {
   hat: [0.17, [35, 60, 95, 127], 2], pedal: [0.22, [60, 127], 2], open: [0.2, [127], 2], ride: [0.42, [50, 90, 127], 2],
   bell: [0.16, [85, 127], 2],
   // brushes for swing, same kit: the ride and the snare played with wire brushes, and the sweep across the snare head
-  rideb: [0.25, [60, 90, 127], 2], brush: [0.45, [50, 90, 127], 2], swish: [0.05, [100], 4],
+  rideb: [0.25, [60, 90, 127], 2], brush: [0.36, [50, 90, 127], 2], swish: [0.05, [100], 4],
 };
 const KIT_LEVEL = 1.9;
 /* Dynamics: the layer gives the sound of a soft or hard hit, the loudness follows one curve for all pieces. Every take
@@ -11318,15 +11318,15 @@ const GROOVES = {
              kick:  'x.......x.x.....' + 'x.......x.x...o.', snare: '....X.......X..g' + '....X..g....X...', hat: 'x.o.x.o.x.o.x.o.' + 'x.o.x.o.x.o.x.o.' } },
   shuffle: { name: 'Shuffle', sig: '4/4', grid: 3, tracks: {
              kick:  'x.....x.....', snare: '...x.....x..', hat: 'x.xx.xx.xx.x' } },
-  // swing, played with brushes: the ride "ding, ding-a ding" with a brush (soft, no hard stick ping), a sweep across the
-  // snare on every beat as the bed, brush taps on 2 and 4 with a few extra notes that change over four bars, the hi-hat
+  // swing, played with brushes: the ride "ding, ding-a ding" with a brush (soft, no hard stick ping), a calm sweep across the
+  // snare on 1 and 3 as the bed, brush taps on 2 and 4 with one soft extra note in the second and fourth bar, the hi-hat
   // foot on 2 and 4 and a barely heard bass drum; the skip note follows the tempo (swingFrac)
   swing:   { name: 'Swing', sig: '4/4', grid: 3, swing: true, human: true, bars: 4, tracks: {
-             rideb:  'm..A.sm..A.s' + 'm..A.sm..A.s' + 'm..A.sm..A.s' + 'm..A.sm..A..',
-             swish:  'x..x..x..x..' + 'x..x..x..x..' + 'x..x..x..x..' + 'x..x..x..x..',
-             brush:  '...o.....o..' + '...o.g...o.g' + '...o.....og.' + '..go.g...o.o',
+             rideb:  'm..m.sm..m.s' + 'm..m.sm..m.s' + 'm..m.sm..m.s' + 'm..m.sm..m..',
+             swish:  'x.....x.....' + 'x.....x.....' + 'x.....x.....' + 'x.....x.....',
+             brush:  '...o.....o..' + '...o.....o.g' + '...o.....o..' + '...o.g...o..',
              pedal:  '...m.....m..' + '...m.....m..' + '...m.....m..' + '...m.....m..',
-             kick:   'f..f..f..f..' + 'f..f..f..f..' + 'f..f..f..f..' + 'f..f..f..f.o' } },
+             kick:   'f..f..f..f..' + 'f..f..f..f..' + 'f..f..f..f..' + 'f..f..f..f..' } },
   bossa:   { name: 'Bossa Nova', sig: '4/4', grid: 4, bars: 2, human: true, tracks: {
              kick:  'x.....o.x.....o.' + 'x.....o.x.....o.', rim: 'x.....x.....x...' + '....x.....x.....', hat: 'm.o.m.o.m.o.m.o.' + 'm.o.m.o.m.o.m.o.' } },
   latin:   { name: 'Latin', sig: '4/4', grid: 4, bars: 2, human: true, tracks: {
