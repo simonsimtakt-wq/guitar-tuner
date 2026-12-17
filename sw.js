@@ -1,7 +1,7 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v188';
+const VERSION = 'app-v189';
 const SOUNDS_VERSION = 'sounds-v3';
 
 // App shell (re-fetched on every VERSION bump) and audio shell (cached separately in SOUNDS_VERSION
@@ -215,19 +215,24 @@ async function removeOldCache(name) {
   if (requests.every(request => request.url.startsWith(scope))) await caches.delete(name);
 }
 
+// Deleting the old version's cache can take seconds on a phone. A page reload after "update" waits
+// for activate, so activate only takes control; the clean-up runs afterwards, once the new page asks (CLEANUP).
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.allSettled(keys.map(removeOldCache)))
-      .then(() => self.clients.claim())         // first load is controlled straight away
-  );
+  event.waitUntil(self.clients.claim());         // first load is controlled straight away
 });
+
+let cleaned = null;
+function cleanUp() {
+  if (!cleaned) cleaned = caches.keys().then((keys) => Promise.allSettled(keys.map(removeOldCache)));
+  return cleaned;
+}
 
 self.addEventListener('message', (event) => {
   if (event.data === 'OFFLINE_STATUS' && event.ports[0]) {
     event.waitUntil(checkOffline().then(ready => event.ports[0].postMessage(ready)));
   }
   if (event.data === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data === 'CLEANUP') event.waitUntil(cleanUp());
 });
 
 async function checkOffline() {

@@ -288,6 +288,10 @@ body:has(#viewPiano:not([hidden])) .storehint, html.book .storehint { display: n
 .pill { padding: 7px 13px; border-radius: 999px; background: var(--soft); font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
 #update { position: fixed; top: calc(env(safe-area-inset-top) + 6px); left: 50%; transform: translateX(-50%); z-index: 12; background: var(--fg); color: var(--bg); box-shadow: var(--shadow); }
 #update[hidden] { display: none; }
+#update.busy { opacity: 1; cursor: progress; display: inline-flex; align-items: center; gap: 8px; }
+#update.busy::before { content: ''; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: updSpin .8s linear infinite; }
+@keyframes updSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #update.busy::before { animation-duration: 2.4s; } }
 
 /* start overlay */
 .readout { position: relative; }
@@ -10056,17 +10060,33 @@ try { const v = +localStorage.getItem('tuner.ref'); if (v) setReference(v, false
 (function setupServiceWorker() {
   if (window.__DEMO || NATIVE || !('serviceWorker' in navigator) || !window.isSecureContext) return;
   const btn = $('update');
-  let worker = null, accepted = false;
+  let worker = null, accepted = false, registration = null, reloading = false;
   function offerUpdate(w) { worker = w; btn.hidden = false; }
+  const reload = () => { if (!reloading) { reloading = true; location.reload(); } };
   btn.addEventListener('click', () => {
-    if (!worker || accepted) return;
+    if (accepted) return;
+    // the waiting worker of right now: an older one may have been replaced by a newer release meanwhile
+    const w = (registration && registration.waiting) || worker;
+    if (!w) return;
     accepted = true;
-    worker.postMessage('SKIP_WAITING');
+    btn.classList.add('busy'); btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+    btn.textContent = 'Neue Version wird geladen …';
+    w.postMessage('SKIP_WAITING');
+    // if the take-over gets stuck (worker gone, browser slow), reload anyway after a moment
+    setTimeout(() => {
+      const again = registration && registration.waiting;
+      if (again) again.postMessage('SKIP_WAITING');
+      setTimeout(reload, again ? 1500 : 0);
+    }, 2500);
   });
   // Reload once the new version has taken over, but only when the person asked for it.
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (accepted) location.reload(); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (accepted) reload(); });
+  // the old version's files are removed a little after start, so the switch itself stays quick
+  const cleanUp = () => setTimeout(() => { const c = navigator.serviceWorker.controller; if (c) c.postMessage('CLEANUP'); }, 4000);
+  if (document.readyState === 'complete') cleanUp(); else addEventListener('load', cleanUp);
 
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    registration = reg;
     const watch = (w) => {
       if (!w) return;
       w.addEventListener('statechange', () => {
