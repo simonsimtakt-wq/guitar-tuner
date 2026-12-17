@@ -4117,7 +4117,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
       <div class="ch-picks pn-picks" id="pnPicks" aria-label="Akkorde im Lied"></div>
     </div>
     <div class="pn-head">
-      <button class="icon-btn ch-hop" id="pnHopL" type="button" aria-label="Voriger Akkord im Lied"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <button class="icon-btn ch-hop" id="pnHopL" type="button" aria-label="Vorheriger Akkord im Lied"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
       <button class="pn-title" id="pnPick" type="button" aria-haspopup="dialog" aria-label="Akkord wählen">
         <span class="ch-name"><b id="pnName">C</b><span id="pnKind">Dur</span></span>
         <span class="pn-notes" id="pnNotes">C · E · G</span>
@@ -4152,7 +4152,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
       <a class="app-switch" id="toMusic" href="./#musikwerkzeug" aria-label="Zu Musikwerkzeug wechseln"><svg aria-hidden="true"><use href="#i-switch"/></svg>Musikwerkzeug</a>
       <button id="lbSettings" type="button" aria-label="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
     </div>
-    <div class="lb-find"><svg aria-hidden="true"><use href="#i-lb-search"/></svg><input id="lbSearch" type="search" aria-label="Im Liederbuch suchen" placeholder="Titel oder Liedtext suchen" autocomplete="off"></div>
+    <div class="lb-find"><svg aria-hidden="true"><use href="#i-lb-search"/></svg><input id="lbSearch" type="search" aria-label="Im Liederbuch suchen" placeholder="Titel oder Liedzeile suchen" autocomplete="off"></div>
     <div id="lbResults" class="lb-rows" hidden></div>
     <div id="lbShelves">
       <button id="lbLive" type="button">
@@ -4296,12 +4296,12 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
     <div class="pr-modes">
       <button class="st-tog" id="prTWait" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mic"/></svg>Warten</button>
       <button class="st-tog" id="prTRamp" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-up"/></svg>Steigern</button>
-      <button class="st-tog" id="prTLoop" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-reset"/></svg>A–B Loop</button>
+      <button class="st-tog" id="prTLoop" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-reset"/></svg>Schleife A–B</button>
     </div>
     <div class="pr-focus" id="prFocus" hidden>
       <span class="pr-focus-txt" id="prFocusTxt"></span>
       <div class="pr-focus-btns">
-        <button class="pr-focus-go" id="prFocusGo" type="button">1 Min üben</button>
+        <button class="pr-focus-go" id="prFocusGo" type="button">1 Minute üben</button>
         <button class="pr-focus-x" id="prFocusX" type="button" aria-label="Hinweis ausblenden">×</button>
       </div>
     </div>
@@ -4551,7 +4551,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
             <button class="st-tog" id="cjTClick" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-count"/></svg>Klick</button>
             <button class="st-tog" id="cjTMic" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mic"/></svg>Echtes Cajon</button>
           </div>
-          <section class="cj-coach" aria-label="Cajón-Lerncoach">
+          <section class="cj-coach" aria-label="Cajon-Lerncoach">
             <b>Lerncoach</b>
             <p id="cjHint" role="status"></p>
             <div id="cjDrills"></div>
@@ -4764,7 +4764,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
         </div>
       </div>
       <div class="eg-sound" id="bsSound" hidden>
-        <div class="pr-seq eg-list" id="bsPres" aria-label="Bass-Klang Presets"></div>
+        <div class="pr-seq eg-list" id="bsPres" aria-label="Bass-Klänge"></div>
         <div class="eg-recipe" id="bsRecipe"></div>
         <div class="eg-pickrow"><small>Bass-Typ</small>
           <div class="segs eg-pick" id="bsPick" role="radiogroup" aria-label="Bass-Tonabnehmer">
@@ -4883,10 +4883,10 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
       </div>
     </div>
     <div class="group"><label>Bildschirm</label><div class="segs" id="awakeSeg" role="radiogroup" aria-label="Bildschirm anlassen"><button type="button" role="radio" data-awake="1">Immer an</button><button type="button" role="radio" data-awake="0">Normal abdunkeln</button></div><p class="tip" style="margin-top:6px">Solange die App offen ist, bleibt das Display an, damit du in Ruhe alle Saiten stimmen kannst.</p></div>
-    <div class="group"><label>Offline</label><p class="offline" id="offState"><i></i><span>Wird geprüft…</span></p></div>
+    <div class="group"><label>Offline</label><p class="offline" id="offState"><i></i><span>Wird geprüft …</span></p></div>
     <div class="group"><label>Untere Leiste</label><div class="rows" id="tabOrder" aria-label="Reihenfolge der unteren Leiste"></div></div>
     <div class="group" id="midiGroup" hidden><label>MIDI-Keyboard</label><div class="bk-row"><button type="button" class="bk-btn" id="midiBtn">Verbinden</button></div><p class="tip" id="midiTxt" style="margin-top:6px">Ein angeschlossenes Keyboard spielt im Klavier und beim Mitspielen mit. Der Browser fragt dabei einmal um Erlaubnis.</p></div>
-    <div class="group"><label>Daten &amp; Backup</label><div class="bk-row"><button type="button" class="bk-btn" id="appBackup"><svg aria-hidden="true" width="16" height="16"><use href="#i-share"/></svg>Sichern</button><button type="button" class="bk-btn" id="appRestore"><svg aria-hidden="true" width="16" height="16"><use href="#i-import"/></svg>Wiederherstellen</button></div><input type="file" id="appRestoreFile" accept=".json,application/json" hidden></div>
+    <div class="group"><label>Daten sichern</label><div class="bk-row"><button type="button" class="bk-btn" id="appBackup"><svg aria-hidden="true" width="16" height="16"><use href="#i-share"/></svg>Sichern</button><button type="button" class="bk-btn" id="appRestore"><svg aria-hidden="true" width="16" height="16"><use href="#i-import"/></svg>Wiederherstellen</button></div><input type="file" id="appRestoreFile" accept=".json,application/json" hidden></div>
     <div class="brand"><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug · <b>DSolutions</b></span></div>
   </div>
 </div>
@@ -5027,7 +5027,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
     <div class="sb-qr" id="sbQr">
       <canvas id="sbQrCanvas" role="img" aria-label="QR-Code mit dem Link"></canvas>
       <p id="sbQrCap"></p>
-      <div class="sb-qrparts" id="sbQrParts" hidden><button type="button" id="sbQrPrev" aria-label="Voriger QR-Code"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><span id="sbQrPart"></span><button type="button" id="sbQrNext" aria-label="Nächster QR-Code"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
+      <div class="sb-qrparts" id="sbQrParts" hidden><button type="button" id="sbQrPrev" aria-label="Vorheriger QR-Code"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><span id="sbQrPart"></span><button type="button" id="sbQrNext" aria-label="Nächster QR-Code"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
     </div>
     <div class="sb-shbtns">
       <button class="sb-btn sb-shmain" id="sbShareLink" type="button"><svg aria-hidden="true"><use href="#i-share"/></svg>Link teilen</button>
@@ -5056,7 +5056,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
 <div class="sheet-bg" id="sbLivePick" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sbLivePickT">
     <div class="sheet-title"><b id="sbLivePickT">Lied ergänzen</b><button class="icon-btn" id="sbLivePickClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <input class="sb-search" id="sbLivePickQ" type="search" placeholder="Lied suchen" autocomplete="off" aria-label="Lied suchen">
+    <input class="sb-search" id="sbLivePickQ" type="search" placeholder="Titel oder Liedzeile suchen" autocomplete="off" aria-label="Lied suchen">
     <div id="sbLivePickItems"></div>
   </div>
 </div>
@@ -5065,7 +5065,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
   <b id="sbQrBigT"></b>
   <canvas id="sbQrBigCanvas" role="img" aria-label="QR-Code mit dem Link"></canvas>
   <p id="sbQrBigCap"></p>
-  <div class="sb-qrparts" id="sbQrBigParts" hidden><button type="button" id="sbQrBigPrev" aria-label="Voriger QR-Code"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><span id="sbQrBigPart"></span><button type="button" id="sbQrBigNext" aria-label="Nächster QR-Code"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
+  <div class="sb-qrparts" id="sbQrBigParts" hidden><button type="button" id="sbQrBigPrev" aria-label="Vorheriger QR-Code"><svg aria-hidden="true"><use href="#i-prev"/></svg></button><span id="sbQrBigPart"></span><button type="button" id="sbQrBigNext" aria-label="Nächster QR-Code"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
 </div>
 <div class="sheet-bg" id="sbEditSheet" hidden>
   <div class="sheet sb-edit" role="dialog" aria-modal="true" aria-label="Lied bearbeiten">
@@ -5087,7 +5087,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
     <div class="rows"><button class="row" id="chAuto" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Automatisch merken<small>Jeder gespielte oder im Rad gewählte Griff kommt ins Lied. Aus: Knopf „Merken“ erscheint wieder</small></span><i class="sw"></i></button></div>
     <div class="items" id="chSongList"></div>
     <form class="add" id="chSongAdd">
-      <input id="chSongNew" type="text" placeholder="Neues Lied, z. B. Songtitel" autocomplete="off" maxlength="40">
+      <input id="chSongNew" type="text" placeholder="Neues Lied, z. B. Liedtitel" autocomplete="off" maxlength="40">
       <button type="submit">Anlegen</button>
     </form>
   </div>
@@ -5171,7 +5171,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
       <p id="ltHelp"></p>
     </div>
     <div class="lt-demo" id="ltFind">
-      <label><svg aria-hidden="true"><use href="#i-lb-search"/></svg><input id="ltQuery" type="search" aria-label="Beispiellied suchen" placeholder="Titel oder Liedtext" autocomplete="off"></label>
+      <label><svg aria-hidden="true"><use href="#i-lb-search"/></svg><input id="ltQuery" type="search" aria-label="Beispiellied suchen" placeholder="Titel oder Liedzeile suchen" autocomplete="off"></label>
       <button type="button" id="ltSong"><svg aria-hidden="true"><use href="#i-eighths"/></svg>Ein neuer Morgen<svg aria-hidden="true"><use href="#i-next"/></svg></button>
       <p id="ltEmpty" role="status" hidden>Versuch es mit „Morgen“.</p>
     </div>
@@ -5245,7 +5245,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
   <button type="button" role="tab" data-view="practice"><svg aria-hidden="true"><use href="#i-practice"/></svg>Üben</button>
   <button type="button" role="tab" data-view="rhythm"><svg aria-hidden="true"><use href="#i-drum"/></svg>Rhythmus</button>
 </nav>
-<button class="pill" id="update" type="button" hidden>Neue Version – tippen</button>
+<button class="pill" id="update" type="button" hidden>Neue Version laden</button>
 <div id="flash"></div><div id="frame"></div><div class="edge" id="edgeL"></div><div class="edge" id="edgeR"></div>
 
 <div id="cfg" class="sheet-bg" hidden>
@@ -5292,9 +5292,9 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
       <button class="icon-btn" id="sheetClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="items" id="items"></div>
-    <button class="wide" id="itemUpdate" type="button" hidden>Gewählten Eintrag auf aktuelle Einstellungen setzen</button>
+    <button class="wide" id="itemUpdate" type="button" hidden>Mit aktuellen Werten überschreiben</button>
     <form class="add" id="addForm">
-      <input id="addName" type="text" placeholder="Name, z. B. Songtitel" autocomplete="off" maxlength="60">
+      <input id="addName" type="text" placeholder="Name, z. B. Liedtitel" autocomplete="off" maxlength="60">
       <button type="submit">Speichern</button>
     </form>
   </div>
@@ -8599,9 +8599,9 @@ function micHelp() {
     : 'So geht’s: Android-Einstellungen › Apps › Musikwerkzeug › Berechtigungen › Mikrofon erlauben. Dann die App neu öffnen.';
   if (ios) return standalone
     ? 'So geht’s: iPhone-Einstellungen › Datenschutz & Sicherheit › Mikrofon, bzw. Einstellungen › Safari › Mikrofon › „Erlauben“. Dann die App neu öffnen.'
-    : 'So geht’s: In Safari links in der Adressleiste auf „aA“ tippen › Website-Einstellungen › Mikrofon › „Erlauben“.';
-  if (/Android/.test(ua)) return 'So geht’s: Oben auf das Symbol links neben der Adresse tippen › Berechtigungen › Mikrofon › „Zulassen“.';
-  return 'So geht’s: Auf das Symbol links neben der Adresse klicken und das Mikrofon für diese Seite erlauben.';
+    : 'Erlauben: in Safari „aA“ links in der Adressleiste › Website-Einstellungen › Mikrofon.';
+  if (/Android/.test(ua)) return 'Erlauben: Symbol links neben der Adresse › Berechtigungen › Mikrofon.';
+  return 'Erlauben: Symbol links neben der Adresse › Mikrofon.';
 }
 const hintEl = $('hint');
 function setHint(msg, cls) {
@@ -8645,17 +8645,17 @@ async function start() {
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     micAsked = true;
     if (!audioContext() || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setHint('Mikrofon braucht eine sichere (https) Adresse', 'warn');
-      showGate('Das Mikrofon funktioniert nur, wenn die Seite über eine sichere (https) Adresse geöffnet wird.', 'Erneut versuchen');
+      setHint('Mikrofon braucht https', 'warn');
+      showGate('Mikrofon geht nur über eine sichere Adresse (https).', 'Erneut versuchen');
       return;
     }
     // Create + resume the context first, inside the tap, so iOS lets it run.
     const resumed = ctx.resume ? ctx.resume() : null;
 
     if (!stream || !stream.active || stream.getAudioTracks().every(t => t.readyState === 'ended')) {
-      setHint('Bitte Mikrofon erlauben…');
+      setHint('Warte auf die Mikrofon-Freigabe …');
       stream = await navigator.mediaDevices.getUserMedia({ audio: micAudio(), video: false });
-      stream.getAudioTracks().forEach(t => { t.onended = () => { running = false; showGate('Das Mikrofon wurde getrennt.', 'Neu starten'); }; });
+      stream.getAudioTracks().forEach(t => { t.onended = () => { running = false; showGate('Mikrofon getrennt.', 'Mikrofon starten'); }; });
       micBt = stream.getAudioTracks().some((t) => btMic(t.label)); micZero = -1;
       if (analyser) { try { analyser.disconnect(); } catch (e) {} }
       analyser = ctx.createAnalyser();
@@ -8692,11 +8692,11 @@ async function start() {
     const name = err && err.name;
     if (name === 'NotAllowedError' || name === 'SecurityError') {
       setHint('Mikrofon blockiert', 'warn');
-      showGate('Das Mikrofon ist blockiert. Die Töne unten kannst du dir trotzdem vorspielen lassen.', 'Erneut versuchen', micHelp());
+      showGate('Mikrofon blockiert. Die Töne unten kannst du trotzdem anhören.', 'Mikrofon starten', micHelp());
     } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-      setHint('Kein Mikrofon gefunden', 'warn'); showGate('Auf diesem Gerät wurde kein Mikrofon gefunden.', 'Erneut versuchen');
+      setHint('Kein Mikrofon gefunden', 'warn'); showGate('Auf diesem Gerät gibt es kein Mikrofon.', 'Mikrofon starten');
     } else {
-      setHint('Mikrofon startet nicht', 'warn'); showGate('Beim Starten des Mikrofons ist etwas schiefgegangen.', 'Erneut versuchen');
+      setHint('Mikrofon startet nicht', 'warn'); showGate('Schließ andere Apps, die das Mikrofon nutzen.', 'Mikrofon starten');
     }
   }
 }
@@ -9301,7 +9301,7 @@ function render(t) {
     if (running) {
       if (tone) setHint('Referenzton spielt…');
       else if (micDead) setHint('Das Mikrofon liefert kein Signal. Ist es am Gerät stummgeschaltet?', 'warn');
-      else if (micBt) setHint('Bluetooth-Kopfhörer ist das Mikrofon. Bitte trennen, sonst misst das Stimmgerät ungenau.', 'warn');
+      else if (micBt) setHint('Bluetooth-Mikrofon aktiv. Trenn den Kopfhörer, sonst misst das Stimmgerät ungenau.', 'warn');
       else if (t - lastSound < 900) setHint('Ich höre etwas – spiel einen Ton');
       else if (I.kind === 'strings' && refButtons.length && refButtons.every((r) => (t - (tuned.get(r.midi) || -1e9)) < 60000)) setHint('Alle Saiten gestimmt ✓', 'good');
       else if (I.kind === 'strings' && !autoMode) {
@@ -9660,7 +9660,7 @@ try { const v = +localStorage.getItem('tuner.ref'); if (v) setReference(v, false
 function showOffline(ok) {
   const el = $('offState'); if (!el) return;
   el.classList.toggle('ok', ok);
-  el.querySelector('span').textContent = ok ? 'Bereit: Die App läuft auch ohne Internet (alle Bereiche, auch die Klänge).' : 'Offline-Paket nicht bestätigt. Bitte Internetverbindung und Updates prüfen.';
+  el.querySelector('span').textContent = ok ? 'Bereit: Die App läuft auch ohne Internet (alle Bereiche, auch die Klänge).' : 'Noch nicht offline bereit. Öffne die App einmal mit Internet.';
 }
 // a short note at the bottom; with an action ("Rückgängig") it stays a little longer
 let toastEl = null;
@@ -9743,7 +9743,7 @@ function offlineToast() {
   try { if (localStorage.getItem('app.offlineSeen')) return; localStorage.setItem('app.offlineSeen', '1'); } catch (e) { return; }
   // G5: a quiet one-line note in the header instead of a toast over the tuner
   const hd = document.querySelector('.apphead > span');
-  if (!hd || !$('navBack').hidden) { toast('✓ Offline bereit: Die App funktioniert jetzt auch ohne Internet'); return; }
+  if (!hd || !$('navBack').hidden) { toast('✓ Geht jetzt auch ohne Internet'); return; }
   const orig = hd.textContent;
   hd.textContent = '✓ Offline bereit'; hd.classList.add('hd-note');
   setTimeout(() => { hd.textContent = orig; hd.classList.remove('hd-note'); }, 4500);
@@ -11402,8 +11402,8 @@ function saveEntries(entries) {
         else localStorage.setItem(key, previous);
       } catch (e) { restored = false; }
     }
-    toast(restored ? 'Speichern fehlgeschlagen. Bitte Speicherplatz und Browserzugriff prüfen.'
-      : 'Daten nur teilweise wiederhergestellt. Bitte vor weiteren Änderungen prüfen.');
+    toast(restored ? 'Nicht gespeichert. Ist der Speicher voll?'
+      : 'Nur ein Teil ist zurück. Prüf Lieder und Listen.');
     return false;
   }
 }
@@ -11455,7 +11455,7 @@ function validBackupEntry(key, value) {
         const k = localStorage.key(i);
         if (k && rx.test(k)) keys[k] = localStorage.getItem(k);
       }
-    } catch (e) { toast('Daten konnten nicht gelesen werden'); return; }
+    } catch (e) { toast('Daten nicht lesbar, keine Sicherung erstellt'); return; }
     if (!Object.keys(keys).length) { toast('Keine Daten zum Sichern vorhanden'); return; }
     const d = new Date().toISOString().slice(0, 10);
     dl(JSON.stringify({ app: 'Musikwerkzeug', format: 'backup-v1', exportedAt: new Date().toISOString(), keys }, null, 2), `musikwerkzeug-backup-${d}.json`);
@@ -11469,18 +11469,18 @@ function validBackupEntry(key, value) {
     try {
       const obj = JSON.parse(await f.text());
       if (!obj || obj.app !== 'Musikwerkzeug' || obj.format !== 'backup-v1' || !obj.keys || typeof obj.keys !== 'object' || Array.isArray(obj.keys)) {
-        toast('Keine gültige Sicherungsdatei'); return;
+        toast('Das ist keine Sicherung dieser App'); return;
       }
       const entries = Object.entries(obj.keys).filter(([key]) => rx.test(key));
       if (!entries.length) { toast('Sicherung enthält keine Einstellungen'); return; }
       if (!entries.every(([key, value]) => validBackupEntry(key, value))) {
-        toast('Ungültige Daten in der Sicherung'); return;
+        toast('Sicherung beschädigt. Nimm eine ältere Datei.'); return;
       }
       if (!saveEntries(entries)) return;
-      toast('Backup geladen – App startet neu');
+      toast('Sicherung geladen. App startet neu.');
       setTimeout(() => location.reload(), 650);
     } catch (err) {
-      toast('Sicherung konnte nicht gelesen werden');
+      toast('Sicherung beschädigt. Nimm eine ältere Datei.');
     }
   });
 })();
@@ -12877,7 +12877,7 @@ async function strumStart(preview) {
     const ld = loadPiano();
     if (ld && Object.keys(pnBufs).length < PIANO_SAMPLES.length) await Promise.race([ld, new Promise((r) => setTimeout(r, 5000))]);
     if (request !== stRequest) return;
-    if (!Object.keys(pnBufs).length) return toast('Der Klavierklang ist noch nicht geladen. Bitte gleich noch einmal.');
+    if (!Object.keys(pnBufs).length) return toast('Klavierklang lädt noch. Tippe gleich noch mal.');
   } else if (!T.piano) {
     // render the string samples before the clock starts, so the first bars don't stutter
     for (const ch of T.chords) for (const m of stMidi(ch.voicing)) if (m !== null) { const fr = A4 * Math.pow(2, (m - 69) / 12); stringBuf(fr, 3, 0.5); stringBuf(fr, 3, 0.62); stringBuf(fr, 3, 0.45); stringBuf(fr, 3, 0.25); }
@@ -13627,7 +13627,7 @@ function stStep(d) {
 $('stPlay').addEventListener('click', () => { if (T.on && !T.preview) strumStop(); else { strumStop(); if (ST.sensor && !stPiano()) snAsk(); strumStart(false); } });
 $('stTSensor').addEventListener('click', () => {
   if (ST.sensor) { ST.sensor = false; saveST(); snEnd(); snListen(false); stSync(); return; }
-  if (!('DeviceMotionEvent' in window)) { toast('Dieses Gerät hat keinen Bewegungssensor.'); return; }
+  if (!('DeviceMotionEvent' in window)) { toast('Dieses Gerät hat keinen Bewegungssensor'); return; }
   ST.sensor = true; saveST(); stSync();
   snAsk().then((ok) => { if (!ok) snFail('Der Zugriff auf den Bewegungssensor wurde nicht erlaubt.'); else if (T.on && !T.preview) snBegin(); else snProbe(); });
 });
@@ -14308,7 +14308,7 @@ $('pnTRotate').addEventListener('click', async () => {
     await pnTurn(toLand); pnTurned = toLand;
     if (!toLand && pnFull && document.fullscreenElement) { pnFull = false; document.exitFullscreen().catch(() => {}); }
   } catch (e) {
-    toast(toLand ? 'Bitte das Handy quer drehen (automatisches Drehen muss an sein)' : 'Bitte das Handy wieder hochkant drehen');
+    toast(toLand ? 'Dreh das Handy quer (automatisches Drehen an)' : 'Dreh das Handy wieder hochkant');
   }
 });
 function pnUnturn() {
@@ -14443,7 +14443,7 @@ async function prMic() {
   return !!(running && analyser);
 }
 function prMicFail(el) {
-  el.textContent = 'Das Mikrofon ist aus. ' + (micAsked ? micHelp() : 'Tippe auf „Start“, um es einzuschalten.');
+  el.textContent = 'Mikrofon ist aus. ' + (micAsked ? micHelp() : 'Tippe auf „Start“, um es einzuschalten.');
   el.className = 'pr-status warn';
 }
 // one look at the sound: null while quiet
@@ -14728,7 +14728,7 @@ function prPlayRender() {
       b.addEventListener('click', () => {
         if (loopPick === 'A') {
           prLoop = { a: i, b: i }; loopPick = 'B'; prPlayRender();
-          toast('Jetzt letzten Akkord (B) antippen'); return;
+          toast('Jetzt den letzten Akkord antippen'); return;
         }
         if (loopPick === 'B') {
           const a = Math.min(prLoop.a, i), z = Math.max(prLoop.a, i);
@@ -14850,7 +14850,7 @@ function prWaitAdvance() {
     prIdx = idxs[nextPos]; prShown = ''; prShowChord();
     if (nextPos === 0 && P.stats.n >= idxs.length) {
       $('prPlayStatus').className = 'pr-status';
-      $('prPlayStatus').textContent = `Runde geschafft (${P.stats.n} Akkorde) – weiter mit ` + prLabel(s.chords[prIdx]);
+      $('prPlayStatus').textContent = `Runde geschafft (${P.stats.n} Akkorde) · weiter mit ` + prLabel(s.chords[prIdx]);
       if (!prLoop && !s.id.startsWith('m:') && PR.listen) { PR.songBest[s.id] = Math.max(PR.songBest[s.id] || 0, PR.bpm); prSave(); }
     } else {
       $('prPlayStatus').className = 'pr-status';
@@ -14877,7 +14877,7 @@ async function prStart() {
     P.timer = setInterval(prSchedule, 25);
     st.textContent = PR.listen && running ? 'Ich höre zu …' : '';
   } else {
-    st.textContent = running ? 'Warte auf ' + prLabel(s.chords[prIdx]) + ' …' : 'Spiele per MIDI oder schalte das Mikro ein.';
+    st.textContent = running ? 'Warte auf ' + prLabel(s.chords[prIdx]) + ' …' : 'Schalte das Mikrofon ein oder spiel auf dem Keyboard.';
   }
   $('prStart').classList.add('on'); $('prStart').querySelector('span').textContent = 'Stopp'; $('prStart').querySelector('use').setAttribute('href', '#i-stop');
   lockScreen();
@@ -14900,13 +14900,13 @@ $('prSlower').addEventListener('click', () => prTempo(-4));
 $('prFaster').addEventListener('click', () => prTempo(4));
 $('prTListen').addEventListener('click', () => {
   PR.listen = !PR.listen;
-  if (PR.listen && PR.piano) { PR.piano = false; toast('Klavier aus: Beim Zuhören würde sich die App sonst selbst hören'); }
+  if (PR.listen && PR.piano) { PR.piano = false; toast('Klavier stumm, solange das Mikrofon zuhört'); }
   prSave(); prPlayRender(); if (PR.listen && P.on) prMic();
 });
 $('prTDrums').addEventListener('click', () => { PR.drums = !PR.drums; prSave(); prPlayRender(); if (PR.drums) loadKit(); });
 $('prTPiano').addEventListener('click', () => {
   PR.piano = !PR.piano;
-  if (PR.piano && PR.listen) { PR.listen = false; toast('Zuhören aus, solange das Klavier mitspielt'); }
+  if (PR.piano && PR.listen) { PR.listen = false; toast('Mikrofon aus, solange das Klavier spielt'); }
   if (PR.piano && PR.wait) PR.wait = false;
   prSave(); prPlayRender(); if (PR.piano) loadPiano();
 });
@@ -14930,7 +14930,7 @@ $('prTLoop').addEventListener('click', () => {
     toast('A–B Loop aus');
   } else {
     loopPick = 'A'; prPlayRender();
-    toast('Tippe ersten Akkord (A) in der Leiste');
+    toast('Tippe den ersten Akkord der Schleife');
   }
 });
 $('prFocusGo').addEventListener('click', () => {
@@ -14939,7 +14939,7 @@ $('prFocusGo').addEventListener('click', () => {
   prStop();
   P.drillEnd = performance.now() + 60000;
   prOpenSong({ id: 'm:pendel:' + f.sId, name: `Wechsel: ${prLabel(f.ca)} ↔ ${prLabel(f.cb)}`, time: prSong().time || '4/4', chords: [f.ca, f.cb] }, true);
-  toast('1 Minute Wechsel-Drill gestartet');
+  toast('1 Minute Wechsel-Training läuft');
 });
 $('prFocusX').addEventListener('click', () => { P.focus = null; $('prFocus').hidden = true; });
 // song list
@@ -16075,7 +16075,7 @@ function pyBuild() {
   $('pySongKey').addEventListener('click', () => {
     const k = chCapoKey(), t = k.minor ? (k.t + 3) % 12 : k.t;
     pySetKey(PYS.keyFor, t); pySave(); $('pyKeySheet').hidden = true; pyRender(); pyRestart();
-    toast(k.minor ? `Lied in Moll: Folgen in ${pyKeyName(t)}-Dur, die Sechs ist dein Moll-Akkord` : `Tonart vom Lied: ${pyKeyName(t)}-Dur`);
+    toast(k.minor ? `Moll-Lied: Folgen in ${pyKeyName(t)}-Dur, dein Akkord ist die Sechs` : `Tonart vom Lied: ${pyKeyName(t)}-Dur`);
   });
   $('pyShare').addEventListener('click', pyExport);
   $('pyBassStyle').addEventListener('click', (e) => { const b = e.target.closest('[data-bs]'); if (!b) return; PY.bassStyle = b.dataset.bs; PYS.bassEv = null; if (PY.bassStyle === 'swell') bsPreApply('prayer', true); pySave(); pyRender(); pyRestart(); });
@@ -16755,7 +16755,7 @@ function pyPng() {
 }
 async function pyExport() {
   let r;
-  try { r = await pyPng(); } catch (e) { toast('Das Bild ließ sich nicht erstellen'); return; }
+  try { r = await pyPng(); } catch (e) { toast('Bild ging nicht. Mach ein Bildschirmfoto.'); return; }
   const name = r.D.file;
   const file = typeof File === 'function' ? new File([r.blob], name, { type: 'image/png' }) : null;
   if (file && navigator.canShare && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [file] })) {
@@ -17984,9 +17984,9 @@ function bsPickLesson(id) {
 
 // ---- Live-Mikrofon „Im Pocket“: Tonhöhe und Timing jedes Anschlags gegen Kick und Bass-Raster ----
 async function bsMicOn() {
-  if (!(await prMic())) { toast('Das Mikrofon ist aus. ' + (micAsked ? micHelp() : 'Bitte erlauben.')); return; }
+  if (!(await prMic())) { toast('Mikrofon ist aus. ' + (micAsked ? micHelp() : 'Erlaube es, dann hört die App zu.')); return; }
   Object.assign(BSM, { on: true, env: 0, last: 0, stats: { n: 0, pocket: 0, early: 0, late: 0 } });
-  if (BS.piano) { BS.piano = false; bsSave(); toast('Klavier aus: sonst hört sich die App selbst'); }
+  if (BS.piano) { BS.piano = false; bsSave(); toast('Klavier stumm, solange das Mikrofon zuhört'); }
   $('bsPkLbl').textContent = BSR.on ? 'Zuhören … spiel mit!' : 'Start drücken und mitspielen';
   $('bsPkNote').textContent = ''; $('bsPkSum').textContent = '';
   $('bsPocket').classList.remove('pocket');
@@ -19040,7 +19040,7 @@ function sbModulate(d) {
 function sbModReset() {
   const pts = sbModFor(SB.st.cur); if (!pts.length) return;
   const keep = pts.slice(); pts.length = 0; sbRenderSong();
-  toast('Modulation aufgehoben, wieder in der Ausgangstonart', 'Rückgängig', () => { const p = sbModFor(SB.st.cur); p.push(...keep); sbRenderSong(); });
+  toast('Zurück in der Ausgangstonart', 'Rückgängig', () => { const p = sbModFor(SB.st.cur); p.push(...keep); sbRenderSong(); });
 }
 function sbSyncMod(V, mods) {
   $('sbModChip').hidden = $('sbMMod').hidden = !V.key || SB.st.plain;
@@ -19233,7 +19233,7 @@ function sbAdoptPack(nid) {
 }
 function sbSaveEdit() {
   const text = $('sbEditText').value;
-  if (!text.trim()) { toast('Das Lied ist leer'); return; }
+  if (!text.trim()) { toast('Das Lied hat noch keinen Text'); return; }
   const g = sbEditId && sbGet(sbEditId);
   const snap = sbSnapshot();
   let id;
@@ -19287,8 +19287,8 @@ async function sbImportFiles(files) {
   const items = [];
   for (const f of files) {
     if (/\.zip$/i.test(f.name) || f.type === 'application/zip' || f.type === 'application/x-zip-compressed') {
-      if (f.size > 50e6) { toast(`„${f.name}“ ist zu groß`); continue; }
-      try { items.push(...await sbUnzip(await f.arrayBuffer())); } catch (e) { toast(`„${f.name}“ ließ sich nicht öffnen`); }
+      if (f.size > 50e6) { toast(`„${f.name}“ ist zu groß (höchstens 50 MB)`); continue; }
+      try { items.push(...await sbUnzip(await f.arrayBuffer())); } catch (e) { toast(`„${f.name}“ enthält keine lesbaren Lieder`); }
       continue;
     }
     if (f.size > 2e6) { bad++; continue; }
@@ -19320,7 +19320,7 @@ async function sbImportFiles(files) {
   try { localStorage.setItem('songbook.songs', JSON.stringify({ songs: SB.songs })); }
   catch (e) {   // localStorage is full: keep what was there before and say so
     SB.songs = JSON.parse(snap); sbCache.clear();
-    toast(`Speicher voll: ${n} Lieder passen nicht mehr auf dieses Gerät. Bitte in kleineren Teilen importieren.`);
+    toast(`Speicher voll: ${n} Lieder nicht importiert`);
     return;
   }
   if (heads.length) { const lt = sbListsApply(heads); if (lt) extra += ', ' + lt; }
@@ -19358,7 +19358,7 @@ function sbToGriffe() {
   sbPopClose();
   goView('chords');
   chUseSong(gid);
-  toast(`Akkorde von „${name}“ in Griffe, Klavier und Anschlag${capo ? `, mit Kapo ${capo}` : ''}`);
+  toast(`„${name}“ in Griffe übernommen${capo ? ` · Kapo ${capo}` : ''}`);
 }
 
 /* ---------- Favoriten und eigene Listen ----------
@@ -19554,7 +19554,7 @@ function sbShUntil(ms) {
   return d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' }) + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
 }
 function sbShareOpen(name, ids) {
-  if (!window.MWSING || !MWSING.canPack()) { toast('Dieser Browser kann keine Mitsing-Links erzeugen'); return; }
+  if (!window.MWSING || !MWSING.canPack()) { toast('Dieser Browser kann das nicht. Nimm Chrome oder Safari.'); return; }
   if (!SB_SH.lic) {   // SongSelect files carry the church's licence number
     for (const id of ids) { const g = sbGet(id), m = g && /\{\s*(?:meta\s*:?\s*)?ccli_license\s*[:\s]\s*(\d{3,9})\s*\}/i.exec(g.rec.src); if (m) { SB_SH.lic = m[1]; break; } }
   }
@@ -19795,7 +19795,7 @@ function sbScheduleExpiry() {
     if (sbSh?.url?.includes('#live/')) $('sbQrBig').hidden = true;
     $('sbLiveSheet').hidden = true;
     if (SB_READY) sbRenderList();
-    toast('Die Live-Sitzung ist abgelaufen.');
+    toast('Live-Sitzung abgelaufen');
   },Math.max(0,session.exp-Date.now()));
 }
 if (SBL) sbScheduleExpiry(); else sbLiveSave();
@@ -19905,8 +19905,8 @@ async function sbLiveStart(name, ids, code) {
       sbLiveGrant(null);
       sbLiveAccess(true,code ? 'Der Gemeindecode stimmt nicht. Bitte erneut eingeben.' : 'Bitte gib den aktuellen Gemeindecode ein.');
     } else {
-      sbLiveAccess(!sbLiveGrant(),e.status === 429 ? 'Zu viele Versuche. Bitte eine Minute warten.'
-        : e.status === 413 ? 'Bitte weniger Lieder wählen.' : 'Start fehlgeschlagen. Prüfe die Internetverbindung und versuche es erneut.');
+      sbLiveAccess(!sbLiveGrant(),e.status === 429 ? 'Zu viele Versuche. Warte eine Minute.'
+        : e.status === 413 ? 'Wähl weniger Lieder.' : 'Start ging nicht. Prüf das Internet und versuch es noch mal.');
     }
   } finally {
     sbLiveStarting = false;
@@ -19983,7 +19983,7 @@ function sbLivePickRender() {
   for (const s of list) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = s.title; b.disabled = SBL.ids.includes(s.id);
     b.addEventListener('click', async () => {
-      if (!sbSingSong(s.id)) { toast('Dieses Lied hat keinen Text'); return; }
+      if (!sbSingSong(s.id)) { toast('Das Lied hat noch keinen Text'); return; }
       SBL.ids.push(s.id); sbLiveSave(); $('sbLivePick').hidden = true;
       const session = SBL;
       sbLiveData();
@@ -20000,11 +20000,11 @@ async function sbLiveEnd() {
   if (Date.now() > sbLiveEndArm) { sbLiveEndArm = Date.now() + 4000; $('sbLiveEnd').textContent = 'Wirklich beenden? Nochmal tippen'; setTimeout(() => { if (Date.now() >= sbLiveEndArm) $('sbLiveEnd').textContent = 'Sitzung beenden'; }, 4100); return; }
   clearTimeout(liveRetryTimer); clearTimeout(sbExpiryTimer);
   const old = SBL; SBL = null; sbLiveSave(); $('sbLiveSheet').hidden = true; sbRenderList();
-  try { await MWSING.live.remove(old.room, old.s); toast('Sitzung beendet.'); }
+  try { await MWSING.live.remove(old.room, old.s); toast('Sitzung beendet'); }
   catch (e) {
     if (!SBL && old.exp > Date.now() && e.status !== 410) {
       SBL = old; sbLiveSave(); sbScheduleExpiry(); sbLiveOpen();
-      toast('Sitzung noch aktiv. Bitte mit Internet erneut beenden.');
+      toast('Sitzung läuft noch. Mit Internet noch mal beenden.');
     }
   }
 }
@@ -20023,7 +20023,7 @@ $('sbLiveShare').addEventListener('click', async () => {
   if (!SBL) return;
   const url = sbLiveUrl(), text = `Gemeinsam singen: ${SBL.name}`;
   if (navigator.share) { try { await navigator.share({ title: text, text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(url); toast('Link kopiert'); } catch (e) { toast('Kopieren ging nicht'); }
+  try { await navigator.clipboard.writeText(url); toast('Link kopiert'); } catch (e) { toast('Kopieren ging nicht. Nimm „Link teilen“.'); }
 });
 $('sbLiveAdd').addEventListener('click', () => { $('sbLivePickQ').value = ''; sbLivePickRender(); $('sbLivePick').hidden = false; });
 $('sbLivePickClose').addEventListener('click', () => { $('sbLivePick').hidden = true; });
@@ -20115,7 +20115,7 @@ async function sbaStart() {
   stopTone(); metroStop(); chStopSound(); prStop(); sbStop();
   try { if (PYS && PYS.on) pyStop(); } catch (e) {}
   if ($('sbMetroBtn')) sbMetroSync();
-  const B = sbaBuild(); if (!B || !B.items.length) { sbaStop(); toast('In diesem Lied stehen keine Akkorde'); return; }
+  const B = sbaBuild(); if (!B || !B.items.length) { sbaStop(); toast('Dieses Lied hat keine Akkorde'); return; }
   SBA.items = B.items; SBA.meter = B.meter;
   if (SBA.id !== SB.st.cur || !SBA.bpm) { SBA.bpm = Math.max(30, Math.min(220, parseInt(B.V.P.meta.tempo, 10) || 84)); SBA.id = SB.st.cur; }
   if (SBA.snd !== 'pad') {
@@ -20123,7 +20123,7 @@ async function sbaStart() {
     await loadPiano();
     if (SBA.gen !== gen) return;
     if (SBA.snd !== 'pad' && !Object.keys(pnBufs).length) {
-      sbaStop(); toast('Klavierklang fehlt. Bitte online neu laden oder „Pad“ wählen.'); return;
+      sbaStop(); toast('Klavierklang fehlt. Mit Internet neu laden oder „Pad“ wählen.'); return;
     }
   }
   SBA.loading = false;
@@ -20276,7 +20276,7 @@ for (const b of $('sbAccSnd').children) b.addEventListener('click', () => {
       const gen = SBA.gen;
       loadPiano().then(() => {
         if (SBA.gen !== gen || SBA.snd === 'pad') return;
-        if (!Object.keys(pnBufs).length) toast('Klavierklang fehlt. Bitte online neu laden.');
+        if (!Object.keys(pnBufs).length) toast('Klavierklang fehlt. Mit Internet neu laden.');
         else SBA.restrike = true;
       });
     }
@@ -20342,7 +20342,7 @@ $('sbMBass').addEventListener('click', () => {
   SBB.on = !SBB.on;
   try { localStorage.setItem('songbook.bassMode', SBB.on ? 'true' : 'false'); } catch (e) {}
   sbBassSync(); sbPopClose(); sbRenderSong();
-  toast(SBB.on ? 'Bass-Ansicht an: Basstöne hervorgehoben, Antippen zeigt das Bass-Griffbrett' : 'Bass-Ansicht aus');
+  toast(SBB.on ? 'Bass-Ansicht an · Akkord antippen' : 'Bass-Ansicht aus');
 });
 $('sbMNash').addEventListener('click', () => {
   SBB.nash = !SBB.nash;
@@ -20438,7 +20438,7 @@ function navOverlay() {
   if (top) {
     if (top.id === 'sbEditSheet') {
       const t = $('sbEditText');
-      if (t.value !== t.dataset.orig) return () => toast('Noch nicht gespeichert: „Speichern“ oder ✕ tippen');
+      if (t.value !== t.dataset.orig) return () => toast('Noch nicht gespeichert', 'Speichern', sbSaveEdit);
     }
     const x = top.querySelector('[id$="Close"], [data-pyclose]');
     return () => { if (x) x.click(); else top.hidden = true; };
@@ -20560,7 +20560,7 @@ const GD_ITEMS = [
   { id: 'songs-lists', v: 'songs', t: 'Favoriten und Listen', s: 'Eigene Listen, z. B. für den Sonntag.', k: 'favorit liste setliste sonntag gottesdienst', spot: '#sbLists' },
   { id: 'songs-share', v: 'songs', t: 'Zum Mitsingen teilen', s: 'Liedtexte als Link oder QR-Code für alle Handys. Im Lied unter ⋯.', k: 'teilen qr link beamer mitsingen gemeinde', hint: 'Lied öffnen, dann ⋯ › Zum Mitsingen teilen' },
   { id: 'songs-mod', v: 'songs', t: 'Transponieren und Modulieren', s: 'Im offenen Lied: Tonart ändern, +½ oder +1 für die letzte Strophe.', k: 'tonart transponieren modulieren rückung halbton', hint: 'Lied öffnen: oben Tonart und +½/+1' },
-  { id: 'settings', t: 'Einstellungen', s: 'Farbschema, Leiste sortieren und ausblenden, Bildschirm anlassen, Backup.', k: 'einstellungen farbe dunkel leiste backup sichern bildschirm midi', set: true },
+  { id: 'settings', t: 'Einstellungen', s: 'Farbschema, Leiste sortieren und ausblenden, Bildschirm anlassen, Sicherung.', k: 'einstellungen farbe dunkel leiste backup sichern bildschirm midi', set: true },
 ];
 // words for the entries in Üben (they come from the page, so only search words here)
 const GD_PRK = { bass: 'bass bassgitarre e-bass walking groove pocket nashville gospel slap spannungsbogen lektion 4 saiten 5 saiten drop d zupfhand muting worship box slash chord octaver synth pedal kompressor preamp', strum: 'schlagmuster zupfmuster anschlag begleitmuster rhythmus rechte hand', play: 'mitspielen schlagzeug lied begleiten', memo: 'auswendig', pray: 'gebet untermalung übergang pad tonart wechsel lobpreis', rhythm: 'rhythmus noten klatschen silben', cajon: 'cajon trommel percussion groove', sing: 'singen solmisation do re mi noten lesen vom blatt', quiz: 'quiz akkord benennen griffbrett finder töne finden', ear: 'gehör hören intervall dur moll basston slash', draw: 'zeichnen griff setzen walk-up walk-down übergang bass lauf', impro: 'improvisieren solo skala pentatonik tonleiter lauf griffbrett', egit: 'e-gitarre egitarre elektrische gitarre effekte pedal delay echo hall reverb overdrive verzerrung swell volumenpedal verstärker sound klang lobpreis worship' };
@@ -20715,13 +20715,13 @@ function gdRender() {
     body.innerHTML = `<div class="gd-sheet" style="display:flex;flex-direction:column;gap:14px">${gdDots(1)}
       <p class="gd-lead">Die App kann viel. Zwei kurze Fragen, dann zeigt sie dir, womit du anfangen kannst.<br><b style="color:var(--fg)">Was spielst du?</b></p>
       <div class="gd-tiles" role="group" aria-label="Instrument">${GD_INST.map((x) => `<button class="gd-tile" type="button" data-inst="${x.k}" aria-pressed="${GD.inst === x.k}">${gdIc(x.ic)}<span>${x.t}</span></button>`).join('')}</div>
-      <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen ansehen</button><button class="gd-link muted" type="button" data-gd="skip">Nein danke, ich schaue selbst</button></div></div>`;
+      <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen</button><button class="gd-link muted" type="button" data-gd="skip">Selbst umschauen</button></div></div>`;
   } else if (gdStep === 2) {
     T.textContent = 'Was hast du vor?';
     body.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${gdDots(2)}
       <div class="gd-tiles" role="group" aria-label="Ziel">${GD_GOAL.map((x) => `<button class="gd-tile" type="button" data-goal="${x.k}" aria-pressed="${GD.goal === x.k}"><span>${x.t}<small>${x.s}</small></span></button>`).join('')}
-      <button class="gd-tile wide" type="button" data-gd="all">${gdIc('i-list')}<span>Alles erkunden<small>Alle Funktionen und wo sie liegen</small></span></button></div>
-      <div class="gd-links"><button class="gd-link muted" type="button" data-gd="back">‹ Zurück</button><button class="gd-link muted" type="button" data-gd="skip">Ich schaue selbst</button></div></div>`;
+      <button class="gd-tile wide" type="button" data-gd="all">${gdIc('i-list')}<span>Alle Funktionen<small>Und wo sie liegen</small></span></button></div>
+      <div class="gd-links"><button class="gd-link muted" type="button" data-gd="back">‹ Zurück</button><button class="gd-link muted" type="button" data-gd="skip">Selbst umschauen</button></div></div>`;
   } else {
     const path = ((GD_PATHS[GD.inst] || GD_PATHS.none)[GD.goal] || []).map(gdFind).filter(Boolean);
     T.textContent = 'Dein Weg';
@@ -20729,8 +20729,8 @@ function gdRender() {
     body.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${gdDots(3)}
       <p class="gd-lead">${ii ? ii.t : ''}${gg ? ' · ' + gg.t : ''}. Antippen öffnet die Stelle, der Kompass oben links bringt dich hierher zurück.</p>
       <div class="gd-path">${path.map((it, i) => `<button class="gd-step${GD.seen.includes(it.id) ? ' done' : ''}" type="button" data-id="${gdEsc(it.id)}"><span class="n">${GD.seen.includes(it.id) ? '✓' : i + 1}</span><span><em>${gdEsc(gdWhere(it))}</em><b>${gdEsc(it.t)}</b><small>${gdEsc(it.s)}</small></span>${gdIc('i-next')}</button>`).join('')}</div>
-      <button class="gd-done" type="button" data-gd="go">Los geht's mit ${gdEsc(path[0] ? path[0].t : 'der App')}</button>
-      <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen ansehen</button><button class="gd-link muted" type="button" data-gd="restart">Neu wählen</button></div></div>`;
+      <button class="gd-done" type="button" data-gd="go">Los geht’s mit ${gdEsc(path[0] ? path[0].t : 'der App')}</button>
+      <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen</button><button class="gd-link muted" type="button" data-gd="restart">Neu wählen</button></div></div>`;
   }
 }
 function gdOpen(step) {
@@ -20818,7 +20818,7 @@ function showCoach() {
     const item = gdFind(id);
     if (!item) {
       list.replaceChildren();
-      $('coachGoal').textContent = 'Eine Übung fehlt. Bitte die App aktualisieren.';
+      $('coachGoal').textContent = 'Übung fehlt. Lade die App neu.';
       $('coachSummary').textContent = $('coachWeek').textContent = '';
       $('coachProgress').value = 0;
       $('coachSheet').hidden = false;
@@ -20889,7 +20889,7 @@ async function listenTool(button, sheet, status, interval, onFrame, stop) {
   } catch (e) {
     if (session !== toolMic) return;
     releaseToolMic();
-    status.textContent = 'Mikrofon nicht verfügbar. Bitte die Berechtigung und das Eingabegerät prüfen.';
+    status.textContent = 'Kein Zugriff aufs Mikrofon. Erlaube es in den Einstellungen.';
   }
 }
 addEventListener('pagehide', () => { if (toolMic) endRange(); });
@@ -21159,6 +21159,9 @@ const MT_NEWS = [
   { id:'2026-12-haende', steps:[
     { t:'Hände mit beweglichen Fingern', help:'Im Klavier und bei den Begleitmustern beugt sich jeder Finger, der gerade eine Taste drückt. Am Cajon holen die Finger beim Slap Schwung und liegen beim Aufschlag flach auf.' },
   ] },
+  { id:'2026-12-texte', steps:[
+    { t:'Kürzere Hinweise', help:'Hinweise und Fehlermeldungen sind kürzer und einheitlicher. Wo etwas schiefgeht, steht jetzt dabei, was du tun kannst, zum Beispiel beim Mikrofon oder beim Speichern.' },
+  ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
 if (!Array.isArray(MT.news)) MT.news = [];
@@ -21374,7 +21377,7 @@ async function diagStart() {
   $('themeSheet').hidden = true;
   if (view !== 'tuner') goView('tuner');
   if (!running) await start();
-  if (!running || !stream || !ctx || !ctx.createScriptProcessor) { toast('Für die Messung muss das Mikrofon laufen. Bitte erst das Stimmgerät starten.'); return; }
+  if (!running || !stream || !ctx || !ctx.createScriptProcessor) { toast('Starte erst das Stimmgerät, dann die Messung'); return; }
   DIAG.chunks = []; DIAG.looks = []; DIAG.t0 = performance.now(); DIAG.on = true;
   DIAG.src = ctx.createMediaStreamSource(stream);
   DIAG.node = ctx.createScriptProcessor(4096, 1, 1);
