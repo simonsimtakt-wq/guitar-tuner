@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict');
 const server=require('http').createServer((req,res)=>{
  const path=req.url.split('?')[0].slice(1)||'index.html';
- if(!/^(index.html|music.js|band.js|bass-theory.js|bass-data.js|bass-audio.js|practice.js|manifest.webmanifest|(?:icons|sounds)\/[\w.-]+)$/.test(path)||!fs.existsSync(path)){res.writeHead(404);res.end();return}
+ if(!/^(index.html|music.js|band.js|bass-theory.js|bass-data.js|bass-audio.js|practice.js|manifest.webmanifest|(?:icons|sounds|lazy)\/[\w.-]+)$/.test(path)||!fs.existsSync(path)){res.writeHead(404);res.end();return}
  res.setHeader('content-type',path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.js')?'application/javascript':'application/octet-stream');
  res.end(fs.readFileSync(path))
 });
@@ -14,7 +14,9 @@ const click=async sel=>{
  if(sel==='[data-view=rhythm]'&&!(await p.isVisible(sel))){await p.click('[data-view=practice]');return p.click('#prInst [data-inst=rhythm]');}
  const m=/^#prList \[data-go=(\w+)\]$/.exec(sel);
  if(m)await p.evaluate(g=>{let sec=null;for(const el of document.getElementById('prList').children){if(el.matches('.pr-sec'))sec=el;else if(el.dataset.go===g)break;}if(sec&&sec.classList.contains('closed'))sec.click();},m[1]);
- return p.click(sel);
+ await p.click(sel);
+ // Rhythmus, Cajon, E-Gitarre and Improvisieren load on first open (lazy/*.js)
+ if(m&&['rhythm','cajon','egit','impro'].includes(m[1]))await p.waitForSelector(`html[data-lz~=${m[1]}]`,{state:'attached'});
 };
 try{
 await p.addInitScript(()=>{
