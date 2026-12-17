@@ -484,7 +484,7 @@ function rhPng() {
 }
 async function rhExport() {
   let blob;
-  try { blob = await rhPng(); } catch (e) { toast('Das Bild ließ sich nicht erstellen'); return; }
+  try { blob = await rhPng(); } catch (e) { toast('Bild ging nicht. Mach ein Bildschirmfoto.'); return; }
   const name = 'rhythmus-bausteine.png';
   const file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null;
   if (file && navigator.canShare && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [file] })) {

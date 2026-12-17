@@ -3,7 +3,10 @@ const fs = require('fs'), vm = require('vm');
 module.exports = function load(file, a4) {
   const src = fs.readFileSync(file, 'utf8');
   const yin = src.slice(src.indexOf('/* <yin> */'), src.indexOf('/* </yin> */'));
-  const a = src.indexOf('   Pitch tracking: smoothing') > 0 ? src.lastIndexOf('/*', src.indexOf('   Pitch tracking: smoothing')) : src.indexOf('const track = {'), b = src.indexOf('// singing: the needle follows');
+  const a = src.indexOf('   Pitch tracking: smoothing') > 0 ? src.lastIndexOf('/*', src.indexOf('   Pitch tracking: smoothing')) : src.indexOf('const track = {');
+  // ends before the singing part (older versions) or before the audio setup (since the voice tuner moved out, app-v178)
+  let b = src.indexOf('// singing: the needle follows');
+  if (b < 0) b = src.lastIndexOf('/*', src.indexOf('let ctx = null, stream = null'));
   const trk = src.slice(a, b);
   const extra = (src.match(/\/\* <tunerx> \*\/[\s\S]*?\/\* <\/tunerx> \*\//) || [''])[0];
   const pick = (re) => (src.match(re) || [''])[0];

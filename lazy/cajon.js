@@ -448,7 +448,7 @@ function cjCoachRender() {
 function cjRepeat(key) {
   const d = CJ.drills[key];
   if (!d || CJM.pending) return;
-  if (CJM.calStage) { toast('Bitte zuerst Bass und Slap einmessen.'); return; }
+  if (CJM.calStage) { toast('Miss zuerst Bass und Slap ein'); return; }
   const slow = !CJS.slow && !(CJS.ready && key === cjDrillKey()) && cjDrillTempo(d.bpm) < d.bpm;
   cjStop();
   CJ.step = d.step; CJ.bpm = d.bpm; CJ.play = true;
@@ -486,7 +486,7 @@ function cjLearn(errors, fine) {
 }
 async function cjStart(slow = false) {
   if (CJS.on || !audioContext()) return;
-  if (CJM.calStage) { toast('Bitte zuerst Bass und Slap einmessen.'); return; }
+  if (CJM.calStage) { toast('Miss zuerst Bass und Slap ein'); return; }
   const request = ++CJS.request;
   if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) { return; } }
   if (request !== CJS.request) return;
@@ -687,7 +687,7 @@ function cjStepSet(i, go) {
   CJ.step = i; CJ.bpm = cjBpmFor(cjCur(), i); cjSave(); cjStepsRender(); cjRowRender();
   if (CJS.on) cjRestart(); else if (go) cjStart(); else $('cjStatus').textContent = '';
 }
-function cjTempo(d) { if (CJS.slow) { toast('Für Tempoänderungen erst die Wiederholung stoppen.'); return; } CJ.bpm = Math.max(40, Math.min(200, CJ.bpm + d)); $('cjBpm').textContent = CJ.bpm; cjSave(); cjRestart(); }
+function cjTempo(d) { if (CJS.slow) { toast('Stopp erst die Wiederholung, dann das Tempo'); return; } CJ.bpm = Math.max(40, Math.min(200, CJ.bpm + d)); $('cjBpm').textContent = CJ.bpm; cjSave(); cjRestart(); }
 function cjTogsSync() {
   $('cjTPlay').setAttribute('aria-pressed', CJ.play ? 'true' : 'false');
   $('cjTGuide').setAttribute('aria-pressed', CJ.guide && !CJM.on ? 'true' : 'false');
@@ -717,7 +717,7 @@ $('cjStart').addEventListener('click', () => (CJS.on ? cjStop() : cjStart()));
 $('cjSlower').addEventListener('click', () => cjTempo(-4));
 $('cjFaster').addEventListener('click', () => cjTempo(4));
 $('cjTPlay').addEventListener('click', () => { CJ.play = !CJ.play; const resume = CJS.on; if (resume) cjStop(); if (!CJ.play && (CJM.on || CJM.pending)) cjMicOff(); cjSave(); cjTogsSync(); CJS.marks = {}; cjRowMarks(); $('cjStatus').textContent = CJ.play ? 'Tipp unten Bass, oben Slap: auf dem Cajon oder den Flächen.' : ''; if (resume) cjStart(); cjDirty(); });
-$('cjTGuide').addEventListener('click', () => { if (CJM.on) { toast('Mit Mikrofon spielt die App nur den Klick, sonst hört sie sich selbst.'); return; } CJ.guide = !CJ.guide; cjSave(); cjTogsSync(); });
+$('cjTGuide').addEventListener('click', () => { if (CJM.on) { toast('Mit Mikrofon klingt nur der Klick'); return; } CJ.guide = !CJ.guide; cjSave(); cjTogsSync(); });
 $('cjTClick').addEventListener('click', () => { CJ.click = !CJ.click; cjSave(); cjTogsSync(); });
 $('cjTMic').addEventListener('click', () => (CJM.on ? cjMicOff() : cjMicOn()));
 for (const b of $('cjPads').children) b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 90); cjInput(b.dataset.k); });
@@ -777,7 +777,7 @@ function cjFeature(seg, sr) {   // log ratio of bright (1.2–6 kHz) to low (50�
   return Math.log10(hi / lo);
 }
 async function cjMicOn() {
-  if (!audioContext() || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Das Mikrofon geht nur über eine sichere (https) Adresse.'); return; }
+  if (!audioContext() || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Mikrofon geht nur über eine sichere Adresse (https).'); return; }
   if (CJM.pending || CJM.on) return;
   const request = ++CJM.request;
   CJM.pending = true;
@@ -798,7 +798,7 @@ async function cjMicOn() {
     CJM.source.connect(CJM.an);
     CJM.buf = new Float32Array(CJM.an.fftSize); CJM.last = ctx.currentTime; CJM.on = true; CJM.pend = null;
   } catch (e) {
-    if (request === CJM.request) { cjMicOff(); toast('Mikrofon nicht verfügbar. Bitte die Berechtigung prüfen.'); }
+    if (request === CJM.request) { cjMicOff(); toast('Kein Zugriff aufs Mikrofon. Erlaube es in den Einstellungen.'); }
     return;
   } finally {
     if (request === CJM.request) { CJM.pending = false; $('cjTMic').disabled = false; }
