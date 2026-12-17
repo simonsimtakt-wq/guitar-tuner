@@ -86,10 +86,15 @@ server.listen(0,'127.0.0.1',async () => {
     console.log('Home, deleted song, hidden tab, voice profile, back and demo OK');
     const p = await client();
     await p.goto(url);
-    // First start: the introduction alone, without the microphone question
+    // First start: one question, without the microphone question; the introduction is a link
+    await p.waitForSelector('#gdSheet:not([hidden])');
+    assert.equal(await p.isVisible('#mwTour'),false);
+    assert.equal(await p.innerText('#gdTitle'),'Willkommen');
+    assert.equal(await p.isVisible('#guideBook'),false);
+    await p.click('#gdBody [data-gd=tour]');
     await p.waitForSelector('#mwTour:not([hidden])');
-    assert.equal(await p.isVisible('#gdSheet'),false);
     assert.equal(await p.innerText('#mtTitle'),'Stimmen');
+    assert.equal(await p.locator('#mtWhere [data-open]').count(),1);
     await p.click('#mtDemo [data-tune]');await p.click('#mtDemo [data-tune]');await p.click('#mtDemo [data-tune]');
     assert.match(await p.innerText('#mtDemo .mt-say'),/stimmt/);
     await p.click('#mtNext');await p.click('#mtDemo [data-chord=C]');
@@ -101,13 +106,26 @@ server.listen(0,'127.0.0.1',async () => {
     await p.click('#mtNext');await p.click('#mtDemo [data-metro]');await p.click('#mtDemo [data-metro]');
     await p.click('#mtNext');await p.click('#mtDemo [data-head=set]');
     assert.match(await p.innerText('#mtDemo .mt-say'),/Hilfe/);
-    assert.equal(await p.innerText('#mtNext'),'Fertig');
+    assert.equal(await p.innerText('#mtNext'),'Was spielst du? ›');
+    assert.equal(await p.innerText('#mwTourClose'),'Fertig');
     assert.equal(await p.evaluate(()=>!!window.fakeStream),false);
-    await p.click('#mtDemo [data-way]');
+    await p.click('#mtNext');
     await p.waitForSelector('#mwTour',{state:'hidden'});
-    assert.deepEqual(JSON.parse(await p.evaluate(()=>localStorage.getItem('mw.tour'))),{done:1,news:['2026-12-einfuehrung']});
+    assert.equal(JSON.parse(await p.evaluate(()=>localStorage.getItem('mw.tour'))).done,1);
+    assert.equal(await p.innerText('#gdTitle'),'Willkommen');
+    assert.equal(await p.locator('#gdBody [data-gd=tour]').count(),0);
+    // the answer opens the place to start: guitar stays on the tuner, the microphone card explains first
+    await p.click('#gdBody [data-inst=guitar]');
+    await p.waitForSelector('#gdSheet',{state:'hidden'});
+    assert.equal(await p.innerText('#gateBtn'),'Mikrofon starten');
+    assert.equal(await p.evaluate(()=>!!window.fakeStream),false);
+    await p.click('#gateBtn');
+    await p.waitForFunction(()=>!!window.fakeStream);
+    await p.click('#gdOpen');
     await p.click('#gdBody [data-inst=guitar]');
     await p.click('#gdBody [data-goal=church]');
+    assert.equal(await p.innerText('#gdTitle'),'Dein Start');
+    assert.equal(await p.locator('#gdBody .gd-step').count(),3);
     await p.click('#gdClose');
     await p.click('[data-view=practice]');
     await p.click('#prList [data-go=coach]');
