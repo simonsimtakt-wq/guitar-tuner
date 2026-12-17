@@ -588,14 +588,17 @@ const SCENES = [
       await A.tap(null, { el: () => A.byText('.sb-item', 'Großer Gott') });
       await A.wait(600);
     } },
-  { area: 'lieder', t: 'Transponieren und Kapo', d: 7500,
-    x: 'Akkorde stehen über dem Text. Ein Tipp transponiert das ganze Lied, der Kapodaster schlägt die einfachsten Griffe vor.',
+  { area: 'lieder', t: 'Transponieren und Kapo', d: 8500,
+    x: 'Akkorde stehen über dem Text. Unten die Tonart antippen: Ein Tipp transponiert das ganze Lied, der Kapodaster schlägt die einfachsten Griffe vor.',
     async run(A) {
-      await A.wait(1500);
+      await A.wait(1200);
+      // Lied-Menü: Tonart unten öffnet ihr Feld (im Einklang-Liederbuch stehen die Tasten direkt im Lied)
+      if (A.q('#sbBarKey') && A.q('#sbBarKey').offsetWidth) { await A.tap('#sbBarKey'); await A.wait(700); }
       await A.tap('#sbTrUp'); await A.wait(900);
       await A.tap('#sbTrUp', { quick: true }); await A.wait(1800);
       await A.tap('#sbTrDown', { quick: true }); await A.wait(700);
-      await A.tap('#sbTrDown', { quick: true }); await A.wait(1600);
+      await A.tap('#sbTrDown', { quick: true }); await A.wait(1200);
+      if (A.q('#sbFKey.open')) { await A.tap('#sbBarKey', { quick: true }); await A.wait(500); }
     } },
   { area: 'lieder', t: 'Akkord antippen', d: 5500, s: true,
     x: 'Wer einen Griff nicht kennt, tippt auf den Akkord: Das Griffbild erscheint und klingt.',
