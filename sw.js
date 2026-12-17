@@ -1,7 +1,7 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v177';
+const VERSION = 'app-v178';
 const SOUNDS_VERSION = 'sounds-v3';
 
 // App shell (re-fetched on every VERSION bump) and audio shell (cached separately in SOUNDS_VERSION

@@ -21,7 +21,7 @@ Musikwerkzeug ist das werbefreie Werkzeug für Gitarre, Bass, Klavier, Streicher
 
 STIMMGERÄT
 • Gitarre, Bass, Geige, Bratsche, Cello, Kontrabass, Blockflöte, Saxophon, Trompete, Posaune und viele mehr
-• Genaue und ruhige Tonerkennung über das Mikrofon, auch für Gesang
+• Genaue und ruhige Tonerkennung über das Mikrofon
 • Alternative Stimmungen wie Drop D, DADGAD oder Open G
 • Referenztöne mit echten Instrumentenaufnahmen, einstellbarer Kammerton
 
