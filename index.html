@@ -3906,6 +3906,47 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
 @media (min-width: 760px) and (min-height: 600px) { .note .l { font-size: min(210px, 18vh, 34cqh); } }
 .readout > .scope { flex: 0 1 auto; min-height: 0; }   /* unter 32 px blendet es sich selbst aus (.tiny) */
 .readout > .hint { padding-bottom: 2px; }
+/* ---------- Intelligente Hinweise im Lied (17.12.2026) ---------- */
+.sbh-tip { position: fixed; z-index: 31; display: flex; align-items: center; gap: 8px; max-width: min(320px, calc(100vw - 16px)); padding: 8px 6px 8px 14px; border-radius: 16px; background: var(--fg); color: var(--bg); box-shadow: 0 8px 28px rgba(0,0,0,.22); font-size: 14px; line-height: 1.3; opacity: 0; transform: translateY(-4px); transition: opacity .18s, transform .22s var(--rd-ease); }
+.sbh-tip.up { transform: translateY(4px); }
+.sbh-tip.on { opacity: 1; transform: none; }
+.sbh-tip::before { content: ''; position: absolute; left: var(--sbh-ax, 50%); top: -6px; width: 12px; height: 12px; margin-left: -6px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
+.sbh-tip.up::before { top: auto; bottom: -6px; }
+.sbh-tip p { margin: 0; flex: 1; min-width: 0; font-weight: 600; }
+.sbh-tip .sbh-act { flex: none; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--accent); color: var(--accent-ink, #fff); font-weight: 700; font-size: 14px; }
+.sbh-x { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: inherit; opacity: .75; }
+.sbh-x svg { width: 16px; height: 16px; }
+.sbh-bar { left: 50%; top: calc(env(safe-area-inset-top) + 10px); transform: translateX(-50%); width: max-content; }
+.sbh-bar.on { transform: translateX(-50%); }
+.sbh-bar::before { display: none; }
+.sbh-glow { animation: sbh-glow 1.1s ease-out 3; }   /* no position here: the grip card is fixed */
+@keyframes sbh-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .sbh-tip, .sbh-tip.up { transform: none; transition: opacity .2s; }
+  .sbh-bar, .sbh-bar.on { transform: translateX(-50%); }
+  .sbh-glow { animation: none; background: var(--accent-soft); }
+}
+/* end of the song */
+.sbh-end { display: flex; flex-direction: column; gap: 10px; margin: 2em 0 88px; font-size: 15px; max-width: 30em; }
+.sbh-next { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; width: 100%; padding: 12px 14px; border-radius: 16px; background: var(--accent-soft); color: var(--fg); text-align: left; }
+.sbh-next small { grid-column: 1; font-size: 12px; font-weight: 700; letter-spacing: .03em; color: var(--muted); }
+.sbh-next b { grid-column: 1; font-size: 17px; }
+.sbh-next svg { grid-column: 2; grid-row: 1 / 3; width: 20px; height: 20px; color: var(--accent); }
+.sbh-card { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 44px 12px 14px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--soft); }
+.sbh-card p { margin: 0; flex: 1 1 12em; font-weight: 600; }
+.sbh-card .sbh-x { position: absolute; right: 4px; top: 4px; color: var(--muted); }
+.sbh-row { display: flex; gap: 8px; }
+.sbh-card .sbh-act { min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--accent); color: var(--accent-ink, #fff); font-weight: 700; }
+.sbh-card .sbh-act.ghost { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--soft); }
+/* checking the chords: all are tappable, odd ones yellow */
+.sbh-checking .sb-ch { outline: 2px dashed color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 2px; border-radius: 6px; }
+.sbh-checking .sb-ch.sbh-odd { outline: 2px solid var(--warn); background: color-mix(in srgb, var(--warn) 22%, transparent); }
+.sbh-checking .sb-ch:not(.sbh-odd) { animation: sbh-pulse 1.2s ease-in-out 3; }
+@keyframes sbh-pulse { 50% { outline-color: var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .sbh-checking .sb-ch:not(.sbh-odd) { animation: none; } }
+/* where you went higher last time */
+.sbh-modmark { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin: .1em 0 .3em; padding: 0 12px 0 8px; border-radius: 999px; background: var(--accent-soft); color: var(--fg); font-size: 13px; font-weight: 700; }
+.sbh-modmark svg { width: 16px; height: 16px; color: var(--accent); }
 </style>
 </head>
 <body>
@@ -5006,6 +5047,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
       </div>
     </div>
     <div class="group"><label>Bildschirm</label><div class="segs" id="awakeSeg" role="radiogroup" aria-label="Bildschirm anlassen"><button type="button" role="radio" data-awake="1">Immer an</button><button type="button" role="radio" data-awake="0">Normal abdunkeln</button></div><p class="tip" style="margin-top:6px">Solange die App offen ist, bleibt das Display an, damit du in Ruhe alle Saiten stimmen kannst.</p></div>
+    <div class="group"><label>Hinweise</label><div class="segs" id="hintSeg" role="radiogroup" aria-label="Hinweise im Lied"><button type="button" role="radio" data-on="1">An</button><button type="button" role="radio" data-on="0">Aus</button></div><p class="tip" style="margin-top:6px">Kurze Vorschläge im Lied, etwa Favorit, Kapo oder „Passen die Akkorde?“. Gezählt wird nur auf diesem Gerät.</p></div>
     <div class="group"><label>Offline</label><p class="offline" id="offState"><i></i><span>Wird geprüft …</span></p></div>
     <div class="group"><label>Untere Leiste</label><div class="rows" id="tabOrder" aria-label="Reihenfolge der unteren Leiste"></div></div>
     <div class="group" id="midiGroup" hidden><label>MIDI-Keyboard</label><div class="bk-row"><button type="button" class="bk-btn" id="midiBtn">Verbinden</button></div><p class="tip" id="midiTxt" style="margin-top:6px">Ein angeschlossenes Keyboard spielt im Klavier und beim Mitspielen mit. Der Browser fragt dabei einmal um Erlaubnis.</p></div>
@@ -8856,7 +8898,7 @@ function wakeVideo(on) {
   } else if (wakeVid && !wakeVid.paused) wakeVid.pause();
 }
 async function lockScreen() {
-  if (!keepAwake || document.visibilityState !== 'visible') return;
+  if (!(keepAwake || (typeof sbhAwakeHold !== 'undefined' && sbhAwakeHold)) || document.visibilityState !== 'visible') return;
   wakeVideo(true);
   try {
     if ('wakeLock' in navigator && !wake) {
@@ -18791,7 +18833,7 @@ function sbOpen(id) {
 let sbScrollPos = 0, sbRun = false, sbLast = 0, sbRaf = 0, sbHold = false;
 function sbEnter() { sbLoad(); SB_READY = true; sbShow(); }
 let sbReadShow = () => {};
-function sbLeave() { sbStop(); sbPopClose(); document.body.classList.remove('bar-away'); sbReadShow(); sbaStop(); }
+function sbLeave() { sbStop(); sbPopClose(); document.body.classList.remove('bar-away'); sbReadShow(); sbaStop(); sbhOff(); }
 // landscape song (music stand): the bottom bar steps aside while reading down, and comes back on scrolling up
 (function sbBarAway() {
   const sc = document.getElementById('sbScroll'), mq = matchMedia('(orientation: landscape) and (max-height: 500px)');
@@ -19074,7 +19116,7 @@ function sbShow() {
     $('lbSongNav').hidden = !V;
     $('sbBack').setAttribute('aria-label',lbPage==='all'?'Zur Liederliste':'Zurück');
   }
-  if (V) sbRenderSong(); else { SB.st.cur = ''; sbRenderList(); if (SBA) { SBA.open = false; sbaStop(); } }
+  if (V) sbRenderSong(); else { SB.st.cur = ''; sbhOff(); sbRenderList(); sbhList(); if (SBA) { SBA.open = false; sbaStop(); } }
 }
 function sbRenderList() {
   const q = $('sbSearch').value.trim().toLowerCase();
@@ -19121,7 +19163,7 @@ function sbRenderList() {
       sub.textContent = [s.artist, s.chords.slice(0, 5).map((c) => names[c.root] + (CH_TYPES.find((x) => x[0] === c.type) || ['', ''])[1]).join(' ') + (s.chords.length > 5 ? ' …' : '')].filter(Boolean).join(' · ');
       const k = document.createElement('i'); k.textContent = s.key ? names[s.key.root] + (s.key.min ? 'm' : '') : '';
       b.append(t, sub, k);
-      b.addEventListener('click', () => { rdOpenRow(b); rdTitleMove(t, () => { SB.st.cur = s.id; sbSave('st'); sbScrollPos = 0; sbShow(); }); });
+      b.addEventListener('click', () => { sbhPick(own ? own.name : cur === 'fav' ? 'Favoriten' : tag, cur === 'all' ? null : list.map((x) => x.id)); rdOpenRow(b); rdTitleMove(t, () => { SB.st.cur = s.id; sbSave('st'); sbScrollPos = 0; sbShow(); }); });
       box.appendChild(b);
       const next = own && list[idx + 1];
       if (own && s.key && next && next.key) {
@@ -19307,6 +19349,7 @@ function sbRenderSong() {
   sbSyncMod(V, mods);
   sbaRendered(V);
   if (m.copyright) { const f = document.createElement('p'); f.className = 'sb-foot'; f.textContent = m.copyright; body.appendChild(f); }
+  sbhSong(V, mods);
   const sc = $('sbScroll');
   requestAnimationFrame(() => { sc.scrollTop = sbScrollPos; });
   sbSyncGo();
@@ -19355,6 +19398,7 @@ function sbModulate(d) {
   if (at >= SB_BLKS) at = -1;   // at the end of the song (the last chorus again): the whole song goes up, the way over stays where you are
   const last = pts[pts.length - 1];
   if (last && last.mark === mark) last.d += d; else pts.push({ at, mark, d });   // tapped again at the same place: one way over to the higher key
+  sbhMod(mark, d);
   sbRenderSong();
   const tr = $('sbBody').querySelectorAll('.sb-trans'), el = [...tr].find((x) => x.dataset.i == pts.length - 1) || tr[tr.length - 1];
   if (el) { el.classList.add('new'); const sc = $('sbScroll'), r = el.getBoundingClientRect(), sr = sc.getBoundingClientRect(); if (r.bottom > sr.bottom - 80 || r.top < sr.top) { sbScrollPos = Math.max(0, sc.scrollTop + r.top - sr.top - sr.height * 0.35); sc.scrollTop = sbScrollPos; } }
@@ -19469,7 +19513,7 @@ function sbPopOpen(btn) {
   pop.querySelector('.sb-pop-p').onclick = () => sbPlay(list[sbPopV]);
   pop.querySelector('.sb-pop-g').onclick = () => { sbPopClose(); Object.assign(CH, { root, type, v: sbPopV, bass: bass !== null && bass !== root ? bass : null }); chTrail = []; goView('chords'); chRender(true); };
   draw();
-  pop.hidden = false;
+  pop.hidden = false; sbhGrip(btn.dataset.n);
   const r = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
   let x = Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2));
   let y = r.bottom + 8; if (y + ph > innerHeight - 70) y = Math.max(8, r.top - ph - 8);
@@ -19516,7 +19560,7 @@ function sbStart() {
   };
   sbRaf = requestAnimationFrame(step);
 }
-function sbStop() { sbRun = false; cancelAnimationFrame(sbRaf); if (SB_READY) sbSyncGo(); }
+function sbStop() { const was = sbRun; sbRun = false; cancelAnimationFrame(sbRaf); if (SB_READY) sbSyncGo(); if (was) sbhStopped(); }
 
 /* ---------- edit, import, export ---------- */
 const SB_TEMPLATE = '{title: Neues Lied}\n{artist: }\n{key: G}\n\n{start_of_verse: Strophe 1}\n[G]Hier steht der [C]Text, die [D]Akkorde in eckigen [G]Klammern.\n{end_of_verse}\n\n{start_of_chorus}\n[C]Refrain [G]hier\n{end_of_chorus}\n';
@@ -19611,7 +19655,7 @@ async function sbUnzip(buf) {
 }
 const sbNorm = (t) => String(t).replace(/\r\n?/g, '\n').replace(/^﻿/, '').replace(/[ \t]+$/mg, '').trim();
 async function sbImportFiles(files) {
-  const snap = JSON.stringify(SB.songs); let n = 0, dup = 0, bad = 0, last = null;
+  const snap = JSON.stringify(SB.songs); let n = 0, dup = 0, bad = 0, last = null, lastPlain = false;
   const have = new Set(SB.songs.map((x) => sbNorm(x.src)));   // the same song twice is skipped, so a collection can be imported again
   const items = [];
   for (const f of files) {
@@ -19636,7 +19680,7 @@ async function sbImportFiles(files) {
       const key = sbNorm(text);
       if (have.has(key)) { dup++; continue; }
       have.add(key);
-      last = sbStore(s, null); n++;
+      last = sbStore(s, null); n++; lastPlain = !sbHasChordPro(s) && /\[[A-H]/.test(text);
       sbAdoptPack(last);
     }
   }
@@ -19653,7 +19697,7 @@ async function sbImportFiles(files) {
     return;
   }
   if (heads.length) { const lt = sbListsApply(heads); if (lt) extra += ', ' + lt; }
-  if (n === 1) { SB.st.cur = last; sbScrollPos = 0; } else SB.st.cur = '';
+  if (n === 1) { SB.st.cur = last; sbScrollPos = 0; if (lastPlain) sbhImported(last); } else SB.st.cur = '';
   sbSave('st'); sbShow();
   toast((n === 1 ? 'Lied importiert' : `${n} Lieder importiert`) + extra, 'Rückgängig', () => { SB.songs = JSON.parse(snap); sbSave('songs'); SB.st.cur = ''; sbShow(); });
 }
@@ -20368,6 +20412,7 @@ $('sbBackup').addEventListener('click', () => {
   const head = sbListsHead();
   if (!SB.songs.length && !head) { toast('Noch keine eigenen Lieder'); return; }
   sbExport(SB.songs.map((s) => s.id), 'liederbuch', head);
+  sbhBackedUp();
 });
 $('sbBack').addEventListener('click', () => { sbStop(); sbPopClose(); rdTitleBack(() => { SB.st.cur = ''; sbSave('st'); sbShow(); }); });
 $('sbTrDown').addEventListener('click', () => { sbTranspose(-1); rdRoll(-1); });
@@ -20375,6 +20420,360 @@ $('sbTrUp').addEventListener('click', () => { sbTranspose(1); rdRoll(1); });
 $('sbMod1').addEventListener('click', () => { sbModPopClose(); sbModulate(1); });
 $('sbMod2').addEventListener('click', () => { sbModPopClose(); sbModulate(2); });
 $('sbModBack').addEventListener('click', () => { sbModPopClose(); sbModReset(); });
+/* ---------- Intelligente Hinweise im Lied (17.12.2026) ----------
+   Höchstens ein Hinweis zugleich, am Ort, um den es geht, mit genau einer Handlung und Schließen.
+   Nie beim Mitlaufen, bei laufender Begleitung oder Metronom, nie in den ersten 5 s nach dem Öffnen,
+   nie beim Lesen (body.sb-read), nie in Einklang, Live oder Demo. Geschlossen: bei diesem Lied nie wieder;
+   dreimal dieselbe Art geschlossen: diese Art aus. Einstellungen › Hinweise an/aus.
+   Gezählt wird nur auf dem Gerät:
+   songbook.use   {s:{id:{o:[ms], e:n, spd:n, m:{b, d, n, at}}}, g:{Akkordname:[ms]}, bk:ms}
+   songbook.hints {on:bool, no:{art:[id|'*']}, shut:{art:n}} */
+const SBH_DAY = 864e5, SBH_WIN = 15 * SBH_DAY;
+let SBH = null, sbhCur = '', sbhAt = 0, sbhTimer = 0, sbhTip = null, sbhShown = new Set(), sbhSpdN = 0, sbhModDone = false;
+let sbhPending = null, sbhFrom = null, sbhImp = '', sbhEndSeen = false, sbhCheckT = 0;
+function sbhLoad() {
+  if (SBH) return SBH;
+  const rd = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch (e) { return null; } };
+  const u = rd('songbook.use') || {}, h = rd('songbook.hints') || {};
+  SBH = { use: { s: u.s && typeof u.s === 'object' ? u.s : {}, g: u.g && typeof u.g === 'object' ? u.g : {}, bk: +u.bk || 0 },
+    set: { on: h.on !== false, no: h.no && typeof h.no === 'object' ? h.no : {}, shut: h.shut && typeof h.shut === 'object' ? h.shut : {} } };
+  // old entries fall out, so the store stays small
+  const now = Date.now();
+  for (const k of Object.keys(SBH.use.g)) { const a = (Array.isArray(SBH.use.g[k]) ? SBH.use.g[k] : []).filter((t) => now - t < SBH_WIN); if (a.length) SBH.use.g[k] = a; else delete SBH.use.g[k]; }
+  for (const k of Object.keys(SBH.use.s)) { const s = SBH.use.s[k]; if (!s || typeof s !== 'object') { delete SBH.use.s[k]; continue; } s.o = (Array.isArray(s.o) ? s.o : []).filter((t) => now - t < 60 * SBH_DAY).slice(-12); }
+  return SBH;
+}
+function sbhSave() {
+  try {
+    localStorage.setItem('songbook.use', JSON.stringify(SBH.use));
+    localStorage.setItem('songbook.hints', JSON.stringify(SBH.set));
+  } catch (e) {}
+}
+const sbhUse = (id) => SBH.use.s[id] || (SBH.use.s[id] = { o: [] });
+const sbhNo = (kind, id) => { const n = SBH.set.no[kind]; return (SBH.set.shut[kind] || 0) >= 3 || (Array.isArray(n) && (n.includes(id) || n.includes('*'))); };
+function sbhMark(kind, id, closed) {
+  const n = Array.isArray(SBH.set.no[kind]) ? SBH.set.no[kind] : (SBH.set.no[kind] = []);
+  if (!n.includes(id)) n.push(id); if (n.length > 200) n.splice(0, n.length - 200);
+  if (closed) SBH.set.shut[kind] = (SBH.set.shut[kind] || 0) + 1;
+  sbhSave();
+}
+function sbhAllowed() {
+  return sbhLoad().set.on && !BOOK && !window.__DEMO && !(typeof SBL !== 'undefined' && SBL);
+}
+function sbhQuiet() {   // a moment where a hint may show
+  if (!sbhAllowed() || view !== 'songs' || $('sbSongPane').hidden || !SB.st.cur) return false;
+  if (sbRun || (typeof SBA !== 'undefined' && SBA && SBA.on) || mOn) return false;
+  if (document.body.classList.contains('sb-read') || document.body.classList.contains('rd-away')) return false;
+  if (document.querySelector('.sheet-bg:not([hidden])') || !$('sbModPop').hidden) return false;
+  return Date.now() - sbhAt >= 5000 && !sbhTip;
+}
+const sbhVis = (el) => !!el && el.isConnected && el.getClientRects().length > 0 && el.getBoundingClientRect().width > 0;   // also fixed elements (the grip card)
+const sbhKeyEl = () => [$('sbBarKey'), $('sbCapo'), $('sbKey')].find(sbhVis) || null;
+
+/* the bubble: text, one action, close; the place it belongs to lights up and stays tappable */
+function sbhShow(kind, id, anchor, text, act, fn, opt = {}) {
+  sbhHide();
+  if (!anchor) return false;
+  const t = sbhTip = document.createElement('div');
+  t.className = 'sbh-tip'; t.setAttribute('role', 'status'); t.dataset.kind = kind;
+  const p = document.createElement('p'); p.textContent = text;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-act'; b.textContent = act;
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'sbh-x'; x.setAttribute('aria-label', 'Hinweis schließen, bei diesem Lied nicht mehr zeigen');
+  x.innerHTML = '<svg aria-hidden="true"><use href="#i-x"/></svg>';
+  t.append(p, b, x);
+  b.addEventListener('click', () => { sbhMark(kind, id, false); sbhHide(); fn(); });
+  x.addEventListener('click', () => { sbhMark(kind, id, true); sbhHide(); });
+  document.body.appendChild(t);
+  t._a = anchor; sbhPlace();
+  anchor.classList.add('sbh-glow'); t._g = anchor;
+  setTimeout(() => anchor.classList.remove('sbh-glow'), 4200);
+  requestAnimationFrame(() => t.classList.add('on'));
+  t._timer = setTimeout(() => { if (sbhTip === t) sbhHide(); }, opt.ms || 12000);
+  sbhShown.add(kind + '|' + id);
+  return true;
+}
+function sbhPlace() {
+  const t = sbhTip; if (!t) return;
+  const a = t._a; if (!a || !a.isConnected || !sbhVis(a)) { sbhHide(); return; }
+  const r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, w = t.offsetWidth, h = t.offsetHeight;
+  const below = r.bottom + 12 + h < innerHeight - 80 || r.top - 12 - h < 8;
+  const x = Math.max(8, Math.min(vw - w - 8, r.left + r.width / 2 - w / 2));
+  t.style.left = x + 'px'; t.style.top = (below ? r.bottom + 10 : r.top - h - 10) + 'px';
+  t.classList.toggle('up', !below);
+  t.style.setProperty('--sbh-ax', Math.max(14, Math.min(w - 14, r.left + r.width / 2 - x)) + 'px');
+}
+function sbhHide() {
+  const t = sbhTip; if (!t) return;
+  sbhTip = null; clearTimeout(t._timer);
+  if (t._g) t._g.classList.remove('sbh-glow');
+  t.classList.remove('on'); setTimeout(() => t.remove(), 220);
+}
+addEventListener('resize', sbhPlace);
+document.addEventListener('pointerdown', (e) => { if (sbhTip && !e.target.closest('.sbh-tip') && !(sbhTip._a && sbhTip._a.contains(e.target))) sbhHide(); }, true);
+
+/* ---------- opening a song ---------- */
+function sbhPick(name, ids) { sbhPending = ids && ids.length > 1 ? { name, ids: ids.slice() } : null; }
+function sbhSong(V, mods) {
+  if (!sbhLoad() || BOOK) return;
+  const id = SB.st.cur;
+  if (id !== sbhCur) {   // a new opening (re-renders of the same song do not count)
+    sbhOffSong();
+    sbhCur = id; sbhAt = Date.now(); sbhShown = new Set(); sbhSpdN = 0; sbhModDone = false; sbhEndSeen = false;
+    sbhFrom = sbhPending && sbhPending.ids.includes(id) ? sbhPending : null; sbhPending = null;
+    const u = sbhUse(id), last = u.o[u.o.length - 1] || 0;
+    if (Date.now() - last > 30 * 60e3) { u.o.push(Date.now()); if (u.o.length > 12) u.o.shift(); }
+    if (Number.isInteger(u.spd) && u.spd >= 0 && u.spd < SB_SPEED.length && SB.st.speed !== u.spd) { SB.st.speed = u.spd; sbSyncGo(); }
+    sbhSave();
+    if (sbhFrom) sbhAwake(true);
+    clearTimeout(sbhTimer); sbhTimer = setTimeout(sbhTry, 5200);
+  }
+  sbhEnd(V, mods);
+  sbhModMark(V, mods);
+  if (sbhEndSeen) sbhEndReached(true);
+}
+function sbhOffSong() {
+  clearTimeout(sbhTimer); sbhHide(); sbhCheck(false);
+  if (sbhCur) { sbhCur = ''; sbhAwake(false); }
+}
+function sbhOff() { sbhOffSong(); sbhFrom = null; }
+
+/* which hint fits now; called a moment after opening, after stopping, after scrolling */
+function sbhTry() {
+  if (!sbhQuiet()) return;
+  const id = SB.st.cur, V = sbView(id); if (!V) return;
+  const once = (k) => !sbhShown.has(k + '|' + id) && !sbhNo(k, id);
+  // after an import of text with chords above the lines: were they read right?
+  if (sbhImp === id && once('import')) {
+    const ch = [...$('sbBody').querySelectorAll('button.sb-ch')].find(sbhInView);
+    if (ch && sbhShow('import', id, ch, 'Akkorde richtig erkannt?', 'Prüfen', () => sbhCheck(true))) { sbhImp = ''; return; }
+  }
+  // songs in Es, As, B …: the same with a capo and easy shapes
+  if (!SB.st.plain && !SBB.on && V.key && V.P.chordNames.length && once('capo')) {
+    let best = 0, bh = Infinity;
+    for (let k = 0; k <= 7; k++) { const h = sbHard(V, k); if (h < bh) { bh = h; best = k; } }
+    const cur = sbHard(V, V.capo);
+    if (best !== V.capo && best > 0 && cur - bh >= 2) {
+      const kr = (V.key.root + V.sound + 120) % 12, sr = (kr - best + 120) % 12;
+      const key = sbNames(kr, V.key.min)[kr] + (V.key.min ? '-Moll' : '-Dur'), shp = sbNames(sr, V.key.min)[sr] + (V.key.min ? 'm' : '');
+      if (sbhShow('capo', id, sbhKeyEl(), `${key}: mit Kapo ${best} wie ${shp} greifen?`, `Kapo ${best}`, () => {
+        sbPrefs(id).capo = best; sbSave('prefs'); chCapoFromSongbook(id, best); sbRenderSong(); toast(`Kapo ${best} · Griffe wie ${shp}`);
+      })) return;
+    }
+  }
+  // opened often: keep it as a favourite
+  const u = sbhUse(id), n = u.o.filter((t) => Date.now() - t < SBH_WIN).length;
+  if (n >= 3 && !sbIsFav(id) && once('fav')) {
+    if (sbhShow('fav', id, $('sbFav'), `${n}-mal geöffnet. Als Favorit merken?`, 'Merken', () => { if (!sbIsFav(id)) sbToggleFav(); })) return;
+  }
+}
+const sbhInView = (el) => { const r = el.getBoundingClientRect(), s = $('sbScroll').getBoundingClientRect(); return r.top >= s.top + 4 && r.bottom <= s.bottom - 60; };
+
+/* ---------- the end of the song: next in the list, do the chords fit, add chords ---------- */
+function sbhEnd(V, mods) {
+  const body = $('sbBody'); body.querySelector('.sbh-end')?.remove();
+  const id = SB.st.cur, box = document.createElement('div'); box.className = 'sbh-end';
+  if (sbhFrom && !BOOK) {
+    const L = sbhFrom, i = L.ids.indexOf(id), nx = i >= 0 && L.ids.slice(i + 1).find((x) => sbView(x));
+    if (nx) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-next';
+      const sm = document.createElement('small'); sm.textContent = `Weiter in „${L.name}“ (${L.ids.indexOf(nx) + 1} von ${L.ids.length})`;
+      const t = document.createElement('b'); t.textContent = sbView(nx).P.meta.title || 'Ohne Titel';
+      b.append(sm, t); b.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#i-next"/></svg>');
+      b.addEventListener('click', () => { sbhPending = L; sbStop(); SB.st.cur = nx; sbSave('st'); sbScrollPos = 0; sbShow(); $('sbScroll').scrollTop = 0; });
+      box.appendChild(b);
+    } else if (i >= 0 && sbhAllowed()) {
+      const r = document.createElement('div'); r.className = 'sbh-card';
+      const p = document.createElement('p'); p.textContent = `Ende von „${L.name}“.`;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-act'; b.textContent = 'Zum Mitsingen teilen';
+      b.addEventListener('click', () => sbShareOpen(L.name, L.ids.filter((x) => sbView(x))));
+      r.append(p, b); box.appendChild(r);
+    }
+  }
+  if (box.childElementCount) { const f = body.querySelector('.sb-foot'); body.insertBefore(box, f || null); }
+}
+// the chord question comes once you have read to the end (not on the first look)
+function sbhEndReached(again) {
+  const id = SB.st.cur, V = sbView(id); if (!V) return;
+  if (!again) { sbhEndSeen = true; const u = sbhUse(id); u.e = (u.e || 0) + 1; sbhSave(); }
+  if (!sbhAllowed() || SB.st.plain || V.rec.pd) return;
+  const body = $('sbBody'); if (body.querySelector('.sbh-q')) return;
+  const has = V.P.chordNames.length > 0, kind = has ? 'check' : 'addch';
+  if (sbhNo(kind, id)) return;
+  let box = body.querySelector('.sbh-end');
+  if (!box) { box = document.createElement('div'); box.className = 'sbh-end'; body.insertBefore(box, body.querySelector('.sb-foot') || null); }
+  const r = document.createElement('div'); r.className = 'sbh-card sbh-q';
+  const p = document.createElement('p'); p.textContent = has ? 'Passen die Akkorde?' : 'Noch ohne Akkorde. Ergänzen?';
+  const row = document.createElement('div'); row.className = 'sbh-row';
+  if (has) {
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'sbh-act ghost'; ok.textContent = 'Passt';
+    ok.addEventListener('click', () => { sbhMark('check', id, false); r.remove(); toast('Danke, wird bei diesem Lied nicht mehr gefragt'); });
+    row.appendChild(ok);
+  }
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'sbh-act'; go.textContent = has ? 'Akkorde prüfen' : 'Akkorde ergänzen';
+  go.addEventListener('click', () => { if (has) { r.remove(); sbhCheck(true); } else { sbhMark('addch', id, false); sbEdit(id); } });
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'sbh-x'; x.setAttribute('aria-label', 'Nicht mehr fragen');
+  x.innerHTML = '<svg aria-hidden="true"><use href="#i-x"/></svg>';
+  x.addEventListener('click', () => { sbhMark(kind, id, true); r.remove(); });
+  row.appendChild(go); r.append(p, row, x); box.appendChild(r);
+  if (!RD_RM.matches && rdCan(r)) r.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: RD_EASE });
+}
+(() => {
+  const sc = $('sbScroll'); let idle = 0;
+  sc.addEventListener('scroll', () => {
+    if (!sbhCur || $('sbSongPane').hidden) return;
+    if (sbhTip && Math.abs(sc.scrollTop - (sbhTip._y ?? (sbhTip._y = sc.scrollTop))) > 40) sbhHide(); else sbhPlace();
+    if (!sbhEndSeen && sc.scrollHeight > sc.clientHeight + 40 && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 60) sbhEndReached(false);
+    clearTimeout(idle); idle = setTimeout(() => { sbhModSeen(); sbhTry(); }, 1200);
+  }, { passive: true });
+})();
+
+/* ---------- check the chords: all of them light up and can be tapped; odd ones turn yellow ---------- */
+const SBH_OK_MAJ = { 3: 'maj', 8: 'maj', 10: 'maj', 6: 'dim' }, SBH_OK_MIN = { 11: '', 4: 'maj', 9: 'dim', 1: '' };
+function sbhOdd(c, keyRoot, min) {   // neither in the key nor a usual borrowed chord: rather a typo
+  const r = (c.root - keyRoot + 120) % 12, q = CH_QUAL[c.type];
+  if ((min ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]).includes(r)) return false;   // also covers the secondary dominants (A7 in G …)
+  const ok = (min ? SBH_OK_MIN : SBH_OK_MAJ)[r];
+  if (ok === undefined) return true;
+  return ok === '' ? q === 'maj' || q === 'dim' ? false : true : q !== ok && !(ok === 'dim' && c.type === 'm7b5');
+}
+function sbhCheck(on) {
+  const body = $('sbBody'); clearTimeout(sbhCheckT);
+  if (!on) { if (body.classList.contains('sbh-checking')) { body.classList.remove('sbh-checking'); body.querySelectorAll('.sbh-odd').forEach((e) => e.classList.remove('sbh-odd')); $('sbhBar')?.remove(); } return; }
+  const V = sbView(SB.st.cur); if (!V) return;
+  const mods = sbModFor(SB.st.cur);
+  let odd = 0;
+  if (V.key && !mods.length) {
+    const kr = (V.key.root + V.shape + 120) % 12;
+    for (const b of body.querySelectorAll('button.sb-ch:not(.sb-trans-c)')) {
+      const c = { root: +b.dataset.r, type: b.dataset.t };
+      if (sbhOdd(c, kr, V.key.min)) { b.classList.add('sbh-odd'); odd++; }
+    }
+  }
+  for (const s of body.querySelectorAll('span.sb-ch.ann')) if (!s.closest('.sb-line.t') && /^[A-Ha-h]/.test(s.textContent)) { s.classList.add('sbh-odd'); odd++; }
+  body.classList.add('sbh-checking');
+  const bar = document.createElement('div'); bar.id = 'sbhBar'; bar.className = 'sbh-tip sbh-bar on'; bar.setAttribute('role', 'status');
+  const names = [...new Set([...body.querySelectorAll('.sbh-odd')].map((e) => e.textContent))];
+  const p = document.createElement('p'); p.textContent = names.length ? `Akkord antippen zum Ändern. Ungewohnt: ${names.slice(0, 3).join(', ')}` : 'Akkord antippen zum Ändern.';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-act'; b.textContent = 'Fertig';
+  b.addEventListener('click', () => { sbhMark('check', SB.st.cur, false); sbhCheck(false); });
+  bar.append(p, b); document.body.appendChild(bar);
+  const first = body.querySelector('.sbh-odd') || body.querySelector('.sb-ch');
+  if (first) { const sc = $('sbScroll'), r = first.getBoundingClientRect(), s = sc.getBoundingClientRect(); if (r.top < s.top + 40 || r.bottom > s.bottom - 120) { sc.scrollTop += r.top - s.top - s.height * 0.3; sbScrollPos = sc.scrollTop; } }
+  sbhCheckT = setTimeout(() => sbhCheck(false), 30000);
+}
+// while checking, a chord opens the editor instead of the grip
+$('sbBody').addEventListener('click', (e) => {
+  if (!$('sbBody').classList.contains('sbh-checking')) return;
+  const c = e.target.closest('.sb-ch'); if (!c) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  const id = SB.st.cur; sbhMark('check', id, false); sbhCheck(false); sbPopClose(); sbEdit(id);
+}, true);
+
+/* ---------- the same grip looked up again and again: practise it (also sus, maj7, add9 …) ---------- */
+function sbhGrip(name) {
+  if (!name || !sbhAllowed()) return;
+  const g = SBH.use.g, a = (g[name] || []).filter((t) => Date.now() - t < SBH_WIN);
+  const last = a[a.length - 1] || 0;
+  if (Date.now() - last > 60e3) a.push(Date.now());   // one look per minute counts
+  g[name] = a.slice(-6); sbhSave();
+  if (a.length >= 3 && !sbhNo('grip', name) && !sbhShown.has('grip|' + name) && !sbRun && !(SBA && SBA.on)) {
+    setTimeout(() => {
+      const pop = $('sbPop'); if (pop.hidden || pop.dataset.k !== name) return;
+      sbhShow('grip', name, pop, `${a.length}-mal nachgesehen. ${name} kurz üben?`, 'Üben', () => pop.querySelector('.sb-pop-g').click(), { ms: 9000 });
+    }, 350);
+  }
+}
+
+/* ---------- Mitlaufen: tempo changed by hand twice → keep it for this song ---------- */
+function sbhSpd() { sbhSpdN++; }
+function sbhStopped() {
+  if (!sbhCur || !SB_READY) return;
+  const id = SB.st.cur, u = sbhUse(id);
+  if (sbhSpdN >= 2 && u.spd !== SB.st.speed && !sbhNo('tempo', id)) {
+    const s = SB.st.speed;
+    setTimeout(() => { if (sbhQuiet() && SB.st.cur === id) sbhShow('tempo', id, $('sbGo'), `Tempo ${s + 1} für dieses Lied merken?`, 'Merken', () => { sbhUse(id).spd = s; sbhSave(); toast(`Mitlaufen-Tempo ${s + 1} gemerkt`); }); }, 800);
+    sbhSpdN = 0;
+  }
+}
+
+/* ---------- moved up at the same verse twice → a mark there next time ---------- */
+function sbhMod(mark, d) {
+  if (!sbhCur || sbhModDone || !sbhAllowed()) return;
+  sbhModDone = true;
+  const u = sbhUse(SB.st.cur), m = u.m;
+  if (m && m.b === mark && m.d === d) m.n = (m.n || 1) + 1; else u.m = { b: mark, d, n: 1 };
+  sbhSave();
+}
+function sbhModMark(V, mods) {
+  const body = $('sbBody'); body.querySelector('.sbh-modmark')?.remove();
+  const u = SBH.use.s[SB.st.cur], m = u && u.m;
+  if (!m || (m.n || 0) < 2 || mods.length || !V.key || SB.st.plain || !sbhAllowed() || sbhNo('mod', SB.st.cur)) return;
+  const blk = body.querySelector(`[data-blk="${m.b + 1}"]`) || null; if (!blk) return;   // it goes higher from the next part on
+  const kr = (V.key.root + V.sound + m.d + 120) % 12;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-modmark';
+  b.innerHTML = '<svg aria-hidden="true"><use href="#i-up"/></svg>'; b.append(`Hier sonst +${sbStepTxt(m.d)} (${sbNames(kr, V.key.min)[kr]})`);
+  b.addEventListener('click', () => {
+    sbhHide();
+    const sc = $('sbScroll'), at = body.querySelector(`[data-blk="${m.b}"]`) || blk, s = sc.getBoundingClientRect();
+    sc.scrollTop += at.getBoundingClientRect().top - s.top - s.height * 0.3; sbScrollPos = sc.scrollTop;
+    sbModulate(m.d);
+  });
+  const lab = blk.classList.contains('sb-sec') ? blk.querySelector('.sb-lab') : null;
+  if (lab) lab.after(b); else blk.before(b);
+}
+function sbhModSeen() {
+  const b = $('sbBody').querySelector('.sbh-modmark'), id = SB.st.cur;
+  if (!b || !sbhInView(b) || sbhShown.has('mod|' + id) || !sbhQuiet()) return;
+  sbhShow('mod', id, b, 'Hier warst du zweimal höher. Wieder?', 'Höher', () => b.click());
+}
+
+/* ---------- the screen stays on while you play from a list (and offers it in landscape) ---------- */
+var sbhAwakeHold = false;
+function sbhAwake(on) {
+  if (on === sbhAwakeHold) return;
+  sbhAwakeHold = on;
+  if (on) {
+    if (keepAwake) return;
+    lockScreen();
+    if (!sbhNo('awake', '*')) setTimeout(() => { if (sbhAwakeHold && sbhQuiet()) sbhShow('awake', '*', $('sbTitle'), 'Aus der Liste: Bildschirm bleibt an.', 'Immer an', () => setKeepAwake(true)); }, 5400);
+  } else if (!keepAwake) unlockScreen();
+}
+(() => {
+  let t = 0;
+  const arm = () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      if (keepAwake || sbhAwakeHold || !matchMedia('(orientation: landscape)').matches || sbhNo('awake', '*')) return;
+      if (sbhQuiet()) sbhShow('awake', '*', $('sbTitle'), 'Noten am Ständer? Bildschirm anlassen?', 'Anlassen', () => setKeepAwake(true));
+    }, 20000);
+  };
+  addEventListener('pointerdown', arm, { passive: true });
+  $('sbScroll').addEventListener('scroll', () => { if (!sbRun) arm(); }, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && sbhAwakeHold && !keepAwake) lockScreen(); });
+})();
+
+/* ---------- many own songs, never saved ---------- */
+function sbhList() {
+  if (!sbhAllowed() || view !== 'songs' || $('sbListPane').hidden || sbhNo('backup', '*') || SBH.use.bk) return;
+  const own = SB.songs.length; if (own < 20) return;
+  clearTimeout(sbhTimer);
+  sbhTimer = setTimeout(() => {
+    if (sbhTip || $('sbListPane').hidden || document.querySelector('.sheet-bg:not([hidden])')) return;
+    sbhShow('backup', '*', $('sbListPane').querySelector('.sb-lhead h2'), `${own} eigene Lieder, noch nie gesichert.`, 'Sichern', () => $('sbBackup').click());
+  }, 5000);
+}
+function sbhBackedUp() { sbhLoad().use.bk = Date.now(); sbhSave(); }
+function sbhImported(id) { sbhImp = id; }
+
+/* ---------- Einstellungen › Hinweise ---------- */
+function sbhSetOn(on, user) {
+  sbhLoad().set.on = on; if (on && user) { SBH.set.shut = {}; }   // switched on by hand: every kind gets a new chance
+  if (user) sbhSave();
+  for (const b of document.querySelectorAll('#hintSeg button')) b.setAttribute('aria-checked', (b.dataset.on === '1') === on ? 'true' : 'false');
+  if (!on) { sbhHide(); sbhCheck(false); }
+}
+for (const b of document.querySelectorAll('#hintSeg button')) b.addEventListener('click', () => sbhSetOn(b.dataset.on === '1', true));
+sbhSetOn(sbhLoad().set.on);
 // J3 (Design-Prüfung 4): the key change sits behind a button, its card opens over the bar and covers no lyrics while reading
 function sbModPopOpen() {
   const V = sbView(SB.st.cur); if (!V || !V.key) return;
@@ -20630,8 +21029,8 @@ document.addEventListener('keydown', (e) => {
   if ([' ', 'ArrowRight', 'ArrowDown', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); sbaNext(); }
 });
 $('sbGo').addEventListener('click', () => { sbRun ? sbStop() : sbStart(); });
-$('sbSpdDown').addEventListener('click', () => { if (SB.st.speed > 0) SB.st.speed--; sbSave('st'); sbSyncGo(); });
-$('sbSpdUp').addEventListener('click', () => { if (SB.st.speed < SB_SPEED.length - 1) SB.st.speed++; sbSave('st'); sbSyncGo(); });
+$('sbSpdDown').addEventListener('click', () => { if (SB.st.speed > 0) SB.st.speed--; sbSave('st'); sbSyncGo(); sbhSpd(); });
+$('sbSpdUp').addEventListener('click', () => { if (SB.st.speed < SB_SPEED.length - 1) SB.st.speed++; sbSave('st'); sbSyncGo(); sbhSpd(); });
 $('sbPractice').addEventListener('click', sbToGriffe);
 $('sbMetroBtn').addEventListener('click', () => {
   if (mOn) {
@@ -21547,6 +21946,9 @@ const MT_NEWS = [
   ] },
   { id:'2026-12-bewegung-2', steps:[
     { t:'Mehr Platz beim Lesen', help:'Scrollst du im Lied nach unten, weichen Kopf und Leisten. Unten rechts bleibt ein runder Knopf, ein Tipp klappt alles wieder auf. Beim Transponieren rollen die Akkorde. Im Lied heißt der Knopf jetzt „Diese Akkorde jetzt üben“.' },
+  ] },
+  { id:'2026-12-hinweise', steps:[
+    { t:'Kurze Hinweise im Lied', help:'Oft geöffnete Lieder bietet die App als Favorit an, Lieder in Eb oder Ab mit Kapo und leichten Griffen. Am Liedende fragt sie „Passen die Akkorde?“, aus einer Liste geht es mit „Weiter“ zum nächsten Lied, der Bildschirm bleibt dabei an. Ausschalten: Einstellungen › Hinweise.' },
   ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
