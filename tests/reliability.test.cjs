@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const html = fs.readFileSync('index.html', 'utf8');
+// index.html plus the parts it loads on demand (lazy/*.js)
+const html = ['index.html', ...fs.readdirSync('lazy').sort().map((f) => 'lazy/' + f)].map((f) => fs.readFileSync(f, 'utf8')).join('\n');
 function section(start, end) {
   const offset = html.indexOf(start);
   const limit = html.indexOf(end, offset + 1);
