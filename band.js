@@ -34,15 +34,15 @@ function playBandStep({ SBA, mix, PN_READY, pnNote, drumHit, bassNote }, it, t, 
   if (SBA.drum && mix.drums) {
     const hit = (name, time, velocity) => drumHit(name, time, velocity * mix.drums / 100);
     if (mix.style === 'quiet') {
-      if (beat) hit(b === 0 ? 'kick' : 'shaker', t, 0.35);
+      if (beat) hit(b === 0 ? 'kick' : 'hat', t, b === 0 ? 0.35 : 0.3);
     } else if (M.comp) {
       if (b === 0) hit('kick', t, 0.5);
       if (b === 3 && M.n === 6 || b === 6) hit('rim', t, 0.35);
-      hit('shaker', t, b % 3 === 0 ? 0.6 : 0.35);
+      hit('hat', t, b % 3 === 0 ? 0.42 : 0.28);
     } else {
       if (b === 0 || (M.n === 4 && b === 2)) hit('kick', t, b === 0 ? 0.55 : 0.42);
       if ((M.n === 4 && (b === 1 || b === 3)) || (M.n === 3 && b > 0) || (M.n === 2 && b === 1)) hit('rim', t, 0.32);
-      hit('shaker', t, 0.5); hit('shaker', t + U / 2, 0.3);
+      hit('hat', t, 0.42); hit('hat', t + U / 2, 0.28);
     }
   }
 }

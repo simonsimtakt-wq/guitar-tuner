@@ -9294,6 +9294,7 @@ const DRUM_SRC = {
     for (let i = 0; i < n; i++) { const t = i / sr; x[i] *= Math.min(1, t / 0.02) * Math.exp(-Math.max(0, t - 0.02) / 0.07); }
     return SYN.fade(SYN.norm(x), sr);
   },
+  rideb(sr) { return DRUM_SRC.ride(sr); },   // ride played with a brush: stand-in only
   bell(sr) {   // cowbell
     const n = Math.floor(sr * 0.35), x = SYN.metal(n, sr, [562, 845]);
     SYN.biquad(x, sr, 'bp', 1400, 1.4);
@@ -9301,7 +9302,9 @@ const DRUM_SRC = {
     return SYN.fade(SYN.norm(x), sr);
   },
 };
-const DRUM_MIX = { kick: 1, snare: 0.8, rim: 0.55, hat: 0.32, pedal: 0.3, open: 0.3, ride: 0.34, shaker: 0.22, brush: 0.4, swish: 0.22, skank: 0.45, bell: 0.35 };
+// Levels of the synthesized stand-ins, roughly matched to the recorded kit below, so a groove whose recordings are
+// still loading (slow in the iOS app) is not badly out of balance. shaker, brush, swish and skank have no recording.
+const DRUM_MIX = { kick: 0.67, snare: 0.57, rim: 0.37, hat: 0.17, pedal: 0.5, open: 0.11, ride: 0.2, shaker: 0.066, brush: 0.4, swish: 0.095, skank: 0.3, bell: 0.29, rideb: 0.12 };
 const drumBufs = {};
 function drumBuf(k) {
   if (!drumBufs[k] || drumBufs[k].sampleRate !== ctx.sampleRate) drumBufs[k] = SYN.buffer(DRUM_SRC[k](ctx.sampleRate));
@@ -9323,50 +9326,87 @@ function drumBus() {   // gentle glue compression instead of the hard click limi
   if (mBus && mBus.context === ctx) { /* keep */ } else bus();
   return dBus;
 }
-/* Recorded drum kit: a real jazz kit played with sticks ("Virtuosity Drums", CC0), close and overhead
-   mics mixed to mono, plus a brush sweep from GeneralUser GS (sources and licenses in sounds/LIZENZ.txt).
-   Per piece: level within the kit as recorded, the top velocity of each layer, alternate takes per layer.
+/* Recorded drum kit: one kit, one room, one drummer. Everything but the cowbell is "Big Rusty Drums"
+   (Karoryfer Samples, CC0), close and overhead mics mixed to mono; the cowbell is from "Swirly Drums" (same makers, CC0).
+   Sources, licenses and the build script: sounds/LIZENZ.txt, docs/schlagzeug-kit-bauen.py.
+   Before, the kit came from three sources (a jazz kit, an orchestral shaker, a soundfont brush sweep) that never
+   sounded like one instrument; shaker and brush sweep are gone, the grooves that used them play the hi-hat instead.
+   Per piece: level of the hardest hit within the kit, the top velocity of each layer, alternate takes per layer.
    The synthesized sounds above only play until the recordings are loaded (or if they can't be). */
-const KIT = {   // levels: equal loudness at the hardest layer, then the usual drum-mix balance
-  kick: [0.42, [31, 63, 127], 2], snare: [0.9, [27, 55, 84, 109, 127], 1], rim: [0.49, [63, 111], 1],
-  hat: [0.41, [63, 127], 2], pedal: [0.3, [85, 127], 2], open: [0.5, [95], 1], ride: [1.05, [42, 85, 127], 2],   // ride higher: swing only plays its medium layer
-  bell: [0.28, [85, 127], 1], shaker: [0.13, [100], 2], swish: [0.17, [100], 1],
+const KIT = {
+  kick: [0.7, [45, 85, 127], 2], snare: [0.52, [30, 60, 95, 127], 2], rim: [0.3, [50, 90, 127], 2],
+  hat: [0.17, [35, 60, 95, 127], 2], pedal: [0.22, [60, 127], 2], open: [0.2, [127], 2], ride: [0.42, [50, 90, 127], 2],
+  bell: [0.16, [85, 127], 2],
+  rideb: [0.25, [60, 90, 127], 2],   // the ride played with a wire brush (swing)
 };
-const KIT_LEVEL = 1.5;
-const kitBufs = {}, kitTake = {};
+const KIT_LEVEL = 1.9;
+/* Dynamics: the layer gives the sound of a soft or hard hit, the loudness follows one curve for all pieces. Every take
+   is first brought to the loudness of its piece's hardest layer (measured over the first 150 ms when it loads), then a
+   hit at velocity v sounds KIT_CURVE × 20·log10(v) dB below a full one (1.3: half force is 8 dB softer, a ghost note
+   18 dB). So no take jumps out, and there is no step in loudness where one layer hands over to the next. */
+const KIT_CURVE = 1.3;
+function kitTrim(k, s, L) {
+  const tv = KIT[k][1][KIT[k][1].length - 1], top = L.filter((x) => x.v === tv);
+  if (!top.length || !isFinite(s.db)) return 1;
+  return Math.pow(10, (top.reduce((a, x) => a + x.db, 0) / top.length - s.db) / 20);
+}
+const kitBufs = {}, kitTake = {}, kitHave = {};
 let kitLoad = null;
+// Each recording loads on its own: one that fails (or is slow) no longer takes the others with it, a retry only
+// fetches what is still missing (before, every retry added the whole kit a second time), and at most six files
+// load at once (WebKit in the iOS app decodes one after the other anyway).
 function loadKit() {
   if (kitLoad) return kitLoad;
   let dc = null;   // decode without waiting for a tap (an offline context needs no user gesture)
   try { const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (OC) dc = new OC(1, 1, 44100); } catch (e) {}
-  const decode = (ab) => new Promise((res, rej) => {
-    const c = dc || audioContext(); if (!c) { rej(new Error('no audio')); return; }
+  const dec = (c, ab) => new Promise((res, rej) => {
+    if (!c) { rej(new Error('no audio')); return; }
     const pr = c.decodeAudioData(ab, res, rej); if (pr && pr.then) pr.then(res, rej);
   });
-  const jobs = [];
-  for (const k in KIT) for (const v of KIT[k][1]) for (let n = 1; n <= KIT[k][2]; n++) jobs.push((async () => {
-    const r = await fetch('sounds/' + k + '-' + v + (KIT[k][2] > 1 ? '-' + n : '') + '.mp3');
-    if (!fileOk(r)) throw new Error('missing ' + k);
-    const b = await decode(await r.arrayBuffer());
-    // mp3 decoders may put a little silence in front: each hit starts at its real onset
-    const d = b.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
-    let on = 0; while (on < d.length && Math.abs(d[on]) < pk * 0.03) on++;
-    const L = kitBufs[k] || (kitBufs[k] = []);
-    L.push({ v, n, b, off: Math.max(0, on - Math.round(b.sampleRate * 0.001)) / b.sampleRate }); L.sort((x, y) => x.v - y.v || x.n - y.n);
-  })());
-  kitLoad = Promise.all(jobs).catch(() => { kitLoad = null; });   // try again next time
+  // if the offline context refuses a file, the running sound engine gets a second try (decoding detaches the bytes: copy first)
+  const decode = (ab) => dc ? dec(dc, ab.slice(0)).catch(() => (ctx && ctx.state !== 'closed' ? dec(ctx, ab) : Promise.reject(new Error('decode')))) : dec(audioContext(), ab);
+  const todo = [];
+  for (const k in KIT) for (const v of KIT[k][1]) for (let n = 1; n <= KIT[k][2]; n++) {
+    const f = k + '-' + v + (KIT[k][2] > 1 ? '-' + n : '');
+    if (!kitHave[f]) todo.push({ k, v, n, f });
+  }
+  let failed = 0;
+  const one = async ({ k, v, n, f }) => {
+    try {
+      const r = await fetch('sounds/' + f + '.mp3');
+      if (!fileOk(r)) throw new Error('missing ' + f);
+      const b = await decode(await r.arrayBuffer());
+      if (kitHave[f]) return;
+      // mp3 decoders may put a little silence in front: each hit starts at its real onset
+      const d = b.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
+      if (!(pk > 0)) throw new Error('silent ' + f);
+      let on = 0; while (on < d.length && Math.abs(d[on]) < pk * 0.03) on++;
+      let e = 0; const e0 = Math.max(0, on - 44), e1 = Math.min(d.length, e0 + Math.round(b.sampleRate * 0.15));
+      for (let i = e0; i < e1; i++) e += d[i] * d[i];
+      const db = 10 * Math.log10(e / Math.max(1, e1 - e0) + 1e-12);   // loudness of the first 150 ms
+      kitHave[f] = true;
+      const L = kitBufs[k] || (kitBufs[k] = []);
+      L.push({ v, n, b, db, off: Math.max(0, on - Math.round(b.sampleRate * 0.001)) / b.sampleRate }); L.sort((x, y) => x.v - y.v || x.n - y.n);
+    } catch (e) { failed++; }
+  };
+  const worker = async () => { while (todo.length) await one(todo.shift()); };
+  kitLoad = Promise.all(Array.from({ length: Math.min(6, todo.length) }, worker)).then(() => { if (failed) kitLoad = null; });   // try the missing ones again next time
   return kitLoad;
 }
+// Drums play in many places (metronome grooves, song accompaniment, practice, bass, e-guitar, improvising), and most of
+// them start without waiting for the recordings: load them shortly after the app starts, so the first bars don't play
+// the stand-ins. Decoding runs in an offline context, so this needs no tap and doesn't wake the audio session.
+if (window.OfflineAudioContext || window.webkitOfflineAudioContext) setTimeout(() => { try { loadKit(); } catch (e) {} }, 4000);
 function drumHit(k, time, vel = 1, pan = 0) {
   const src = ctx.createBufferSource(), g = ctx.createGain(), L = kitBufs[k];
   let off = 0;
   if (L && L.length) {
-    // the softest layer recorded at least this hard, then scaled down within the layer (as the kit's own mapping does)
+    // the softest layer recorded at least this hard gives the sound, KIT_CURVE the loudness
     const mv = Math.max(1, Math.min(127, vel * 127));
     const lv = (L.find((x) => x.v >= mv) || L[L.length - 1]).v, takes = L.filter((x) => x.v === lv);
     const s = takes[(kitTake[k] = ((kitTake[k] || 0) + 1)) % takes.length];   // alternate takes: no machine-gun repeats
     src.buffer = s.b; off = s.off;
-    g.gain.value = KIT[k][0] * KIT_LEVEL * Math.min(1, mv / lv);
+    g.gain.value = KIT[k][0] * KIT_LEVEL * kitTrim(k, s, L) * Math.pow(mv / 127, KIT_CURVE);
   } else {
     src.buffer = drumBuf(k); g.gain.value = DRUM_MIX[k] * vel;
   }
@@ -11297,38 +11337,39 @@ const GROOVES = {
              kick:  'x.......x.x.....' + 'x.......x.x...o.', snare: '....X.......X..g' + '....X..g....X...', hat: 'x.o.x.o.x.o.x.o.' + 'x.o.x.o.x.o.x.o.' } },
   shuffle: { name: 'Shuffle', sig: '4/4', grid: 3, tracks: {
              kick:  'x.....x.....', snare: '...x.....x..', hat: 'x.xx.xx.xx.x' } },
-  // swing: ride "ding, ding-a ding" with 2 and 4 a little stronger (never the hardest, crash-like layer), hi-hat foot
-  // on 2 and 4 exactly with the ride, a barely heard bass drum
-  // and a few soft snare notes that change between the two bars; the skip note follows the tempo (swingFrac)
+  // swing, quiet: the ride "ding, ding-a ding" played with a brush and very softly (as loud as the hi-hat foot on 2 and 4,
+  // no hard stick ping), a barely heard bass drum; the skip note follows the tempo (swingFrac). Chosen by ear from several
+  // versions: louder cymbals, brush sweeps and snare notes were all too much.
   swing:   { name: 'Swing', sig: '4/4', grid: 3, swing: true, human: true, bars: 2, tracks: {
-             ride:   'm..A.sm..A.s' + 'm..A.sm..A.s',
-             pedal:  '...x.....x..' + '...x.....x..',
-             kick:   'f..f..f..f..' + 'f..f..f..f..',
-             snare:  '...........g' + '.....g...g..' } },
+             rideb:  'g..g.fg..g.f' + 'g..g.fg..g.f',
+             pedal:  '...o.....o..' + '...o.....o..',
+             kick:   'f..f..f..f..' + 'f..f..f..f..' } },
   bossa:   { name: 'Bossa Nova', sig: '4/4', grid: 4, bars: 2, human: true, tracks: {
-             kick:  'x.....o.x.....o.' + 'x.....o.x.....o.', rim: 'x.....x.....x...' + '....x.....x.....', hat: 'o.g.o.g.o.g.o.g.' + 'o.g.o.g.o.g.o.g.', shaker: 'g.g.o.g.g.g.o.g.' + 'g.g.o.g.g.g.o.g.' } },
+             kick:  'x.....o.x.....o.' + 'x.....o.x.....o.', rim: 'x.....x.....x...' + '....x.....x.....', hat: 'm.o.m.o.m.o.m.o.' + 'm.o.m.o.m.o.m.o.' } },
   latin:   { name: 'Latin', sig: '4/4', grid: 4, bars: 2, human: true, tracks: {
-             kick:  'o.....x.....x...' + '......x.....x...', rim: 'x.....x.....x...' + '....x...x.......', shaker: 'o.g.o.g.o.g.o.g.' + 'o.g.o.g.o.g.o.g.', bell: 'x...x.o.x..ox.o.' + 'x...x.o.x.o.x..o' } },
+             kick:  'o.....x.....x...' + '......x.....x...', rim: 'x.....x.....x...' + '....x...x.......', hat: 'm.o.m.o.m.o.m.o.' + 'm.o.m.o.m.o.m.o.', bell: 'x...x.o.x..ox.o.' + 'x...x.o.x.o.x..o' } },
   waltz:   { name: 'Walzer', sig: '3/4', grid: 2, tracks: {
              kick:  'x.....', snare: '..x.x.', hat: 'x.x.x.' } },
-  ballad:  { name: 'Ballade', sig: '4/4', grid: 4, tracks: {
-             kick:  'x.........o.....', rim: '....x.......x...', hat: 'o.g.o.g.o.g.o.g.', swish: 'x.......x.......' } },
-  ballad68:{ name: 'Ballade 6/8', sig: '6/8', grid: 2, tracks: {
-             kick:  'x.........o.', rim: '......x.....', hat: 'o.g.g.o.g.g.', swish: 'x.....x.....' } },
+  // ballads: cross-stick on 2 and 4, a quiet, even hi-hat, the bass drum leaves room (no brush sweep any more)
+  ballad:  { name: 'Ballade', sig: '4/4', grid: 4, bars: 2, human: true, tracks: {
+             kick:  'x.........o.....' + 'x.......o.o.....', rim: '....x.......x...' + '....x.......x...', hat: 'm.o.m.o.m.o.m.o.' + 'm.o.m.o.m.o.m.o.' } },
+  ballad68:{ name: 'Ballade 6/8', sig: '6/8', grid: 2, human: true, tracks: {
+             kick:  'x.........o.', rim: '......x.....', hat: 'm.o.o.m.o.o.' } },
   pop:     { name: 'Pop', sig: '4/4', grid: 4, bars: 2, human: true, tracks: {
-             kick:  'x.....x.x.......' + 'x.....x.x..o....', snare: '....X.......X...' + '....X..g....X..g', hat: 'x.o.x.o.x.o.x.o.' + 'x.o.x.o.x.o.x.o.', shaker: 'o.g.o.g.o.g.o.g.' + 'o.g.o.g.o.g.o.g.' } },
+             kick:  'x.....x.x.......' + 'x.....x.x..o....', snare: '....X.......X...' + '....X..g....X..g', hat: 'x.o.x.o.x.o.x.o.' + 'x.o.x.o.x.o.x.o.' } },
   funk:    { name: 'Funk', sig: '4/4', grid: 4, human: true, tracks: {
              kick:  'X..x......x..o..', snare: '....X..g.g..X..g', hat: 'xogoxogoxogoxogo', open: '..............o.' } },
   disco:   { name: 'Disco', sig: '4/4', grid: 4, tracks: {
              kick:  'x...x...x...x...', snare: '....x.......x...', open: '..x...x...x...x.', hat: 'x...x...x...x...' } },
   reggae:  { name: 'Reggae', sig: '4/4', grid: 4, tracks: {
              kick:  '........X.......', rim: '........X.......', hat: 'g.o.g.o.g.o.g.o.', skank: '..x...x...x...x.' } },
+  // worship: half-time, the snare on 3, the bass drum on 1 and around 3, steady soft eighths on the hi-hat (no shaker any more)
   worship: { name: 'Worship', sig: '4/4', grid: 4, bars: 2, human: true, tracks: {
-             kick:  'X...o...X...o...' + 'X...o...X..oo...', snare: '............X...' + '........o...X...', hat: 'o.g.o.g.o.g.o.g.' + 'o.g.o.g.o.g.o.g.', shaker: 'gogogogogogogogo' + 'gogogogogogogogo' } },
+             kick:  'X.....o...x.....' + 'X.....o...x...o.', snare: '........X.......' + '........X......g', hat: 'm.o.m.o.m.o.m.o.' + 'm.o.m.o.m.o.m.o.' } },
   rock68:  { name: 'Rock 6/8', sig: '6/8', grid: 2, human: true, tracks: {
              kick:  'X...o...o...', snare: '......X.....', hat: 'x.o.o.x.o.o.', open: '..........o.' } },
   blues128:{ name: 'Blues 12/8', sig: '12/8', grid: 1, human: true, tracks: {
-             kick:  'X.....x..o..', snare: '...X.....X..', ride: 'm.sm.sm.sm.s', pedal: '...o.....o..' } },
+             kick:  'X.....x..o..', snare: '...X.....X..', ride: 'm.sm.sm.sm.s', pedal: '...m.....m..' } },
 };
 if (!GROOVES[M.groove]) M.groove = 'click';
 const groove = () => GROOVES[M.groove];
@@ -11425,7 +11466,7 @@ function clickVoice(time, kind, pan, lvl) {
 }
 const DRUMS = {};
 // x: full on the beat, a bit softer between; X accent; o soft; g ghost
-const VEL = { X: 1, o: 0.42, g: 0.2, A: 0.67, m: 0.5, s: 0.38, f: 0.3 };   // A/m/s: jazz ride, all on the medium stick layer
+const VEL = { X: 1, o: 0.42, g: 0.2, A: 0.67, m: 0.5, s: 0.38, f: 0.15 };   // A/m/s: jazz ride (m/o also the quiet hi-hat of the ballads); f: feathered swing kick, felt more than heard
 // swing: where the "a" of "ding-a" falls in the beat. Slow tempos swing harder, fast ones get straighter
 // (as measured in jazz recordings: about 2.3:1 at 120 BPM, 1.3:1 at 300 BPM)
 const swingFrac = () => { const r = Math.max(1.3, Math.min(2.4, 2.3 - (M.bpm - 120) * 0.0065)); return r / (1 + r); };
@@ -14925,7 +14966,7 @@ const LZ = {};
 function lzRun(lz$code) { return eval(lz$code); }
 function lzLoad(n) {
   return LZ[n] || (LZ[n] = fetch(`./lazy/${n}.js`, { cache: 'no-cache' })
-    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then((r) => { if (!fileOk(r)) throw new Error('HTTP ' + r.status); return r.text(); })
     .then((code) => { LZ_TAKE[n](lzRun(code + `\n//# sourceURL=lazy/${n}.js`)); })
     .catch((e) => { delete LZ[n]; throw e; }));
 }
@@ -22475,6 +22516,9 @@ const MT_NEWS = [
   ] },
   { id:'2026-12-hinweise', steps:[
     { t:'Kurze Hinweise im Lied', help:'Oft geöffnete Lieder bietet die App als Favorit an, Lieder in Eb oder Ab mit Kapo und leichten Griffen. Am Liedende fragt sie „Passen die Akkorde?“, aus einer Liste geht es mit „Weiter“ zum nächsten Lied, der Bildschirm bleibt dabei an. Ausschalten: Einstellungen › Hinweise.' },
+  ] },
+  { id:'2026-12-schlagzeug', steps:[
+    { t:'Neues Schlagzeug', help:'Alle Begleit-Grooves spielen jetzt ein einziges, echt aufgenommenes Schlagzeug. Das Rasseln und der Besen-Wischer sind weg, Ballade und Worship sind ruhiger, der Swing ist leise mit Besen auf dem Becken.' },
   ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
