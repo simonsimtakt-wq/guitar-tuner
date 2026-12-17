@@ -3324,6 +3324,7 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 #chordResult { font-size: 30px; text-align: center; padding: 10px; }
 #coachProgress { width: 100%; accent-color: var(--accent); }
 #coachLessons { display: grid; gap: 8px; }
+#coachLessons .lesson-err { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--muted); }
 #sbMixer { min-height: 44px; flex: none; }
 @media (max-width: 380px) {
   .sb-acc-r1 { gap: 5px; }
@@ -10233,6 +10234,7 @@ function isPrV(v) { return v === 'practice' || v === 'rhythm'; }   // Üben and 
 function showView(v) {
   document.body.classList.remove('pr-away');
   const prev = view;
+  if (v !== 'strum') stTempoLeave();
   view = v;
   $('viewTuner').hidden = v !== 'tuner';
   $('viewMetro').hidden = v !== 'metro';
@@ -10257,7 +10259,7 @@ function showView(v) {
   else if (v === 'piano') { stopTone(); chStopSound(); pnEnter(); }
   else if (v === 'songs') { stopTone(); sbEnter(); }   // the metronome may keep running while playing a song
   else if (isPrV(v)) { stopTone(); chStopSound(); metroStop(); resetTrack(); if (PR_READY) prEnter(); }
-  else if (v === 'strum') { stopTone(); chStopSound(); resetTrack(); metroStop(); psListen = false; stStepReset(); stSync(); stShownChord = -1; stShowChord(0, true); if (ST.inst === 'piano' && PN_READY) loadPiano(); }
+  else if (v === 'strum') { stopTone(); chStopSound(); resetTrack(); metroStop(); psListen = false; stStepReset(); stTempoEnter(); stSync(); stShownChord = -1; stShowChord(0, true); if (ST.inst === 'piano' && PN_READY) loadPiano(); }
   else { stopTone(); slideInd($('chRoots')); slideInd($('chTypes')); }   // chords: the metronome may keep running for practice
   if (prev !== v) moView(v); else moDir = '';
 }
@@ -11373,7 +11375,9 @@ const GROOVES = {
 };
 if (!GROOVES[M.groove]) M.groove = 'click';
 const groove = () => GROOVES[M.groove];
-const saveM = () => { try { localStorage.setItem('metro.state', JSON.stringify(M)); } catch (e) {} };
+// Anschlag borrows M.bpm while it is open. The metronome keeps its own tempo on disk and gets it back on leaving.
+var stMetroBpm = null;
+const saveM = () => { try { localStorage.setItem('metro.state', JSON.stringify(stMetroBpm == null ? M : { ...M, bpm: stMetroBpm })); } catch (e) {} };
 const sigInfo = () => SIGS.find((x) => x[0] === M.sig) || SIGS[2];
 // subdivision: off, e8 eighths, t3 triplets, s16 sixteenths, 'dot' dotted quarters (every third eighth, running across bars)
 const SUBS = { off: 'Aus', e8: 'Achtel', t3: 'Triolen', s16: '16tel', dot: 'Punktiert' };
@@ -12537,7 +12541,7 @@ const ST_PRESETS = {
   praise: { name: 'Lobpreis in D', chords: [[2, 'add9'], [7, 'add9'], [11, 'm7'], [9, 'sus4']] },
   am: { name: 'Moll', chords: [[9, 'min'], [2, 'min'], [4, 'maj'], [9, 'min']] },
 };
-const ST = { inst: 'guitar', fullPiano: false, pianoTone: true, pianoClick: true, fingers: true, pat: 'campfire', ppat: 'p-whole', pstage: 3, gstage: 3, best: {}, src: 'cur', every: 2, guitar: true, click: true, count: true, ramp: false, sensor: false, filter: 'all',
+const ST = { inst: 'guitar', fullPiano: false, pianoTone: true, pianoClick: true, fingers: true, pat: 'campfire', ppat: 'p-whole', pstage: 2, gstage: 3, own: {}, best: {}, src: 'cur', every: 2, guitar: true, click: true, count: true, ramp: false, sensor: false, filter: 'all',
              custom: { sig: '4/4', grid: 2, s: 'D.DU.UDU' } };
 loadSaved('strum.state', ST);
 for (const k of ['pianoTone','pianoClick','fingers']) ST[k] = ST[k] !== false && ST[k] !== 'false';
@@ -12552,6 +12556,9 @@ if (ST.inst !== 'piano') ST.inst = 'guitar';
 if (![0, 1, 2, 3].includes(ST.pstage)) ST.pstage = 3;
 if (![0, 1, 2, 3].includes(ST.gstage)) ST.gstage = 3;
 if (!ST.best || typeof ST.best !== 'object' || Array.isArray(ST.best)) ST.best = {};
+// own: a tempo the player chose by hand, per pattern. Without one the Lernweg step decides.
+if (!ST.own || typeof ST.own !== 'object' || Array.isArray(ST.own)) ST.own = {};
+for (const k of Object.keys(ST.own)) if (!(Number.isInteger(ST.own[k]) && ST.own[k] >= 20 && ST.own[k] <= 300)) delete ST.own[k];
 const saveST = () => { try { localStorage.setItem('strum.state', JSON.stringify(ST)); } catch (e) {} };
 function stDefault(sig, grid) { let s = ''; for (let i = 0; i < ST_SIGS[sig] * grid; i++) s += i % grid === 0 ? 'D' : '.'; return s; }
 function stCustom() { return { id: 'custom', lvl: 0, name: 'Eigenes Muster', sig: ST.custom.sig, grid: ST.custom.grid, s: ST.custom.s, custom: true,
@@ -12669,6 +12676,14 @@ const stHandSel = () => stReading() ? ({ l: 'l', r: 'r' }[psHand] || 'b') : ['l'
 const stTone = () => ST.pianoTone;
 const pnpTarget = (p) => p.bpm || [80, 90, 76, 88, 96, 96, 112][p.lvl - 1] || 80;
 const pnpSlow = (p) => Math.max(50, Math.round(pnpTarget(p) * 0.65 / 2) * 2);
+// Tempo in Anschlag: the Lernweg step gives slow or target tempo, a tempo set by hand wins until a step is picked again.
+const stStageBpm = (p = stPat()) => (stPiano() ? ST.pstage : ST.gstage) === 3 ? pnpTarget(p) : pnpSlow(p);
+const stOwnBpm = (p = stPat()) => { const own = ST.own[p.id]; return Number.isInteger(own) && own !== stStageBpm(p) ? own : null; };
+const stWantBpm = (p = stPat()) => stOwnBpm(p) ?? stStageBpm(p);
+function stTempoEnter() { if (stMetroBpm == null) stMetroBpm = M.bpm; setBpm(stWantBpm(), false); }
+function stTempoLeave() { if (stMetroBpm == null) return; const bpm = stMetroBpm; stMetroBpm = null; setBpm(bpm, false); }
+function stTempoStage() { delete ST.own[stPat().id]; saveST(); setBpm(stStageBpm(), false); }   // a Lernweg step sets its tempo
+function stTempoOwn(bpm) { setBpm(bpm, false); const p = stPat(); if (M.bpm === stStageBpm(p)) delete ST.own[p.id]; else ST.own[p.id] = M.bpm; saveST(); }
 const pnpUses = (p, hand) => p.s.some((t) => pnpHands(t, p)[hand]);
 const pnpIv = (type) => (CH_TYPES.find((x) => x[0] === type) || CH_TYPES[0])[3];
 const pnpAt = (pc, lo) => lo + ((pc - lo) % 12 + 12) % 12;   // the key of pitch class pc in lo … lo+11
@@ -13079,14 +13094,14 @@ function stLearnPick(k) {
     if (k === 1) ST.src = 'cur';
     else if (k === 2 && ST.src === 'cur') ST.src = chPicks.length > 1 ? 'picks' : 'g';
     saveST();
-    setBpm(k === 3 ? pnpTarget(p) : pnpSlow(p));
+    stTempoStage();
     stSync(); stShownChord = -1; stShowChord(0, true);
     if (!(T.on && !T.preview)) { stStepActive = false; strumStop(); strumStart(false); }
     return;
   }
   const loop = psLoop;
   ST.pstage = k; saveST();
-  setBpm(k === 3 ? pnpTarget(p) : pnpSlow(p));
+  stTempoStage();
   stStepReset(); stSync();
   // Lernen: the stage picks the hand, a chosen change keeps practising
   if (T.on) strumRestart(); else stShowChord(0,true);
@@ -13305,7 +13320,7 @@ function stSchedule() {
         if (!ST.best || typeof ST.best !== 'object') ST.best = {};
         if (M.bpm > (ST.best[p.id] || 0)) { ST.best[p.id] = M.bpm; saveST(); }
       }
-      if (ST.ramp && !T.preview && T.bar > 0 && T.bar % 4 === 0 && T.bar !== T.lastBar && M.bpm < 200) { T.lastBar = T.bar; setBpm(Math.min(200, M.bpm + 4)); stSync(); }
+      if (ST.ramp && !T.preview && T.bar > 0 && T.bar % 4 === 0 && T.bar !== T.lastBar && M.bpm < 200) { T.lastBar = T.bar; setBpm(Math.min(200, M.bpm + 4), false); stSync(); }
     }
     const baseCi = Math.floor(T.bar / ST.every) % T.chords.length;
     const nextBarCi = Math.floor((T.bar + 1) / ST.every) % T.chords.length;
@@ -13882,7 +13897,7 @@ function psFingersSync() {
 $('psFingers').onclick = () => { ST.fingers = !ST.fingers; saveST(); psFingersSync(); };
 segButtons($('psMode'), {read:'Lernen', listen:'Üben'}, key => {
   psListen = key === 'listen';
-  setBpm(ST.pstage === 3 ? pnpTarget(stPat()) : pnpSlow(stPat()));
+  setBpm(stWantBpm(), false);
   strumStop(); stStepReset(); pnSilence();
   stSync(); stShowChord(0,true);
 });
@@ -14050,7 +14065,7 @@ function stSync() {
   $('viewStrum').setAttribute('aria-label', piano ? 'Klavier-Begleitmuster' : 'Schlagmuster');
   for (const b of $('stInst').children) b.setAttribute('aria-checked', b.dataset.inst === ST.inst ? 'true' : 'false');
   $('stKeys').hidden = !piano;
-  $('stBpm').nextElementSibling.textContent = piano && p.sig === '6/8' ? 'BPM · 1 und 4' : 'BPM';
+  $('stBpm').nextElementSibling.textContent = (piano && p.sig === '6/8' ? 'BPM · 1 und 4' : 'BPM') + (stOwnBpm(p) ? ' · Eigenes Tempo' : '');
   $('stLearn').hidden = false; $('stStepBtn').hidden = false;
   $('stLearn').setAttribute('aria-label', piano ? 'Lernweg: Schritt für Schritt vorspielen lassen' : 'Lernweg Gitarre: Schritt für Schritt üben');
   $('stCard').classList.toggle('only-l', piano && stHandSel() === 'l');
@@ -14084,9 +14099,9 @@ function stChoose(id) {
   if (stPiano()) {
     if (stStepActive) pnSilence();
     ST.ppat = id;
-    if (psListen) setBpm(ST.pstage === 3 ? pnpTarget(stPat()) : pnpSlow(stPat()));
     if (ST.pstage === 1 && !pnpUses(stPat(),'r')) ST.pstage = 0;
   } else ST.pat = id;
+  if (stMetroBpm != null) setBpm(stWantBpm(), false);
   stStepReset();
   saveST(); stBuild(); stSync(); stShownChord = -1; stShowChord(0, true);
   if (T.on && !T.preview) strumRestart();
@@ -14109,7 +14124,7 @@ $('stInst').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || b.dataset.inst === ST.inst) return;
   const was = T.on && !T.preview;
   strumStop();
-  ST.inst = b.dataset.inst; saveST(); stStepReset();
+  ST.inst = b.dataset.inst; saveST(); stStepReset(); if (stMetroBpm != null) setBpm(stWantBpm(), false);
   if (ST.inst === 'piano' && PN_READY) loadPiano();
   stBuild(); stSync(); stShownChord = -1; stShowChord(0, true);
   if (was && !stPiano()) strumStart(false);
@@ -14142,9 +14157,9 @@ for (const [id, k] of [['stTGuitar', 'guitar'], ['stTClick', 'click'], ['stTCoun
 }
 for (const [id, d] of [['stMinus', -1], ['stPlus', 1]]) {
   const b = $(id); let tm = null, n = 0;
-  const step = () => { setBpm(M.bpm + d); stSync(); };
+  const step = () => { stTempoOwn(M.bpm + d); stSync(); };
   const stop = () => { clearTimeout(tm); tm = null; };
-  b.addEventListener('pointerdown', (e) => { e.preventDefault(); n = 0; step(); const go = () => { n++; setBpm(M.bpm + d * (n > 8 ? 5 : 1)); stSync(); tm = setTimeout(go, n > 8 ? 160 : 110); }; tm = setTimeout(go, 420); });
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); n = 0; step(); const go = () => { n++; stTempoOwn(M.bpm + d * (n > 8 ? 5 : 1)); stSync(); tm = setTimeout(go, n > 8 ? 160 : 110); }; tm = setTimeout(go, 420); });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
   b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(); } });
 }
@@ -15133,7 +15148,7 @@ function goStrum(inst) {
 // "Üben" row at the bottom of Griffe and Klavier: what else there is for the chord on screen
 function goMore(go, inst) {
   const ch = { root: CH.root, type: CH.type };
-  PR.inst = inst; PRF = inst; prSave(); prSyncInst();
+  PR.inst = inst; PRF = inst; prSave(); try { localStorage.setItem('practice.filter', inst); } catch (e) {} prSyncInst();
   if (go === 'strum') { goStrum(inst); return; }
   if (go === 'pray') {
     PY.mode = 'loop'; PY.key = prFam(ch.type) === 'min' ? (ch.root + 3) % 12 : ch.root; pySave();
@@ -21950,9 +21965,9 @@ function gdGo(it) {
 }
 // the instrument answer also sets up the app: tuner instrument, Üben for guitar or piano
 function gdApplyInst(k) {
-  if (['guitar','piano','voice'].includes(k)) {
+  if (['guitar','piano','voice','bass'].includes(k)) {
     PRF = k;
-    if (k !== 'voice') { PR.inst = k; prSave(); }
+    if (k !== 'voice' && k !== 'bass') { PR.inst = k; prSave(); }   // bass and voice keep the guitar or piano chosen before
     try { localStorage.setItem('practice.filter', k); } catch (e) {}
     prSyncInst();
   }
@@ -22133,23 +22148,25 @@ function showCoach() {
       (plan.previousDays + Number(minutes > 0)) + ' von 7 Tagen';
     let next = true;
     for (const row of list.children) {
-      const active = next && !row.querySelector('input').checked;
+      const active = next && !row.classList.contains('missing') && !row.querySelector('input').checked;
       row.querySelector('button').classList.toggle('next-lesson', active);
       if (active) next = false;
     }
   }
   for (const [id, length] of lessons) {
     const item = gdFind(id);
-    if (!item) {
-      list.replaceChildren();
-      $('coachGoal').textContent = 'Übung fehlt. Lade die App neu.';
-      $('coachSummary').textContent = $('coachWeek').textContent = '';
-      $('coachProgress').value = 0;
-      $('coachSheet').hidden = false;
-      return;
-    }
     const row = document.createElement('div');
     row.className = 'lesson';
+    row.dataset.id = id;
+    if (!item) {
+      // A missing target stays visible at its own row. It cannot be opened or ticked, the other rows work.
+      row.classList.add('missing');
+      row.innerHTML = `<button type="button" class="bk-btn" disabled><span>Übung nicht verfügbar</span><small>${length} Min.</small></button>
+        <label><input type="checkbox" disabled aria-label="Übung nicht verfügbar"></label>
+        <p class="lesson-err" role="note">Diese Übung fehlt in dieser Version. Die anderen Übungen kannst du starten.</p>`;
+      list.appendChild(row);
+      continue;
+    }
     row.innerHTML = `<button type="button" class="bk-btn"><span>${gdEsc(item.t)}</span><small>${length} Min.</small></button>
       <label><input type="checkbox" aria-label="${gdEsc(item.t)} erledigt"></label>`;
     const check = row.querySelector('input');

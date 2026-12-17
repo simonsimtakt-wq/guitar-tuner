@@ -17,8 +17,8 @@ const Practice = (() => {
     }
     if (inst === 'bass') {
       if (stage === 1) return [['tuner-bass', 2], ['pr:bass', 5], ['pr:rhythm', 2], ['pr:ear', 2], ['songs', 4]];
-      if (stage === 2) return [['pr:bass', 5], ['pr:metro', 3], ['pr:ear', 3], ['songs', 4]];
-      return [['tuner-bass', 2], ['pr:bass', 6], ['pr:metro', 3], ['songs', 4]];
+      if (stage === 2) return [['pr:bass', 5], ['metro', 3], ['pr:ear', 3], ['songs', 4]];
+      return [['tuner-bass', 2], ['pr:bass', 6], ['metro', 3], ['songs', 4]];
     }
     const guitar = inst === 'guitar';
     if (stage === 1) return [[guitar ? 'chords' : 'piano-inv', 2], ['pr:play', 3],
