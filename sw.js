@@ -1,7 +1,7 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v183';
+const VERSION = 'app-v184';
 const SOUNDS_VERSION = 'sounds-v3';
 
 // App shell (re-fetched on every VERSION bump) and audio shell (cached separately in SOUNDS_VERSION
@@ -12,7 +12,7 @@ const APP_SHELL = [
   './index.html',
   './music.js', './practice.js', './band.js',
   './bass-theory.js', './bass-data.js', './bass-audio.js',
-  './lazy/rhythm.js', './lazy/cajon.js', './lazy/egit.js', './lazy/impro.js',   // loaded on first open
+  './lazy/rhythm.js', './lazy/cajon.js', './lazy/egit.js', './lazy/impro.js', './lazy/editor.js',   // loaded on first open
   './manifest.webmanifest', './liederbuch.webmanifest',
   './icons/liederbuch-32.png', './icons/liederbuch-180.png',
   './icons/liederbuch-192.png', './icons/liederbuch-512.png',
