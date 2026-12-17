@@ -20966,7 +20966,7 @@ let sbhTempo = null;   // waits for a quiet moment (after reading the controls m
 function sbhStopped() {
   if (!sbhCur || !SB_READY) return;
   const id = SB.st.cur, u = sbhUse(id);
-  if (sbhSpdN >= 2 && u.spd !== SB.st.speed && !sbhNo('tempo', id)) { sbhTempo = { id, s: SB.st.speed }; sbhSpdN = 0; setTimeout(sbhTry, 800); }
+  if (sbhSpdN >= 2 && u.spd !== SB.st.speed && !sbhNo('tempo', id)) { sbhTempo = { id, s: SB.st.speed }; sbhSpdN = 0; if (typeof SBM !== 'undefined' && SBM) sbmRead(false); setTimeout(sbhTry, 800); }   // Lied-Menü: the bar comes back with the question
 }
 
 /* ---------- moved up at the same verse twice → a mark there next time ---------- */

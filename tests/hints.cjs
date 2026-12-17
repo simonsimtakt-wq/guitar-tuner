@@ -106,6 +106,8 @@ server.listen(0,'127.0.0.1',async()=>{
     await shot('5-listenende');
 
     // 4) the same grip three times → practise it
+    // while reading the song head steps aside (Lied-Menü, #285): bring it back like a tap on the text does
+    await T(`{ if (typeof sbmRead==='function') sbmRead(false); }`); await p.waitForTimeout(400);
     await p.click('#sbBack');
     await p.waitForSelector('#sbListPane:not([hidden])');
     assert.equal(await T(`sbhAwakeHold`),false,'the screen may dim again after the list');
