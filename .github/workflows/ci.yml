@@ -25,6 +25,7 @@ jobs:
           node --check bass-data.js
           node --check bass-audio.js
           node --check sw.js
+          for f in lazy/*.js; do node --check "$f"; done
           node --check live/worker.mjs
           python3 - <<'PY'
           import os, re, subprocess, tempfile

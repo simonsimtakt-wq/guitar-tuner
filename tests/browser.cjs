@@ -7,7 +7,7 @@ const startLive = require('./live-helper.cjs');
 let live;
 const server = http.createServer(async (req,res) => {
   const path = new URL(req.url,'http://localhost').pathname.slice(1) || 'index.html';
-  if (!/^(index.html|music.js|practice.js|band.js|bass-theory.js|bass-data.js|bass-audio.js|manifest.webmanifest|(?:icons|sounds)\/[\w.-]+)$/.test(path) || !fs.existsSync(path)) {
+  if (!/^(index.html|music.js|practice.js|band.js|bass-theory.js|bass-data.js|bass-audio.js|manifest.webmanifest|(?:icons|sounds|lazy)\/[\w.-]+)$/.test(path) || !fs.existsSync(path)) {
     res.writeHead(404); res.end(); return;
   }
   res.setHeader('content-type',path.endsWith('.js')?'application/javascript':path.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream');

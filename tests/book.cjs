@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const http=require('node:http');
 const server=http.createServer((req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
-  if(!/^(index\.html|music\.js|band\.js|practice\.js|sw\.js|(?:liederbuch|manifest)\.webmanifest|(?:icons|sounds)\/[\w.-]+)$/.test(path)||!fs.existsSync(path)){
+  if(!/^(index\.html|music\.js|band\.js|practice\.js|sw\.js|(?:liederbuch|manifest)\.webmanifest|(?:icons|sounds|lazy)\/[\w.-]+)$/.test(path)||!fs.existsSync(path)){
     res.writeHead(404);res.end();return;
   }
   const mime={html:'text/html; charset=utf-8',js:'application/javascript',webmanifest:'application/manifest+json',png:'image/png'};
