@@ -25,7 +25,8 @@ server.listen(0,'127.0.0.1',async()=>{
   const errors=[];
   try {
     browser=await chromium.launch();
-    const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:SHOTS?2:1});
+    const [VW,VH]=(process.env.VIEW||'390x844').split('x').map(Number);
+    const ctx=await browser.newContext({viewport:{width:VW,height:VH},deviceScaleFactor:SHOTS?2:1,colorScheme:process.env.DARK?'dark':'light'});
     await ctx.addInitScript(([songs,news])=>{ if(localStorage.getItem('__t'))return; localStorage.setItem('__t','1');
       localStorage.setItem('guide',JSON.stringify({done:1,goal:'church',inst:'guitar'}));
       localStorage.setItem('mw.tour',JSON.stringify({done:1,news}));
@@ -70,7 +71,7 @@ server.listen(0,'127.0.0.1',async()=>{
     await shot('2-liedende');
     await p.click('.sbh-q .sbh-act.ghost');   // Passt
     assert.equal(await p.locator('.sbh-q').count(),0);
-    await p.click('.sbh-next');
+    await p.waitForTimeout(500); await p.click('.sbh-next');
     await p.waitForFunction(()=>window.__T("SB.st.cur")==='u2');
 
     // 2) third opening in 15 days → favourite; the odd chord (Fm in G) turns yellow when checking
@@ -96,12 +97,12 @@ server.listen(0,'127.0.0.1',async()=>{
     // 3) the last song of the list: share it; no chords: "Ergänzen?"
     await T(`{ const s=$('sbScroll'); s.scrollTop=s.scrollHeight; }`);
     await p.waitForTimeout(300);
-    await p.click('.sbh-next');
+    await p.waitForTimeout(500); await p.click('.sbh-next');
     await p.waitForFunction(()=>window.__T("SB.st.cur")==='u3');
     await T(`{ const s=$('sbScroll'); s.scrollTop=s.scrollHeight; }`);
     await p.waitForTimeout(300);
     assert.match(await p.textContent('.sbh-end'),/Ende von „Gottesdienst“/);
-    assert.equal(await p.textContent('.sbh-q p'),'Noch ohne Akkorde. Ergänzen?');
+    assert.equal(await p.textContent('.sbh-q p'),'Noch ohne Akkorde.');
     await shot('5-listenende');
 
     // 4) the same grip three times → practise it

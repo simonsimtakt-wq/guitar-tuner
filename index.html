@@ -2741,7 +2741,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .rh-chart[hidden], .rh-train[hidden] { display: none; }
 .rh-syls button { font-size: 14px; }
 .rh-hint { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.rh-lv h3 { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 8px; font-size: 16px; font-weight: 800; }
+.rh-lv h3 { display: flex; align-items: baseline; gap: 8px; margin: 1.6em 0 96px; font-size: 16px; font-weight: 800; }
 .rh-lv h3 small { font-size: 13px; font-weight: 700; color: var(--muted); }
 .rh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 @media (min-width: 560px) { .rh-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -3154,7 +3154,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .ov-sheet { height: min(88%, 760px); }
 .ov-search { width: 100%; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--card); box-shadow: var(--shadow); color: var(--fg); font: inherit; font-size: 16px; }
 .ov-list { display: flex; flex-direction: column; gap: 14px; }
-.ov-sec h3 { display: flex; align-items: center; gap: 8px; margin: 0 2px 6px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.ov-sec h3 { display: flex; align-items: center; gap: 8px; margin: 1.6em 0 96px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 .ov-sec h3 svg { width: 17px; height: 17px; }
 .ov-sec h3 i { font-style: normal; font-weight: 600; text-transform: none; letter-spacing: 0; }
 .ov-sec .row { width: 100%; color: var(--fg); }
@@ -3906,47 +3906,42 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
 @media (min-width: 760px) and (min-height: 600px) { .note .l { font-size: min(210px, 18vh, 34cqh); } }
 .readout > .scope { flex: 0 1 auto; min-height: 0; }   /* unter 32 px blendet es sich selbst aus (.tiny) */
 .readout > .hint { padding-bottom: 2px; }
-/* ---------- Intelligente Hinweise im Lied (17.12.2026) ---------- */
-.sbh-tip { position: fixed; z-index: 31; display: flex; align-items: center; gap: 8px; max-width: min(320px, calc(100vw - 16px)); padding: 8px 6px 8px 14px; border-radius: 16px; background: var(--fg); color: var(--bg); box-shadow: 0 8px 28px rgba(0,0,0,.22); font-size: 14px; line-height: 1.3; opacity: 0; transform: translateY(-4px); transition: opacity .18s, transform .22s var(--rd-ease); }
-.sbh-tip.up { transform: translateY(4px); }
+/* ---------- Intelligente Hinweise im Lied (17.12.2026) ----------
+   Ruhig wie die Griff-Karte: helle Karte, Text, eine leise Handlung, Schließen. */
+.sbh-tip { position: fixed; z-index: 31; display: flex; align-items: center; gap: 6px; max-width: min(300px, calc(100vw - 24px)); padding: 6px 4px 6px 14px; border-radius: 14px; background: var(--card); color: var(--fg); box-shadow: 0 8px 26px rgba(0,0,0,.14), 0 0 0 1px var(--soft); font-size: 14px; line-height: 1.3; opacity: 0; transform: translateY(-3px); transition: opacity .16s, transform .2s var(--rd-ease); }
+.sbh-tip.up { transform: translateY(3px); }
 .sbh-tip.on { opacity: 1; transform: none; }
-.sbh-tip::before { content: ''; position: absolute; left: var(--sbh-ax, 50%); top: -6px; width: 12px; height: 12px; margin-left: -6px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
-.sbh-tip.up::before { top: auto; bottom: -6px; }
-.sbh-tip p { margin: 0; flex: 1; min-width: 0; font-weight: 600; }
-.sbh-tip .sbh-act { flex: none; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--accent); color: var(--accent-ink, #fff); font-weight: 700; font-size: 14px; }
-.sbh-x { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: inherit; opacity: .75; }
-.sbh-x svg { width: 16px; height: 16px; }
-.sbh-bar { left: 50%; top: calc(env(safe-area-inset-top) + 10px); transform: translateX(-50%); width: max-content; }
-.sbh-bar.on { transform: translateX(-50%); }
+.sbh-tip::before { content: ''; position: absolute; left: var(--sbh-ax, 50%); top: -5px; width: 10px; height: 10px; margin-left: -5px; background: var(--card); transform: rotate(45deg); box-shadow: -1px -1px 0 var(--soft); }
+.sbh-tip.up::before { top: auto; bottom: -5px; box-shadow: 1px 1px 0 var(--soft); }
+.sbh-tip p { margin: 0; flex: 1; min-width: 0; padding: 4px 0; }
+.sbh-act { flex: none; min-height: 36px; padding: 0 12px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.sbh-x { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; color: var(--muted); }
+.sbh-x svg { width: 14px; height: 14px; }
+.sbh-bar { left: 12px; right: 84px; bottom: calc(env(safe-area-inset-bottom) + 96px); max-width: 420px; }
 .sbh-bar::before { display: none; }
-.sbh-glow { animation: sbh-glow 1.1s ease-out 3; }   /* no position here: the grip card is fixed */
-@keyframes sbh-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+.sbh-glow { animation: sbh-glow 1.2s ease-out 2; }
+@keyframes sbh-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
 @media (prefers-reduced-motion: reduce) {
   .sbh-tip, .sbh-tip.up { transform: none; transition: opacity .2s; }
-  .sbh-bar, .sbh-bar.on { transform: translateX(-50%); }
   .sbh-glow { animation: none; background: var(--accent-soft); }
 }
-/* end of the song */
-.sbh-end { display: flex; flex-direction: column; gap: 10px; margin: 2em 0 88px; font-size: 15px; max-width: 30em; }
-.sbh-next { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; width: 100%; padding: 12px 14px; border-radius: 16px; background: var(--accent-soft); color: var(--fg); text-align: left; }
-.sbh-next small { grid-column: 1; font-size: 12px; font-weight: 700; letter-spacing: .03em; color: var(--muted); }
-.sbh-next b { grid-column: 1; font-size: 17px; }
-.sbh-next svg { grid-column: 2; grid-row: 1 / 3; width: 20px; height: 20px; color: var(--accent); }
-.sbh-card { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 44px 12px 14px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--soft); }
-.sbh-card p { margin: 0; flex: 1 1 12em; font-weight: 600; }
-.sbh-card .sbh-x { position: absolute; right: 4px; top: 4px; color: var(--muted); }
-.sbh-row { display: flex; gap: 8px; }
-.sbh-card .sbh-act { min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--accent); color: var(--accent-ink, #fff); font-weight: 700; }
-.sbh-card .sbh-act.ghost { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--soft); }
-/* checking the chords: all are tappable, odd ones yellow */
-.sbh-checking .sb-ch { outline: 2px dashed color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 2px; border-radius: 6px; }
-.sbh-checking .sb-ch.sbh-odd { outline: 2px solid var(--warn); background: color-mix(in srgb, var(--warn) 22%, transparent); }
-.sbh-checking .sb-ch:not(.sbh-odd) { animation: sbh-pulse 1.2s ease-in-out 3; }
-@keyframes sbh-pulse { 50% { outline-color: var(--accent); } }
-@media (prefers-reduced-motion: reduce) { .sbh-checking .sb-ch:not(.sbh-odd) { animation: none; } }
+/* end of the song: quiet cards in the reading column */
+.sbh-end { overflow-anchor: none; display: flex; flex-direction: column; gap: 8px; margin: 1.6em 0 96px; font-size: 15px; max-width: 28em; }
+.sbh-next { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px 10px 14px; border-radius: 14px; background: var(--accent-soft); color: var(--fg); text-align: left; }
+.sbh-next > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sbh-next small { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.sbh-next b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbh-next svg { flex: none; width: 18px; height: 18px; color: var(--accent); }
+.sbh-card { display: flex; align-items: center; gap: 6px; padding: 6px 4px 6px 14px; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px var(--soft); }
+.sbh-card p { margin: 0; flex: 1; min-width: 0; font-weight: 600; }
+.sbh-row { display: flex; gap: 4px; }
+.sbh-act.ghost { background: transparent; color: var(--fg); }
+/* checking the chords: a soft field behind each, odd ones in warm yellow */
+.sbh-checking .sb-ch { background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); border-radius: 4px; }
+.sbh-checking .sb-ch.sbh-odd { background: color-mix(in srgb, var(--warn) 24%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 24%, transparent); color: var(--fg); }
 /* where you went higher last time */
-.sbh-modmark { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin: .1em 0 .3em; padding: 0 12px 0 8px; border-radius: 999px; background: var(--accent-soft); color: var(--fg); font-size: 13px; font-weight: 700; }
-.sbh-modmark svg { width: 16px; height: 16px; color: var(--accent); }
+.sbh-modmark { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin: 0 0 .3em; padding: 0 10px 0 6px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 700; }
+.sbh-modmark svg { width: 14px; height: 14px; }
 </style>
 </head>
 <body>
@@ -18841,7 +18836,9 @@ function sbLeave() { sbStop(); sbPopClose(); document.body.classList.remove('bar
   sc.addEventListener('scroll', () => {
     const d = sc.scrollTop - y; y = sc.scrollTop;
     if (!mq.matches || sc.scrollTop < 8) { document.body.classList.remove('bar-away'); return; }
-    if (d > 4) document.body.classList.add('bar-away'); else if (d < -6) document.body.classList.remove('bar-away');
+    // at the very end the bar stepping aside makes the box taller and the browser pulls the text back: that is no scroll up
+    const end = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2;
+    if (d > 4) document.body.classList.add('bar-away'); else if (d < -6 && !end) document.body.classList.remove('bar-away');
   }, { passive: true });
   mq.addEventListener('change', () => document.body.classList.remove('bar-away'));
   // Hochformat/Tablet (Lied lesen, 17.12.2026): Kopf und Werkzeuge weichen, die Leiste fällt zu ihrem Knopf unten rechts zusammen
@@ -20487,9 +20484,10 @@ function sbhShow(kind, id, anchor, text, act, fn, opt = {}) {
   x.addEventListener('click', () => { sbhMark(kind, id, true); sbhHide(); });
   document.body.appendChild(t);
   t._a = anchor; sbhPlace();
-  anchor.classList.add('sbh-glow'); t._g = anchor;
-  setTimeout(() => anchor.classList.remove('sbh-glow'), 4200);
+  if (anchor.matches('button')) { anchor.classList.add('sbh-glow'); t._g = anchor; setTimeout(() => anchor.classList.remove('sbh-glow'), 2600); }   // only a key lights up, never a heading or a card
   requestAnimationFrame(() => t.classList.add('on'));
+  const t0 = performance.now(), follow = () => { if (sbhTip !== t) return; sbhPlace(); if (performance.now() - t0 < 900) requestAnimationFrame(follow); };
+  requestAnimationFrame(follow);
   t._timer = setTimeout(() => { if (sbhTip === t) sbhHide(); }, opt.ms || 12000);
   sbhShown.add(kind + '|' + id);
   return true;
@@ -20498,6 +20496,7 @@ function sbhPlace() {
   const t = sbhTip; if (!t) return;
   const a = t._a; if (!a || !a.isConnected || !sbhVis(a)) { sbhHide(); return; }
   const r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, w = t.offsetWidth, h = t.offsetHeight;
+  if (r.bottom < 4 || r.top > innerHeight - 4) { sbhHide(); return; }   // its place went off screen
   const below = r.bottom + 12 + h < innerHeight - 80 || r.top - 12 - h < 8;
   const x = Math.max(8, Math.min(vw - w - 8, r.left + r.width / 2 - w / 2));
   t.style.left = x + 'px'; t.style.top = (below ? r.bottom + 10 : r.top - h - 10) + 'px';
@@ -20511,6 +20510,13 @@ function sbhHide() {
   t.classList.remove('on'); setTimeout(() => t.remove(), 220);
 }
 addEventListener('resize', sbhPlace);
+let sbhBackT = 0;
+// the controls come back (reading ends): a good moment for a waiting hint; when they fold away, the hint goes
+new MutationObserver(() => {
+  const rd = document.body.classList.contains('sb-read') || document.body.classList.contains('rd-away');
+  if (rd) { if (sbhTip && sbhTip.dataset.kind !== 'grip') sbhHide(); }
+  else if (sbhCur) { clearTimeout(sbhBackT); sbhBackT = setTimeout(sbhTry, 500); }
+}).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 document.addEventListener('pointerdown', (e) => { if (sbhTip && !e.target.closest('.sbh-tip') && !(sbhTip._a && sbhTip._a.contains(e.target))) sbhHide(); }, true);
 
 /* ---------- opening a song ---------- */
@@ -20554,6 +20560,10 @@ function sbhTry() {
   if (!sbhQuiet()) return;
   const id = SB.st.cur, V = sbView(id); if (!V) return;
   const once = (k) => !sbhShown.has(k + '|' + id) && !sbhNo(k, id);
+  if (sbhTempo && sbhTempo.id === id) {
+    const s = sbhTempo.s; sbhTempo = null;
+    if (sbhShow('tempo', id, $('sbGo'), `Tempo ${s + 1} für dieses Lied merken?`, 'Merken', () => { sbhUse(id).spd = s; sbhSave(); toast(`Mitlaufen-Tempo ${s + 1} gemerkt`); })) return;
+  }
   // after an import of text with chords above the lines: were they read right?
   if (sbhImp === id && once('import')) {
     const ch = [...$('sbBody').querySelectorAll('button.sb-ch')].find(sbhInView);
@@ -20590,13 +20600,13 @@ function sbhEnd(V, mods) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-next';
       const sm = document.createElement('small'); sm.textContent = `Weiter in „${L.name}“ (${L.ids.indexOf(nx) + 1} von ${L.ids.length})`;
       const t = document.createElement('b'); t.textContent = sbView(nx).P.meta.title || 'Ohne Titel';
-      b.append(sm, t); b.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#i-next"/></svg>');
+      const tx = document.createElement('span'); tx.append(sm, t); b.append(tx); b.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#i-next"/></svg>');
       b.addEventListener('click', () => { sbhPending = L; sbStop(); SB.st.cur = nx; sbSave('st'); sbScrollPos = 0; sbShow(); $('sbScroll').scrollTop = 0; });
       box.appendChild(b);
     } else if (i >= 0 && sbhAllowed()) {
       const r = document.createElement('div'); r.className = 'sbh-card';
-      const p = document.createElement('p'); p.textContent = `Ende von „${L.name}“.`;
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-act'; b.textContent = 'Zum Mitsingen teilen';
+      const p = document.createElement('p'); p.textContent = `Ende von „${L.name}“. Zum Mitsingen teilen?`;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-act'; b.textContent = 'Teilen';
       b.addEventListener('click', () => sbShareOpen(L.name, L.ids.filter((x) => sbView(x))));
       r.append(p, b); box.appendChild(r);
     }
@@ -20609,7 +20619,7 @@ function sbhEnd(V, mods) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-next';
       const sm = document.createElement('small'); sm.textContent = 'Danach spielst du meist';
       const t = document.createElement('b'); t.textContent = sbView(best).P.meta.title || 'Ohne Titel';
-      b.append(sm, t); b.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#i-next"/></svg>');
+      const tx = document.createElement('span'); tx.append(sm, t); b.append(tx); b.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#i-next"/></svg>');
       b.addEventListener('click', () => { sbStop(); SB.st.cur = best; sbSave('st'); sbScrollPos = 0; sbShow(); $('sbScroll').scrollTop = 0; });
       box.prepend(b);
     }
@@ -20627,14 +20637,14 @@ function sbhEndReached(again) {
   let box = body.querySelector('.sbh-end');
   if (!box) { box = document.createElement('div'); box.className = 'sbh-end'; body.insertBefore(box, body.querySelector('.sb-foot') || null); }
   const r = document.createElement('div'); r.className = 'sbh-card sbh-q';
-  const p = document.createElement('p'); p.textContent = has ? 'Passen die Akkorde?' : 'Noch ohne Akkorde. Ergänzen?';
+  const p = document.createElement('p'); p.textContent = has ? 'Passen die Akkorde?' : 'Noch ohne Akkorde.';
   const row = document.createElement('div'); row.className = 'sbh-row';
   if (has) {
     const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'sbh-act ghost'; ok.textContent = 'Passt';
-    ok.addEventListener('click', () => { sbhMark('check', id, false); r.remove(); toast('Danke, wird bei diesem Lied nicht mehr gefragt'); });
+    ok.addEventListener('click', () => { sbhMark('check', id, false); r.remove(); });
     row.appendChild(ok);
   }
-  const go = document.createElement('button'); go.type = 'button'; go.className = 'sbh-act'; go.textContent = has ? 'Akkorde prüfen' : 'Akkorde ergänzen';
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'sbh-act'; go.textContent = has ? 'Prüfen' : 'Ergänzen';
   go.addEventListener('click', () => { if (has) { r.remove(); sbhCheck(true); } else { sbhMark('addch', id, false); sbEdit(id); } });
   const x = document.createElement('button'); x.type = 'button'; x.className = 'sbh-x'; x.setAttribute('aria-label', 'Nicht mehr fragen');
   x.innerHTML = '<svg aria-hidden="true"><use href="#i-x"/></svg>';
@@ -20711,14 +20721,11 @@ function sbhGrip(name) {
 
 /* ---------- Mitlaufen: tempo changed by hand twice → keep it for this song ---------- */
 function sbhSpd() { sbhSpdN++; }
+let sbhTempo = null;   // waits for a quiet moment (after reading the controls may still be folded away)
 function sbhStopped() {
   if (!sbhCur || !SB_READY) return;
   const id = SB.st.cur, u = sbhUse(id);
-  if (sbhSpdN >= 2 && u.spd !== SB.st.speed && !sbhNo('tempo', id)) {
-    const s = SB.st.speed;
-    setTimeout(() => { if (sbhQuiet() && SB.st.cur === id) sbhShow('tempo', id, $('sbGo'), `Tempo ${s + 1} für dieses Lied merken?`, 'Merken', () => { sbhUse(id).spd = s; sbhSave(); toast(`Mitlaufen-Tempo ${s + 1} gemerkt`); }); }, 800);
-    sbhSpdN = 0;
-  }
+  if (sbhSpdN >= 2 && u.spd !== SB.st.speed && !sbhNo('tempo', id)) { sbhTempo = { id, s: SB.st.speed }; sbhSpdN = 0; setTimeout(sbhTry, 800); }
 }
 
 /* ---------- moved up at the same verse twice → a mark there next time ---------- */
