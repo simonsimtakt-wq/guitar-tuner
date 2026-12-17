@@ -152,6 +152,7 @@ server.listen(0,'127.0.0.1',async () => {
     await p.waitForSelector('#gdSheet:not([hidden])');
     assert.equal(await p.innerText('#gdTitle'),'Mein Start');
     await p.click('#gdClose');
+    await p.waitForFunction(()=>!(history.state && history.state.mwBack));
     await p.evaluate(()=>localStorage.setItem('app.startMode','last'));
     await p.reload();await p.waitForTimeout(300);
     assert.equal(await p.isVisible('#mwTour'),false);
