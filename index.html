@@ -9297,7 +9297,11 @@ const DRUM_SRC = {
     return SYN.fade(SYN.norm(x), sr);
   },
 };
-const DRUM_MIX = { kick: 1, snare: 0.8, rim: 0.55, hat: 0.32, pedal: 0.3, open: 0.3, ride: 0.34, shaker: 0.22, brush: 0.4, swish: 0.22, skank: 0.45, bell: 0.35 };
+// Levels of the synthesized stand-ins, matched to the recorded kit below (same loudness over the first 150 ms of the
+// hardest hit, measured): until app-v188 the stand-in kick was three times as loud as the recorded one and the shaker
+// two and a half times, so a groove with some recordings missing (slow loading in the iOS app) sounded badly mixed.
+// brush and skank have no recording and keep their level.
+const DRUM_MIX = { kick: 0.32, snare: 0.78, rim: 0.48, hat: 0.33, pedal: 0.57, open: 0.22, ride: 0.4, shaker: 0.066, brush: 0.4, swish: 0.095, skank: 0.45, bell: 0.29 };
 const drumBufs = {};
 function drumBuf(k) {
   if (!drumBufs[k] || drumBufs[k].sampleRate !== ctx.sampleRate) drumBufs[k] = SYN.buffer(DRUM_SRC[k](ctx.sampleRate));
@@ -9326,33 +9330,70 @@ function drumBus() {   // gentle glue compression instead of the hard click limi
 const KIT = {   // levels: equal loudness at the hardest layer, then the usual drum-mix balance
   kick: [0.42, [31, 63, 127], 2], snare: [0.9, [27, 55, 84, 109, 127], 1], rim: [0.49, [63, 111], 1],
   hat: [0.41, [63, 127], 2], pedal: [0.3, [85, 127], 2], open: [0.5, [95], 1], ride: [1.05, [42, 85, 127], 2],   // ride higher: swing only plays its medium layer
-  bell: [0.28, [85, 127], 1], shaker: [0.13, [100], 2], swish: [0.17, [100], 1],
+  // bell, shaker and the brush sweep were measured per groove (app-v189): they stood out over kick and snare, most of all
+  // on phone speakers, which hardly play the kick: bell −3 dB, shaker −2 dB, brush sweep −6 dB
+  bell: [0.2, [85, 127], 1], shaker: [0.1, [100], 2], swish: [0.085, [100], 1],
 };
 const KIT_LEVEL = 1.5;
-const kitBufs = {}, kitTake = {};
+/* Loudness of each take, measured (app-v189): the recordings follow the drummer, not the grooves. A soft hi-hat (layer 63)
+   was 18.5 dB below a hard one and the two shaker takes 8.6 dB apart, so in Bossa, Ballade, Reggae and Worship the
+   hi-hat all but vanished, every other shaker hit jumped out, and shaker, rim, bell and brush sweep stood out over the rest.
+   Now every take is brought to one curve: a layer recorded at velocity v sounds KIT_CURVE × 20·log10(v/127) dB below the
+   hardest layer (1.5: soft notes still clearly softer, about −9 dB at half force), alternate takes equally loud. */
+const KIT_CURVE = 1.5;
+function kitTrim(k, s, L) {
+  const tv = KIT[k][1][KIT[k][1].length - 1], top = L.filter((x) => x.v === tv);
+  if (!top.length || !isFinite(s.db)) return 1;
+  const ref = top.reduce((a, x) => a + x.db, 0) / top.length;
+  return Math.pow(10, (ref + KIT_CURVE * 20 * Math.log10(s.v / tv) - s.db) / 20);
+}
+const kitBufs = {}, kitTake = {}, kitHave = {};
 let kitLoad = null;
+// Each recording loads on its own: one that fails (or is slow) no longer takes the others with it, a retry only
+// fetches what is still missing (before, every retry added the whole kit a second time), and at most six files
+// load at once (WebKit in the iOS app decodes one after the other anyway).
 function loadKit() {
   if (kitLoad) return kitLoad;
   let dc = null;   // decode without waiting for a tap (an offline context needs no user gesture)
   try { const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (OC) dc = new OC(1, 1, 44100); } catch (e) {}
-  const decode = (ab) => new Promise((res, rej) => {
-    const c = dc || audioContext(); if (!c) { rej(new Error('no audio')); return; }
+  const dec = (c, ab) => new Promise((res, rej) => {
+    if (!c) { rej(new Error('no audio')); return; }
     const pr = c.decodeAudioData(ab, res, rej); if (pr && pr.then) pr.then(res, rej);
   });
-  const jobs = [];
-  for (const k in KIT) for (const v of KIT[k][1]) for (let n = 1; n <= KIT[k][2]; n++) jobs.push((async () => {
-    const r = await fetch('sounds/' + k + '-' + v + (KIT[k][2] > 1 ? '-' + n : '') + '.mp3');
-    if (!fileOk(r)) throw new Error('missing ' + k);
-    const b = await decode(await r.arrayBuffer());
-    // mp3 decoders may put a little silence in front: each hit starts at its real onset
-    const d = b.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
-    let on = 0; while (on < d.length && Math.abs(d[on]) < pk * 0.03) on++;
-    const L = kitBufs[k] || (kitBufs[k] = []);
-    L.push({ v, n, b, off: Math.max(0, on - Math.round(b.sampleRate * 0.001)) / b.sampleRate }); L.sort((x, y) => x.v - y.v || x.n - y.n);
-  })());
-  kitLoad = Promise.all(jobs).catch(() => { kitLoad = null; });   // try again next time
+  // if the offline context refuses a file, the running sound engine gets a second try (decoding detaches the bytes: copy first)
+  const decode = (ab) => dc ? dec(dc, ab.slice(0)).catch(() => (ctx && ctx.state !== 'closed' ? dec(ctx, ab) : Promise.reject(new Error('decode')))) : dec(audioContext(), ab);
+  const todo = [];
+  for (const k in KIT) for (const v of KIT[k][1]) for (let n = 1; n <= KIT[k][2]; n++) {
+    const f = k + '-' + v + (KIT[k][2] > 1 ? '-' + n : '');
+    if (!kitHave[f]) todo.push({ k, v, n, f });
+  }
+  let failed = 0;
+  const one = async ({ k, v, n, f }) => {
+    try {
+      const r = await fetch('sounds/' + f + '.mp3');
+      if (!fileOk(r)) throw new Error('missing ' + f);
+      const b = await decode(await r.arrayBuffer());
+      if (kitHave[f]) return;
+      // mp3 decoders may put a little silence in front: each hit starts at its real onset
+      const d = b.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
+      if (!(pk > 0)) throw new Error('silent ' + f);
+      let on = 0; while (on < d.length && Math.abs(d[on]) < pk * 0.03) on++;
+      let e = 0; const e0 = Math.max(0, on - 44), e1 = Math.min(d.length, e0 + Math.round(b.sampleRate * 0.15));
+      for (let i = e0; i < e1; i++) e += d[i] * d[i];
+      const db = 10 * Math.log10(e / Math.max(1, e1 - e0) + 1e-12);   // loudness of the first 150 ms
+      kitHave[f] = true;
+      const L = kitBufs[k] || (kitBufs[k] = []);
+      L.push({ v, n, b, db, off: Math.max(0, on - Math.round(b.sampleRate * 0.001)) / b.sampleRate }); L.sort((x, y) => x.v - y.v || x.n - y.n);
+    } catch (e) { failed++; }
+  };
+  const worker = async () => { while (todo.length) await one(todo.shift()); };
+  kitLoad = Promise.all(Array.from({ length: Math.min(6, todo.length) }, worker)).then(() => { if (failed) kitLoad = null; });   // try the missing ones again next time
   return kitLoad;
 }
+// Drums play in many places (metronome grooves, song accompaniment, practice, bass, e-guitar, improvising), and most of
+// them start without waiting for the recordings: load them shortly after the app starts, so the first bars don't play
+// the stand-ins. Decoding runs in an offline context, so this needs no tap and doesn't wake the audio session.
+if (window.OfflineAudioContext || window.webkitOfflineAudioContext) setTimeout(() => { try { loadKit(); } catch (e) {} }, 4000);
 function drumHit(k, time, vel = 1, pan = 0) {
   const src = ctx.createBufferSource(), g = ctx.createGain(), L = kitBufs[k];
   let off = 0;
@@ -9362,7 +9403,7 @@ function drumHit(k, time, vel = 1, pan = 0) {
     const lv = (L.find((x) => x.v >= mv) || L[L.length - 1]).v, takes = L.filter((x) => x.v === lv);
     const s = takes[(kitTake[k] = ((kitTake[k] || 0) + 1)) % takes.length];   // alternate takes: no machine-gun repeats
     src.buffer = s.b; off = s.off;
-    g.gain.value = KIT[k][0] * KIT_LEVEL * Math.min(1, mv / lv);
+    g.gain.value = KIT[k][0] * KIT_LEVEL * kitTrim(k, s, L) * Math.min(1, mv / lv);
   } else {
     src.buffer = drumBuf(k); g.gain.value = DRUM_MIX[k] * vel;
   }
@@ -11282,7 +11323,7 @@ const GROOVES = {
   // and a few soft snare notes that change between the two bars; the skip note follows the tempo (swingFrac)
   swing:   { name: 'Swing', sig: '4/4', grid: 3, swing: true, human: true, bars: 2, tracks: {
              ride:   'm..A.sm..A.s' + 'm..A.sm..A.s',
-             pedal:  '...x.....x..' + '...x.....x..',
+             pedal:  '...o.....o..' + '...o.....o..',
              kick:   'f..f..f..f..' + 'f..f..f..f..',
              snare:  '...........g' + '.....g...g..' } },
   bossa:   { name: 'Bossa Nova', sig: '4/4', grid: 4, bars: 2, human: true, tracks: {
@@ -11405,7 +11446,7 @@ function clickVoice(time, kind, pan, lvl) {
 }
 const DRUMS = {};
 // x: full on the beat, a bit softer between; X accent; o soft; g ghost
-const VEL = { X: 1, o: 0.42, g: 0.2, A: 0.67, m: 0.5, s: 0.38, f: 0.3 };   // A/m/s: jazz ride, all on the medium stick layer
+const VEL = { X: 1, o: 0.42, g: 0.2, A: 0.67, m: 0.5, s: 0.38, f: 0.15 };   // f: feathered swing kick, felt more than heard (≈ 11 dB under the ride)   // A/m/s: jazz ride, all on the medium stick layer
 // swing: where the "a" of "ding-a" falls in the beat. Slow tempos swing harder, fast ones get straighter
 // (as measured in jazz recordings: about 2.3:1 at 120 BPM, 1.3:1 at 300 BPM)
 const swingFrac = () => { const r = Math.max(1.3, Math.min(2.4, 2.3 - (M.bpm - 120) * 0.0065)); return r / (1 + r); };
@@ -14905,7 +14946,7 @@ const LZ = {};
 function lzRun(lz$code) { return eval(lz$code); }
 function lzLoad(n) {
   return LZ[n] || (LZ[n] = fetch(`./lazy/${n}.js`, { cache: 'no-cache' })
-    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then((r) => { if (!fileOk(r)) throw new Error('HTTP ' + r.status); return r.text(); })
     .then((code) => { LZ_TAKE[n](lzRun(code + `\n//# sourceURL=lazy/${n}.js`)); })
     .catch((e) => { delete LZ[n]; throw e; }));
 }
