@@ -13,7 +13,7 @@ const Practice = (() => {
   function lessonsFor(inst, stage, legacy) {
     if (inst === 'voice') {
       if (legacy || stage === 2) return [['pr:ear', 3], ['pr:sing', 5], ['pr:rhythm', 3], ['songs', 4]];
-      return [['tuner-voice', 2], ['pr:ear', 2], ['pr:sing', 5], ['pr:rhythm', 2], ['songs', 4]];
+      return [['pr:sing', 6], ['pr:ear', 3], ['pr:rhythm', 2], ['songs', 4]];
     }
     if (inst === 'bass') {
       if (stage === 1) return [['tuner-bass', 2], ['pr:bass', 5], ['pr:rhythm', 2], ['pr:ear', 2], ['songs', 4]];

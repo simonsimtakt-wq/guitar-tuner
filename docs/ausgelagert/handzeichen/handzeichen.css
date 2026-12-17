@@ -1,0 +1,23 @@
+/* Stile für die Handzeichen (Farben über CSS-Variablen --fg, --card, --soft der App). */
+.sg-hand { display: block; color: var(--fg); overflow: visible; }
+.sg-hand * { fill: var(--card); stroke: currentColor; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+.sg-hand .a { fill: var(--soft); }
+.sg-hand .l { fill: none; stroke-width: 2; }
+.sg-hand .o { fill: none; stroke-width: 22.4; }
+.sg-hand .i { fill: none; stroke: var(--card); stroke-width: 16; }
+.sg-sign .sg-hand { width: 118px; height: 118px; }
+.sg-staff { position: absolute; inset: 0; display: grid; place-items: center; padding: 6px; }
+.sg-staff svg { width: 100%; height: 100%; max-height: 260px; color: var(--fg); }
+.sg-ans { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); align-content: center; gap: 8px; padding: 10px; }
+.sg-ans button { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 6px 2px 7px; border-radius: 14px; background: var(--soft); font-size: 15px; font-weight: 800; transition: transform .1s, background .2s; }
+.sg-ans button .sg-hand { width: 44px; height: 44px; }
+.sg-ans button .sg-hand * { stroke-width: 4; }
+.sg-ans button .sg-hand .i { stroke: var(--soft); }
+.sg-seq span .sg-hand { width: 28px; height: 28px; }
+.sg-seq span .sg-hand * { stroke-width: 5; }
+.sg-seq span .sg-hand .i { stroke: var(--soft); }
+.sg-seq span.cur { background: var(--card); color: var(--fg); box-shadow: var(--shadow), inset 0 0 0 2px var(--fg); }
+.sg-seq span.cur .sg-hand .i { stroke: var(--card); }
+@media (min-width: 700px) and (min-height: 700px) { .sg-stage { max-height: 520px; } .sg-sign, .sg-sign .sg-hand { width: 150px; } .sg-sign .sg-hand { height: 150px; } }
+  .sg-sign, .sg-sign .sg-hand { width: 92px; } .sg-sign .sg-hand { height: 92px; } .sg-sign b { font-size: 20px; }
+  .sg-seq span { height: 40px; min-width: 34px; } .sg-seq span .sg-hand { width: 22px; height: 22px; }
