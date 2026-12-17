@@ -1,10 +1,15 @@
 # Eigene Hände für Klavier und Cajon (Musikwerkzeug), in Blender gebaut und gerendert.
-# Aufruf: python3 haende-blender.py splay|down|fist  (pip install bpy). Ergebnis 512 px, auf 256 px verkleinert als WebP in index.html.
-# Ausgabe TIP = Fingerspitzen in 256 px (HAND_TIP in index.html).
+# Aufruf (pip install bpy): python3 haende-blender.py splay:BBBBB | down:BEUGUNG | fist
+#   splay:10100 = Klavier-Hand, Finger 1..5 gedrückt (1) oder oben (0); 32 Bilder ergeben HAND_ATLAS (8 x 4 Kacheln, Bild i = Bits).
+#   down:0 / 1.6 / 0.8 / -0.5 / -1 = Cajon-Hand (CJ_IMG_SRC hand, hl2, hl1, hc1, hc2), fist = Faust.
+# Ergebnis 512 px, auf 256 px verkleinert als WebP in index.html. Ausgabe TIP = Fingerspitzen in 256 px (HAND_TIP, HAND_TIP_DN).
 import bpy, math, sys
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
-pose = sys.argv[-1]
+arg = sys.argv[-1]
+pose, _, opt = arg.partition(':')
+press = [c == '1' for c in opt] if pose == 'splay' and opt else [False] * 5   # fingers 1..5 pressed
+bend = float(opt) if pose == 'down' and opt else 0.0                          # cajon hand: + lifted back, - curled
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 parts = []
@@ -25,11 +30,12 @@ def rbox(loc, sc_, bev):
     bpy.ops.mesh.primitive_cube_add(location=loc); o = bpy.context.object; o.scale = sc_
     m = o.modifiers.new('b', 'BEVEL'); m.width = bev; m.segments = 12; m.limit_method = 'NONE'
     bpy.context.view_layer.objects.active = o; bpy.ops.object.transform_apply(scale=True); bpy.ops.object.modifier_apply(modifier='b'); parts.append(o)
-def finger(base, ang, lens, r, curl=0.0, lift=0.0):
-    a = math.radians(ang); d = Vector((math.sin(a), math.cos(a), 0)); p = Vector(base); pts = [p.copy()]
-    z = 0
-    for i, l in enumerate(lens):
-        z -= curl * l * (i + 1) * 0.5; p = p + d * l; pts.append(Vector((p.x, p.y, base[2] + z + lift * i)))
+def finger(base, ang, lens, r, bends=(4, 6, 4)):
+    # bends: flexion per joint in degrees (positive = fingertip goes down, away from the camera)
+    a = math.radians(ang); d = Vector((math.sin(a), math.cos(a), 0)); dn = Vector((0, 0, -1))
+    p = Vector(base); pts = [p.copy()]; phi = 0
+    for l, b in zip(lens, bends):
+        phi += math.radians(b); p = p + (d * math.cos(phi) + dn * math.sin(phi)) * l; pts.append(p.copy())
     return sweep(pts, r, r * 0.82)
 tips = {}
 if pose in ('splay', 'down'):
@@ -37,7 +43,7 @@ if pose in ('splay', 'down'):
     pm = parts[-1].data
     for v in pm.vertices:
         if v.co.y < -0.2:
-            t = (-0.2 - v.co.y) / 0.9; v.co.x *= 1 - 0.22 * t * t
+            t = (-0.2 - v.co.y) / 0.9; v.co.x *= 1 - (0.42 if pose == 'down' else 0.22) * t * t
     spread = 1.0 if pose == 'splay' else 0.3
     xs = [-0.66, -0.22, 0.22, 0.64]          # pinky .. index (thumb on +x)
     L = [(0.42, 0.30, 0.25), (0.52, 0.36, 0.28), (0.55, 0.38, 0.29), (0.50, 0.35, 0.27)]
@@ -45,10 +51,16 @@ if pose in ('splay', 'down'):
     ang = [-27, -10, 6, 22]
     for i in range(4):
         y0 = 0.72 - (0.12 if i == 0 else 0.03 if i in (1, 3) else 0)
-        tips[5 - i] = finger((xs[i] * 0.97, y0, 0.02), ang[i] * spread, L[i], R[i], curl=0.06)
+        f = 5 - i
+        if pose == 'splay': bd = (22, 48, 26) if press[f - 1] else (4, 6, 4)
+        else: bd = tuple(v * bend for v in ((-0.35, -0.25, -0.15) if bend > 0 else (0.45, 0.8, 0.5))) if bend else (4, 6, 4)
+        if pose == 'down' and bend > 0: bd = (-28 * bend, -12 * bend, -6 * bend)
+        if pose == 'down' and bend < 0: bd = (-70 * bend, -80 * bend, -45 * bend)
+        tips[f] = finger((xs[i] * 0.97, y0, 0.02), ang[i] * spread, L[i], R[i], bd)
     ta = 64 if pose == 'splay' else 38
     tb = (0.8, 0.02, -0.02) if pose == 'splay' else (0.78, -0.45, -0.02)
-    tips[1] = finger(tb, ta, (0.40, 0.32, 0.25) if pose == 'splay' else (0.42, 0.34, 0.27), 0.29, curl=0.02)
+    tbd = ((14, 30, 20) if press[0] else (2, 3, 2)) if pose == 'splay' else ((-10 * bend, -6 * bend, 0) if bend > 0 else (-30 * bend, -40 * bend, -20 * bend))
+    tips[1] = finger(tb, ta, (0.40, 0.32, 0.25) if pose == 'splay' else (0.42, 0.34, 0.27), 0.29, tbd)
     rot = 0 if pose == 'splay' else math.pi
 else:
     rbox((0, 0.05, -0.35), (1.02, 0.92, 0.48), 0.45)          # back of the fist
@@ -94,4 +106,4 @@ bpy.context.view_layer.update()
 for f, p in sorted(tips.items()):
     wp = h.matrix_world @ Vector(p); c = world_to_camera_view(sc, cam, wp)
     print('TIP', f, round(c.x * 256), round((1 - c.y) * 256))
-sc.render.filepath = f'/tmp/bl/{pose}.png'; bpy.ops.render.render(write_still=True)
+sc.render.filepath = '/tmp/bl/out/' + arg.replace(':', '-') + '.png'; bpy.ops.render.render(write_still=True)

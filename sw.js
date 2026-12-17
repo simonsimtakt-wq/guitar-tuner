@@ -1,7 +1,7 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v183';
+const VERSION = 'app-v184';
 const SOUNDS_VERSION = 'sounds-v3';
 
 // App shell (re-fetched on every VERSION bump) and audio shell (cached separately in SOUNDS_VERSION
@@ -22,6 +22,7 @@ const APP_SHELL = [
   './icons/maskable-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
+  './icons/hands-piano.webp',   // piano hands, every combination of pressed fingers
 ];
 const SOUND_SHELL = [
   // electric bass (CC0 1.0, Karoryfer Black And Blue Basses)
