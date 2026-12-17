@@ -422,14 +422,14 @@ const AREAS = [
     'Altar Call für Klavier und Pad, dazu Übergänge in allen Tonarten',
     'Improvisieren: großes Griffbrett mit passenden Tönen, Skalen und Läufen zur Begleitung',
     'E-Gitarre: moderne Spielweisen, Effekte und wie man sie einstellt',
-    'Vom Blatt singen mit Solmisation und Handzeichen, das Mikrofon prüft die Töne',
+    'Vom Blatt singen mit Solmisation, das Mikrofon prüft die Töne',
     'Akkord-Quiz, Gehörtraining und Akkord zeichnen',
     'Liste nach Gitarre, Klavier oder Singen und Gehör gefiltert' ] },
   { id: 'weg', name: 'Übungsweg', icon: 'i-check', list: [
     '„15 Minuten üben“: ein Tagesplan aus kurzen Übungen, zusammen 15 Minuten',
     'Gitarre: Stimmen, Mitspielen, Anschlag, Gehör und ein Lied',
     'Klavier: Tastatur, Mitspielen, Begleitmuster, Gehör und ein Lied',
-    'Singen: Stimme prüfen, Gehörtraining, Vom Blatt singen, Rhythmus und ein Lied',
+    'Singen: Vom Blatt singen, Gehörtraining, Rhythmus und ein Lied',
     'Übung antippen öffnet sie, danach im Plan abhaken',
     'Der Balken zählt die Minuten, der Stand bleibt für den Tag gespeichert' ] },
   { id: 'rhythmus', name: 'Rhythmus', icon: 'i-drum', list: [
@@ -680,7 +680,7 @@ const SCENES = [
     } },
 
   { area: 'ueben', t: 'Vom Blatt singen', d: 7500, s: true,
-    x: 'Auch für Sänger: Melodien mit Solmisation und Handzeichen lesen, die App spielt den Grundton und prüft über das Mikrofon die Töne. Dazu Gehörtraining.',
+    x: 'Auch für Sänger: Melodien in Solmisation vom Blatt lesen, die App spielt den Grundton und prüft über das Mikrofon die Töne. Dazu Gehörtraining.',
     async run(A) {
       await A.tap('#prInst [data-inst="voice"]');
       await A.wait(1200);
@@ -747,7 +747,7 @@ const SCENES = [
       await A.wait(300);
     } },
   { area: 'weg', t: 'Singen: hören, singen, Rhythmus', d: 12500, s: true,
-    x: 'Für Gesang prüfst du zuerst deine Stimme. Danach folgen Gehörtraining, Vom-Blatt-Singen, Rhythmus und ein Lied. Sind alle fünf Übungen abgehakt, ist der Tagesplan geschafft.',
+    x: 'Für Gesang beginnt der Tagesplan mit Vom-Blatt-Singen. Danach folgen Gehörtraining, Rhythmus und ein Lied. Sind alle vier Übungen abgehakt, ist der Tagesplan geschafft.',
     async run(A) {
       await A.tap('#prInst [data-inst="voice"]');
       await A.wait(700);
@@ -760,7 +760,7 @@ const SCENES = [
       await A.wait(2200);
       await A.back();
       await A.go('coach');
-      for (const name of ['Stimme prüfen (Gesang)', 'Gehörtraining', 'Vom Blatt singen', 'Rhythmustrainer', 'Liederbuch']) { await A.tick(name, true); await A.wait(450); }
+      for (const name of ['Vom Blatt singen', 'Gehörtraining', 'Rhythmustrainer', 'Liederbuch']) { await A.tick(name, true); await A.wait(450); }
       await A.wait(2200);
       await A.tap('#coachClose', { quick: true });
       await A.wait(300);

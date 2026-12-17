@@ -333,7 +333,7 @@ test('existing singing plan retains checked minutes until the next local day', (
   assert.equal(saved.history[0].minutes,3);
   assert.equal(practice.coach('voice',saved,now).lessons.length,4);
   const tomorrow = practice.coach('voice',saved,new Date(2027,0,4));
-  assert.equal(tomorrow.lessons[0][0],'tuner-voice');
+  assert.equal(tomorrow.lessons[0][0],'pr:sing');
   assert.equal(tomorrow.previousMinutes,3);
 });
 

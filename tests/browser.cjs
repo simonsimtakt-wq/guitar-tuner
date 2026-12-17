@@ -73,7 +73,7 @@ server.listen(0,'127.0.0.1',async () => {
     await home.click('#gdBody [data-goal=train]');
     assert.equal(await home.innerText('#gdTitle'),'Mein Start');
     await home.click('#gdBody [data-id="pr:coach"]');
-    assert.equal(await home.locator('#coachLessons input').count(),5);
+    assert.equal(await home.locator('#coachLessons input').count(),4);
     await home.keyboard.press('Escape');
     await home.waitForFunction(()=>!history.state?.mwBack);
     await home.reload();
