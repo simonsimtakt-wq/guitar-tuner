@@ -1016,7 +1016,7 @@ function appReady() {
   if (!w || !w.__DEMO) {   // an old cached app without demo mode: never run the show on real data
     state.ready = false;
     $('cover').hidden = false;
-    $('cover').innerHTML = '<p class="warn"><b>Bitte die App aktualisieren</b><br><br>Die Vorführung braucht die neueste Version. Öffne Musikwerkzeug einmal und tippe auf „Neue Version – tippen“, dann diese Seite neu laden.</p>';
+    $('cover').innerHTML = '<p class="warn"><b>Bitte die App aktualisieren</b><br><br>Die Vorführung braucht die neueste Version. Öffne Musikwerkzeug einmal und tippe auf „Neue Version laden“, dann diese Seite neu laden.</p>';
     return;
   }
   state.ready = true;

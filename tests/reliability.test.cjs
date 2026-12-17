@@ -66,7 +66,7 @@ for (const key of ['songbook.songs', 'songbook.lists']) {
     assert.equal(JSON.stringify(ctx.SB), before);
     assert.deepEqual(ctx.data, stored);
     assert.equal(ctx.elements.sbEditSheet.hidden, false);
-    assert.match(ctx.message, /fehlgeschlagen/);
+    assert.match(ctx.message, /Nicht gespeichert/);
   });
 }
 
