@@ -178,7 +178,7 @@ server.listen(0,'127.0.0.1',async () => {
     await p.click('#detectClose');
     await p.click('[data-view=songs]');
     await p.locator('#sbItems .sb-item').filter({hasText:'Alle Jahre wieder'}).first().click();
-    await p.click('#sbMore');
+    await p.click('#sbBarKey');
     await p.click('#rangeOpen');
     await p.click('#rangeMic');
     await p.waitForFunction(()=>document.querySelector('#rangeMic').textContent.includes('übernehmen'));
@@ -197,7 +197,7 @@ server.listen(0,'127.0.0.1',async () => {
     assert.match(await p.innerText('#rangeResult'), /C-Dur/);
     await p.click('#rangeClose');
     console.log('Range A3–C5, target C');
-    await p.click('#sbAccBtn'); await p.click('#sbMixer');
+    await p.click('#sbBarMore'); await p.click('#sbAccBtn'); await p.click('#sbMixer');
     await p.selectOption('#mixStyle','pulse');
     assert.equal(await p.locator('#mixLevels input').count(),4);
     await p.click('#mixClose');
@@ -260,7 +260,7 @@ server.listen(0,'127.0.0.1',async () => {
     for(let i=1;i<beats.length;i++) assert.ok(Math.abs(beats[i]-beats[i-1]-60/90)<0.001);
     await p.click('#sbAccPlay');
     await p.click('#sbAccClose');
-    await p.click('#sbMore'); await p.click('#sbMSing'); await p.click('#sbGoLive');
+    await p.click('#sbBarMore'); await p.click('#sbFShare'); await p.click('#sbMSing'); await p.click('#sbGoLive');
     if(process.env.PS_SHOTS)await p.screenshot({path:process.env.PS_SHOTS+'/gemeindecode.png'});
     assert.match(await p.innerText('#sbGoLive'),/24 Stunden/);
     await p.fill('#sbLiveCode','wrong'); await p.click('#sbLiveSubmit');
@@ -309,10 +309,10 @@ server.listen(0,'127.0.0.1',async () => {
     await p.click('#sbLiveEnd'); await p.click('#sbLiveEnd');
     await guest.getByText('Die Sitzung ist beendet').waitFor();
     assert.equal(await guest.evaluate(()=>localStorage.getItem('live.grant')),null);
-    await p.click('#sbMore'); await p.click('#sbMSing'); await p.click('#sbGoLive');
+    await p.click('#sbBarMore'); await p.click('#sbFShare'); await p.click('#sbMSing'); await p.click('#sbGoLive');
     await p.waitForSelector('#sbLiveSheet');
     await p.click('#sbLiveEnd'); await p.click('#sbLiveEnd');
-    await p.click('#sbMore'); await p.click('#sbMSing'); await p.click('#sbLiveForget');
+    await p.click('#sbBarMore'); await p.click('#sbFShare'); await p.click('#sbMSing'); await p.click('#sbLiveForget');
     assert.equal(await p.evaluate(()=>localStorage.getItem('live.grant')),null);
     await p.click('#sbGoLive'); await p.waitForSelector('#sbLiveCode');
     await p.uncheck('#sbLiveRemember');

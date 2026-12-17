@@ -186,10 +186,11 @@ server.listen(0, '127.0.0.1', async () => {
       await p.waitForSelector('#sbItems .sb-item');
       await p.locator('#sbItems .sb-item').first().click();
       await p.waitForSelector('#sbSongPane:not([hidden])');
-      await p.click('#sbMore'); await p.click('#sbMBass');
-      if (await p.isVisible('#sbMoreSheet')) await p.click('#sbMoreClose');
-      await p.click('#sbMore'); assert.equal(await p.isVisible('#sbMNash'), true); await p.click('#sbMNash');
-      if (await p.isVisible('#sbMoreSheet')) await p.click('#sbMoreClose');
+      // Lied-Menü: Mehr › Ansicht für Bass, dann Akkorde › Stufen statt Namen
+      await p.click('#sbBarMore'); await p.click('#sbFRole [data-r="bass"]');
+      if (await p.isVisible('#sbFMore')) await p.click('#sbBarMore');
+      await p.click('#sbBarChords'); assert.equal(await p.isVisible('#sbFNash'), true); await p.click('#sbFNash');
+      if (await p.isVisible('#sbFChords')) await p.click('#sbBarChords');
       assert.match(await p.innerText('#sbBody'), /\b[1-7]m?\b/);
       await p.locator('#sbBody button.sb-ch').first().click();
       await p.waitForSelector('#sbPop:not([hidden])');

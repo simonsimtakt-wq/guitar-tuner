@@ -169,6 +169,27 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .apphead .navback svg { width: 18px; height: 18px; flex: none; color: inherit; }
 .navback[hidden] { display: none; }
 .apphead:has(.navback:not([hidden])) > svg, .apphead:has(.navback:not([hidden])) > span { display: none; }
+/* browser only: the app is in the stores now, the website ends (STORE below). Slim, in the flow, closes for good with ×.
+   The badges are Apple's and Google's official artwork, unchanged, at least 40 px high with a quarter of their height free around them. */
+.storehint { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; margin: 6px 12px 0; padding: 8px 40px 8px 14px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--soft); font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+.storehint[hidden], #storeGroup[hidden], .sh-stores[hidden] { display: none; }
+.storehint:has(.sh-stores[hidden]) { grid-template-columns: 1fr; }
+.sh-text b { display: block; font-size: 13.5px; color: var(--fg); }
+.sh-link { padding: 0; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.sh-stores { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.sh-stores a { display: block; padding: 10px 0; margin: -10px 0; line-height: 0; border-radius: 8px; }
+.sh-stores img { height: 40px; width: auto; display: block; }
+.sh-stores .sh-fallback { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 9px; background: var(--fg); color: var(--bg); font-weight: 600; line-height: 1; }
+.sh-x { position: absolute; top: 0; right: 0; width: 40px; height: 40px; display: grid; place-items: center; color: var(--muted); border-radius: 12px; }
+.sh-x svg { width: 16px; height: 16px; }
+.sh-x:active { background: var(--soft); }
+#storeLinksSet img { height: 40px; width: auto; display: block; }
+#storeLinksSet { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+#storeLinksSet a { line-height: 0; padding: 10px 0; }
+@media (min-width: 780px) { .storehint { width: min(740px, calc(100% - 24px)); margin-inline: auto; } }
+@media (max-width: 359px) { .storehint { grid-template-columns: 1fr; } .sh-stores { align-items: flex-start; } }
+@media (max-height: 500px) and (orientation: landscape) { .storehint { margin-top: 4px; padding-top: 5px; padding-bottom: 5px; } .sh-text b { display: inline; } .sh-text b::after { content: " · "; } }
+body:has(#viewPiano:not([hidden])) .storehint, html.book .storehint { display: none; }
 .views { flex: 1; min-height: 0; position: relative; }
 .app {
   position: relative; height: 100%; display: flex; flex-direction: column; align-items: center;
@@ -2741,7 +2762,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .rh-chart[hidden], .rh-train[hidden] { display: none; }
 .rh-syls button { font-size: 14px; }
 .rh-hint { font-size: 14px; line-height: 1.45; color: var(--muted); }
-.rh-lv h3 { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 8px; font-size: 16px; font-weight: 800; }
+.rh-lv h3 { display: flex; align-items: baseline; gap: 8px; margin: 1.6em 0 96px; font-size: 16px; font-weight: 800; }
 .rh-lv h3 small { font-size: 13px; font-weight: 700; color: var(--muted); }
 .rh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 @media (min-width: 560px) { .rh-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -3154,7 +3175,7 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .ov-sheet { height: min(88%, 760px); }
 .ov-search { width: 100%; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--card); box-shadow: var(--shadow); color: var(--fg); font: inherit; font-size: 16px; }
 .ov-list { display: flex; flex-direction: column; gap: 14px; }
-.ov-sec h3 { display: flex; align-items: center; gap: 8px; margin: 0 2px 6px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.ov-sec h3 { display: flex; align-items: center; gap: 8px; margin: 1.6em 0 96px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 .ov-sec h3 svg { width: 17px; height: 17px; }
 .ov-sec h3 i { font-style: normal; font-weight: 600; text-transform: none; letter-spacing: 0; }
 .ov-sec .row { width: 100%; color: var(--fg); }
@@ -3906,6 +3927,201 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
 @media (min-width: 760px) and (min-height: 600px) { .note .l { font-size: min(210px, 18vh, 34cqh); } }
 .readout > .scope { flex: 0 1 auto; min-height: 0; }   /* unter 32 px blendet es sich selbst aus (.tiny) */
 .readout > .hint { padding-bottom: 2px; }
+/* ===== Lied-Menü (17.12.2026, nur Musikwerkzeug = html.sbm): Daumenleiste unten, jede Taste öffnet ihr eigenes kleines Feld =====
+   Regeln: jede Option genau einmal; ein Feld steht über seiner Taste und lässt den Liedtext darüber frei; im Feld „Mehr“
+   steht Seltenes oben und Häufiges unten am Daumen; Platz 2 der Leiste folgt der Rolle (Akkorde oder Schrift);
+   beim Lesen (body.sb-read) fällt die Leiste nach rechts zu Play zusammen. JS: Block „Lied-Menü“ (sbmInit). */
+.sb-bar, .sb-feld { display: none; }
+html.sbm { --sbm-glass: color-mix(in srgb, var(--bg) 84%, transparent); --sbm-feld: color-mix(in srgb, var(--card) 88%, transparent); --sbm-well: color-mix(in srgb, var(--fg) 6%, transparent); --sbm-blur: blur(24px) saturate(1.6); --sbm-line: color-mix(in srgb, var(--fg) 8%, transparent); --sbm-del: #b3261e; }
+html.sbm body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])) .tabs { display: none !important; }
+html.sbm body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])):has(#navBack[hidden]) .apphead { display: none !important; }
+html.sbm body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])):has(#navBack[hidden]) #viewSongs { padding-top: env(safe-area-inset-top); }
+html.sbm #sbSongPane .sb-tools, html.sbm #sbSongPane .sb-chordrow, html.sbm #sbSongPane .sb-meta-row, html.sbm #sbSongPane .sb-go-wrap, html.sbm #sbMore { display: none !important; }
+html.sbm #sbSongPane:not([hidden]) { display: flex !important; flex-direction: column; position: relative; overflow: hidden; }
+html.sbm #sbSongPane .sb-top { display: flex !important; position: absolute; z-index: 8; top: 0; left: 0; right: 0; padding: 4px 8px; background: var(--sbm-glass); -webkit-backdrop-filter: var(--sbm-blur); backdrop-filter: var(--sbm-blur); transition: transform var(--t-view) var(--ease-out), opacity var(--t-std); }
+html.sbm #sbSongPane .sb-scroll { padding-top: calc(var(--sbm-hh, 50px) + 4px); padding-bottom: calc(env(safe-area-inset-bottom) + 118px); }
+html.sbm body.sb-read #sbSongPane .sb-top { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+html.sbm .sb-acc { bottom: calc(env(safe-area-inset-bottom) + 76px); z-index: 10; }
+html.sbm .sb-modpop { bottom: calc(env(safe-area-inset-bottom) + 84px); }
+/* Leiste: fünf feste Plätze, Play in der Mitte */
+html.sbm .sb-bar { position: absolute; z-index: 12; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 72px minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 2px; padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px); background: var(--sbm-glass); -webkit-backdrop-filter: var(--sbm-blur); backdrop-filter: var(--sbm-blur); border-top: 1px solid var(--sbm-line); transition: background-color var(--t-std), border-color var(--t-std); }
+html.sbm .sb-bar > [hidden] { display: none !important; }
+html.sbm #sbBarKey { grid-column: 1; } html.sbm #sbBarChords, html.sbm #sbBarFont { grid-column: 2; } html.sbm .sb-bar > #sbGo { grid-column: 3; } html.sbm .sb-bar > #sbMetroBtn { grid-column: 4; } html.sbm #sbBarMore { grid-column: 5; }
+html.sbm .sb-bar > button:not(#sbGo) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 54px; min-height: 0; padding: 0 2px; margin: 0; border-radius: 14px; background: none; color: var(--muted); font-size: 11.5px; font-weight: 600; min-width: 0; transition: opacity var(--t-std), transform var(--t-view) var(--ease-out), background-color var(--t-fast); }
+html.sbm .sb-bar > button:not(#sbGo)::after { inset: 0; }
+html.sbm .sb-bar > button b { font-size: 15px; font-weight: 800; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+html.sbm .sb-bar > button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+html.sbm .sb-bar > button:not(#sbGo) svg { width: 22px; height: 22px; color: var(--fg); }
+html.sbm .sb-bar > button:not(#sbGo)[aria-expanded="true"] { background: var(--sbm-well); }
+html.sbm .sb-bar > button:not(#sbGo)[aria-expanded="true"] span, html.sbm .sb-bar > button:not(#sbGo)[aria-expanded="true"] svg { color: var(--accent); }
+html.sbm .sb-bar > #sbMetroBtn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+html.sbm .sb-bar > #sbMetroBtn[aria-pressed="true"] svg { color: var(--accent); }
+html.sbm .sb-bar > #sbGo { justify-self: center; width: 58px; height: 58px; box-shadow: 0 6px 16px -6px rgba(0,0,0,.4); transition: transform var(--t-view) var(--ease-out); }
+html.sbm #sbSongPane > .sb-spd { position: absolute; z-index: 13; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 78px); background: var(--sbm-feld); -webkit-backdrop-filter: var(--sbm-blur); backdrop-filter: var(--sbm-blur); }
+html.sbm #sbSongPane > .sb-spd[hidden] { display: none; }
+/* Lesen: Kopf weg, die Leiste fällt nach rechts zu Play zusammen (wie die App-Leiste seit v186); --sbm-gx setzt sbmRead */
+html.sbm body.sb-read .sb-bar { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
+html.sbm body.sb-read .sb-bar > button:not(#sbGo) { opacity: 0; transform: translateY(14px); visibility: hidden; transition: opacity var(--t-std), transform var(--t-view) var(--ease-out), visibility 0s var(--t-std); }
+html.sbm body.sb-read .sb-bar > #sbGo { pointer-events: auto; transform: translateX(var(--sbm-gx, 0px)) scale(.9); }
+html.sbm body.sb-read #sbSongPane > .sb-spd { left: auto; right: 80px; transform: none; bottom: calc(env(safe-area-inset-bottom) + 13px); }
+/* Felder: klein, über der Taste (die Lage setzt sbmPlace), Liedtext bleibt darüber sichtbar */
+html.sbm .sb-feld { display: block; position: absolute; z-index: 11; left: 8px; width: calc(100% - 16px); bottom: calc(env(safe-area-inset-bottom) + 76px); max-height: calc(100% - 132px); overflow-y: auto; overscroll-behavior: contain; padding: 14px; border-radius: 22px; background: var(--sbm-feld); -webkit-backdrop-filter: var(--sbm-blur); backdrop-filter: var(--sbm-blur); box-shadow: 0 0 0 1px var(--sbm-line), 0 18px 48px -14px rgba(0,0,0,.38); transform-origin: var(--nx, 50%) 100%; transition: transform var(--t-view) var(--ease-out), opacity var(--t-std), visibility 0s; }
+html.sbm .sb-feld:not(.open) { transform: translateY(14px) scale(.96); opacity: 0; pointer-events: none; visibility: hidden; transition: transform var(--t-std) var(--ease-in), opacity var(--t-fast), visibility 0s var(--t-std); }
+html.sbm .sb-fh { display: flex; align-items: center; gap: 8px; min-height: 28px; margin-bottom: 8px; }
+html.sbm .sb-fh b { font-size: 15px; font-weight: 750; }
+html.sbm .sb-fh span { font-size: 13px; color: var(--muted); font-weight: 600; }
+html.sbm .sb-fh.sb-fh2 { margin: 14px 0 6px; }
+html.sbm .sb-fh.sb-fh2 b { font-size: 14px; }
+html.sbm .sb-fcapo[hidden], html.sbm .sb-feld [hidden] { display: none !important; }
+html.sbm .sb-forig { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700; }
+html.sbm .sb-forig svg { width: 15px; height: 15px; }
+html.sbm .sb-fstep .sb-step { width: 100%; height: 54px; background: var(--sbm-well); border-radius: 16px; }
+html.sbm .sb-fstep .sb-step > button { width: 64px; height: 50px; font-size: 26px; color: var(--fg); }
+html.sbm .sb-fstep #sbKeyLbl { display: none; }
+html.sbm .sb-fstep #sbKey { font-size: 19px; font-weight: 800; }
+html.sbm .sb-feld .sb-capochips { flex-wrap: nowrap; overflow-x: auto; margin: 0; padding: 2px 2px 4px; }
+html.sbm .sb-feld .sb-capochips button { min-width: 46px; height: 42px; padding: 0 12px; border-color: color-mix(in srgb, var(--fg) 14%, transparent); }
+html.sbm .sb-feld .sb-capotip { margin-top: 6px; font-size: 13px; color: var(--muted); min-height: 34px; }
+html.sbm .sb-feld .sb-capotip button { background: var(--accent-soft); color: var(--accent); }
+html.sbm .sb-fpills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+html.sbm .sb-fpills > button { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; height: auto; padding: 6px 14px; margin: 0; border: 0; border-radius: 999px; background: var(--sbm-well); color: var(--fg); font-size: 14px; font-weight: 700; line-height: 1.2; text-align: center; box-shadow: none; white-space: nowrap; }
+html.sbm .sb-fpills > button::after { inset: 0; }
+html.sbm .sb-fpills > button svg { width: 18px; height: 18px; flex: none; color: currentColor; }
+html.sbm .sb-fpills > button span { flex: none; display: inline; }
+html.sbm .sb-fpills > button small, html.sbm .sb-fpills > button .sw { display: none; }
+html.sbm .sb-fpills > button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+html.sbm .sb-fpills > #sbModBack { font-size: 14px; }
+html.sbm .sb-grips { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+html.sbm .sb-grips::-webkit-scrollbar { display: none; }
+html.sbm .sb-grip { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 76px; padding: 8px 4px 6px; border-radius: 16px; background: var(--sbm-well); }
+html.sbm .sb-grip > b { font-size: 16px; font-weight: 800; color: var(--accent); line-height: 1.15; white-space: nowrap; }
+html.sbm .sb-grip svg { width: 64px; height: auto; display: block; }
+html.sbm .sb-grip.bass { width: auto; min-width: 58px; padding: 12px 14px; }
+html.sbm .sb-feld [data-s="font"] .sb-fs, html.sbm .sb-fline .sb-fs { flex: 1 1 auto; width: 100%; height: 54px; min-width: 0; background: var(--sbm-well); border-radius: 16px; justify-content: space-around; }
+html.sbm .sb-feld .sb-fs > button { width: 50%; height: 50px; font-size: 22px; color: var(--fg); }
+html.sbm .sb-fline .sb-fs { height: 44px; border-radius: 12px; }
+html.sbm .sb-fline .sb-fs > button { height: 42px; font-size: 18px; }
+html.sbm .sb-ftop { display: flex; align-items: flex-start; gap: 10px; margin: -2px 0 10px; }
+html.sbm .sb-ftop .sb-info { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.35; }
+html.sbm .sb-ftop #sbMDel { flex: none; margin: -4px -6px 0 auto; padding: 0 10px; min-height: 36px; gap: 5px; border: 0; border-radius: 10px; background: none; font-size: 13px; font-weight: 650; color: var(--sbm-del); }
+html.sbm .sb-ftop #sbMDel svg { width: 15px; height: 15px; color: currentColor; }
+html.sbm .sb-ftop #sbMDel small { display: none; }
+html.sbm .sb-fgrp + .sb-fgrp { margin-top: 14px; }
+html.sbm .sb-fgrid > div + div { margin-top: 14px; }
+html.sbm .sb-fhd { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 2px 8px; }
+html.sbm .sb-fline { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+html.sbm .sb-fline + .sb-fline { margin-top: 8px; }
+html.sbm .sb-fline > span { flex: none; width: 52px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+html.sbm .sb-fline .segs { flex: 1; min-width: 0; background: var(--sbm-well); }
+html.sbm .sb-fline .segs button { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; padding: 0 4px; font-size: 13.5px; }
+html.sbm .sb-fline .segs button svg { width: 16px; height: 16px; flex: none; }
+html.sbm .sb-fline[hidden] { display: none; }
+html.sbm .sb-fgrp .sb-fpills { margin-top: 0; }
+html.sbm .sb-ftiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+html.sbm .sb-ftiles > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 66px; padding: 8px 4px; border: 0; border-radius: 14px; background: var(--sbm-well); color: var(--fg); font-size: 13px; font-weight: 650; text-align: center; }
+html.sbm .sb-ftiles > button + button { border-top: 0; }
+html.sbm .sb-ftiles > button svg { width: 22px; height: 22px; color: var(--fg); }
+html.sbm .sb-ftiles > button span { flex: none; }
+html.sbm .sb-ftiles > button small { display: none; }
+html.sbm .sb-ftiles > button[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent); }
+html.sbm .sb-ftiles > button[aria-expanded="true"] svg { color: var(--accent); }
+html.sbm .sb-fshare { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+html.sbm .sb-fshare > .row { border: 0; border-radius: 14px; background: var(--sbm-well); padding: 10px 12px; font-weight: 700; font-size: 14.5px; }
+html.sbm .sb-fshare > .row svg { color: var(--fg); }
+/* Strophe oder Refrain antippen: von hier mitlaufen, ab hier höher */
+html.sbm #sbBody .sb-lab { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 6px 2px 0; border-radius: 8px; cursor: pointer; transition: background-color var(--t-std), color var(--t-std), box-shadow var(--t-view); }
+html.sbm #sbBody .sb-lab::after { content: ""; width: 6px; height: 6px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg) translateY(-2px); opacity: .55; }
+html.sbm #sbBody .sb-lab.on { color: var(--accent); }
+html.sbm #sbBody.sb-flash .sb-lab { background: var(--accent-soft); color: var(--accent); padding-left: 6px; box-shadow: 0 0 0 4px var(--accent-soft); animation: sbmPulse 1.2s ease-in-out 3; }
+@keyframes sbmPulse { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 12%, transparent); } }
+html.sbm .sb-secbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 30em; margin: 2px 0 10px; padding: 6px; border-radius: 14px; background: var(--accent-soft); font-size: 14px; line-height: 1.2; text-transform: none; letter-spacing: 0; animation: sbmIn var(--t-std) var(--ease-out); }
+html.sbm .sb-secbar button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: var(--card); color: var(--fg); font-size: 14px; font-weight: 700; }
+html.sbm .sb-secbar button svg { width: 15px; height: 15px; }
+html.sbm .sb-secbar > [data-a="go"] { flex: 1; }
+html.sbm .sb-secbar > [data-a="go"] svg { color: var(--accent); }
+html.sbm .sb-secbar > .x { width: 44px; padding: 0; background: none; color: var(--muted); }
+html.sbm .sb-secup { flex-basis: 100%; display: flex; align-items: center; gap: 6px; }
+html.sbm .sb-secup > span { font-size: 13px; font-weight: 700; color: var(--accent); margin: 0 4px 0 2px; }
+html.sbm .sb-secup button { flex: 1; flex-direction: column; gap: 0; }
+html.sbm .sb-secup button small { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+@keyframes sbmIn { from { opacity: 0; transform: translateY(-6px); } }
+/* Tablet: die Leiste schwebt mittig, Felder sind schmal */
+@media (min-width: 700px) and (min-height: 600px) {
+  html.sbm .sb-bar { left: 50%; right: auto; width: 620px; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 12px); padding-bottom: 6px; border-radius: 24px; border: 1px solid var(--sbm-line); box-shadow: 0 10px 30px -14px rgba(0,0,0,.3); }
+  html.sbm body.sb-read .sb-bar { box-shadow: none; border-color: transparent; }
+  html.sbm .sb-feld { width: 420px; bottom: calc(env(safe-area-inset-bottom) + 96px); }
+  html.sbm #sbFMore { width: 460px; }
+  html.sbm #sbSongPane > .sb-spd { bottom: calc(env(safe-area-inset-bottom) + 100px); }
+  html.sbm body.sb-read #sbSongPane > .sb-spd { bottom: calc(env(safe-area-inset-bottom) + 19px); }
+  html.sbm .sb-acc { left: 50%; right: auto; width: 620px; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 96px); }
+  html.sbm .sb-modpop { bottom: calc(env(safe-area-inset-bottom) + 104px); }
+}
+/* Tablet quer: die Breite wird Lesefläche, Strophe und Refrain nebeneinander */
+@media (min-width: 1000px) and (orientation: landscape) {
+  html.sbm #viewSongs { max-width: none; }
+  html.sbm #sbBody { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; align-items: start; }
+  html.sbm #sbBody > .sb-gap { display: none; }
+  html.sbm #sbBody > .sb-trans, html.sbm #sbBody > .sb-foot, html.sbm #sbBody > .sb-line { grid-column: 1 / -1; }
+  html.sbm #sbSongPane .sb-scroll { padding-left: 48px; padding-right: 48px; }
+}
+/* Handy quer: Schiene rechts, Felder links daneben, „Mehr“ zweispaltig */
+@media (orientation: landscape) and (max-height: 500px) {
+  html.sbm .sb-bar { top: 0; bottom: 0; left: auto; right: 0; width: calc(80px + env(safe-area-inset-right)); grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)) 66px repeat(2, minmax(0, 1fr)); padding: calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 4px) calc(env(safe-area-inset-bottom) + 4px) 4px; border-top: 0; border-left: 1px solid var(--sbm-line); }
+  html.sbm #sbBarKey, html.sbm #sbBarChords, html.sbm #sbBarFont, html.sbm .sb-bar > #sbGo, html.sbm .sb-bar > #sbMetroBtn, html.sbm #sbBarMore { grid-column: 1; }
+  html.sbm #sbBarKey { grid-row: 1; } html.sbm #sbBarChords, html.sbm #sbBarFont { grid-row: 2; } html.sbm .sb-bar > #sbGo { grid-row: 3; width: 52px; height: 52px; } html.sbm .sb-bar > #sbMetroBtn { grid-row: 4; } html.sbm #sbBarMore { grid-row: 5; }
+  html.sbm .sb-bar > button:not(#sbGo) { height: auto; min-height: 0; align-self: stretch; }
+  html.sbm #sbSongPane .sb-top { right: calc(80px + env(safe-area-inset-right)); }
+  html.sbm #sbSongPane .sb-scroll { padding-bottom: 40px; padding-right: calc(100px + env(safe-area-inset-right)); }
+  html.sbm .sb-feld { left: auto !important; right: calc(88px + env(safe-area-inset-right)); bottom: auto; top: 8px; width: min(430px, 58vw); max-height: calc(100% - 16px); transform-origin: 100% var(--ny, 50%); }
+  html.sbm #sbFMore { width: min(640px, 76vw); }
+  html.sbm #sbFMore .sb-fgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; }
+  html.sbm #sbFMore .sb-fgrid > div + div { margin-top: 0; }
+  html.sbm .sb-feld:not(.open) { transform: translateX(14px) scale(.96); }
+  html.sbm body.sb-read .sb-bar { background: color-mix(in srgb, var(--bg) 55%, transparent); border-left-color: transparent; pointer-events: auto; }
+  html.sbm body.sb-read .sb-bar > button:not(#sbGo) { opacity: 1; transform: none; visibility: visible; }
+  html.sbm body.sb-read .sb-bar > #sbGo { transform: none; }
+  html.sbm #sbSongPane > .sb-spd, html.sbm body.sb-read #sbSongPane > .sb-spd { left: auto; right: calc(env(safe-area-inset-right) + 7px); bottom: auto; top: calc(50% + 40px); transform: none; flex-direction: column; height: auto; width: 66px; }
+  html.sbm #sbSongPane > .sb-spd button { width: 66px; height: 40px; }
+  html.sbm .sb-acc { right: calc(88px + env(safe-area-inset-right)); bottom: 8px; }
+  html.sbm .sb-modpop { left: auto; right: calc(88px + env(safe-area-inset-right)); transform: none; bottom: 8px; }
+}
+@media (prefers-color-scheme: dark) { html.sbm { --sbm-feld: color-mix(in srgb, var(--card) 90%, transparent); --sbm-well: color-mix(in srgb, var(--fg) 8%, transparent); --sbm-del: #ff8a80; } }
+/* ---------- Intelligente Hinweise im Lied (17.12.2026) ----------
+   Ruhig wie die Griff-Karte: helle Karte, Text, eine leise Handlung, Schließen. */
+.sbh-tip { position: fixed; z-index: 31; display: flex; align-items: center; gap: 6px; max-width: min(300px, calc(100vw - 24px)); padding: 6px 4px 6px 14px; border-radius: 14px; background: var(--card); color: var(--fg); box-shadow: 0 8px 26px rgba(0,0,0,.14), 0 0 0 1px var(--soft); font-size: 14px; line-height: 1.3; opacity: 0; transform: translateY(-3px); transition: opacity .16s, transform .2s var(--rd-ease); }
+.sbh-tip.up { transform: translateY(3px); }
+.sbh-tip.on { opacity: 1; transform: none; }
+.sbh-tip::before { content: ''; position: absolute; left: var(--sbh-ax, 50%); top: -5px; width: 10px; height: 10px; margin-left: -5px; background: var(--card); transform: rotate(45deg); box-shadow: -1px -1px 0 var(--soft); }
+.sbh-tip.up::before { top: auto; bottom: -5px; box-shadow: 1px 1px 0 var(--soft); }
+.sbh-tip p { margin: 0; flex: 1; min-width: 0; padding: 4px 0; }
+.sbh-act { flex: none; min-height: 36px; padding: 0 12px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.sbh-x { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; color: var(--muted); }
+.sbh-x svg { width: 14px; height: 14px; }
+.sbh-bar { left: 12px; right: 84px; bottom: calc(env(safe-area-inset-bottom) + 96px); max-width: 420px; }
+.sbh-bar::before { display: none; }
+.sbh-glow { animation: sbh-glow 1.2s ease-out 2; }
+@keyframes sbh-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .sbh-tip, .sbh-tip.up { transform: none; transition: opacity .2s; }
+  .sbh-glow { animation: none; background: var(--accent-soft); }
+}
+/* end of the song: quiet cards in the reading column */
+.sbh-end { overflow-anchor: none; display: flex; flex-direction: column; gap: 8px; margin: 1.6em 0 96px; font-size: 15px; max-width: 28em; }
+.sbh-next { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px 10px 14px; border-radius: 14px; background: var(--accent-soft); color: var(--fg); text-align: left; }
+.sbh-next > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sbh-next small { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.sbh-next b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbh-next svg { flex: none; width: 18px; height: 18px; color: var(--accent); }
+.sbh-card { display: flex; align-items: center; gap: 6px; padding: 6px 4px 6px 14px; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px var(--soft); }
+.sbh-card p { margin: 0; flex: 1; min-width: 0; font-weight: 600; }
+.sbh-row { display: flex; gap: 4px; }
+.sbh-act.ghost { background: transparent; color: var(--fg); }
+/* checking the chords: a soft field behind each, odd ones in warm yellow */
+.sbh-checking .sb-ch { background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-soft); border-radius: 4px; }
+.sbh-checking .sb-ch.sbh-odd { background: color-mix(in srgb, var(--warn) 24%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 24%, transparent); color: var(--fg); }
+/* where you went higher last time */
+.sbh-modmark { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin: 0 0 .3em; padding: 0 10px 0 6px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 700; }
+.sbh-modmark svg { width: 14px; height: 14px; }
 </style>
 </head>
 <body>
@@ -4014,6 +4230,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
     <symbol id="i-count" viewBox="0 0 24 24"><text x="12" y="16.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="currentColor" font-family="-apple-system, Segoe UI, Roboto, Arial, sans-serif" letter-spacing="-.3">1 2 3</text></symbol>
     <symbol id="i-pedal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 15.5 8.8 6.2a3.2 3.2 0 0 1 6.4 0l-.7 9.3z"/><path d="M12 15.5V20M7 20.5h10"/></symbol>
     <symbol id="i-lowkey" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15 4v16"/><circle cx="6" cy="16" r="1.8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-textsize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 19 8 5l5.5 14M4.6 14h6.8M14.5 19l3.5-8.5 3.5 8.5M15.6 16.2h4.8"/></symbol>
     <symbol id="i-letter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M14.5 9.3a3.3 3.3 0 1 0 0 5.4" stroke-linecap="round"/></symbol>
     <symbol id="i-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="10" rx="2"/><path d="M8 5.5a7 7 0 0 1 9.5 1.2M17.8 3.5v3.4h-3.4"/></symbol>
     <symbol id="i-piano" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M8 20v-5.5M12 20v-5.5M16 20v-5.5"/><path d="M6.6 4h2.8v10.5H6.6zM10.6 4h2.8v10.5h-2.8zM14.6 4h2.8v10.5h-2.8z" fill="currentColor" stroke="none"/></symbol>
@@ -4030,6 +4247,11 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
 </svg>
 
 <header class="apphead"><button class="hd-guide" id="gdOpen" type="button" aria-haspopup="dialog" aria-label="Wegweiser: wo finde ich was?" title="Wegweiser"><svg aria-hidden="true"><use href="#i-compass"/></svg></button><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug</span><a class="app-switch" id="toBook" href="./#einklang" aria-label="Zu Einklang wechseln"><svg aria-hidden="true"><use href="#i-switch"/></svg>Einklang</a><button class="navback" id="navBack" type="button" hidden><svg aria-hidden="true"><use href="#i-prev"/></svg><span id="navBackLbl"></span></button><button class="hd-gear" id="themeOpen" type="button" aria-haspopup="dialog" aria-label="Einstellungen" title="Einstellungen"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></header>
+<aside class="storehint" id="storeHint" aria-label="Hinweis: Musikwerkzeug als App" hidden>
+  <div class="sh-text"><b id="storeHintT">Musikwerkzeug als App</b><span><span id="storeSoon"></span>Die Webseite endet am <time datetime="2026-12-31">31.12.2026</time>. <button type="button" class="sh-link" id="storeBackup">Daten mitnehmen</button></span></div>
+  <div class="sh-stores" id="storeLinks"></div>
+  <button type="button" class="sh-x" id="storeHintX" aria-label="Hinweis ausblenden"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+</aside>
 <div class="views">
 <main class="app" id="viewTuner">
   <div class="seg" role="radiogroup" aria-label="Instrument" id="inst">
@@ -4359,6 +4581,53 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
       <div class="sb-modpop" id="sbModPop" role="dialog" aria-labelledby="sbModPopT" hidden><b id="sbModPopT">Ab hier höher</b><p id="sbModPopS">An der Lesestelle, mit der Dominante als Übergang.</p><div class="sb-mod" id="sbMod" role="group" aria-label="Ab der Lesestelle modulieren"><span class="sb-mod-cap" aria-hidden="true">ab hier</span><button type="button" id="sbModBack" hidden aria-label="Modulation aufheben, zurück zur Ausgangstonart"></button><button type="button" id="sbMod2" aria-label="Ab der Lesestelle einen Ganzton höher modulieren">+1<small>Ton</small></button><button type="button" id="sbMod1" aria-label="Ab der Lesestelle einen Halbton höher modulieren">+½<small>Ton</small></button></div></div>
       <div class="sb-spd" id="sbSpd" hidden><button type="button" id="sbSpdDown" aria-label="Langsamer scrollen">−</button><b id="sbSpdVal"></b><button type="button" id="sbSpdUp" aria-label="Schneller scrollen">+</button></div>
       <button class="sb-go" id="sbGo" type="button" aria-pressed="false"></button>
+    </div>
+    <!-- Lied-Menü (17.12.2026, nur Musikwerkzeug): Daumenleiste unten, jede Taste öffnet ihr eigenes Feld. Die Knöpfe der
+         alten Reihen und des ⋯-Blatts wandern beim Start hierher (sbmInit), Einklang behält die alte Anordnung. -->
+    <div class="sb-bar" id="sbBar" role="toolbar" aria-label="Lied">
+      <button type="button" class="sb-bk" id="sbBarKey" aria-haspopup="dialog" aria-expanded="false" aria-controls="sbFKey"><b id="sbBarKeyV"></b><span id="sbBarKeyS"></span></button>
+      <button type="button" class="sb-b2" id="sbBarChords" aria-haspopup="dialog" aria-expanded="false" aria-controls="sbFChords"><svg aria-hidden="true"><use href="#i-chord"/></svg><span>Akkorde</span></button>
+      <button type="button" class="sb-b2" id="sbBarFont" aria-haspopup="dialog" aria-expanded="false" aria-controls="sbFFont"><svg aria-hidden="true"><use href="#i-textsize"/></svg><span>Schrift</span></button>
+      <button type="button" class="sb-bmore" id="sbBarMore" aria-haspopup="dialog" aria-expanded="false" aria-controls="sbFMore"><svg aria-hidden="true"><use href="#i-dots"/></svg><span>Mehr</span></button>
+    </div>
+    <div class="sb-feld" id="sbFKey" role="dialog" aria-label="Tonart">
+      <div class="sb-fh"><b>Tonart</b><span id="sbFKeyN"></span><button type="button" class="sb-forig" id="sbFOrig" hidden><svg aria-hidden="true"><use href="#i-reset"/></svg>Original</button></div>
+      <div class="sb-fstep" data-s="step"></div>
+      <div class="sb-fcapo" id="sbFCapo"><div class="sb-fh sb-fh2"><b>Kapodaster</b><span id="sbFCapoN"></span></div><div data-s="capo"></div></div>
+      <div class="sb-fpills" data-s="keyp"><button type="button" class="sb-fpill" id="sbFMod"><svg aria-hidden="true"><use href="#i-up"/></svg>Ab einer Strophe höher</button></div>
+    </div>
+    <div class="sb-feld" id="sbFChords" role="dialog" aria-label="Akkorde im Lied">
+      <div class="sb-fh"><b>Akkorde im Lied</b><span id="sbFChordsN"></span></div>
+      <div class="sb-grips" id="sbGrips" aria-label="Antippen zeigt den Griff groß"></div>
+      <div class="sb-fpills" data-s="chp"><button type="button" class="sb-fpill" id="sbFNash" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#i-count"/></svg>Stufen statt Namen</button></div>
+    </div>
+    <div class="sb-feld" id="sbFFont" role="dialog" aria-label="Schriftgröße">
+      <div class="sb-fh"><b>Schriftgröße</b></div>
+      <div data-s="font"></div>
+    </div>
+    <div class="sb-feld" id="sbFMore" role="dialog" aria-label="Mehr zum Lied">
+      <div class="sb-ftop" data-s="top"></div>
+      <div class="sb-fgrid">
+        <div>
+          <div class="sb-fgrp"><div class="sb-fhd">Ansicht</div>
+            <div class="sb-fline"><span>Für</span><div class="segs" id="sbFRole" role="radiogroup" aria-label="Ansicht für">
+              <button type="button" role="radio" data-r="guitar" aria-checked="true"><svg aria-hidden="true"><use href="#i-guitar"/></svg>Gitarre</button>
+              <button type="button" role="radio" data-r="sing" aria-checked="false"><svg aria-hidden="true"><use href="#i-mic"/></svg>Gesang</button>
+              <button type="button" role="radio" data-r="bass" aria-checked="false"><svg aria-hidden="true"><use href="#i-bass"/></svg>Bass</button>
+            </div></div>
+            <div class="sb-fline" data-s="fontM"><span>Schrift</span></div>
+          </div>
+          <div class="sb-fgrp"><div class="sb-fhd">Üben</div>
+            <div class="sb-fpills" data-s="ueben"><button type="button" class="sb-fpill" id="sbFTune"><svg aria-hidden="true"><use href="#i-fork"/></svg><span>Gitarre stimmen</span></button></div>
+          </div>
+        </div>
+        <div>
+          <div class="sb-fgrp"><div class="sb-fhd">Lied</div>
+            <div class="sb-ftiles" data-s="tiles"><button type="button" class="sb-ftile" id="sbFShare" aria-expanded="false" aria-controls="sbFShareR"><svg aria-hidden="true"><use href="#i-share"/></svg><span>Teilen</span></button></div>
+            <div class="sb-fshare" id="sbFShareR" hidden></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -4993,6 +5262,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Einstellungen">
     <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="themeClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="group"><label>Hilfe</label><div class="bk-row"><button type="button" class="bk-btn" id="gdSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-compass"/></svg>Wegweiser</button><button type="button" class="bk-btn" id="ovSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg>Wo finde ich was?</button><button type="button" class="bk-btn" id="mtSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-practice"/></svg>Einführung</button><button type="button" class="bk-btn" id="mtNewsSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-next"/></svg>Was ist neu?</button><button type="button" class="bk-btn" data-bug-report><svg aria-hidden="true" width="16" height="16"><use href="#i-mail"/></svg>Fehler melden</button><button type="button" class="bk-btn" id="tunerDiag"><svg aria-hidden="true" width="16" height="16"><use href="#i-mic"/></svg>Stimmgerät-Messung</button></div></div>
+    <div class="group" id="storeGroup" hidden><label>App</label><div class="bk-row" id="storeLinksSet"></div><p class="hint-sm" id="storeSetNote"></p></div>
     <div class="group"><label>Rechtliches</label><div class="bk-row"><a class="bk-btn" href="https://simonsimtakt-wq.github.io/guitar-tuner/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a><a class="bk-btn" href="https://simonsimtakt-wq.github.io/guitar-tuner/hilfe.html" target="_blank" rel="noopener">Hilfe und Kontakt</a></div></div>
     <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="group"><label>Lesehilfe</label><div class="segs" id="readSeg" role="radiogroup" aria-label="Lesehilfe"><button type="button" role="radio" data-read="0">Aus</button><button type="button" role="radio" data-read="1">Größer</button><button type="button" role="radio" data-read="2">Am größten</button></div><p class="tip" style="margin-top:6px">Schrift und Knöpfe werden größer, graue Texte kräftiger, Akkorde im Lied leichter zu treffen. Dafür passt etwas weniger auf den Bildschirm.</p></div>
@@ -5006,6 +5276,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
       </div>
     </div>
     <div class="group"><label>Bildschirm</label><div class="segs" id="awakeSeg" role="radiogroup" aria-label="Bildschirm anlassen"><button type="button" role="radio" data-awake="1">Immer an</button><button type="button" role="radio" data-awake="0">Normal abdunkeln</button></div><p class="tip" style="margin-top:6px">Solange die App offen ist, bleibt das Display an, damit du in Ruhe alle Saiten stimmen kannst.</p></div>
+    <div class="group"><label>Hinweise</label><div class="segs" id="hintSeg" role="radiogroup" aria-label="Hinweise im Lied"><button type="button" role="radio" data-on="1">An</button><button type="button" role="radio" data-on="0">Aus</button></div><p class="tip" style="margin-top:6px">Kurze Vorschläge im Lied, etwa Favorit, Kapo oder „Passen die Akkorde?“. Gezählt wird nur auf diesem Gerät.</p></div>
     <div class="group"><label>Offline</label><p class="offline" id="offState"><i></i><span>Wird geprüft …</span></p></div>
     <div class="group"><label>Untere Leiste</label><div class="rows" id="tabOrder" aria-label="Reihenfolge der unteren Leiste"></div></div>
     <div class="group" id="midiGroup" hidden><label>MIDI-Keyboard</label><div class="bk-row"><button type="button" class="bk-btn" id="midiBtn">Verbinden</button></div><p class="tip" id="midiTxt" style="margin-top:6px">Ein angeschlossenes Keyboard spielt im Klavier und beim Mitspielen mit. Der Browser fragt dabei einmal um Erlaubnis.</p></div>
@@ -5018,7 +5289,7 @@ html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; botto
   <div class="sb-pop-h"><b></b><small></small><button class="sb-pop-x" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="sb-pop-d"></div>
   <div class="sb-pop-v"></div>
-  <div class="sb-pop-a"><button class="sb-pop-p" type="button"><svg aria-hidden="true"><use href="#i-sound"/></svg>Hören</button><button class="sb-pop-n" type="button">Anderer Griff</button><button class="sb-pop-g" type="button">In Griffe</button></div>
+  <div class="sb-pop-a"><button class="sb-pop-p" type="button"><svg aria-hidden="true"><use href="#i-sound"/></svg>Hören</button><button class="sb-pop-n" type="button">Anderer Griff</button><button class="sb-pop-g" type="button">In Griffe</button><button class="sb-pop-e" type="button" hidden><svg aria-hidden="true"><use href="#i-pen"/></svg>Akkord ändern</button></div>
 </div>
 <div class="sheet-bg mw-tools" id="coachSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="coachTitle">
@@ -7693,6 +7964,9 @@ function liveStart() {
 'use strict';
 if (document.documentElement.classList.contains('sing')) return;   // a shared song link: only the sing view (script above)
 const BOOK = document.documentElement.classList.contains('book');
+// Lied-Menü (17.12.2026): im Musikwerkzeug liegt die Bedienung eines Lieds in der Daumenleiste unten; Einklang bleibt wie es ist
+const SBM = !BOOK;
+document.documentElement.classList.toggle('sbm', SBM);
 
 /* ================================================================
    Pitch detection (YIN). Kept self-contained so it can be tested.
@@ -8856,7 +9130,7 @@ function wakeVideo(on) {
   } else if (wakeVid && !wakeVid.paused) wakeVid.pause();
 }
 async function lockScreen() {
-  if (!keepAwake || document.visibilityState !== 'visible') return;
+  if (!(keepAwake || (typeof sbhAwakeHold !== 'undefined' && sbhAwakeHold)) || document.visibilityState !== 'visible') return;
   wakeVideo(true);
   try {
     if ('wakeLock' in navigator && !wake) {
@@ -18791,21 +19065,23 @@ function sbOpen(id) {
 let sbScrollPos = 0, sbRun = false, sbLast = 0, sbRaf = 0, sbHold = false;
 function sbEnter() { sbLoad(); SB_READY = true; sbShow(); }
 let sbReadShow = () => {};
-function sbLeave() { sbStop(); sbPopClose(); document.body.classList.remove('bar-away'); sbReadShow(); sbaStop(); }
+function sbLeave() { sbStop(); sbPopClose(); document.body.classList.remove('bar-away'); sbReadShow(); sbaStop(); sbhOff(); if (SBM) { sbmClose(); sbmRead(false); } }
 // landscape song (music stand): the bottom bar steps aside while reading down, and comes back on scrolling up
 (function sbBarAway() {
   const sc = document.getElementById('sbScroll'), mq = matchMedia('(orientation: landscape) and (max-height: 500px)');
   let y = 0;
   sc.addEventListener('scroll', () => {
     const d = sc.scrollTop - y; y = sc.scrollTop;
-    if (!mq.matches || sc.scrollTop < 8) { document.body.classList.remove('bar-away'); return; }
-    if (d > 4) document.body.classList.add('bar-away'); else if (d < -6) document.body.classList.remove('bar-away');
+    if (SBM || !mq.matches || sc.scrollTop < 8) { document.body.classList.remove('bar-away'); return; }
+    // at the very end the bar stepping aside makes the box taller and the browser pulls the text back: that is no scroll up
+    const end = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2;
+    if (d > 4) document.body.classList.add('bar-away'); else if (d < -6 && !end) document.body.classList.remove('bar-away');
   }, { passive: true });
   mq.addEventListener('change', () => document.body.classList.remove('bar-away'));
   // Hochformat/Tablet (Lied lesen, 17.12.2026): Kopf und Werkzeuge weichen, die Leiste fällt zu ihrem Knopf unten rechts zusammen
   const B = document.body, bar = document.querySelector('.tabs'), rm = matchMedia('(prefers-reduced-motion: reduce)');
   let back = 0;
-  const reading = () => !mq.matches && !$('viewSongs').hidden && !$('sbSongPane').hidden;
+  const reading = () => !SBM && !mq.matches && !$('viewSongs').hidden && !$('sbSongPane').hidden;   // Lied-Menü: eigene Lese-Logik (sbmRead)
   const away = () => {
     if (B.classList.contains('rd-away') || !reading()) return;
     clearTimeout(back); B.classList.remove('rd-auf');
@@ -19074,7 +19350,7 @@ function sbShow() {
     $('lbSongNav').hidden = !V;
     $('sbBack').setAttribute('aria-label',lbPage==='all'?'Zur Liederliste':'Zurück');
   }
-  if (V) sbRenderSong(); else { SB.st.cur = ''; sbRenderList(); if (SBA) { SBA.open = false; sbaStop(); } }
+  if (V) sbRenderSong(); else { SB.st.cur = ''; sbhOff(); sbRenderList(); sbhList(); if (SBA) { SBA.open = false; sbaStop(); } }
 }
 function sbRenderList() {
   const q = $('sbSearch').value.trim().toLowerCase();
@@ -19121,7 +19397,7 @@ function sbRenderList() {
       sub.textContent = [s.artist, s.chords.slice(0, 5).map((c) => names[c.root] + (CH_TYPES.find((x) => x[0] === c.type) || ['', ''])[1]).join(' ') + (s.chords.length > 5 ? ' …' : '')].filter(Boolean).join(' · ');
       const k = document.createElement('i'); k.textContent = s.key ? names[s.key.root] + (s.key.min ? 'm' : '') : '';
       b.append(t, sub, k);
-      b.addEventListener('click', () => { rdOpenRow(b); rdTitleMove(t, () => { SB.st.cur = s.id; sbSave('st'); sbScrollPos = 0; sbShow(); }); });
+      b.addEventListener('click', () => { sbhPick(own ? own.name : cur === 'fav' ? 'Favoriten' : tag, cur === 'all' ? null : list.map((x) => x.id)); rdOpenRow(b); rdTitleMove(t, () => { SB.st.cur = s.id; sbSave('st'); sbScrollPos = 0; sbShow(); }); });
       box.appendChild(b);
       const next = own && list[idx + 1];
       if (own && s.key && next && next.key) {
@@ -19145,7 +19421,7 @@ function sbRenderList() {
     const e = document.createElement('p'); e.className = 'empty';
     e.textContent = q ? `Kein Lied mit „${$('sbSearch').value.trim()}“${cur !== 'all' ? ' in dieser Liste' : ''}.`
       : cur === 'fav' ? 'Noch keine Favoriten. Öffne ein Lied und tippe oben auf den Stern.'
-      : own ? `„${own.name}“ ist noch leer. Öffne ein Lied und tippe auf ⋯ › Zu Liste hinzufügen.`
+      : own ? `„${own.name}“ ist noch leer. Öffne ein Lied und tippe auf ${SBM ? 'Mehr › Zur Liste' : '⋯ › Zu Liste hinzufügen'}.`
       : 'Noch keine Lieder. Importiere eine ChordPro-Datei oder lege ein neues Lied an.';
     box.appendChild(e);
   }
@@ -19192,7 +19468,7 @@ function sbRenderSong() {
   const mb = $('sbMetroBtn');
   if (mb) {
     mb.hidden = false;
-    mb.querySelector('span').textContent = meta.join(' · ') || 'Metronom';
+    mb.querySelector('span').textContent = SBM ? (m.tempo ? m.tempo + (m.time ? ' · ' + m.time : ' BPM') : m.time ? m.time + '-Takt' : 'Metronom') : meta.join(' · ') || 'Metronom';
     mb.setAttribute('aria-label', meta.length ? `Metronom im Liedtempo: ${meta.join(', ')}` : 'Metronom');
     sbMetroSync();
   }
@@ -19307,9 +19583,11 @@ function sbRenderSong() {
   sbSyncMod(V, mods);
   sbaRendered(V);
   if (m.copyright) { const f = document.createElement('p'); f.className = 'sb-foot'; f.textContent = m.copyright; body.appendChild(f); }
+  sbhSong(V, mods);
   const sc = $('sbScroll');
   requestAnimationFrame(() => { sc.scrollTop = sbScrollPos; });
   sbSyncGo();
+  if (SBM) sbmSync(V);
 }
 function sbPrefs(id) { return SB.prefs[id] || (SB.prefs[id] = { tr: 0, capo: null }); }
 function sbTranspose(d) {
@@ -19348,13 +19626,14 @@ function sbModReadBlk() {   // the block at the reading line (a bit above the mi
   for (const el of $('sbBody').querySelectorAll('[data-blk]')) { if (el.getBoundingClientRect().top <= y) b = +el.dataset.blk; else break; }
   return b;
 }
-function sbModulate(d) {
+function sbModulate(d, blk) {   // blk: the transition stands after this block (Lied-Menü: a tapped section); else the reading line
   const V = sbView(SB.st.cur); if (!V || !V.key) return;
   const pts = sbModFor(SB.st.cur);
-  let at = sbModReadBlk(), mark = at;
+  let at = blk === undefined ? sbModReadBlk() : blk, mark = at;
   if (at >= SB_BLKS) at = -1;   // at the end of the song (the last chorus again): the whole song goes up, the way over stays where you are
   const last = pts[pts.length - 1];
   if (last && last.mark === mark) last.d += d; else pts.push({ at, mark, d });   // tapped again at the same place: one way over to the higher key
+  sbhMod(mark, d);
   sbRenderSong();
   const tr = $('sbBody').querySelectorAll('.sb-trans'), el = [...tr].find((x) => x.dataset.i == pts.length - 1) || tr[tr.length - 1];
   if (el) { el.classList.add('new'); const sc = $('sbScroll'), r = el.getBoundingClientRect(), sr = sc.getBoundingClientRect(); if (r.bottom > sr.bottom - 80 || r.top < sr.top) { sbScrollPos = Math.max(0, sc.scrollTop + r.top - sr.top - sr.height * 0.35); sc.scrollTop = sbScrollPos; } }
@@ -19370,7 +19649,7 @@ function sbSyncMod(V, mods) {
   $('sbModChip').hidden = $('sbMMod').hidden = !V.key || SB.st.plain;
   if ($('sbModChip').hidden) sbModPopClose();
   const b = $('sbModBack'); b.hidden = !mods.length;
-  if (V.key) { const kr = (V.key.root + V.sound + 120) % 12, kn = sbNames(kr, V.key.min)[kr]; b.textContent = '↺ ' + kn + (V.key.min ? 'm' : ''); b.setAttribute('aria-label', `Modulation aufheben, zurück nach ${kn}${V.key.min ? '-Moll' : '-Dur'}`); }
+  if (V.key) { const kr = (V.key.root + V.sound + 120) % 12, kn = sbNames(kr, V.key.min)[kr]; b.textContent = SBM ? `Zurück nach ${kn}${V.key.min ? '-Moll' : '-Dur'}` : '↺ ' + kn + (V.key.min ? 'm' : ''); b.setAttribute('aria-label', `Modulation aufheben, zurück nach ${kn}${V.key.min ? '-Moll' : '-Dur'}`); }
 }
 // difficulty of the shapes at a capo position: open chords count as easy
 const SB_EASY = CH_EASY;
@@ -19395,7 +19674,7 @@ function sbCapoSheet() {
   $('sbCapoTip').textContent = best === V.capo ? 'Die Griffe sind so schon am einfachsten.' : `Am einfachsten: ${best ? 'Kapo ' + best : 'ohne Kapo'}${sh ? ` (Griffe wie ${sh})` : ''}.`;
   $('sbCapoBest').hidden = best === V.capo;
   $('sbCapoBest').onclick = () => { sbPrefs(SB.st.cur).capo = best; sbSave('prefs'); chCapoFromSongbook(SB.st.cur, best); sbRenderSong(); sbCapoSheet(); };
-  $('sbCapoSheet').hidden = false;
+  if (!SBM) $('sbCapoSheet').hidden = false;   // Lied-Menü: die Bünde stehen direkt im Feld „Tonart“
 }
 
 /* ---------- chord popover: the grip, tap to hear it ---------- */
@@ -19450,6 +19729,8 @@ async function sbBassHear(midi) {
   BassAudio.playNote(ctx, midi, ctx.currentTime + 0.02, { dur: 1.3, vel: 0.9, fx: bsActiveFx() });
 }
 function sbPopOpen(btn) {
+  // Lied-Menü: falscher Akkord? direkt in den Editor
+  const pe = $('sbPop').querySelector('.sb-pop-e'); pe.hidden = !SBM; pe.onclick = () => { sbPopClose(); sbEdit(SB.st.cur); };
   if (SBB.on) { sbBassPop(btn); return; }
   $('sbPop').querySelector('.sb-pop-g').textContent = 'In Griffe';
   $('sbPop').querySelector('.sb-pop-d').onclick = null;
@@ -19469,7 +19750,7 @@ function sbPopOpen(btn) {
   pop.querySelector('.sb-pop-p').onclick = () => sbPlay(list[sbPopV]);
   pop.querySelector('.sb-pop-g').onclick = () => { sbPopClose(); Object.assign(CH, { root, type, v: sbPopV, bass: bass !== null && bass !== root ? bass : null }); chTrail = []; goView('chords'); chRender(true); };
   draw();
-  pop.hidden = false;
+  pop.hidden = false; sbhGrip(btn.dataset.n);
   const r = btn.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
   let x = Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2));
   let y = r.bottom + 8; if (y + ph > innerHeight - 70) y = Math.max(8, r.top - ph - 8);
@@ -19498,6 +19779,7 @@ function sbSyncGo() {
   $('sbGo').innerHTML = `<svg aria-hidden="true"><use href="#${sbRun ? 'i-stop' : 'i-play'}"/></svg>`;
   $('sbSpd').hidden = !sbRun;
   $('sbSpdVal').textContent = SB.st.speed + 1;
+  if (SBM && sbRun) sbmRead(true);
 }
 function sbStart() {
   const sc = $('sbScroll');
@@ -19516,7 +19798,7 @@ function sbStart() {
   };
   sbRaf = requestAnimationFrame(step);
 }
-function sbStop() { sbRun = false; cancelAnimationFrame(sbRaf); if (SB_READY) sbSyncGo(); }
+function sbStop() { const was = sbRun; sbRun = false; cancelAnimationFrame(sbRaf); if (SB_READY) sbSyncGo(); if (was) sbhStopped(); }
 
 /* ---------- edit, import, export ---------- */
 const SB_TEMPLATE = '{title: Neues Lied}\n{artist: }\n{key: G}\n\n{start_of_verse: Strophe 1}\n[G]Hier steht der [C]Text, die [D]Akkorde in eckigen [G]Klammern.\n{end_of_verse}\n\n{start_of_chorus}\n[C]Refrain [G]hier\n{end_of_chorus}\n';
@@ -19611,7 +19893,7 @@ async function sbUnzip(buf) {
 }
 const sbNorm = (t) => String(t).replace(/\r\n?/g, '\n').replace(/^﻿/, '').replace(/[ \t]+$/mg, '').trim();
 async function sbImportFiles(files) {
-  const snap = JSON.stringify(SB.songs); let n = 0, dup = 0, bad = 0, last = null;
+  const snap = JSON.stringify(SB.songs); let n = 0, dup = 0, bad = 0, last = null, lastPlain = false;
   const have = new Set(SB.songs.map((x) => sbNorm(x.src)));   // the same song twice is skipped, so a collection can be imported again
   const items = [];
   for (const f of files) {
@@ -19636,7 +19918,7 @@ async function sbImportFiles(files) {
       const key = sbNorm(text);
       if (have.has(key)) { dup++; continue; }
       have.add(key);
-      last = sbStore(s, null); n++;
+      last = sbStore(s, null); n++; lastPlain = !sbHasChordPro(s) && /\[[A-H]/.test(text);
       sbAdoptPack(last);
     }
   }
@@ -19653,7 +19935,7 @@ async function sbImportFiles(files) {
     return;
   }
   if (heads.length) { const lt = sbListsApply(heads); if (lt) extra += ', ' + lt; }
-  if (n === 1) { SB.st.cur = last; sbScrollPos = 0; } else SB.st.cur = '';
+  if (n === 1) { SB.st.cur = last; sbScrollPos = 0; if (lastPlain) sbhImported(last); } else SB.st.cur = '';
   sbSave('st'); sbShow();
   toast((n === 1 ? 'Lied importiert' : `${n} Lieder importiert`) + extra, 'Rückgängig', () => { SB.songs = JSON.parse(snap); sbSave('songs'); SB.st.cur = ''; sbShow(); });
 }
@@ -20368,6 +20650,7 @@ $('sbBackup').addEventListener('click', () => {
   const head = sbListsHead();
   if (!SB.songs.length && !head) { toast('Noch keine eigenen Lieder'); return; }
   sbExport(SB.songs.map((s) => s.id), 'liederbuch', head);
+  sbhBackedUp();
 });
 $('sbBack').addEventListener('click', () => { sbStop(); sbPopClose(); rdTitleBack(() => { SB.st.cur = ''; sbSave('st'); sbShow(); }); });
 $('sbTrDown').addEventListener('click', () => { sbTranspose(-1); rdRoll(-1); });
@@ -20375,6 +20658,412 @@ $('sbTrUp').addEventListener('click', () => { sbTranspose(1); rdRoll(1); });
 $('sbMod1').addEventListener('click', () => { sbModPopClose(); sbModulate(1); });
 $('sbMod2').addEventListener('click', () => { sbModPopClose(); sbModulate(2); });
 $('sbModBack').addEventListener('click', () => { sbModPopClose(); sbModReset(); });
+/* ---------- Intelligente Hinweise im Lied (17.12.2026) ----------
+   Höchstens ein Hinweis zugleich, am Ort, um den es geht, mit genau einer Handlung und Schließen.
+   Nie beim Mitlaufen, bei laufender Begleitung oder Metronom, nie in den ersten 5 s nach dem Öffnen,
+   nie beim Lesen (body.sb-read), nie in Einklang, Live oder Demo. Geschlossen: bei diesem Lied nie wieder;
+   dreimal dieselbe Art geschlossen: diese Art aus. Einstellungen › Hinweise an/aus.
+   Gezählt wird nur auf dem Gerät:
+   songbook.use   {s:{id:{o:[ms], e:n, spd:n, m:{b, d, n, at}}}, g:{Akkordname:[ms]}, bk:ms}
+   songbook.hints {on:bool, no:{art:[id|'*']}, shut:{art:n}} */
+const SBH_DAY = 864e5, SBH_WIN = 15 * SBH_DAY;
+let SBH = null, sbhCur = '', sbhAt = 0, sbhTimer = 0, sbhTip = null, sbhShown = new Set(), sbhSpdN = 0, sbhModDone = false;
+let sbhPending = null, sbhFrom = null, sbhImp = '', sbhEndSeen = false, sbhCheckT = 0;
+let sbhSes = { ids: [], t: 0, list: false, asked: false };   // songs played one after another (a rehearsal), only in memory
+const SBH_GAP = 20 * 60e3;
+function sbhLoad() {
+  if (SBH) return SBH;
+  const rd = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch (e) { return null; } };
+  const u = rd('songbook.use') || {}, h = rd('songbook.hints') || {};
+  SBH = { use: { s: u.s && typeof u.s === 'object' ? u.s : {}, g: u.g && typeof u.g === 'object' ? u.g : {}, bk: +u.bk || 0, lp: u.lp && typeof u.lp.id === 'string' ? u.lp : null },
+    set: { on: h.on !== false, no: h.no && typeof h.no === 'object' ? h.no : {}, shut: h.shut && typeof h.shut === 'object' ? h.shut : {} } };
+  // old entries fall out, so the store stays small
+  const now = Date.now();
+  for (const k of Object.keys(SBH.use.g)) { const a = (Array.isArray(SBH.use.g[k]) ? SBH.use.g[k] : []).filter((t) => now - t < SBH_WIN); if (a.length) SBH.use.g[k] = a; else delete SBH.use.g[k]; }
+  for (const k of Object.keys(SBH.use.s)) { const s = SBH.use.s[k]; if (!s || typeof s !== 'object') { delete SBH.use.s[k]; continue; } s.o = (Array.isArray(s.o) ? s.o : []).filter((t) => now - t < 60 * SBH_DAY).slice(-12); }
+  return SBH;
+}
+function sbhSave() {
+  try {
+    localStorage.setItem('songbook.use', JSON.stringify(SBH.use));
+    localStorage.setItem('songbook.hints', JSON.stringify(SBH.set));
+  } catch (e) {}
+}
+const sbhUse = (id) => SBH.use.s[id] || (SBH.use.s[id] = { o: [] });
+const sbhNo = (kind, id) => { const n = SBH.set.no[kind]; return (SBH.set.shut[kind] || 0) >= 3 || (Array.isArray(n) && (n.includes(id) || n.includes('*'))); };
+function sbhMark(kind, id, closed) {
+  const n = Array.isArray(SBH.set.no[kind]) ? SBH.set.no[kind] : (SBH.set.no[kind] = []);
+  if (!n.includes(id)) n.push(id); if (n.length > 200) n.splice(0, n.length - 200);
+  if (closed) SBH.set.shut[kind] = (SBH.set.shut[kind] || 0) + 1;
+  sbhSave();
+}
+function sbhAllowed() {
+  return sbhLoad().set.on && !BOOK && !window.__DEMO && !(typeof SBL !== 'undefined' && SBL);
+}
+function sbhQuiet() {   // a moment where a hint may show
+  if (!sbhAllowed() || view !== 'songs' || $('sbSongPane').hidden || !SB.st.cur) return false;
+  if (sbRun || (typeof SBA !== 'undefined' && SBA && SBA.on) || mOn) return false;
+  if (document.body.classList.contains('sb-read') || document.body.classList.contains('rd-away')) return false;
+  if (document.querySelector('.sheet-bg:not([hidden])') || !$('sbModPop').hidden) return false;
+  return Date.now() - sbhAt >= 5000 && !sbhTip;
+}
+const sbhVis = (el) => !!el && el.isConnected && el.getClientRects().length > 0 && el.getBoundingClientRect().width > 0;   // also fixed elements (the grip card)
+const sbhKeyEl = () => [$('sbBarKey'), $('sbCapo'), $('sbKey')].find(sbhVis) || null;
+
+/* the bubble: text, one action, close; the place it belongs to lights up and stays tappable */
+function sbhShow(kind, id, anchor, text, act, fn, opt = {}) {
+  sbhHide();
+  if (!anchor) return false;
+  const t = sbhTip = document.createElement('div');
+  t.className = 'sbh-tip'; t.setAttribute('role', 'status'); t.dataset.kind = kind;
+  const p = document.createElement('p'); p.textContent = text;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-act'; b.textContent = act;
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'sbh-x'; x.setAttribute('aria-label', 'Hinweis schließen, bei diesem Lied nicht mehr zeigen');
+  x.innerHTML = '<svg aria-hidden="true"><use href="#i-x"/></svg>';
+  t.append(p, b, x);
+  b.addEventListener('click', () => { sbhMark(kind, id, false); sbhHide(); fn(); });
+  x.addEventListener('click', () => { sbhMark(kind, id, true); sbhHide(); });
+  document.body.appendChild(t);
+  t._a = anchor; sbhPlace();
+  if (anchor.matches('button')) { anchor.classList.add('sbh-glow'); t._g = anchor; setTimeout(() => anchor.classList.remove('sbh-glow'), 2600); }   // only a key lights up, never a heading or a card
+  requestAnimationFrame(() => t.classList.add('on'));
+  const t0 = performance.now(), follow = () => { if (sbhTip !== t) return; sbhPlace(); if (performance.now() - t0 < 900) requestAnimationFrame(follow); };
+  requestAnimationFrame(follow);
+  t._timer = setTimeout(() => { if (sbhTip === t) sbhHide(); }, opt.ms || 12000);
+  sbhShown.add(kind + '|' + id);
+  return true;
+}
+function sbhPlace() {
+  const t = sbhTip; if (!t) return;
+  const a = t._a; if (!a || !a.isConnected || !sbhVis(a)) { sbhHide(); return; }
+  const r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, w = t.offsetWidth, h = t.offsetHeight;
+  if (r.bottom < 4 || r.top > innerHeight - 4) { sbhHide(); return; }   // its place went off screen
+  const below = r.bottom + 12 + h < innerHeight - 80 || r.top - 12 - h < 8;
+  const x = Math.max(8, Math.min(vw - w - 8, r.left + r.width / 2 - w / 2));
+  t.style.left = x + 'px'; t.style.top = (below ? r.bottom + 10 : r.top - h - 10) + 'px';
+  t.classList.toggle('up', !below);
+  t.style.setProperty('--sbh-ax', Math.max(14, Math.min(w - 14, r.left + r.width / 2 - x)) + 'px');
+}
+function sbhHide() {
+  const t = sbhTip; if (!t) return;
+  sbhTip = null; clearTimeout(t._timer);
+  if (t._g) t._g.classList.remove('sbh-glow');
+  t.classList.remove('on'); setTimeout(() => t.remove(), 220);
+}
+addEventListener('resize', sbhPlace);
+let sbhBackT = 0;
+// the controls come back (reading ends): a good moment for a waiting hint; when they fold away, the hint goes
+new MutationObserver(() => {
+  const rd = document.body.classList.contains('sb-read') || document.body.classList.contains('rd-away');
+  if (rd) { if (sbhTip && sbhTip.dataset.kind !== 'grip') sbhHide(); }
+  else if (sbhCur) { clearTimeout(sbhBackT); sbhBackT = setTimeout(sbhTry, 500); }
+}).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+document.addEventListener('pointerdown', (e) => { if (sbhTip && !e.target.closest('.sbh-tip') && !(sbhTip._a && sbhTip._a.contains(e.target))) sbhHide(); }, true);
+
+/* ---------- opening a song ---------- */
+function sbhPick(name, ids) { sbhPending = ids && ids.length > 1 ? { name, ids: ids.slice() } : null; }
+function sbhSong(V, mods) {
+  if (!sbhLoad() || BOOK) return;
+  const id = SB.st.cur;
+  if (id !== sbhCur) {   // a new opening (re-renders of the same song do not count)
+    sbhOffSong();
+    sbhCur = id; sbhAt = Date.now(); sbhShown = new Set(); sbhSpdN = 0; sbhModDone = false; sbhEndSeen = false;
+    sbhFrom = sbhPending && sbhPending.ids.includes(id) ? sbhPending : null; sbhPending = null;
+    const u = sbhUse(id), last = u.o[u.o.length - 1] || 0;
+    if (Date.now() - last > 30 * 60e3) { u.o.push(Date.now()); if (u.o.length > 12) u.o.shift(); }
+    // what follows what: song B right after song A (within 20 min) counts for "Danach meist …"
+    const now = Date.now(), lp = SBH.use.lp;
+    if (lp && lp.id !== id && now - lp.t < SBH_GAP && SBH.use.s[lp.id]) {
+      const pu = SBH.use.s[lp.id], nx = pu.nx && typeof pu.nx === 'object' ? pu.nx : (pu.nx = {});
+      nx[id] = (nx[id] || 0) + 1;
+      const keys = Object.keys(nx).sort((a, b) => nx[b] - nx[a]); for (const k of keys.slice(5)) delete nx[k];
+    }
+    SBH.use.lp = { id, t: now };
+    if (now - sbhSes.t > SBH_GAP) sbhSes = { ids: [], t: now, list: false, asked: false };
+    sbhSes.t = now; if (!sbhSes.ids.includes(id)) sbhSes.ids.push(id); if (sbhPending && sbhPending.ids.includes(id)) sbhSes.list = true;
+    if (Number.isInteger(u.spd) && u.spd >= 0 && u.spd < SB_SPEED.length && SB.st.speed !== u.spd) { SB.st.speed = u.spd; sbSyncGo(); }
+    sbhSave();
+    if (sbhFrom) sbhAwake(true);
+    clearTimeout(sbhTimer); sbhTimer = setTimeout(sbhTry, 5200);
+  }
+  sbhEnd(V, mods);
+  sbhModMark(V, mods);
+  if (sbhEndSeen) sbhEndReached(true);
+}
+function sbhOffSong() {
+  clearTimeout(sbhTimer); sbhHide(); sbhCheck(false);
+  if (sbhCur) { sbhCur = ''; sbhAwake(false); }
+}
+function sbhOff() { sbhOffSong(); sbhFrom = null; }
+
+/* which hint fits now; called a moment after opening, after stopping, after scrolling */
+function sbhTry() {
+  if (!sbhQuiet()) return;
+  const id = SB.st.cur, V = sbView(id); if (!V) return;
+  const once = (k) => !sbhShown.has(k + '|' + id) && !sbhNo(k, id);
+  if (sbhTempo && sbhTempo.id === id) {
+    const s = sbhTempo.s; sbhTempo = null;
+    if (sbhShow('tempo', id, $('sbGo'), `Tempo ${s + 1} für dieses Lied merken?`, 'Merken', () => { sbhUse(id).spd = s; sbhSave(); toast(`Mitlaufen-Tempo ${s + 1} gemerkt`); })) return;
+  }
+  // after an import of text with chords above the lines: were they read right?
+  if (sbhImp === id && once('import')) {
+    const ch = [...$('sbBody').querySelectorAll('button.sb-ch')].find(sbhInView);
+    if (ch && sbhShow('import', id, ch, 'Akkorde richtig erkannt?', 'Prüfen', () => sbhCheck(true))) { sbhImp = ''; return; }
+  }
+  // songs in Es, As, B …: the same with a capo and easy shapes
+  if (!SB.st.plain && !SBB.on && V.key && V.P.chordNames.length && once('capo')) {
+    let best = 0, bh = Infinity;
+    for (let k = 0; k <= 7; k++) { const h = sbHard(V, k); if (h < bh) { bh = h; best = k; } }
+    const cur = sbHard(V, V.capo);
+    if (best !== V.capo && best > 0 && cur - bh >= 2) {
+      const kr = (V.key.root + V.sound + 120) % 12, sr = (kr - best + 120) % 12;
+      const key = sbNames(kr, V.key.min)[kr] + (V.key.min ? '-Moll' : '-Dur'), shp = sbNames(sr, V.key.min)[sr] + (V.key.min ? 'm' : '');
+      if (sbhShow('capo', id, sbhKeyEl(), `${key}: mit Kapo ${best} wie ${shp} greifen?`, `Kapo ${best}`, () => {
+        sbPrefs(id).capo = best; sbSave('prefs'); chCapoFromSongbook(id, best); sbRenderSong(); toast(`Kapo ${best} · Griffe wie ${shp}`);
+      })) return;
+    }
+  }
+  // opened often: keep it as a favourite
+  const u = sbhUse(id), n = u.o.filter((t) => Date.now() - t < SBH_WIN).length;
+  if (n >= 3 && !sbIsFav(id) && once('fav')) {
+    if (sbhShow('fav', id, $('sbFav'), `${n}-mal geöffnet. Als Favorit merken?`, 'Merken', () => { if (!sbIsFav(id)) sbToggleFav(); })) return;
+  }
+}
+const sbhInView = (el) => { const r = el.getBoundingClientRect(), s = $('sbScroll').getBoundingClientRect(); return r.top >= s.top + 4 && r.bottom <= s.bottom - 60; };
+
+/* ---------- the end of the song: next in the list, do the chords fit, add chords ---------- */
+function sbhEnd(V, mods) {
+  const body = $('sbBody'); body.querySelector('.sbh-end')?.remove();
+  const id = SB.st.cur, box = document.createElement('div'); box.className = 'sbh-end';
+  if (sbhFrom && !BOOK) {
+    const L = sbhFrom, i = L.ids.indexOf(id), nx = i >= 0 && L.ids.slice(i + 1).find((x) => sbView(x));
+    if (nx) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-next';
+      const sm = document.createElement('small'); sm.textContent = `Weiter in „${L.name}“ (${L.ids.indexOf(nx) + 1} von ${L.ids.length})`;
+      const t = document.createElement('b'); t.textContent = sbView(nx).P.meta.title || 'Ohne Titel';
+      const tx = document.createElement('span'); tx.append(sm, t); b.append(tx); b.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#i-next"/></svg>');
+      b.addEventListener('click', () => { sbhPending = L; sbStop(); SB.st.cur = nx; sbSave('st'); sbScrollPos = 0; sbShow(); $('sbScroll').scrollTop = 0; });
+      box.appendChild(b);
+    } else if (i >= 0 && sbhAllowed()) {
+      const r = document.createElement('div'); r.className = 'sbh-card';
+      const p = document.createElement('p'); p.textContent = `Ende von „${L.name}“. Zum Mitsingen teilen?`;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-act'; b.textContent = 'Teilen';
+      b.addEventListener('click', () => sbShareOpen(L.name, L.ids.filter((x) => sbView(x))));
+      r.append(p, b); box.appendChild(r);
+    }
+  }
+  // without a list: the song that usually comes next (3 times or more right after this one)
+  if (!box.querySelector('.sbh-next') && sbhAllowed()) {
+    const nx = (SBH.use.s[id] || {}).nx || {};
+    const best = Object.keys(nx).filter((k) => k !== id && nx[k] >= 3 && sbView(k)).sort((a, b) => nx[b] - nx[a])[0];
+    if (best) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-next';
+      const sm = document.createElement('small'); sm.textContent = 'Danach spielst du meist';
+      const t = document.createElement('b'); t.textContent = sbView(best).P.meta.title || 'Ohne Titel';
+      const tx = document.createElement('span'); tx.append(sm, t); b.append(tx); b.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#i-next"/></svg>');
+      b.addEventListener('click', () => { sbStop(); SB.st.cur = best; sbSave('st'); sbScrollPos = 0; sbShow(); $('sbScroll').scrollTop = 0; });
+      box.prepend(b);
+    }
+  }
+  if (box.childElementCount) { const f = body.querySelector('.sb-foot'); body.insertBefore(box, f || null); }
+}
+// the chord question comes once you have read to the end (not on the first look)
+function sbhEndReached(again) {
+  const id = SB.st.cur, V = sbView(id); if (!V) return;
+  if (!again) { sbhEndSeen = true; const u = sbhUse(id); u.e = (u.e || 0) + 1; sbhSave(); }
+  if (!sbhAllowed() || SB.st.plain || V.rec.pd) return;
+  const body = $('sbBody'); if (body.querySelector('.sbh-q')) return;
+  const has = V.P.chordNames.length > 0, kind = has ? 'check' : 'addch';
+  if (sbhNo(kind, id)) return;
+  let box = body.querySelector('.sbh-end');
+  if (!box) { box = document.createElement('div'); box.className = 'sbh-end'; body.insertBefore(box, body.querySelector('.sb-foot') || null); }
+  const r = document.createElement('div'); r.className = 'sbh-card sbh-q';
+  const p = document.createElement('p'); p.textContent = has ? 'Passen die Akkorde?' : 'Noch ohne Akkorde.';
+  const row = document.createElement('div'); row.className = 'sbh-row';
+  if (has) {
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'sbh-act ghost'; ok.textContent = 'Passt';
+    ok.addEventListener('click', () => { sbhMark('check', id, false); r.remove(); });
+    row.appendChild(ok);
+  }
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'sbh-act'; go.textContent = has ? 'Prüfen' : 'Ergänzen';
+  go.addEventListener('click', () => { if (has) { r.remove(); sbhCheck(true); } else { sbhMark('addch', id, false); sbEdit(id); } });
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'sbh-x'; x.setAttribute('aria-label', 'Nicht mehr fragen');
+  x.innerHTML = '<svg aria-hidden="true"><use href="#i-x"/></svg>';
+  x.addEventListener('click', () => { sbhMark(kind, id, true); r.remove(); });
+  row.appendChild(go); r.append(p, row, x); box.appendChild(r);
+  if (!RD_RM.matches && rdCan(r)) r.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: RD_EASE });
+}
+(() => {
+  const sc = $('sbScroll'); let idle = 0;
+  sc.addEventListener('scroll', () => {
+    if (!sbhCur || $('sbSongPane').hidden) return;
+    if (sbhTip && Math.abs(sc.scrollTop - (sbhTip._y ?? (sbhTip._y = sc.scrollTop))) > 40) sbhHide(); else sbhPlace();
+    if (!sbhEndSeen && sc.scrollHeight > sc.clientHeight + 40 && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 60) sbhEndReached(false);
+    clearTimeout(idle); idle = setTimeout(() => { sbhModSeen(); sbhTry(); }, 1200);
+  }, { passive: true });
+})();
+
+/* ---------- check the chords: all of them light up and can be tapped; odd ones turn yellow ---------- */
+const SBH_OK_MAJ = { 3: 'maj', 8: 'maj', 10: 'maj', 6: 'dim' }, SBH_OK_MIN = { 11: '', 4: 'maj', 9: 'dim', 1: '' };
+function sbhOdd(c, keyRoot, min) {   // neither in the key nor a usual borrowed chord: rather a typo
+  const r = (c.root - keyRoot + 120) % 12, q = CH_QUAL[c.type];
+  if ((min ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]).includes(r)) return false;   // also covers the secondary dominants (A7 in G …)
+  const ok = (min ? SBH_OK_MIN : SBH_OK_MAJ)[r];
+  if (ok === undefined) return true;
+  return ok === '' ? q === 'maj' || q === 'dim' ? false : true : q !== ok && !(ok === 'dim' && c.type === 'm7b5');
+}
+function sbhCheck(on) {
+  const body = $('sbBody'); clearTimeout(sbhCheckT);
+  if (!on) { if (body.classList.contains('sbh-checking')) { body.classList.remove('sbh-checking'); body.querySelectorAll('.sbh-odd').forEach((e) => e.classList.remove('sbh-odd')); $('sbhBar')?.remove(); } return; }
+  const V = sbView(SB.st.cur); if (!V) return;
+  const mods = sbModFor(SB.st.cur);
+  let odd = 0;
+  if (V.key && !mods.length) {
+    const kr = (V.key.root + V.shape + 120) % 12;
+    for (const b of body.querySelectorAll('button.sb-ch:not(.sb-trans-c)')) {
+      const c = { root: +b.dataset.r, type: b.dataset.t };
+      if (sbhOdd(c, kr, V.key.min)) { b.classList.add('sbh-odd'); odd++; }
+    }
+  }
+  for (const s of body.querySelectorAll('span.sb-ch.ann')) if (!s.closest('.sb-line.t') && /^[A-Ha-h]/.test(s.textContent)) { s.classList.add('sbh-odd'); odd++; }
+  body.classList.add('sbh-checking');
+  const bar = document.createElement('div'); bar.id = 'sbhBar'; bar.className = 'sbh-tip sbh-bar on'; bar.setAttribute('role', 'status');
+  const names = [...new Set([...body.querySelectorAll('.sbh-odd')].map((e) => e.textContent))];
+  const p = document.createElement('p'); p.textContent = names.length ? `Akkord antippen zum Ändern. Ungewohnt: ${names.slice(0, 3).join(', ')}` : 'Akkord antippen zum Ändern.';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-act'; b.textContent = 'Fertig';
+  b.addEventListener('click', () => { sbhMark('check', SB.st.cur, false); sbhCheck(false); });
+  bar.append(p, b); document.body.appendChild(bar);
+  const first = body.querySelector('.sbh-odd') || body.querySelector('.sb-ch');
+  if (first) { const sc = $('sbScroll'), r = first.getBoundingClientRect(), s = sc.getBoundingClientRect(); if (r.top < s.top + 40 || r.bottom > s.bottom - 120) { sc.scrollTop += r.top - s.top - s.height * 0.3; sbScrollPos = sc.scrollTop; } }
+  sbhCheckT = setTimeout(() => sbhCheck(false), 30000);
+}
+// while checking, a chord opens the editor instead of the grip
+$('sbBody').addEventListener('click', (e) => {
+  if (!$('sbBody').classList.contains('sbh-checking')) return;
+  const c = e.target.closest('.sb-ch'); if (!c) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  const id = SB.st.cur; sbhMark('check', id, false); sbhCheck(false); sbPopClose(); sbEdit(id);
+}, true);
+
+/* ---------- the same grip looked up again and again: practise it (also sus, maj7, add9 …) ---------- */
+function sbhGrip(name) {
+  if (!name || !sbhAllowed()) return;
+  const g = SBH.use.g, a = (g[name] || []).filter((t) => Date.now() - t < SBH_WIN);
+  const last = a[a.length - 1] || 0;
+  if (Date.now() - last > 60e3) a.push(Date.now());   // one look per minute counts
+  g[name] = a.slice(-6); sbhSave();
+  if (a.length >= 3 && !sbhNo('grip', name) && !sbhShown.has('grip|' + name) && !sbRun && !(SBA && SBA.on)) {
+    setTimeout(() => {
+      const pop = $('sbPop'); if (pop.hidden || pop.dataset.k !== name) return;
+      sbhShow('grip', name, pop, `${a.length}-mal nachgesehen. ${name} kurz üben?`, 'Üben', () => pop.querySelector('.sb-pop-g').click(), { ms: 9000 });
+    }, 350);
+  }
+}
+
+/* ---------- Mitlaufen: tempo changed by hand twice → keep it for this song ---------- */
+function sbhSpd() { sbhSpdN++; }
+let sbhTempo = null;   // waits for a quiet moment (after reading the controls may still be folded away)
+function sbhStopped() {
+  if (!sbhCur || !SB_READY) return;
+  const id = SB.st.cur, u = sbhUse(id);
+  if (sbhSpdN >= 2 && u.spd !== SB.st.speed && !sbhNo('tempo', id)) { sbhTempo = { id, s: SB.st.speed }; sbhSpdN = 0; if (typeof SBM !== 'undefined' && SBM) sbmRead(false); setTimeout(sbhTry, 800); }   // Lied-Menü: the bar comes back with the question
+}
+
+/* ---------- moved up at the same verse twice → a mark there next time ---------- */
+function sbhMod(mark, d) {
+  if (!sbhCur || sbhModDone || !sbhAllowed()) return;
+  sbhModDone = true;
+  const u = sbhUse(SB.st.cur), m = u.m;
+  if (m && m.b === mark && m.d === d) m.n = (m.n || 1) + 1; else u.m = { b: mark, d, n: 1 };
+  sbhSave();
+}
+function sbhModMark(V, mods) {
+  const body = $('sbBody'); body.querySelector('.sbh-modmark')?.remove();
+  const u = SBH.use.s[SB.st.cur], m = u && u.m;
+  if (!m || (m.n || 0) < 2 || mods.length || !V.key || SB.st.plain || !sbhAllowed() || sbhNo('mod', SB.st.cur)) return;
+  const blk = body.querySelector(`[data-blk="${m.b + 1}"]`) || null; if (!blk) return;   // it goes higher from the next part on
+  const kr = (V.key.root + V.sound + m.d + 120) % 12;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sbh-modmark';
+  b.innerHTML = '<svg aria-hidden="true"><use href="#i-up"/></svg>'; b.append(`Hier sonst +${sbStepTxt(m.d)} (${sbNames(kr, V.key.min)[kr]})`);
+  b.addEventListener('click', () => {
+    sbhHide();
+    const sc = $('sbScroll'), at = body.querySelector(`[data-blk="${m.b}"]`) || blk, s = sc.getBoundingClientRect();
+    sc.scrollTop += at.getBoundingClientRect().top - s.top - s.height * 0.3; sbScrollPos = sc.scrollTop;
+    sbModulate(m.d);
+  });
+  const lab = blk.classList.contains('sb-sec') ? blk.querySelector('.sb-lab') : null;
+  if (lab) lab.after(b); else blk.before(b);
+}
+function sbhModSeen() {
+  const b = $('sbBody').querySelector('.sbh-modmark'), id = SB.st.cur;
+  if (!b || !sbhInView(b) || sbhShown.has('mod|' + id) || !sbhQuiet()) return;
+  sbhShow('mod', id, b, 'Hier warst du zweimal höher. Wieder?', 'Höher', () => b.click());
+}
+
+/* ---------- the screen stays on while you play from a list (and offers it in landscape) ---------- */
+var sbhAwakeHold = false;
+function sbhAwake(on) {
+  if (on === sbhAwakeHold) return;
+  sbhAwakeHold = on;
+  if (on) {
+    if (keepAwake) return;
+    lockScreen();
+    if (!sbhNo('awake', '*')) setTimeout(() => { if (sbhAwakeHold && sbhQuiet()) sbhShow('awake', '*', $('sbTitle'), 'Aus der Liste: Bildschirm bleibt an.', 'Immer an', () => setKeepAwake(true)); }, 5400);
+  } else if (!keepAwake) unlockScreen();
+}
+(() => {
+  let t = 0;
+  const arm = () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      if (keepAwake || sbhAwakeHold || !matchMedia('(orientation: landscape)').matches || sbhNo('awake', '*')) return;
+      if (sbhQuiet()) sbhShow('awake', '*', $('sbTitle'), 'Noten am Ständer? Bildschirm anlassen?', 'Anlassen', () => setKeepAwake(true));
+    }, 20000);
+  };
+  addEventListener('pointerdown', arm, { passive: true });
+  $('sbScroll').addEventListener('scroll', () => { if (!sbRun) arm(); }, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && sbhAwakeHold && !keepAwake) lockScreen(); });
+})();
+
+/* ---------- many own songs, never saved ---------- */
+function sbhList() {
+  if (!sbhAllowed() || view !== 'songs' || $('sbListPane').hidden) return;
+  // back in the list after 3 or more songs one after another (not from a list): keep them as a list
+  const S = sbhSes, ids = S.ids.filter((x) => sbView(x)), key = 's' + S.ids[0] + S.ids.length;
+  if (ids.length >= 3 && !S.list && !S.asked && Date.now() - S.t < SBH_GAP && !sbhNo('session', key)) {
+    S.asked = true;
+    clearTimeout(sbhTimer);
+    sbhTimer = setTimeout(() => {
+      if (sbhTip || $('sbListPane').hidden || document.querySelector('.sheet-bg:not([hidden])')) return;
+      sbhShow('session', key, $('sbListPane').querySelector('.sb-lhead h2'), `Diese ${ids.length} Lieder als Liste speichern?`, 'Speichern', () => {
+        const d = new Date(); let name = `Gespielt am ${d.getDate()}.${d.getMonth() + 1}.`, n = 2;
+        while (SB.lists.lists.some((L) => L.name === name)) name = `Gespielt am ${d.getDate()}.${d.getMonth() + 1}. (${n++})`;
+        const L = sbListNew(name, ids.slice()); sbSave('lists'); sbSetList(L.id);
+        toast(`Liste „${name}“ angelegt`, 'Rückgängig', () => { SB.lists.lists = SB.lists.lists.filter((x) => x.id !== L.id); sbSetList('all'); });
+      });
+    }, 1200);
+    return;
+  }
+  if (sbhNo('backup', '*') || SBH.use.bk) return;
+  const own = SB.songs.length; if (own < 20) return;
+  clearTimeout(sbhTimer);
+  sbhTimer = setTimeout(() => {
+    if (sbhTip || $('sbListPane').hidden || document.querySelector('.sheet-bg:not([hidden])')) return;
+    sbhShow('backup', '*', $('sbListPane').querySelector('.sb-lhead h2'), `${own} eigene Lieder, noch nie gesichert.`, 'Sichern', () => $('sbBackup').click());
+  }, 5000);
+}
+function sbhBackedUp() { sbhLoad().use.bk = Date.now(); sbhSave(); }
+function sbhImported(id) { sbhImp = id; }
+
+/* ---------- Einstellungen › Hinweise ---------- */
+function sbhSetOn(on, user) {
+  sbhLoad().set.on = on; if (on && user) { SBH.set.shut = {}; }   // switched on by hand: every kind gets a new chance
+  if (user) sbhSave();
+  for (const b of document.querySelectorAll('#hintSeg button')) b.setAttribute('aria-checked', (b.dataset.on === '1') === on ? 'true' : 'false');
+  if (!on) { sbhHide(); sbhCheck(false); }
+}
+for (const b of document.querySelectorAll('#hintSeg button')) b.addEventListener('click', () => sbhSetOn(b.dataset.on === '1', true));
+sbhSetOn(sbhLoad().set.on);
 // J3 (Design-Prüfung 4): the key change sits behind a button, its card opens over the bar and covers no lyrics while reading
 function sbModPopOpen() {
   const V = sbView(SB.st.cur); if (!V || !V.key) return;
@@ -20630,8 +21319,8 @@ document.addEventListener('keydown', (e) => {
   if ([' ', 'ArrowRight', 'ArrowDown', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); sbaNext(); }
 });
 $('sbGo').addEventListener('click', () => { sbRun ? sbStop() : sbStart(); });
-$('sbSpdDown').addEventListener('click', () => { if (SB.st.speed > 0) SB.st.speed--; sbSave('st'); sbSyncGo(); });
-$('sbSpdUp').addEventListener('click', () => { if (SB.st.speed < SB_SPEED.length - 1) SB.st.speed++; sbSave('st'); sbSyncGo(); });
+$('sbSpdDown').addEventListener('click', () => { if (SB.st.speed > 0) SB.st.speed--; sbSave('st'); sbSyncGo(); sbhSpd(); });
+$('sbSpdUp').addEventListener('click', () => { if (SB.st.speed < SB_SPEED.length - 1) SB.st.speed++; sbSave('st'); sbSyncGo(); sbhSpd(); });
 $('sbPractice').addEventListener('click', sbToGriffe);
 $('sbMetroBtn').addEventListener('click', () => {
   if (mOn) {
@@ -20650,13 +21339,17 @@ $('sbMetroBtn').addEventListener('click', () => {
   metroStart();
   sbMetroSync();
 });
-$('sbMore').addEventListener('click', () => {
-  const V = sbView(SB.st.cur); if (!V) return;
+function sbMoreSync(V) {
   $('sbMPlain').setAttribute('aria-pressed', SB.st.plain ? 'true' : 'false');
   sbBassSync();
   sbMListSub();
   $('sbMDel').querySelector('span').firstChild.textContent = V.rec.pd ? 'Aus der Liste nehmen' : 'Lied löschen';
-  $('sbMInfo').textContent = V.P.meta.copyright || (V.rec.pd ? '' : 'Eigenes Lied, nur auf diesem Gerät gespeichert.');
+  // Lied-Menü: die Angaben stehen schon am Ende des Lieds, im Feld „Mehr“ nur der Hinweis auf eigene Lieder
+  $('sbMInfo').textContent = SBM ? (V.rec.pd || V.P.meta.copyright ? '' : 'Eigenes Lied, nur auf diesem Gerät gespeichert.') : V.P.meta.copyright || (V.rec.pd ? '' : 'Eigenes Lied, nur auf diesem Gerät gespeichert.');
+}
+$('sbMore').addEventListener('click', () => {
+  const V = sbView(SB.st.cur); if (!V) return;
+  sbMoreSync(V);
   $('sbMoreSheet').hidden = false;
 });
 $('sbMoreClose').addEventListener('click', () => { $('sbMoreSheet').hidden = true; });
@@ -20698,6 +21391,213 @@ $('sbEditSave').addEventListener('click', sbSaveEdit);
 for (const id of ['sbCapoSheet', 'sbMoreSheet', 'sbEditSheet', 'sbListSheet', 'sbLEditSheet', 'sbLivePick']) $(id).addEventListener('click', (e) => { if (e.target === $(id) && id !== 'sbEditSheet') $(id).hidden = true; });
 $('sbChords').addEventListener('click', (e) => { const b = e.target.closest('.sb-chip'); if (b) sbPopOpen(b); });
 $('sbBody').addEventListener('click', (e) => { const b = e.target.closest('button.sb-ch'); if (b && SBA && SBA.on) { sbaJumpTo(b); return; } if (b) sbPopOpen(b); else sbPopClose(); });
+/* ---------- Lied-Menü (17.12.2026, nur Musikwerkzeug): Daumenleiste unten, jede Taste öffnet ihr eigenes kleines Feld ----------
+   Die Knöpfe sind die alten (gleiche ids, gleiche Handler): sbmInit setzt sie nur aus den Reihen über dem Lied und aus dem
+   ⋯-Blatt in die Felder um. Einklang (BOOK) behält die alte Anordnung. var statt let: sbRenderSong kann vor diesem Block laufen. */
+var sbmOpenF = '', sbmReady = false, sbmGripsFor = '', sbmY = 0, sbmAcc = 0, sbmPeekT = 0, sbmFlashT = 0;
+const SBM_BTN = { sbFKey: 'sbBarKey', sbFChords: 'sbBarChords', sbFFont: 'sbBarFont', sbFMore: 'sbBarMore' };
+function sbmInit() {
+  const q = (sel) => document.querySelector(sel);
+  const label = (id, txt) => { const sp = $(id).querySelector('span'); if (sp && sp.firstChild) sp.firstChild.textContent = txt; };
+  const bar = $('sbBar'), more = $('sbBarMore'), pane = $('sbSongPane');
+  bar.insertBefore($('sbGo'), more); bar.insertBefore($('sbMetroBtn'), more);
+  pane.append($('sbSpd'), $('sbModPop'));   // Mitlauf-Tempo und (ohne Abschnittsnamen) die Karte „Ab hier höher“ stehen frei über der Leiste
+  q('#sbFKey [data-s="step"]').append(q('#sbTools > .sb-step:not(.sb-capo):not(.sb-fs)'));
+  q('#sbFKey [data-s="capo"]').append($('sbCapoChips'), $('sbCapoBest').parentElement);
+  q('#sbFKey [data-s="keyp"]').prepend($('rangeOpen')); q('#sbFKey [data-s="keyp"]').append($('sbModBack'));
+  label('rangeOpen', 'Für meine Stimme');
+  q('#sbFChords [data-s="chp"]').append($('sbPractice'));
+  $('sbPractice').querySelector('span').textContent = 'Diese Akkorde jetzt üben';
+  q('#sbFMore [data-s="top"]').append($('sbMInfo'), $('sbMDel'));
+  q('#sbFMore [data-s="ueben"]').prepend($('sbAccBtn'));
+  q('#sbFMore [data-s="tiles"]').prepend($('sbMList'), $('sbMEdit'));
+  label('sbMList', 'Zur Liste');
+  $('sbFShareR').append($('sbMExport'), $('sbMSing'));
+  label('sbMExport', 'Als Datei, PDF oder Bild'); label('sbMSing', 'Text zum Mitsingen');
+  $('sbMSing').querySelector('use').setAttribute('href', '#i-lb-live');
+  for (const id in SBM_BTN) { $(id).inert = true; $(SBM_BTN[id]).addEventListener('click', () => sbmToggle(id)); }
+  // was ein anderes Fenster öffnet oder woanders hinführt, schließt das Feld
+  for (const id of ['rangeOpen', 'sbPractice', 'sbAccBtn', 'sbMList', 'sbMEdit', 'sbMExport', 'sbMSing', 'sbMDel']) $(id).addEventListener('click', () => sbmClose());
+  $('sbGo').addEventListener('click', () => sbmClose());
+  $('sbBack').addEventListener('click', () => { sbmClose(); sbmRead(false); }, true);
+  $('sbFOrig').addEventListener('click', () => $('sbKey').click());
+  $('sbFMod').addEventListener('click', sbmModHint);
+  $('sbFNash').addEventListener('click', () => $('sbMNash').click());
+  $('sbFRole').addEventListener('click', (e) => { const b = e.target.closest('button[data-r]'); if (b) sbmRole(b.dataset.r); });
+  $('sbFTune').addEventListener('click', sbmTune);
+  $('sbFShare').addEventListener('click', () => { const r = $('sbFShareR'); r.hidden = !r.hidden; $('sbFShare').setAttribute('aria-expanded', String(!r.hidden)); sbmPlace(); });
+  // tippen außerhalb schließt das Feld (das Griff-Fenster und Blätter darüber zählen dazu)
+  document.addEventListener('pointerdown', (e) => { if (sbmOpenF && !e.target.closest('.sb-feld, #sbBar, #sbPop, .sheet-bg, .toast')) sbmClose(); }, true);
+  addEventListener('resize', () => { sbmPlace(); if (document.body.classList.contains('sb-read')) sbmGx(); });
+  // Lesen: Runterscrollen klappt Kopf und Leiste ein, Hochscrollen oder ein Tipp auf den Text holt sie zurück; beim Mitlaufen bleibt es eingeklappt
+  const sc = $('sbScroll');
+  sc.addEventListener('scroll', () => {
+    if ($('sbSongPane').hidden) return;
+    const t = sc.scrollTop, d = t - sbmY; sbmY = t;
+    if (sbRun) { if (Date.now() > sbmPeekT) sbmRead(true); return; }
+    if (t < 12) { sbmRead(false); sbmAcc = 0; return; }
+    if (Math.sign(d) !== Math.sign(sbmAcc)) sbmAcc = 0;
+    sbmAcc += d;
+    if (sbmAcc > 28) sbmRead(true); else if (sbmAcc < -56) sbmRead(false);
+  }, { passive: true });
+  sc.addEventListener('click', (e) => {
+    if (e.target.closest('button, a, input, .sb-lab, .sb-secbar, .sb-trans')) return;
+    if (sbmOpenF) { sbmClose(); return; }
+    if (String(getSelection && getSelection()).trim()) return;   // Text markiert
+    const on = document.body.classList.contains('sb-read');
+    if (sbRun && on) sbmPeekT = Date.now() + 3500;
+    sbmRead(!on);
+  });
+  // Strophe oder Refrain antippen: von hier mitlaufen, ab hier höher
+  $('sbBody').addEventListener('click', (e) => { const l = e.target.closest('.sb-lab'); if (l) { e.stopPropagation(); sbmSecBar(l); } });
+  $('sbBody').addEventListener('keydown', (e) => { const l = e.target.closest('.sb-lab'); if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sbmSecBar(l); } });
+  sbmReady = true;
+  const V = SB_READY && SB.st.cur && sbView(SB.st.cur); if (V) sbmSync(V);
+}
+function sbmSync(V) {
+  if (!sbmReady) return;
+  const plain = !!SB.st.plain, chords = V.P.chordNames.length > 0, role = plain ? 'sing' : SBB.on ? 'bass' : 'guitar', slot = !plain && chords ? 'chords' : 'font';
+  const capo = V.capo ? 'Kapo ' + V.capo : 'ohne Kapo', key = $('sbKey').textContent;
+  $('sbBarKey').hidden = !chords;   // ohne Akkorde gibt es nichts zu transponieren
+  $('sbBarChords').hidden = slot !== 'chords'; $('sbBarFont').hidden = slot !== 'font';
+  $('sbBarKeyV').textContent = key; $('sbBarKeyS').textContent = plain ? 'Tonart' : capo;
+  $('sbBarKey').setAttribute('aria-label', `Tonart ${key}${plain ? '' : ', ' + capo}`);
+  $('sbFKeyN').textContent = V.tr ? `${V.tr > 0 ? '+' : '−'}${Math.abs(V.tr)} Halbton` : '';
+  $('sbFOrig').hidden = !V.tr;
+  $('sbFCapo').hidden = plain;
+  $('sbFCapoN').textContent = $('sbFChordsN').textContent = V.capo && V.key ? $('sbCapoLbl').textContent : '';
+  $('sbFMod').hidden = $('sbMMod').hidden;
+  $('sbFNash').hidden = !SBB.on; $('sbFNash').setAttribute('aria-pressed', SBB.nash ? 'true' : 'false');
+  for (const b of $('sbFRole').children) b.setAttribute('aria-checked', String(b.dataset.r === role));
+  $('sbFTune').hidden = plain; $('sbFTune').querySelector('span').textContent = SBB.on ? 'Bass stimmen' : 'Gitarre stimmen';
+  const fs = document.querySelector('.sb-fs'), home = document.querySelector(slot === 'font' ? '#sbFFont [data-s="font"]' : '#sbFMore [data-s="fontM"]');
+  if (fs && fs.parentElement !== home) home.appendChild(fs);
+  document.querySelector('#sbFMore [data-s="fontM"]').hidden = slot === 'font';
+  sbMoreSync(V);
+  for (const l of $('sbBody').querySelectorAll('.sb-lab')) { l.setAttribute('role', 'button'); l.tabIndex = 0; l.setAttribute('aria-label', `${l.textContent.trim()}: von hier mitlaufen oder ab hier höher`); }
+  if (sbmOpenF && $(SBM_BTN[sbmOpenF]).hidden) sbmClose();
+  if (sbmOpenF === 'sbFChords') sbmGrips();
+  if (sbmOpenF === 'sbFKey' && !plain) sbCapoSheet();
+  requestAnimationFrame(() => { const h = $('sbSongPane').querySelector('.sb-top').offsetHeight; if (h) $('sbSongPane').style.setProperty('--sbm-hh', h + 'px'); sbmPlace(); });
+}
+function sbmToggle(id) { const was = sbmOpenF; sbmClose(); if (was !== id) sbmOpen(id); }
+function sbmOpen(id) {
+  const V = sbView(SB.st.cur); if (!V) return;
+  sbPopClose(); sbModPopClose(); sbmSecClose();
+  sbmOpenF = id; sbmRead(false);
+  if (id === 'sbFKey' && !SB.st.plain) sbCapoSheet();
+  if (id === 'sbFChords') sbmGrips();
+  if (id === 'sbFMore') sbMoreSync(V);
+  const f = $(id); f.inert = false; f.classList.add('open');
+  $(SBM_BTN[id]).setAttribute('aria-expanded', 'true');
+  sbmPlace();
+}
+function sbmClose() {
+  if (!sbmOpenF) return;
+  const f = $(sbmOpenF); f.classList.remove('open'); f.inert = true;
+  $(SBM_BTN[sbmOpenF]).setAttribute('aria-expanded', 'false');
+  $('sbFShareR').hidden = true; $('sbFShare').setAttribute('aria-expanded', 'false');
+  sbmOpenF = '';
+}
+// das Feld steht über seiner Taste (Handy quer: links neben der Schiene); --nx/--ny zeigen, wo es herkommt
+function sbmPlace() {
+  if (!sbmOpenF) return;
+  const f = $(sbmOpenF), b = $(SBM_BTN[sbmOpenF]).getBoundingClientRect(), bar = $('sbBar').getBoundingClientRect(), pane = $('sbSongPane').getBoundingClientRect();
+  if (!bar.width) return;
+  f.style.left = f.style.top = '';
+  if (bar.height > bar.width) {
+    const h = f.offsetHeight, top = Math.max(8, Math.min(pane.height - h - 8, b.top - pane.top + b.height / 2 - h / 2));
+    f.style.top = top + 'px'; f.style.setProperty('--ny', (b.top - pane.top + b.height / 2 - top) + 'px');
+  } else {
+    const w = f.offsetWidth, left = Math.max(bar.left - pane.left + 8, Math.min(bar.right - pane.left - w - 8, b.left - pane.left + b.width / 2 - w / 2));
+    f.style.left = left + 'px'; f.style.setProperty('--nx', (b.left - pane.left + b.width / 2 - left) + 'px');
+  }
+}
+// Lesen: body.sb-read; Play rückt an den rechten Rand des Lieds
+function sbmGx() {
+  const go = $('sbGo'), bar = $('sbBar').getBoundingClientRect(), pane = $('sbSongPane').getBoundingClientRect();
+  if (!bar.width || bar.height > bar.width) return;
+  const right = Math.min(pane.right, document.documentElement.clientWidth) - 14 - go.offsetWidth * 0.45;
+  $('sbSongPane').style.setProperty('--sbm-gx', Math.round(right - (bar.left + bar.width / 2)) + 'px');
+}
+function sbmRead(on) {
+  if (!SBM) return;
+  if (on && (sbmOpenF || $('sbSongPane').hidden)) return;
+  if (on && !document.body.classList.contains('sb-read')) sbmGx();
+  document.body.classList.toggle('sb-read', !!on);
+}
+// Griffbilder (gleicher Stil wie Griffe); in der Bass-Ansicht die Namen, das Griffbrett zeigt das Griff-Fenster
+function sbmGrips() {
+  const chips = $('sbChords').children, key = SB.st.cur + '|' + [...chips].map((c) => c.dataset.n + c.dataset.r).join() + '|' + (SBB.on ? 'b' : '');
+  if (sbmGripsFor === key) return; sbmGripsFor = key;
+  const box = $('sbGrips'); box.textContent = '';
+  for (const c of chips) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sb-grip' + (SBB.on ? ' bass' : '');
+    const n = document.createElement('b'); n.innerHTML = c.innerHTML; b.appendChild(n);
+    if (!SBB.on) { const v = chVoicings(+c.dataset.r, c.dataset.t, c.dataset.b ? +c.dataset.b : null)[0]; if (v) b.insertAdjacentHTML('beforeend', gripSvg(v)); }
+    b.setAttribute('aria-label', `${c.dataset.n}: Griff groß zeigen`);
+    b.addEventListener('click', () => { sbPopClose(); sbPopOpen(c); sbmPopAt(b); });
+    box.appendChild(b);
+  }
+}
+function sbmPopAt(el) {
+  const pop = $('sbPop'); if (pop.hidden) return;
+  const r = el.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2)) + 'px';
+  pop.style.top = Math.max(8, r.top - ph - 10) + 'px';
+}
+function sbmRole(r) {
+  if ((r === 'sing') !== !!SB.st.plain) $('sbMPlain').click();
+  if ((r === 'bass') !== !!SBB.on) $('sbMBass').click();
+}
+function sbmTune() {
+  sbmClose();
+  const grp = SBB.on ? 'bass' : 'guitar';
+  goView('tuner');
+  const b = $('inst') && $('inst').querySelector(`[data-grp="${grp}"]`);
+  if (b && b.getAttribute('aria-checked') !== 'true') b.click();
+}
+// „Ab einer Strophe höher“: die Abschnittsnamen leuchten, einer davon wird angetippt; Lieder ohne Namen: wie bisher an der Lesestelle
+function sbmModHint() {
+  sbmClose();
+  const body = $('sbBody');
+  if (!body.querySelector('.sb-lab')) { sbModPopOpen(); return; }
+  body.classList.remove('sb-flash'); void body.offsetWidth; body.classList.add('sb-flash');
+  clearTimeout(sbmFlashT); sbmFlashT = setTimeout(() => body.classList.remove('sb-flash'), 4200);
+  toast('Tippe die Strophe, ab der es höher geht');
+}
+function sbmSecClose() {
+  for (const x of $('sbBody').querySelectorAll('.sb-secbar')) x.remove();
+  for (const l of $('sbBody').querySelectorAll('.sb-lab.on')) { l.classList.remove('on'); l.setAttribute('aria-expanded', 'false'); }
+}
+function sbmSecBar(lab) {
+  const open = lab.classList.contains('on');
+  sbmSecClose(); sbmClose(); $('sbBody').classList.remove('sb-flash');
+  if (open) return;
+  const sec = lab.closest('[data-blk]'), V = sbView(SB.st.cur); if (!sec || !V) return;
+  const k = +sec.dataset.blk, up = !!V.key && !SB.st.plain;
+  const bar = document.createElement('div'); bar.className = 'sb-secbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', lab.textContent.trim());
+  let h = `<button type="button" data-a="go"><svg aria-hidden="true"><use href="#i-play"/></svg>Von hier mitlaufen</button><button type="button" class="x" data-a="x" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button>`;
+  if (up) {
+    const total = sbModFor(SB.st.cur).reduce((a, x) => a + (k > x.at ? x.d : 0), 0);
+    const to = (d) => { const kr = (V.key.root + V.sound + total + d + 120) % 12; return sbNames(kr, V.key.min)[kr] + (V.key.min ? '-Moll' : '-Dur'); };
+    h += `<div class="sb-secup"><span>Ab hier höher</span><button type="button" data-a="1">+½ Ton<small>nach ${to(1)}</small></button><button type="button" data-a="2">+1 Ton<small>nach ${to(2)}</small></button></div>`;
+  }
+  bar.innerHTML = h;
+  lab.classList.add('on'); lab.setAttribute('aria-expanded', 'true'); lab.after(bar);
+  bar.addEventListener('click', (e) => {
+    const a = e.target.closest('button')?.dataset.a; if (!a) return;
+    e.stopPropagation(); sbmSecClose(); lab.focus({ preventScroll: true });
+    if (a === 'go') {
+      const sc = $('sbScroll'); sc.scrollTop += sec.getBoundingClientRect().top - sc.getBoundingClientRect().top - 12; sbScrollPos = sc.scrollTop;
+      if (!sbRun) sbStart();
+    } else if (a !== 'x') {
+      const d = +a;
+      if (k === 0) { sbTranspose(d); rdRoll(1); } else sbModulate(d, k - 1);
+    }
+  });
+}
+if (SBM) sbmInit();
 $('sbPop').querySelector('.sb-pop-x').addEventListener('click', sbPopClose);
 (() => {   // a finger on the song holds the auto scroll; it goes on from where it was let go
   const sc = $('sbScroll');
@@ -20767,6 +21667,7 @@ function navOverlay() {
   if (fan && fan.classList.contains('open') && scrim) return () => scrim.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
   if ($('refPop') && $('refPop').classList.contains('on')) return () => openRefPop(false);
   if (!$('sbPop').hidden) return () => sbPopClose();
+  if (SBM && sbmOpenF) return () => sbmClose();
   if (!$('prTHint').hidden && $('prTHint').classList.contains('on')) return () => prTHintHide();
   const open = [...document.querySelectorAll('.sheet-bg:not([hidden])')];
   const top = open[open.length - 1];
@@ -20897,8 +21798,8 @@ const GD_ITEMS = [
   { id: 'songs', v: 'songs', t: 'Liederbuch', s: 'Lieder mit Akkorden, transponieren, Kapo, automatisch scrollen.', k: 'lieder liederbuch chordpro text akkorde transponieren' },
   { id: 'songs-import', v: 'songs', t: 'Lieder importieren', s: 'ChordPro-Dateien oder Text mit Akkorden einfügen.', k: 'import chordpro datei zip neu', spot: '#sbImport' },
   { id: 'songs-lists', v: 'songs', t: 'Favoriten und Listen', s: 'Eigene Listen, z. B. für den Sonntag.', k: 'favorit liste setliste sonntag gottesdienst', spot: '#sbLists' },
-  { id: 'songs-share', v: 'songs', t: 'Zum Mitsingen teilen', s: 'Liedtexte als Link oder QR-Code für alle Handys. Im Lied unter ⋯.', k: 'teilen qr link beamer mitsingen gemeinde', hint: 'Lied öffnen, dann ⋯ › Zum Mitsingen teilen' },
-  { id: 'songs-mod', v: 'songs', t: 'Transponieren und Modulieren', s: 'Im offenen Lied: Tonart ändern, +½ oder +1 für die letzte Strophe.', k: 'tonart transponieren modulieren rückung halbton', hint: 'Lied öffnen: oben Tonart und +½/+1' },
+  { id: 'songs-share', v: 'songs', t: 'Zum Mitsingen teilen', s: 'Liedtexte als Link oder QR-Code für alle Handys. Im Lied unter Mehr › Teilen.', k: 'teilen qr link beamer mitsingen gemeinde', hint: 'Lied öffnen, dann Mehr › Teilen' },
+  { id: 'songs-mod', v: 'songs', t: 'Transponieren und Modulieren', s: 'Im offenen Lied: Tonart ändern, +½ oder +1 für die letzte Strophe.', k: 'tonart transponieren modulieren rückung halbton', hint: 'Lied öffnen, unten die Tonart antippen' },
   { id: 'settings', t: 'Einstellungen', s: 'Farbschema, Leiste sortieren und ausblenden, Bildschirm anlassen, Sicherung.', k: 'einstellungen farbe dunkel leiste backup sichern bildschirm midi', set: true },
 ];
 // words for the entries in Üben (they come from the page, so only search words here)
@@ -21520,7 +22421,7 @@ const MT_NEWS = [
   ] },
   { id:'2026-12-design-4b', steps:[
     { t:'Üben aufgeräumt', help:'Oben stehen deine zuletzt geöffneten Übungen. Weitere Abschnitte sind eingeklappt, ein Tipp öffnet sie. Rhythmus ist jetzt eine Pille in Üben, die Leiste hat dadurch sechs Bereiche und größere Schrift. Unter Einstellungen › Untere Leiste kannst du den Reiter Rhythmus wieder einschalten.' },
-    { t:'Lied: ab hier höher', help:'„Ab hier höher“ steht als Knopf unter Takt und Begleitung und im ⋯-Menü. Er öffnet +½ und +1 Ton für die Stelle, an der du gerade liest. Der Liedtext bleibt frei.' },
+    { t:'Lied: ab hier höher', help:'Tippe im Lied auf Strophe oder Refrain: „Ab hier höher“ mit +½ oder +1 Ton. Unten unter Tonart steht dazu „Ab einer Strophe höher“.' },
   ] },
   { id:'2026-12-lesehilfe', steps:[
     { t:'Lesehilfe', help:'Unter Einstellungen › Lesehilfe kannst du alles größer stellen: Schrift, Knöpfe und Abstände, dazu kräftigere graue Texte. Standard bleibt aus, damit der Bildschirm voll genutzt wird.' },
@@ -21542,11 +22443,18 @@ const MT_NEWS = [
     { t:'Hilfe, wenn etwas fehlt', help:'Ohne Mikrofon sagt Mitspielen das jetzt, du spielst dann ohne Bewertung. Ohne Netz zeigt ein Bereich, dass er noch nicht geladen ist, mit „Erneut versuchen“. Ist der Speicher voll, kannst du dein Lied als Datei sichern.' },
   ] },
   { id:'2026-12-lied-editor', steps:[
-    { t:'Lieder bearbeiten ohne Klammern', help:'Lied › ⋯ › Bearbeiten: Tippe ein Wort an und wähle den Akkord am Quintenzirkel. Akkorde ziehst du mit dem Finger an die richtige Silbe, Text mit Akkorden darüber fügst du einfach ein.', demo:'key' },
-    { t:'Teilen als PDF, Bild oder Text', help:'Lied › ⋯ › Teilen oder speichern: als ChordPro, PDF, Bild, Text mit Akkorden oder nur Text, auf Wunsch in der Tonart, die du gerade siehst.', demo:'key' },
+    { t:'Lieder bearbeiten ohne Klammern', help:'Lied › Mehr › Bearbeiten: Tippe ein Wort an und wähle den Akkord am Quintenzirkel. Akkorde ziehst du mit dem Finger an die richtige Silbe, Text mit Akkorden darüber fügst du einfach ein.', demo:'key' },
+    { t:'Teilen als PDF, Bild oder Text', help:'Lied › Mehr › Teilen › Als Datei, PDF oder Bild: als ChordPro, PDF, Bild, Text mit Akkorden oder nur Text, auf Wunsch in der Tonart, die du gerade siehst.', demo:'key' },
   ] },
   { id:'2026-12-bewegung-2', steps:[
     { t:'Mehr Platz beim Lesen', help:'Scrollst du im Lied nach unten, weichen Kopf und Leisten. Unten rechts bleibt ein runder Knopf, ein Tipp klappt alles wieder auf. Beim Transponieren rollen die Akkorde. Im Lied heißt der Knopf jetzt „Diese Akkorde jetzt üben“.' },
+  ] },
+  { id:'2026-12-lied-menue', steps:[
+    { t:'Lied: alles unten am Daumen', help:'Im Lied liegt die Bedienung in einer Leiste unten: Tonart mit Kapo, Akkorde mit Griffbildern, Play, Metronom und Mehr. Jede Taste öffnet ein kleines Feld, der Liedtext bleibt darüber sichtbar.', demo:'key' },
+    { t:'Strophe antippen', help:'Tippe auf Strophe oder Refrain: „Von hier mitlaufen“ startet dort, „Ab hier höher“ wechselt mit +½ oder +1 Ton. Beim Lesen fällt die Leiste nach rechts zu Play zusammen, ein Tipp auf den Text holt sie zurück.' },
+  ] },
+  { id:'2026-12-hinweise', steps:[
+    { t:'Kurze Hinweise im Lied', help:'Oft geöffnete Lieder bietet die App als Favorit an, Lieder in Eb oder Ab mit Kapo und leichten Griffen. Am Liedende fragt sie „Passen die Akkorde?“, aus einer Liste geht es mit „Weiter“ zum nächsten Lied, der Bildschirm bleibt dabei an. Ausschalten: Einstellungen › Hinweise.' },
   ] },
 ];
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
@@ -21811,6 +22719,53 @@ async function diagSave() {
 }
 $('tunerDiag').addEventListener('click', diagStart);
 window.MWDIAG = { DIAG, diagStart, diagSave, diagWav, btMic, setBt: (v) => { micBt = !!v; } };
+
+// the app is in the stores, the website ends. Shown only in a browser (not in the store app, Einklang, the sing-along
+// page or the demo). Google Play comes later: put its address into STORE.play and its badge shows up by itself.
+const STORE = {
+  ios: 'https://apps.apple.com/de/app/id6846776086', iosBadge: 'icons/badge-appstore.png',
+  play: '', playBadge: 'icons/badge-googleplay-de.png',
+  end: '2026-12-31',
+};
+(function storeHint() {
+  if (NATIVE || BOOK || window.__DEMO || document.documentElement.classList.contains('sing')) return;
+  const ua = navigator.userAgent, android = /Android/.test(ua);
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+  const badge = (href, src, alt, label) => {
+    const a = el('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener';
+    const img = el('img'); img.src = src; img.alt = alt; img.height = 40;
+    img.addEventListener('error', () => { a.replaceChildren(el('span', 'sh-fallback', label)); a.style.lineHeight = ''; });
+    a.append(img); return a;
+  };
+  const links = () => {
+    const out = [];
+    const ios = () => out.push(badge(STORE.ios, STORE.iosBadge, 'Download on the App Store', 'Im App Store laden'));
+    const play = () => { if (STORE.play) out.push(badge(STORE.play, STORE.playBadge, 'Jetzt bei Google Play', 'Bei Google Play laden')); };
+    if (android) play(); else if (IOS) ios(); else { ios(); play(); }
+    return out;
+  };
+  // Google Play not open yet: Android hears "kommt", computers get a short line under the App Store badge
+  if (!STORE.play) {
+    if (android) { $('storeHintT').textContent = 'Musikwerkzeug kommt als App'; $('storeSoon').textContent = 'Google Play: in Vorbereitung. '; }
+    else if (!IOS) $('storeSoon').textContent = 'Android: Google Play in Vorbereitung. ';
+  }
+  $('storeLinks').replaceChildren(...links());
+  $('storeLinks').hidden = !$('storeLinks').children.length;
+  $('storeLinksSet').replaceChildren(...links());
+  if (!STORE.play) $('storeLinksSet').append(Object.assign(el('span', 'hint-sm', 'Android: Google Play in Vorbereitung')));
+  $('storeSetNote').textContent = 'Diese Webseite wird am 31.12.2026 abgeschaltet. Mit „Daten sichern“ unten nimmst du Lieder, Listen und Einstellungen in die App mit (dort „Wiederherstellen“).';
+  $('storeGroup').hidden = false;
+  $('storeBackup').addEventListener('click', () => $('appBackup').click());
+  let gone = false;
+  try { gone = localStorage.getItem('app.storeHint') === '0'; } catch (e) {}
+  if (gone || new Date() > new Date(STORE.end + 'T23:59:59')) return;
+  $('storeHint').hidden = false;
+  $('storeHintX').addEventListener('click', () => {
+    $('storeHint').hidden = true;
+    try { localStorage.setItem('app.storeHint', '0'); } catch (e) {}
+    toast('Ausgeblendet. Du findest den Link unter Einstellungen › App.');
+  });
+})();
 
 // first start: the introduction, then (on request) the guide's two questions.
 // After an update, people who know the app see only what is new, once.
