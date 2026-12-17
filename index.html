@@ -3783,6 +3783,29 @@ html[data-read="1"] { zoom: 1.1; }
 html[data-read="2"] { zoom: 1.2; }
 html[data-read] body { --muted: color-mix(in srgb, var(--fg) 74%, var(--bg)); }
 html[data-read] button.sb-ch::after { left: -9px; right: -6px; top: -13px; bottom: -13px; }
+/* ================= Ersteinstieg (17.12.2026): E1–E7 ================= */
+/* E4: step as words, "Los geht's" stays in reach */
+.gd-dots { font-size:13px; font-weight:650; color:var(--accent); }
+#gdBody .gd-done { position:sticky; bottom:0; z-index:2; box-shadow:0 -14px 18px var(--bg); }
+/* E3: the microphone card before the first question */
+#gate.prime #gateHelp { color:var(--muted); }
+/* E5: the introduction sits at the bottom with a steady height, "Öffnen" is a short link in the place line */
+#mwTour { align-items:flex-end; }
+#mwTour .sheet { min-height:min(560px, 100%); }
+#mtWhere .mt-go { margin-left:auto; flex:none; color:var(--accent); font-size:14px; font-weight:650; white-space:nowrap; background:none; min-height:44px; padding:0 2px; }
+@media (max-width:360px), (max-height:620px) { #mwTour .sheet { min-height:0; } }
+@media (max-height:480px) and (min-width:600px) {
+  #mwTour { padding:8px; align-items:stretch; }
+  #mwTour .sheet { min-height:0; height:100%; grid-template-rows:auto auto 1fr auto auto; }
+  #mtWhere, #mwTour footer { grid-column:1; }
+  #mwTour footer { margin-top:6px; }
+  .mt-demo { grid-row:3/6; }
+  #mtHelp { font-size:15px; }
+}
+/* E7: empty song bar says what lands there */
+.ch-picks:empty::before { content:"Getippte Griffe sammeln sich hier"; }
+.pn-picks:empty::before { content:"Getippte Akkorde sammeln sich hier"; }
+.ch-pickbar:has(#chKeep:not([hidden])) .ch-picks:empty::before { content:"Mit „Merken“ landen Griffe hier"; }
 </style>
 </head>
 <body>
@@ -8591,6 +8614,16 @@ function showGate(msg, lbl, help) {
   gate.hidden = false;
 }
 function hideGate() { gate.hidden = true; }
+// E3: on the very first start the tuner explains the microphone before the device asks
+let micPrime = false;
+function micGo() {
+  if (!micPrime) { start(); return; }
+  micAsked = true;
+  showGate('Zum Stimmen hört die App über das Mikrofon zu. Es wird nichts aufgenommen oder gesendet.', '', 'Dein Gerät fragt gleich einmal nach der Erlaubnis.');
+  $('gateBtn').textContent = 'Mikrofon starten';
+  gate.classList.add('prime');
+}
+$('gateBtn').addEventListener('click', () => { micPrime = false; gate.classList.remove('prime'); }, true);
 function micHelp() {
   const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -9740,6 +9773,7 @@ function toastPlace(t) {
   if (Math.abs(best.x - (vw - best.w) / 2) > 1) t.style.left = Math.round(best.x + best.w / 2) + 'px';
 }
 function offlineToast() {
+  if (!$('gdSheet').hidden || !$('mwTour').hidden) { setTimeout(offlineToast, 1500); return; }   // E6: the name first
   try { if (localStorage.getItem('app.offlineSeen')) return; localStorage.setItem('app.offlineSeen', '1'); } catch (e) { return; }
   // G5: a quiet one-line note in the header instead of a toast over the tuner
   const hd = document.querySelector('.apphead > span');
@@ -9783,7 +9817,7 @@ function showView(v) {
     document.body.classList.toggle('lb-active',v==='songs');
     if (v !== 'songs') $('lbNav').hidden = $('lbSongNav').hidden = true;
   }
-  if (v === 'tuner') { metroStop(); chStopSound(); if (!micAsked) start(); }
+  if (v === 'tuner') { metroStop(); chStopSound(); if (!micAsked) micGo(); }
   else if (v === 'metro') { stopTone(); chStopSound(); resetTrack(); placeDial(); loadKit(); }
   else if (v === 'piano') { stopTone(); chStopSound(); pnEnter(); }
   else if (v === 'songs') { stopTone(); sbEnter(); }   // the metronome may keep running while playing a song
@@ -20702,15 +20736,36 @@ function renderHome(body) {
     <button class="gd-link muted" type="button" data-gd="restart">Instrument und Ziel ändern</button></div>`;
 }
 let gdStep = 1, gdReturnHome = false;
-function gdDots(n) { return `<div class="gd-dots" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</div>`; }
+function gdDots(n) { return `<div class="gd-dots">Schritt ${n} von 3</div>`; }
+// E1: the first start is one question; the answer opens the place to begin with
+let gdFirstRun = false;
+const GD_FIRST = { piano: ['piano', 'Tippe auf einen Akkord.'], voice: ['songs', 'Tippe auf ein Lied.'], cajon: ['pr:cajon', ''], none: ['practice', 'Kurze Lernwege für Gehör, Rhythmus und Singen.'] };
+function gdStartInst(k) {
+  gdFirstRun = false; GD.inst = k; GD.done = 1; gdSave();
+  gdApplyInst(k);
+  $('gdSheet').hidden = true;
+  const f = GD_FIRST[k];
+  if (!f) { gdMic(); return; }   // string and wind players start at the tuner, the microphone card explains
+  gdMicWait = false; micAsked = false;
+  const it = f[0] === 'practice' ? null : gdFind(f[0]);
+  if (it) gdGo(it); else navTab(f[0] === 'songs' || f[0] === 'piano' ? f[0] : 'practice');
+  if (f[1] || !it) toast((f[1] || '') + (f[1] ? ' ' : '') + 'Der Kompass oben links zeigt, wo was ist.');
+}
 function gdRender() {
   const body = $('gdBody'), T = $('gdTitle');
+  $('guideBook').style.display = gdStep === 'home' ? '' : 'none';   // E4: no way out of the questions
   if (gdStep === 'home') {
     T.textContent = 'Mein Start';
     renderHome(body);
     return;
   }
-  if (gdStep === 1) {
+  if (gdStep === 1 && gdFirstRun) {
+    T.textContent = 'Willkommen';
+    body.innerHTML = `<div class="gd-sheet" style="display:flex;flex-direction:column;gap:14px">
+      <p class="gd-lead">Stimmen, Metronom, Griffe, Lieder und Üben in einer App.<br><b style="color:var(--fg)">Was spielst du?</b> Dann öffnet sich gleich die passende Stelle.</p>
+      <div class="gd-tiles" role="group" aria-label="Instrument">${GD_INST.map((x) => `<button class="gd-tile" type="button" data-inst="${x.k}" aria-pressed="false">${gdIc(x.ic)}<span>${x.t}</span></button>`).join('')}</div>
+      <div class="gd-links">${MT.done ? '' : '<button class="gd-link" type="button" data-gd="tour">Kurze Einführung ansehen (1 Min.)</button>'}<button class="gd-link muted" type="button" data-gd="skip">Selbst umschauen</button></div></div>`;
+  } else if (gdStep === 1) {
     T.textContent = GD.done ? 'Wegweiser' : 'Willkommen';
     body.innerHTML = `<div class="gd-sheet" style="display:flex;flex-direction:column;gap:14px">${gdDots(1)}
       <p class="gd-lead">Die App kann viel. Zwei kurze Fragen, dann zeigt sie dir, womit du anfangen kannst.<br><b style="color:var(--fg)">Was spielst du?</b></p>
@@ -20723,11 +20778,11 @@ function gdRender() {
       <button class="gd-tile wide" type="button" data-gd="all">${gdIc('i-list')}<span>Alle Funktionen<small>Und wo sie liegen</small></span></button></div>
       <div class="gd-links"><button class="gd-link muted" type="button" data-gd="back">‹ Zurück</button><button class="gd-link muted" type="button" data-gd="skip">Selbst umschauen</button></div></div>`;
   } else {
-    const path = ((GD_PATHS[GD.inst] || GD_PATHS.none)[GD.goal] || []).map(gdFind).filter(Boolean);
-    T.textContent = 'Dein Weg';
+    const path = ((GD_PATHS[GD.inst] || GD_PATHS.none)[GD.goal] || []).map(gdFind).filter(Boolean).slice(0, 3);
+    T.textContent = 'Dein Start';
     const ii = GD_INST.find((x) => x.k === GD.inst), gg = GD_GOAL.find((x) => x.k === GD.goal);
     body.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${gdDots(3)}
-      <p class="gd-lead">${ii ? ii.t : ''}${gg ? ' · ' + gg.t : ''}. Antippen öffnet die Stelle, der Kompass oben links bringt dich hierher zurück.</p>
+      <p class="gd-lead">${ii ? ii.t : ''}${gg ? ' · ' + gg.t : ''}. Drei Stellen für den Anfang, der Kompass oben links bringt dich zurück.</p>
       <div class="gd-path">${path.map((it, i) => `<button class="gd-step${GD.seen.includes(it.id) ? ' done' : ''}" type="button" data-id="${gdEsc(it.id)}"><span class="n">${GD.seen.includes(it.id) ? '✓' : i + 1}</span><span><em>${gdEsc(gdWhere(it))}</em><b>${gdEsc(it.t)}</b><small>${gdEsc(it.s)}</small></span>${gdIc('i-next')}</button>`).join('')}</div>
       <button class="gd-done" type="button" data-gd="go">Los geht’s mit ${gdEsc(path[0] ? path[0].t : 'der App')}</button>
       <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen</button><button class="gd-link muted" type="button" data-gd="restart">Neu wählen</button></div></div>`;
@@ -20739,13 +20794,14 @@ function gdOpen(step) {
   gdStep = step || (GD.inst && GD.goal ? 3 : 1);
   gdRender(); $('ovSheet').hidden = true; $('gdSheet').hidden = false;
 }
-function gdClose() { $('gdSheet').hidden = true; if (!GD.done) { GD.done = 1; gdSave(); } gdMic(); }
+function gdClose() { $('gdSheet').hidden = true; gdFirstRun = false; if (!GD.done) { GD.done = 1; gdSave(); } gdMic(); }
 // the tuner waits with the microphone until the guide is closed (and asks inside that tap)
 let gdMicWait = false;
-function gdMic() { if (gdMicWait && $('gdSheet').hidden && $('ovSheet').hidden && $('mwTour').hidden) { gdMicWait = false; micAsked = false; if (view === 'tuner') start(); } }
+function gdMic() { if (gdMicWait && $('gdSheet').hidden && $('ovSheet').hidden && $('mwTour').hidden) { gdMicWait = false; micAsked = false; if (view === 'tuner') micGo(); } }
 $('gdClose').addEventListener('click', gdClose);
 $('gdBody').addEventListener('click', (e) => {
   const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.inst && gdFirstRun) { gdStartInst(t.dataset.inst); return; }
   if (t.dataset.inst) { GD.inst = t.dataset.inst; gdSave(); gdApplyInst(GD.inst); gdStep = 2; gdRender(); return; }
   if (t.dataset.goal) { GD.goal = t.dataset.goal; GD.done = 1; gdSave(); gdStep = gdReturnHome ? 'home' : 3; gdRender(); return; }
   if (t.dataset.id === 'practice') { gdGo({ id: 'practice', v: 'practice' }); return; }
@@ -20758,6 +20814,7 @@ $('gdBody').addEventListener('click', (e) => {
     if (!song || !sbOpen(song.rec.id)) gdGo(gdFind('songs'));
     return;
   }
+  if (a === 'tour') { $('gdSheet').hidden = true; mtStart('tour'); return; }
   if (a === 'skip') { gdClose(); toast('Der Kompass oben links zeigt jederzeit, wo was ist'); }
   else if (a === 'back') { gdStep = 1; gdRender(); }
   else if (a === 'restart') { gdReturnHome = gdStep === 'home'; GD.goal = ''; gdStep = 1; gdRender(); }
@@ -21207,13 +21264,13 @@ const MT_HEAD = {
 };
 function mtDemo(st) {
   clearInterval(mtTimer);
-  const d = $('mtDemo'), open = st.open ? `<button type="button" class="mt-open" data-open="${st.v}">${st.open}<svg aria-hidden="true"><use href="#i-next"/></svg></button>` : '';
+  const d = $('mtDemo'), open = '';
   if (st.demo === 'tune') { d.dataset.c = '-1'; mtTune(d); }
   else if (st.demo === 'chord') d.innerHTML = mtFret('G') + mtSel(Object.keys(MT_CHORDS), 'G', 'chord');
   else if (st.demo === 'piano') d.innerHTML = mtKeys('C') + mtSel(Object.keys(MT_PIANO), 'C', 'piano');
   else if (st.demo === 'key') { d.dataset.k = '0'; mtKey(d); }
   else if (st.demo === 'metro') d.innerHTML = `<div class="mt-beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="mt-row"><button type="button" data-metro="1" aria-pressed="false">Start · 90 BPM</button></div>`;
-  else if (st.demo === 'head') d.innerHTML = `<div class="mt-head">${Object.entries(MT_HEAD).map(([k, [ic, t]]) => `<button type="button" data-head="${k}" aria-pressed="false"${k === 'book' ? '' : ` aria-label="${t}"`}><svg aria-hidden="true"><use href="#${ic}"/></svg>${k === 'book' ? t : ''}</button>`).join('')}</div><p class="mt-say" role="status" aria-live="polite">Antippen zum Ausprobieren</p>${st.last ? `<button type="button" class="mt-open" data-way="1">Meinen Weg finden<svg aria-hidden="true"><use href="#i-next"/></svg></button>` : ''}`;
+  else if (st.demo === 'head') d.innerHTML = `<div class="mt-head">${Object.entries(MT_HEAD).map(([k, [ic, t]]) => `<button type="button" data-head="${k}" aria-pressed="false"${k === 'book' ? '' : ` aria-label="${t}"`}><svg aria-hidden="true"><use href="#${ic}"/></svg>${k === 'book' ? t : ''}</button>`).join('')}</div><p class="mt-say" role="status" aria-live="polite">Antippen zum Ausprobieren</p>`;
   else if (st.demo === 'tour') d.innerHTML = `<button type="button" class="mt-open" data-tour="1">Einführung jetzt ansehen<svg aria-hidden="true"><use href="#i-next"/></svg></button>`;
   if (open) d.insertAdjacentHTML('beforeend', open);
 }
@@ -21251,6 +21308,7 @@ function mtWhere(st) {
   const tb = gdTab(st.v);
   w.innerHTML = tb && !tb.hidden ? `${gdIc(gdAreaIcon(st.v))}<span>Unten in der Leiste: <b>${gdEsc(gdAreaName(st.v))}</b></span>`
     : `${gdIc('i-compass')}<span>In der Leiste ausgeblendet. Du erreichst es über den Kompass oben links.</span>`;
+  if (st.open) w.insertAdjacentHTML('beforeend', `<button type="button" class="mt-go" data-open="${st.v}" aria-label="${gdEsc(st.open)}">Öffnen ›</button>`);
 }
 function mtShow(n) {
   mtI = n;
@@ -21262,8 +21320,10 @@ function mtShow(n) {
   if (mtMode === 'tour') mtWhere(st); else $('mtWhere').innerHTML = '';
   $('mtWhere').hidden = mtMode !== 'tour';
   $('mtBack').hidden = n === 0;
-  $('mtNext').textContent = end ? (mtMode === 'tour' ? 'Fertig' : 'Verstanden') : 'Weiter';
-  $('mwTourClose').textContent = end ? 'Schließen' : 'Überspringen';
+  const way = end && mtMode === 'tour' && !GD.inst;   // E2: the main button leads to the question
+  $('mtNext').textContent = end ? (way ? 'Was spielst du? ›' : mtMode === 'tour' ? 'Fertig' : 'Verstanden') : 'Weiter';
+  $('mtNext').dataset.way = way ? '1' : '';
+  $('mwTourClose').textContent = end ? (way ? 'Fertig' : 'Schließen') : 'Überspringen';
   $('mwTour').hidden = false;
   $('mwTour').querySelector('.sheet').scrollTop = 0;
   requestAnimationFrame(() => { if (!$('mwTour').hidden) $('mtTitle').focus({ preventScroll: true }); });
@@ -21298,8 +21358,9 @@ function mtGo(v) {
   if (v !== view) navTab(v);
 }
 $('mwTourClose').addEventListener('click', () => mtFinish());
+$('mtWhere').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) mtGo(b.dataset.open); });
 $('mtBack').addEventListener('click', () => mtShow(mtI - 1));
-$('mtNext').addEventListener('click', () => mtI === mtSteps.length - 1 ? mtFinish() : mtShow(mtI + 1));
+$('mtNext').addEventListener('click', () => { if (mtI < mtSteps.length - 1) { mtShow(mtI + 1); return; } if ($('mtNext').dataset.way) mtAfter = () => gdOpen(1); mtFinish(); });
 $('mtSettings').addEventListener('click', () => { $('themeSheet').hidden = true; mtStart('tour'); });
 $('mtNewsSettings').addEventListener('click', () => { $('themeSheet').hidden = true; mtStart('news'); });
 // ---- Fehler melden: E-Mail mit Version und Gerät vorausgefüllt (Einstellungen › Hilfe, Einklang › Mehr) ----
@@ -21430,8 +21491,9 @@ window.MWDIAG = { DIAG, diagStart, diagSave, diagWav, btMic, setBt: (v) => { mic
   let used = false;
   try { used = !!(localStorage.getItem('app.view') || localStorage.getItem('app.offlineSeen') || localStorage.getItem('tuner.inst')); } catch (e) { return; }
   if (!GD.done && !used && !MT.done) {
-    gdMicWait = true; micAsked = true;   // no microphone question under the introduction
-    mtStart('tour');
+    gdMicWait = true; micAsked = true; micPrime = true;   // no microphone question under the welcome
+    gdFirstRun = true; mtMarkNews(); mtSave();   // new here: nothing is "new in this version"
+    gdOpen(1);
     return;
   }
   if (!GD.done) { GD.done = 1; gdSave(); }
