@@ -112,9 +112,9 @@ test('full cache covers all recordings, is distinct from lite and preserves unre
       }
     };
     vm.runInNewContext(fs.readFileSync('sw.js','utf8'), ctx);
-    ctx.run = async name => {
+    ctx.run = async (name, data) => {
       let pending;
-      handlers[name]({ waitUntil(promise) { pending = promise; } });
+      handlers[name]({ data, ports: [], waitUntil(promise) { pending = promise; } });
       await pending;
     };
     return ctx;
@@ -132,6 +132,8 @@ test('full cache covers all recordings, is distinct from lite and preserves unre
   await guest.removeOldCache('app-v128');
   assert.ok(buckets.has('app-v128'));
   await app.run('activate');
+  assert.equal(buckets.size, 7, 'activate only takes control, so the switch stays quick');
+  await app.run('message', 'CLEANUP');
   assert.equal(buckets.size, 5);
   assert.ok(!buckets.has('app-v128'));
   assert.ok(buckets.has('other-app') && buckets.has('app-v127') && buckets.has('app-v126'));
