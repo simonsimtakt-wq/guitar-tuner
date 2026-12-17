@@ -1,17 +1,18 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v182';
+const VERSION = 'app-v183';
 const SOUNDS_VERSION = 'sounds-v3';
 
 // App shell (re-fetched on every VERSION bump) and audio shell (cached separately in SOUNDS_VERSION
 // so code updates don't re-download ~6 MB of unchanged MP3s). Every path here must exist, or install fails.
-// (Helpers are in music.js, practice.js, band.js and bass-*.js, other JS and CSS are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
+// (Helpers are in music.js, rarely used parts in lazy/*.js, practice.js, band.js and bass-*.js, other JS and CSS are inline in index.html; fonts are system fonts; recorded sounds are in sounds/.)
 const APP_SHELL = [
   './',                          // = manifest start_url
   './index.html',
   './music.js', './practice.js', './band.js',
   './bass-theory.js', './bass-data.js', './bass-audio.js',
+  './lazy/rhythm.js', './lazy/cajon.js', './lazy/egit.js', './lazy/impro.js',   // loaded on first open
   './manifest.webmanifest', './liederbuch.webmanifest',
   './icons/liederbuch-32.png', './icons/liederbuch-180.png',
   './icons/liederbuch-192.png', './icons/liederbuch-512.png',
@@ -21,6 +22,7 @@ const APP_SHELL = [
   './icons/maskable-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
+  './icons/hands-piano.webp',   // piano hands, every combination of pressed fingers
 ];
 const SOUND_SHELL = [
   // electric bass (CC0 1.0, Karoryfer Black And Blue Basses)
