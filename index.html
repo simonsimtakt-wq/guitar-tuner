@@ -3778,6 +3778,11 @@ body:has(#viewStrum.reading:not([hidden])) .storehint { display:none; }
 #mtHelp { font-size:16px; line-height:1.42; margin-top:6px; color:var(--muted); }
 .mt-demo { margin:16px 0 10px; border-radius:18px; padding:14px; background:var(--card); box-shadow:var(--shadow); display:flex; flex-direction:column; align-items:center; gap:10px; }
 .mt-demo svg { display:block; }
+.mt-demo:empty { display:none; }
+.mt-news { list-style:none; margin:0; padding:0; width:100%; display:flex; flex-direction:column; gap:12px; text-align:left; }
+.mt-news li { display:flex; flex-direction:column; gap:3px; }
+.mt-news b { font-size:16px; }
+.mt-news span { font-size:15px; line-height:1.4; color:var(--muted); }
 .mt-row { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; width:100%; }
 .mt-row button { background:var(--soft); min-width:52px; }
 .mt-row button[aria-pressed="true"] { background:var(--accent); color:var(--accent-ink) !important; }
@@ -15080,16 +15085,29 @@ function grandLoad() {
     grandRetry = Date.now()+30000;
   }).finally(()=>{grandLoading=null;});
 }
+// Measured tuning of each recording in cents (lowest strong partial, 18.12.2026).
+// The grand is tuned about 10 cents above A 440; playback corrects it like the upright.
+const GRAND_CENTS = {18: [4.0, 21.5, 24.5, 6.0, 0.0, -1.0, 6.5, 3.5, 5.0, 15.0, 8.5, 8.5, 6.5, 10.0, 9.0, 12.5, 12.0, 11.5, 10.0, 10.0, 9.0, 10.5, 9.0, 11.5, 15.5, 14.0, 15.5, 18.5, 16.5, 18.0, 25.0, 23.0, 25.0], 68: [4.0, 21.5, 24.0, 5.5, -1.0, -1.5, 6.5, 3.0, 5.5, 13.5, 7.5, 7.5, 10.5, 10.0, 8.5, 12.0, 11.5, 12.0, 10.0, 9.5, 11.0, 11.0, 13.0, 11.0, 15.0, 13.0, 15.5, 18.5, 17.5, 18.5, 20.0, 23.0, 25.0], 115: [4.0, 19.5, 20.5, 5.0, 0.0, -1.5, 7.0, 3.0, 4.5, 13.0, 8.0, 7.5, 8.5, 10.0, 9.0, 12.0, 11.5, 12.5, 9.5, 9.5, 10.5, 11.0, 12.0, 14.5, 15.0, 13.0, 14.5, 18.0, 17.5, 18.0, 19.5, 23.0, 25.0]};
+const GRAND_FADE = 8;   // velocities on each side of a layer boundary that blend both layers
 function grandStrike(midi,vel) {
   if (!grandBank || midi < 33 || midi > 97) return null;
   const velocity = Math.max(1,Math.min(127,Math.round(vel*127)));
-  const layer = velocity <= 43 ? 18 : velocity <= 91 ? 68 : 115;
-  const index = Math.round((midi-33)/2), {buffer,keys} = grandBank[layer], key = keys[index];
-  const relative = 10 ** ((key.levels[velocity-1]-key.levels[layer-1])/20);
-  const target = .09 * (layer/127) * relative;
+  const index = Math.round((midi-33)/2);
+  // One loudness curve for every layer (the middle layer's), so playing harder is never quieter.
+  const mid = grandBank[68].keys[index];
+  const target = .09 * (68/127) * 10 ** ((mid.levels[velocity-1]-mid.levels[67])/20);
   // Blend the original dynamic curve with the app's linear mixer.
-  const gain = Math.min(1.5, (.25*target + .75*.09*vel)/key.rms);
-  return {buffer, note:33+2*index, offset:key.offset, duration:key.duration, gain};
+  const level = .25*target + .75*.09*vel;
+  // Near a boundary both layers sound, equal power, so the timbre changes gradually.
+  let parts = [[velocity <= 43 ? 18 : velocity <= 91 ? 68 : 115, 1]];
+  for (const [edge, lo, hi] of [[43.5, 18, 68], [91.5, 68, 115]]) {
+    const x = (velocity - edge + GRAND_FADE) / (2*GRAND_FADE);
+    if (x > 0 && x < 1) parts = [[lo, Math.cos(x*Math.PI/2)], [hi, Math.sin(x*Math.PI/2)]].filter(([,w]) => w > .02);
+  }
+  return {note:33+2*index, parts: parts.map(([layer, w]) => {
+    const {buffer,keys} = grandBank[layer], key = keys[index];
+    return {buffer, offset:key.offset, duration:key.duration, cents:GRAND_CENTS[layer][index], gain:Math.min(1.5, w*level/key.rms)};
+  })};
 }
 function loadPiano() {
   grandLoad();
@@ -15121,6 +15139,7 @@ function pnDamp(v, t, tc) {
   if (v.release <= t) return;
   v.release = t;
   try { v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.setTargetAtTime(0, t, tc); v.src.stop(t + tc * 9); } catch (e) {}
+  for (const x of v.extra || []) try { x.stop(t + tc * 9); } catch (e) {}
 }
 // one note; ring = seconds until the damper falls (null: until the key is let go)
 function pnNote(midi, when = 0, vel = 0.8, ring = null, output = null) {
@@ -15129,23 +15148,33 @@ function pnNote(midi, when = 0, vel = 0.8, ring = null, output = null) {
   let s = PIANO_SAMPLES[0];
   for (const n of PIANO_SAMPLES) if (Math.abs(n - midi) < Math.abs(s - midi)) s = n;
   const strike = grandStrike(midi,vel);
-  const b = strike ? strike.buffer : pnBufs[s];
+  const b = strike ? strike.parts[0].buffer : pnBufs[s];
   if (!b) { loadPiano(); return null; }
   const t = ctx.currentTime + 0.005 + when;
   const old = pnVoices.get(midi); if (old) pnDamp(old, t, 0.02);   // the same key again: the old note stops
   const src = ctx.createBufferSource(); src.buffer = b;
-  const rate = 2 ** ((midi - (strike ? strike.note : s + PIANO_CENTS[s]/100))/12);
+  const rate = 2 ** ((midi - (strike ? strike.note + strike.parts[0].cents/100 : s + PIANO_CENTS[s]/100))/12);
   src.playbackRate.value = rate * A4 / 440;   // follows the reference pitch (Kammerton)
-  const g = ctx.createGain(); g.gain.value = strike ? strike.gain : vel;
+  const g = ctx.createGain(); g.gain.value = strike ? strike.parts[0].gain : vel;
+  const extra = [];
+  if (strike) for (const part of strike.parts.slice(1)) {   // the second layer of a blend, into the same damper
+    const x = ctx.createBufferSource(), xg = ctx.createGain();
+    x.buffer = part.buffer;
+    x.playbackRate.value = 2 ** ((midi - strike.note - part.cents/100)/12) * A4 / 440;
+    xg.gain.value = part.gain / Math.max(1e-4, strike.parts[0].gain);
+    x.connect(xg); xg.connect(g);
+    x.start(t, part.offset, part.duration);
+    extra.push(x);
+  }
   let node = src;
   if (!strike && vel < 0.7 && ctx.createBiquadFilter) {   // softer = darker, as on a real piano
     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1500 + 7000 * vel; src.connect(f); node = f;
   }
   node.connect(g);
   if (!strike && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.35, Math.min(0.35, (midi - 64) / 70)); g.connect(p); p.connect(output || pnOut()); } else g.connect(output || pnOut());
-  if (strike) src.start(t, strike.offset, strike.duration);
+  if (strike) src.start(t, strike.parts[0].offset, strike.parts[0].duration);
   else { src.start(t); src.stop(t + b.duration / rate + 0.05); }
-  const v = { src, g, midi, t, held: ring === null, release: Infinity };
+  const v = { src, extra, g, midi, t, held: ring === null, release: Infinity };
   src.onended = () => { pnAll = pnAll.filter((x) => x !== v); if (pnVoices.get(midi) === v) pnVoices.delete(midi); };
   pnVoices.set(midi, v); pnAll.push(v);
   if (ring !== null && midi < 89) pnDamp(v, t + ring, ring <= 0.21 ? 0.035 : 0.09);   // the top keys have no dampers
@@ -22815,9 +22844,9 @@ function gdApplyInst(k) {
 function startMode() {
   try {
     const mode = localStorage.getItem('app.startMode');
-    if (mode === 'last' || mode === 'book') return mode;
+    if (mode === 'home' || mode === 'book') return mode;
   } catch {}
-  return 'home';
+  return 'last';   // Mein Start only when chosen in the settings (DimSim, 18.12.)
 }
 function startAtHome() { return startMode()==='home'; }
 function syncStartMode() {
@@ -23430,7 +23459,20 @@ const MT_NEWS = [
   { id:'2026-12-schlagzeug', steps:[
     { t:'Neues Schlagzeug', help:'Alle Begleit-Grooves spielen jetzt ein einziges, echt aufgenommenes Schlagzeug. Das Rasseln und der Besen-Wischer sind weg, Ballade und Worship sind ruhiger, der Swing ist leise mit Besen auf dem Becken.' },
   ] },
+  { id:'2026-12-lektionen', steps:[
+    { t:'Geführte Lektionen', help:'In Üben gibt es für jedes Instrument eine Lektion Schritt für Schritt, etwa „Ruhige Begleitung in D-Dur“ am Klavier. Die App merkt sich, wo du stehst, und bietet Wiederholungen an, wenn sie fällig sind.' },
+  ] },
+  { id:'2026-12-mein-start', steps:[
+    { t:'Mein Start', help:'Über den Kompass oben links: dein Tagesziel, die nächste Lektion und der Tagesplan. Soll die App immer damit starten, stell es unter Einstellungen › Beim Öffnen ein.' },
+  ] },
+  { id:'2026-12-midi', steps:[
+    { t:'USB-Keyboard anschließen', help:'Ein MIDI-Keyboard spielt das Klavier und die Lektionen mit, auch mit Pedal. Verbinden unter Einstellungen › MIDI-Keyboard.' },
+  ] },
+  { id:'2026-12-fluegel', steps:[
+    { t:'Klavier mit Flügel-Klang', help:'Das Klavier klingt jetzt wie ein Konzertflügel, leise und kräftig gespielt mit eigenem Klang. Der Flügel wird beim ersten Spielen geladen und danach auch ohne Netz genutzt.' },
+  ] },
 ];
+const MT_NEWS_MAX = 6;   // after a long break only the latest entries, the list stays short
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
 if (!Array.isArray(MT.news)) MT.news = [];
 function mtSave() { try { localStorage.setItem(MT_KEY, JSON.stringify(MT)); } catch (e) {} }
@@ -23476,6 +23518,8 @@ const MT_HEAD = {
 function mtDemo(st) {
   clearInterval(mtTimer);
   const d = $('mtDemo'), open = '';
+  d.textContent = '';   // a step without a demo must not keep the previous step's demo
+  if (st.list) { d.innerHTML = `<ul class="mt-news">${st.list.map(x => `<li><b>${gdEsc(x.t)}</b><span>${gdEsc(x.help)}</span></li>`).join('')}</ul>`; return; }
   if (st.demo === 'tune') { d.dataset.c = '-1'; mtTune(d); }
   else if (st.demo === 'chord') d.innerHTML = mtFret('G') + mtSel(Object.keys(MT_CHORDS), 'G', 'chord');
   else if (st.demo === 'piano') d.innerHTML = mtKeys('C') + mtSel(Object.keys(MT_PIANO), 'C', 'piano');
@@ -23526,7 +23570,7 @@ function mtShow(n) {
   const st = mtSteps[n], end = n === mtSteps.length - 1;
   $('mtStep').innerHTML = mtSteps.length > 1 ? mtSteps.map((_, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('') : '';
   $('mtTitle').textContent = st.t;
-  $('mtHelp').textContent = st.help;
+  $('mtHelp').textContent = st.help; $('mtHelp').hidden = !st.help;
   mtDemo(st);
   if (mtMode === 'tour') mtWhere(st); else $('mtWhere').innerHTML = '';
   $('mtWhere').hidden = mtMode !== 'tour';
@@ -23544,8 +23588,9 @@ function mtStart(mode, after) {
   if (toastEl) toastEl.remove();
   mtMode = mode; mtAfter = after || null;
   if (mode === 'news') {
-    const list = mtPending();
-    mtSteps = (list.length ? list : MT_NEWS.slice(-1)).flatMap(n => n.steps);
+    // everything new on one page, newest first, so nobody has to click through each item
+    const items = (mtPending().length ? mtPending() : MT_NEWS).slice(-MT_NEWS_MAX).reverse().flatMap(n => n.steps);
+    mtSteps = [{ t: 'Das ist neu', help: '', list: items }];
   } else mtSteps = MT_STEPS;
   $('mtHead').textContent = mode === 'news' ? 'Neu in dieser Version' : 'Einführung';
   $('mwTour').querySelector('.sheet').setAttribute('aria-label', mode === 'news' ? 'Neu in dieser Version' : 'Einführung in das Musikwerkzeug');
@@ -23909,10 +23954,10 @@ function midiLesson(note,held,sound) {
   $('psCue').textContent = '✓ Weiter mit ' + $('psCue').textContent;
 }
 
-function interruptPractice({route=false}={}) {
+function interruptPractice({route=false, background=false}={}) {
   micGeneration++;
   for (const port of midiPorts.values()) midiClear(port);
-  stopTone(); chStopSound(); metroStop(); psSoundReq++;
+  stopTone(); chStopSound(); if (!background) metroStop(); psSoundReq++;
   if (view === 'strum') strumStop();
   if (isPrV(view)) prLeave();
   if (view === 'songs') { sbStop(); sbaStop(); }
@@ -23943,8 +23988,10 @@ function interruptPractice({route=false}={}) {
     toast('Audioausgabe gewechselt. Bitte Rhythmus neu einmessen.');
   }
 }
-document.addEventListener('visibilitychange',()=>{ if (document.hidden) interruptPractice(); });
-if (midiNative) midiCap.nativeCallback('MusicMidi','addListener',{eventName:'pause'},interruptPractice);
+// Going to the background is not an interruption for the metronome: it keeps
+// counting with the screen off (app-v176). Calls and audio route changes still stop it.
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) interruptPractice({background:true}); });
+if (midiNative) midiCap.nativeCallback('MusicMidi','addListener',{eventName:'pause'},(data={})=>interruptPractice({route:!!data.route, background:!data.route && document.hidden}));
 
 showView(view);
 if (BOOK) lbInitTour();

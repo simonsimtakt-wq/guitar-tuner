@@ -40,7 +40,7 @@ server.listen(0, '127.0.0.1', async () => {
       localStorage.setItem('strum.state', JSON.stringify(free));
     }, [NEWS, FREE]);
     await p.reload(); await p.waitForTimeout(600);
-    const stored = () => p.evaluate(() => { const o = {}; for (const k of Object.keys(localStorage)) if (!k.startsWith('practice.skills.')) o[k] = localStorage.getItem(k); return JSON.stringify(o); });
+    const stored = () => p.evaluate(() => { const o = {}; for (const k of Object.keys(localStorage).sort()) if (!k.startsWith('practice.skills.')) o[k] = localStorage.getItem(k); return JSON.stringify(o); });
     const freeBefore = await p.evaluate(() => localStorage.getItem('strum.state'));
     const allBefore = await stored();
 
