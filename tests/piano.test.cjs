@@ -268,7 +268,7 @@ test('Grand: a queued progression preserves its opening, 29 overlapping notes st
       createBufferSource:()=>({playbackRate:{},connect(){},start(){}}),
       createGain:()=>({gain:{},connect(){}}) },
     audioContext:()=>true, pnOut:()=>({}), A4:440, PIANO_SAMPLES:[61],
-    grandStrike:note=>({note,parts:[{buffer:{},duration:5,offset:0,gain:.1,cents:0}]})
+    grandStrike:note=>({note,buffer:{},duration:5,offset:0,gain:.1})
   };
   vm.runInNewContext(section('const pnVoices = new Map()', 'function pnRelease('),player);
   const queued = Array.from({length:54},(_,i)=>player.pnNote(50+i%4,Math.floor(i/4)*1.65,.5,1.46));
