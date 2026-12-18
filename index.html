@@ -3176,6 +3176,30 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 .gd-step em { display: block; font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
 .gd-step > svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
 .gd-done { align-self: stretch; min-height: 48px; border-radius: 14px; background: var(--fg); color: var(--bg); font-size: 16px; font-weight: 700; }
+/* Mein Start: Lernen heute */
+.hl { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; padding: 14px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); color: var(--fg); }
+.hl-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.hl-top h3 { margin: 0; font-size: 17px; }
+.hl-top span { font-size: 13px; font-weight: 700; color: var(--accent); }
+.hl-bar { height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 10%, transparent); overflow: hidden; }
+.hl-bar i { display: block; height: 100%; min-width: 0; border-radius: 99px; background: var(--accent); }
+.hl-bar.full i { background: var(--ok, var(--accent)); }
+.hl-sum { margin: 0; font-size: 14px; color: var(--muted); }
+.hl-sum b { color: var(--fg); }
+.hl-src { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.hl-go { display: block; width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 14px; background: var(--accent); color: var(--accent-ink); font-size: 17px; font-weight: 800; text-align: left; overflow-wrap: anywhere; }
+.hl-go small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; opacity: .9; }
+.hl-go:active, .hl-row:active, .hl-plan:active { transform: scale(.98); }
+.hl-h { margin: 4px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.hl-due { display: flex; flex-direction: column; gap: 6px; }
+.hl-row, .hl-plan { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--fg); text-align: left; font-size: 15px; font-weight: 600; }
+.hl-plan { background: var(--soft); }
+.hl-row > span, .hl-plan > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hl-row small, .hl-plan small { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+.hl-row svg, .hl-plan svg { flex: none; width: 20px; height: 20px; color: var(--accent); }
+.hl-go:focus-visible, .hl-row:focus-visible, .hl-plan:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.hl-entry { background: var(--accent-soft); }
+@media (max-width: 360px) { .hl { padding: 12px; } .hl-go { font-size: 16px; } }
 .ov-sheet { height: min(88%, 760px); }
 .ov-search { width: 100%; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--card); box-shadow: var(--shadow); color: var(--fg); font: inherit; font-size: 16px; }
 .ov-list { display: flex; flex-direction: column; gap: 14px; }
@@ -14181,8 +14205,15 @@ function lsWrite(lesson, item) {
     const mine = new Set(item.attempts.map((a) => a.t)), other = stored.attempts.filter((a) => !mine.has(a.t));
     if (other.length) item = { ...item, attempts: [...other, ...item.attempts].sort((a, b) => a.t - b.t).slice(-20) };
   }
+  // the growth of the active seconds also goes into today's total for Mein Start (practice.active.v1), in the same write
+  const add = item.sec - (stored && stored.rev === item.rev ? stored.sec : 0), out = [];
   state.items[lesson.id] = item;
-  return saveEntries([[lsKey(lesson), JSON.stringify(state)]]);
+  out.push([lsKey(lesson), JSON.stringify(state)]);
+  if (add > 0) {
+    let raw = null; try { raw = localStorage.getItem(Practice.ACTIVE_KEY); } catch (e) {}
+    out.push([Practice.ACTIVE_KEY, JSON.stringify(Practice.activeAdd(raw, lesson.plan || lesson.instrument, add, new Date()))]);
+  }
+  return saveEntries(out);
 }
 const lsStepNow = () => LS.lesson.steps[LS.step];
 const lsClock = (sec) => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
@@ -22748,6 +22779,55 @@ function lastSong() {
   if (SB.songs.some(song => sbTKey(sbGet(song.id).P.meta.title) === pack.tk)) return null;
   return sbGet(id);
 }
+// Mein Start, learning first: the day goal, today's progress, due reviews and one main action.
+// Only reads the stored plan and lesson state. Nothing plays or listens before a tap.
+const HL_PLAN = { guitar: 'guitar', piano: 'piano', bass: 'bass', voice: 'voice', cajon: 'rhythm' };
+const HL_NAME = { guitar: 'Gitarre', piano: 'Klavier und Keys', bass: 'Bass', voice: 'Gesang', rhythm: 'Rhythmus und Cajón' };
+let HL = null;   // what the home shows right now: plan instrument and lesson rows
+function homeLearn() {
+  const known = HL_PLAN[GD.inst] || '';
+  const inst = known || (view === 'rhythm' ? 'rhythm' : PRF);
+  let day;
+  try {
+    let active = null; try { active = localStorage.getItem(Practice.ACTIVE_KEY); } catch (e) {}
+    day = Practice.learnDay(inst, loadSaved('practice.coach.' + inst, { day: '', done: [], history: [], legacy: false }), lsItem, new Date(), active);
+  } catch (e) { HL = { inst, rows: [] }; return ''; }
+  const rows = known ? day.rows : [];   // an unknown profile gets the day's plan, no lesson of a guessed instrument
+  HL = { inst, rows };
+  const at = (r) => rows.indexOf(r);
+  const primary = known ? day.primary : null;
+  const full = day.counted >= day.goal;
+  const sum = full ? 'Tagesziel geschafft' : `Heute ${day.counted} von ${day.goal} Min.`;
+  const src = `Aktiv in Lektionen ${day.activeMin} Min. · im Tagesplan abgehakt ${day.ticked} Min. Planzeit. Es zählt der größere Wert, nichts doppelt.`;
+  const main = primary
+    ? `<button type="button" class="hl-go" id="homeContinue" data-hl="${at(rows.find((r) => r.lesson.id === primary.lesson.id))}">${primary.mode === 'continue' ? 'Weiterüben' : 'Lektion starten'}<small>${gdEsc(primary.lesson.title)} · ${gdEsc(primary.entry.text)}</small></button>`
+    : `<button type="button" class="hl-go" id="homeContinue" data-gd="plan">Tagesplan öffnen<small>${known ? (rows.length ? 'Die Lektionen sind für heute erledigt oder übersprungen. Weitere Übungen im Plan.' : 'Übungen für heute') : 'Kurze Übungen für Gehör, Rhythmus und Singen'}</small></button>`;
+  const due = rows.filter((r) => day.due.includes(r) && (!primary || r.lesson.id !== primary.lesson.id));
+  const dueHtml = due.length ? `<h4 class="hl-h">Fällige Wiederholungen</h4><div class="hl-due">${due.map((r) =>
+    `<button type="button" class="hl-row" data-hl="${at(r)}"><span>${gdEsc(r.lesson.title)}<small>${gdEsc(r.entry.text)}</small></span>${gdIc('i-next')}</button>`).join('')}</div>` : '';
+  const done = rows.filter((r) => r.done).map((r) => r.lesson.title), skipped = rows.filter((r) => r.entry.skipped && !r.done).map((r) => r.lesson.title);
+  const note = (done.length ? `Heute erledigt: ${gdEsc(done.join(', '))}. ` : '') + (skipped.length ? `Heute übersprungen: ${gdEsc(skipped.join(', '))}.` : '');
+  return `<section class="hl" id="homeLearn" aria-labelledby="homeLearnH">
+    <div class="hl-top"><h3 id="homeLearnH">Lernen heute</h3><span>Tagesziel ${day.goal} Min.</span></div>
+    <div class="hl-bar${full ? ' full' : ''}" role="progressbar" aria-label="Tagesziel" aria-valuemin="0" aria-valuemax="${day.goal}" aria-valuenow="${day.counted}" aria-valuetext="${day.counted} von ${day.goal} Minuten"><i style="width:${Math.round(day.counted / day.goal * 100)}%"></i></div>
+    <p class="hl-sum"><b>${sum}</b> · ${gdEsc(HL_NAME[inst] || '')}</p>
+    <p class="hl-src">${src}</p>
+    ${main}${dueHtml}${note ? `<p class="hl-src">${note}</p>` : ''}
+    <button type="button" class="hl-plan" id="homePlan" data-gd="plan">${gdIc('i-list')}<span>Tagesplan · ${day.ticked} von ${day.goal} Min. abgehakt<small>${known ? 'Alle Übungen und Lektionen für heute' : 'Wähle unten „Instrument und Ziel ändern“ für passende Lektionen'}</small></span></button>
+  </section>`;
+}
+function homeLearnGo(t) {
+  if (gdMicWait) { gdMicWait = false; micAsked = false; }   // a learning tap never opens the microphone
+  const inst = HL ? HL.inst : PRF;
+  if (t.dataset.gd === 'plan') { gdClose(); showCoach(inst); return true; }
+  const r = HL && HL.rows[+t.dataset.hl];
+  if (!r) return false;
+  gdClose();
+  // read again: another tab may have practised meanwhile
+  const entry = Practice.skillEntry(lsItem(r.lesson), r.lesson, new Date());
+  lsStart(r.lesson.id, entry);
+  return true;
+}
 function renderHome(body) {
   const profile = GD_PATHS[GD.inst]?.[GD.goal];
   const ids = Array.isArray(profile) ? profile : ['tuner', 'metro', 'songs', 'practice'];
@@ -22758,11 +22838,13 @@ function renderHome(body) {
   }).filter(Boolean).slice(0, 4);
   const song = lastSong();
   const resume = song ? `<button type="button" class="gd-tile wide" data-gd="resume">${gdIc(gdAreaIcon('songs'))}<span>Lied fortsetzen<small>${gdEsc(song.P.meta.title || 'Ohne Titel')}</small></span></button>` : '';
-  body.innerHTML = `<div class="gd-tiles">${resume}${actions.join('')}</div>
+  body.innerHTML = `${homeLearn()}<div class="gd-tiles">${resume}${actions.join('')}</div>
     <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen</button>
     <button class="gd-link muted" type="button" data-gd="restart">Instrument und Ziel ändern</button></div>`;
 }
 let gdStep = 1, gdReturnHome = false;
+// the compass shows Mein Start at the top even when the app does not start there
+const GD_HOME_BTN = `<button class="gd-tile wide hl-entry" type="button" data-gd="home">${gdIc('i-practice')}<span>Mein Start<small>Tagesziel, Weiterüben und zuletzt geöffnetes Lied</small></span></button>`;
 function gdDots(n) { return `<div class="gd-dots">Schritt ${n} von 3</div>`; }
 // E1: the first start is one question; the answer opens the place to begin with
 let gdFirstRun = false;
@@ -22794,7 +22876,7 @@ function gdRender() {
       <div class="gd-links">${MT.done ? '' : '<button class="gd-link" type="button" data-gd="tour">Kurze Einführung ansehen (1 Min.)</button>'}<button class="gd-link muted" type="button" data-gd="skip">Selbst umschauen</button></div></div>`;
   } else if (gdStep === 1) {
     T.textContent = GD.done ? 'Wegweiser' : 'Willkommen';
-    body.innerHTML = `<div class="gd-sheet" style="display:flex;flex-direction:column;gap:14px">${gdDots(1)}
+    body.innerHTML = `<div class="gd-sheet" style="display:flex;flex-direction:column;gap:14px">${GD.done ? GD_HOME_BTN : ''}${gdDots(1)}
       <p class="gd-lead">Die App kann viel. Zwei kurze Fragen, dann zeigt sie dir, womit du anfangen kannst.<br><b style="color:var(--fg)">Was spielst du?</b></p>
       <div class="gd-tiles" role="group" aria-label="Instrument">${GD_INST.map((x) => `<button class="gd-tile" type="button" data-inst="${x.k}" aria-pressed="${GD.inst === x.k}">${gdIc(x.ic)}<span>${x.t}</span></button>`).join('')}</div>
       <div class="gd-links"><button class="gd-link" type="button" data-gd="all">Alle Funktionen</button><button class="gd-link muted" type="button" data-gd="skip">Selbst umschauen</button></div></div>`;
@@ -22808,7 +22890,7 @@ function gdRender() {
     const path = ((GD_PATHS[GD.inst] || GD_PATHS.none)[GD.goal] || []).map(gdFind).filter(Boolean).slice(0, 3);
     T.textContent = 'Dein Start';
     const ii = GD_INST.find((x) => x.k === GD.inst), gg = GD_GOAL.find((x) => x.k === GD.goal);
-    body.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${gdDots(3)}
+    body.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${GD_HOME_BTN}${gdDots(3)}
       <p class="gd-lead">${ii ? ii.t : ''}${gg ? ' · ' + gg.t : ''}. Drei Stellen für den Anfang, der Kompass oben links bringt dich zurück.</p>
       <div class="gd-path">${path.map((it, i) => `<button class="gd-step${GD.seen.includes(it.id) ? ' done' : ''}" type="button" data-id="${gdEsc(it.id)}"><span class="n">${GD.seen.includes(it.id) ? '✓' : i + 1}</span><span><em>${gdEsc(gdWhere(it))}</em><b>${gdEsc(it.t)}</b><small>${gdEsc(it.s)}</small></span>${gdIc('i-next')}</button>`).join('')}</div>
       <button class="gd-done" type="button" data-gd="go">Los geht’s mit ${gdEsc(path[0] ? path[0].t : 'der App')}</button>
@@ -22833,7 +22915,9 @@ $('gdBody').addEventListener('click', (e) => {
   if (t.dataset.goal) { GD.goal = t.dataset.goal; GD.done = 1; gdSave(); gdStep = gdReturnHome ? 'home' : 3; gdRender(); return; }
   if (t.dataset.id === 'practice') { gdGo({ id: 'practice', v: 'practice' }); return; }
   if (t.dataset.id) { GD.done = 1; gdSave(); gdGo(gdFind(t.dataset.id)); return; }
+  if (t.dataset.hl !== undefined || t.dataset.gd === 'plan') { homeLearnGo(t); return; }
   const a = t.dataset.gd;
+  if (a === 'home') { gdStep = 'home'; gdRender(); $('gdBody').scrollTop = 0; return; }   // Mein Start from the compass, the start choice stays
   if (a === 'resume') {
     const song = lastSong();
     if (gdMicWait) { gdMicWait = false; micAsked = false; }
@@ -22877,8 +22961,8 @@ for (const sheet of document.querySelectorAll('.mw-tools')) {
 }
 
 // A day is counted in the musician's local time, including after a restart.
-function showCoach() {
-  const inst = view === 'rhythm' ? 'rhythm' : PRF;   // Rhythmus and Cajón have a plan of their own
+function showCoach(forInst) {
+  const inst = forInst || (view === 'rhythm' ? 'rhythm' : PRF);   // Rhythmus and Cajón have a plan of their own; Mein Start passes the profile's plan
   const key = 'practice.coach.' + inst;
   const saved = loadSaved(key, { day: '', done: [], history: [], legacy: false });
   const plan = Practice.coach(inst, saved, new Date());
@@ -22918,7 +23002,7 @@ function showCoach() {
     const check = row.querySelector('input');
     check.checked = plan.done.includes(id);
     check.onchange = () => {
-      if (plan.day !== new Date().toLocaleDateString('de-DE')) { showCoach(); return; }
+      if (plan.day !== new Date().toLocaleDateString('de-DE')) { showCoach(inst); return; }
       const before = +$('coachProgress').value, from = list.querySelector('.next-lesson');
       const done = lessons.filter((_, i) => list.children[i].querySelector('input').checked).map(([name]) => name);
       if (!saveEntries([[key, JSON.stringify(plan.record(done))]])) { check.checked = !check.checked; return; }
