@@ -1188,7 +1188,8 @@ button.st-cell:active { transform: scale(.94); }
 .pn-kb::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; z-index: 3; background: linear-gradient(rgba(0,0,0,.35), transparent); pointer-events: none; }
 .pn-strip { position: absolute; top: 0; bottom: 0; left: 0; transition: transform var(--t-view) var(--ease-out); will-change: transform; }
 .pn-strip.now { transition: none; }
-.pk { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; font-weight: 700; pointer-events: none; transition: background .08s, transform .08s; }
+.pk { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; font-weight: 700; pointer-events: none; transform-origin: 50% 0; transition: background .08s, transform .24s cubic-bezier(.3,1.7,.5,1), box-shadow .2s; }
+.pk.down { transition-duration: .06s; }
 .pk.w { bottom: 0; background: linear-gradient(var(--pk-w2), var(--pk-w) 12%); border-right: 1px solid var(--pk-line); border-radius: 0 0 6px 6px; padding-bottom: 8px; color: #6b6b67; font-size: 11px; }
 .pk.b { z-index: 2; height: 61%; background: linear-gradient(var(--pk-b), var(--pk-b2) 88%, var(--pk-b) 92%); border-radius: 0 0 4px 4px; padding-bottom: 7px; color: #d6d6d2; font-size: 9.5px; box-shadow: 0 2px 2px rgba(0,0,0,.35); }
 .pk .nm { display: none; line-height: 1; letter-spacing: -.02em; }
@@ -1205,8 +1206,12 @@ button.st-cell:active { transform: scale(.94); }
 .pk.bass .dot { background: transparent; color: #1e1e21; box-shadow: inset 0 0 0 2px #1e1e21; }
 .pk.b.bass .dot { color: #fff; box-shadow: inset 0 0 0 2px #fff; }
 .pk.tone .nm, .pk.bass .nm { display: none; }
-.pk.down.w { background: linear-gradient(#d4d4cf, #e6e6e1 20%); transform: translateY(1px); }
-.pk.down.b { background: #3c3c41; height: 60%; }
+.pk.down.w { background: linear-gradient(#bdbdb7, #e2e2dc 18%); transform: scaleY(.985); }
+.pk.down.b { background: linear-gradient(#18181a, #3c3c41 40%); transform: scaleY(.97); }
+/* the key is up again, the pedal lets the string ring on: a quiet line along the front edge, never a held key */
+.pk.ring.w:not(.down) { box-shadow: inset 0 -5px 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+.pk.ring.b:not(.down) { box-shadow: 0 2px 2px rgba(0,0,0,.35), inset 0 -4px 0 color-mix(in srgb, var(--accent) 70%, transparent); }
+@media (prefers-reduced-motion: reduce) { .pk, .pk.down { transition: background .08s; } .pk.down.w, .pk.down.b { transform: none; } }
 .pk.down.tone.w, .pk.down.bass.w { background: linear-gradient(color-mix(in srgb, var(--ok) 40%, #fff), color-mix(in srgb, var(--ok) 30%, #fff)); }
 .pk.down.tone.b, .pk.down.bass.b { background: color-mix(in srgb, var(--ok) 70%, #000); }
 .pn-kb.hit .pk.tone .dot { animation: pnHit .5s ease-out; }
@@ -3622,6 +3627,48 @@ body:has(#viewStrum.reading:not([hidden])) .storehint { display:none; }
 #stKeys .hit { fill:#75b9ff; }
 #stKeys .hit.bass-key { fill:#ffac42; }
 #stKeys .hit.held { stroke:#885000; stroke-width:1.6; stroke-dasharray:3 1; fill:#ffe4a4; }
+/* Tastenführung (ab v197): ● jetzt anschlagen = kräftige Fläche, die Taste kippt um die hintere Kante;
+   – halten = helle Fläche mit Rand und Haltestrich; ◌ danach = gestrichelte Kontur ohne Füllung.
+   Rechts blau, links orange. Nur die Zeichnung bewegt sich. */
+#stKeys rect.kw, #stKeys rect.kb { transform-box:fill-box; transform-origin:50% 0; transition:transform .24s cubic-bezier(.3,1.7,.5,1), fill .12s; }
+#stKeys rect.g-now, #stKeys rect.g-hold { transform:scaleY(.972); transition-duration:.06s,.06s; }
+#stKeys .kw.g-now { fill:#1561b3; stroke:#0d3d73; stroke-dasharray:none; }
+#stKeys .kw.g-now.bass-key { fill:#ae4900; stroke:#6b2e00; }
+#stKeys .kb.g-now { fill:#4b97f0; stroke:none; }
+#stKeys .kb.g-now.bass-key { fill:#e9812f; }
+#stKeys .kw.g-hold { fill:#c3ddf8; stroke:#1561b3; stroke-width:1.3; stroke-dasharray:none; }
+#stKeys .kw.g-hold.bass-key { fill:#ffdcae; stroke:#ae4900; }
+#stKeys .kb.g-hold { fill:#1d4a7e; stroke:#9cc8ff; stroke-width:1; stroke-dasharray:none; }
+#stKeys .kb.g-hold.bass-key { fill:#74380a; stroke:#ffbd7a; }
+#stKeys rect.g-next { stroke:#1561b3; stroke-width:1.6; stroke-dasharray:2.4 1.3; }
+#stKeys rect.g-next.bass-key { stroke:#ae4900; }
+#stKeys .kw.g-next { fill:#fbfaf7; }
+#stKeys .kb.g-next { stroke:#8cc4ff; stroke-width:1.3; }
+#stKeys .kb.g-next.bass-key { stroke:#ffb46b; }
+#stKeys .kw.g-wrong { fill:#f6c4c1; stroke:#a3302c; stroke-width:1.3; stroke-dasharray:none; }
+#stKeys .kb.g-wrong { fill:#a3302c; }
+#stKeys .kw.g-lift { fill:#e2e2de; stroke:#77777c; stroke-width:1.1; stroke-dasharray:1.6 1; }
+#stKeys .kb.g-lift { fill:#55555b; }
+#stKeys .gs.lift { fill:none; stroke:#4a4a4f; stroke-width:1.1; stroke-linecap:round; stroke-linejoin:round; } #stKeys .gs.lift.bk { stroke:#fff; }
+#stKeys .gs { pointer-events:none; }
+#stKeys .gs.now { fill:#fff; }
+#stKeys .gs.shade { fill:rgba(0,0,0,.3); opacity:.55; animation:skPress .32s ease-out; }
+@keyframes skPress { from { opacity:1; } }
+#stKeys .gs.hold { fill:#0d3d73; } #stKeys .gs.hold.lh { fill:#6b2e00; } #stKeys .gs.hold.bk { fill:#fff; }
+#stKeys .gs.stay { fill:none; stroke:#fff; stroke-width:.8; }
+#stKeys .gs.next { fill:none; stroke:#1561b3; stroke-width:1.2; stroke-dasharray:1.3 .9; }
+#stKeys .gs.next.lh { stroke:#ae4900; } #stKeys .gs.next.bk { stroke:#8cc4ff; } #stKeys .gs.next.bk.lh { stroke:#ffb46b; }
+#stKeys .gs.again { fill:none; stroke:#fff; stroke-width:1.1; stroke-dasharray:1.3 .9; }
+#stKeys .gs.again.ohold { stroke:#0d3d73; } #stKeys .gs.again.ohold.lh { stroke:#6b2e00; } #stKeys .gs.again.ohold.bk { stroke:#fff; }
+#stKeys .gs.wrong { fill:none; stroke:#7a1f1b; stroke-width:1.2; stroke-linecap:round; } #stKeys .kb ~ .gs.wrong.bk { stroke:#fff; }
+#stKeys.guiding .mk, #stKeys.guiding .nm { display:none; }
+.pk-legend { display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:650; color:var(--muted); white-space:nowrap; }
+.pk-legend i { font-style:normal; font-weight:800; color:var(--fg); }
+@media (prefers-reduced-motion: reduce) {
+  #stKeys rect.kw, #stKeys rect.kb { transition:none; }
+  #stKeys rect.g-now, #stKeys rect.g-hold { transform:none; }
+  #stKeys .gs.shade { animation:none; }
+}
 #psGuide { background:var(--card); padding:12px 14px; border-radius:14px; line-height:1.45; font-size:15px; margin-top:10px; }
 #psGuide p { margin:5px 0 0; }
 #psGuide p:not(:first-of-type) { color:var(--muted); font-size:.94em; }
@@ -4577,7 +4624,7 @@ html.sbm .sb-secup button small { font-size: 11.5px; font-weight: 600; color: va
   <div class="st-card" id="stCard"><div class="st-count" id="stCount" aria-hidden="true"></div></div>
   <div class="st-keys" id="stKeys" hidden aria-hidden="true"><svg id="stKeysSvg"></svg></div>
   <div id="psKeyInfo" hidden>
-    <span class="ps-left">L Links</span><span class="ps-right">R Rechts</span>
+    <span class="ps-left">L Links</span><span class="ps-right">R Rechts</span><span class="pk-legend" aria-hidden="true"><i>●</i>Jetzt <i>–</i>Halten <i>◌</i>Danach</span>
     <span id="psSound"></span>
     <button id="psFingers" type="button" aria-pressed="true">Fingersatz</button>
   </div>
@@ -12926,8 +12973,8 @@ const stOwnBpm = (p = stPat()) => { const own = ST.own[p.id]; return Number.isIn
 const stWantBpm = (p = stPat()) => LS.on ? LS.bpm : stOwnBpm(p) ?? stStageBpm(p);
 function stTempoEnter() { if (stMetroBpm == null) stMetroBpm = M.bpm; setBpm(stWantBpm(), false); }
 function stTempoLeave() { if (stMetroBpm == null) return; const bpm = stMetroBpm; stMetroBpm = null; setBpm(bpm, false); }
-function stTempoStage() { if (LS.on) { LS.bpm = ST.pfast ? LS.lesson.targetBpm : LS.item.bpm; setBpm(LS.bpm, false); return; } delete ST.own[stPat().id]; saveST(); setBpm(stStageBpm(), false); }   // a Lernweg step sets its tempo
-function stTempoOwn(bpm) { setBpm(bpm, false); if (LS.on) { LS.bpm = M.bpm; lsTouch(); return; } const p = stPat(); if (M.bpm === stStageBpm(p)) delete ST.own[p.id]; else ST.own[p.id] = M.bpm; saveST(); }
+function stTempoStage() { stKeysClear(); if (LS.on) { LS.bpm = ST.pfast ? LS.lesson.targetBpm : LS.item.bpm; setBpm(LS.bpm, false); return; } delete ST.own[stPat().id]; saveST(); setBpm(stStageBpm(), false); }   // a Lernweg step sets its tempo
+function stTempoOwn(bpm) { if (bpm !== M.bpm) stKeysClear(); setBpm(bpm, false); if (LS.on) { LS.bpm = M.bpm; lsTouch(); return; } const p = stPat(); if (M.bpm === stStageBpm(p)) delete ST.own[p.id]; else ST.own[p.id] = M.bpm; saveST(); }
 const pnpUses = (p, hand) => p.s.some((t) => pnpHands(t, p)[hand]);
 const pnpIv = (type) => (CH_TYPES.find((x) => x[0] === type) || CH_TYPES[0])[3];
 const pnpAt = (pc, lo) => lo + ((pc - lo) % 12 + 12) % 12;   // the key of pitch class pc in lo … lo+11
@@ -13059,7 +13106,7 @@ function pnpStep(t, i, v, stepDur, p, vel, nextChord, audible = true) {
     const ring = p.ped && !short ? (n-i)*stepDur : down;   // the pedal holds to the end of the bar
     const x = audible && pnNote(m, when, Math.min(0.95, vv), ring);
     if (x) T.pending.push({ o: x.src, t });
-    keys.push({ m, hand, t, end: t + down * 0.94 });
+    keys.push({ m, hand, t, end: t + down * 0.94, short: !!short });
   };
   const sel = T.on || stStepActive ? stHandSel() : 'b';
   for (const note of pnpNotes(p, i, v, nextChord)) {
@@ -13104,7 +13151,7 @@ const pnpGlyph = (tok) => {
 
 /* the little keyboard under the pattern: where the hands lie, and which keys sound now */
 const SK_WHITE = [0, 2, 4, 5, 7, 9, 11], SK_Y = 0, SK_H = 34, SK_T = SK_H + 44;   // keys on top, the hands come from below
-let skEls = new Map(), skLive = new Map(), stFing = null, skLo = 0, skHi = 0;
+let skEls = new Map(), skLive = new Map(), stFing = null, skLo = 0, skHi = 0, skNext = [], skWrong = new Set(), skLift = new Set();
 const skWhite = (m) => SK_WHITE.includes(((m % 12) + 12) % 12);
 // only the keys the pattern needs, so the keys and the hands are big enough to read
 function stKeysRange(p, list) {
@@ -13140,7 +13187,7 @@ function stKeysBuild(lo, hi) {
   const svg = $('stKeysSvg'); if (!svg) return;
   if (lo === undefined) { if (skEls.size) return; lo = 48; hi = 76; }
   if (lo === skLo && hi === skHi && skEls.size) return;
-  skLo = lo; skHi = hi; skLive.clear();
+  skLo = lo; skHi = hi; skLive.clear(); skNext = []; skWrong.clear(); skLift.clear();
   let w = '', b = '', x = 0; const pos = {};
   for (let m = lo; m <= hi; m++) if (skWhite(m)) {
     pos[m] = x;
@@ -13150,7 +13197,7 @@ function stKeysBuild(lo, hi) {
   }
   for (let m = lo + 1; m <= hi; m++) if (!skWhite(m)) b += `<rect class="kb" data-m="${m}" x="${pos[m - 1] * 10 + 6.8}" y="${SK_Y + 0.5}" width="6.4" height="${SK_H * 0.6}" rx="1.2"/>`;
   svg.setAttribute('viewBox', `0 0 ${x * 10} ${SK_T}`);
-  svg.innerHTML = w + b + '<g id="stKeysMk"></g><g id="stHandsG"></g>';   // the fingertips lie on the keys
+  svg.innerHTML = w + b + '<g id="stKeysGd"></g><g id="stKeysMk"></g><g id="stHandsG"></g>';   // the fingertips lie on the keys
   skEls = new Map([...svg.querySelectorAll('rect')].map((r) => [+r.dataset.m, r]));
 }
 const skX = (m) => { const r = skEls.get(Math.max(skLo, Math.min(skHi, m))); return r ? +r.getAttribute('x') + +r.getAttribute('width') / 2 : 0; };
@@ -13352,8 +13399,8 @@ function stLearnPick(k) {
   if (T.on) strumRestart(); else stShowChord(0,true);
   if (stReading() && loop && !T.on) { psSheet(loop); $('psStep').click(); }
 }
-let stStepActive = false, stStepI = -1, stStepBar = 0, stStepPv = null;
-const stStepReset = () => { const was = stStepActive; stStepI = -1; stStepBar = 0; stStepPv = null; stStepActive = false; if (was) { stKeysClear(); stLight(null); } };
+let stStepActive = false, stStepI = -1, stStepBar = 0, stStepPv = null, stStepAtt = {};
+const stStepReset = () => { const was = stStepActive; stStepI = -1; stStepBar = 0; stStepPv = null; stStepAtt = {}; stStepActive = false; if (was) { stKeysClear(); stLight(null); } };
 // one step at a time, as slowly as you like: the keys stay lit until the next tap
 async function stStepOnce() {
   if (T.on) strumStop();
@@ -13393,7 +13440,16 @@ async function stStepOnce() {
   const keys = pnpStep(ctx.currentTime + 0.03, stStepI, stStepPv, Math.max(60 / M.bpm / p.grid / (p.sig === '6/8' ? 3 : 1), 0.32), p, stVel(p, stStepI), list[nextCi], ST.pianoTone);
   stShowChord(ci);
   stKeysPv = stStepPv; stKeysChord(stStepPv); stFing = pnpFingers(p, stStepPv, stStepI, list[nextCi]);
-  stShowAttack(keys, pnpHeld(p, stStepI, stStepPv, list[nextCi], sel));
+  // a tone shared with the last stroke of a held hand stays down; the next stroke shows already now
+  const tie = new Set();
+  for (const hand of ['l', 'r']) {
+    const own = keys.filter((k) => k.hand === hand), last = stStepAtt[hand];
+    if (!own.length) continue;
+    if (last) for (const m of pkTies(p, last.notes, last.ci, own, ci)) tie.add(m);
+    stStepAtt[hand] = { notes: own, ci };
+  }
+  for (const k of keys) k.tie = tie.has(k.m);
+  stShowAttack(keys, pnpHeld(p, stStepI, stStepPv, list[nextCi], sel), pkAhead(p, list, stStepI, stStepBar, stStepPv, ci, sel), stStepAtt);
   stLight(stStepI);
   $('stTip').textContent = stLearnText(p, stStepPv);
 }
@@ -13411,14 +13467,134 @@ function pnpHeld(p,i,v,next,sel) {
   }
   return held;
 }
-function stShowAttack(notes, held) {
-  stKeysClear();
-  stKeysHit([...notes,...held].map(n=>({m:n.m,hand:n.hand,end:Infinity})));
-  for (const n of held) skEls.get(n.m)?.classList.add('held');
+/* ---------- Tastenführung: jetzt anschlagen, halten, danach ----------
+   skLive: keys under a finger (m → {m, hand, t, end, st:'now'|'hold'}), skNext: what comes next
+   ({m, hand, kind:'next'|'again'|'stay'}), skWrong: keys pressed on a MIDI keyboard that do not belong.
+   Only the picture changes: sound, timing and touch areas stay as they are. */
+// A hand plays „gebunden“ when it strikes once per bar: then a tone shared by two chords stays under the finger.
+// Rhythmic strokes (several per bar) are struck again and never tied.
+const pkLegato = (p, hand) => p.s.filter((tok) => pnpHands(tok, p)[hand]).length === 1;
+function pkTies(p, prev, prevCi, notes, ci) {
+  const tie = new Set();
+  if (!prev || prevCi === ci) return tie;
+  for (const n of notes) {
+    if (n.short || !pkLegato(p, n.hand)) continue;
+    if (prev.some((o) => o.m === n.m && o.hand === n.hand && !o.short)) tie.add(n.m);
+  }
+  return tie;
 }
-function stKeysHit(list) { for (const k of list) { const r = skEls.get(k.m); if (!r) continue; r.classList.add('hit'); r.classList.toggle('bass-key',k.hand === 'l'); skLive.set(k.m, k.end); } if (list.length) stHands(); }
-function stKeysTick(now) { let ch = false; for (const [m, end] of skLive) if (end <= now) { const r = skEls.get(m); if (r) r.classList.remove('hit','held'); skLive.delete(m); ch = true; } if (ch) stHands(); }
-function stKeysClear() { for (const m of skLive.keys()) { const r = skEls.get(m); if (r) r.classList.remove('hit','held'); } skLive.clear(); stHands(); }
+// The next sounding stroke after step i (over rests, the bar line and the loop), with its chord and voicing.
+// hand: only that hand's strokes. Same voicing rule as the scheduler, so the preview shows what will sound.
+function pkAhead(p, list, i, bar, v, ci, sel, hand = null, limit = 0) {
+  const n = p.s.length;
+  for (let d = 1; d <= 2 * n; d++) {
+    const j = (i + d) % n, b = bar + Math.floor((i + d) / n);
+    if (limit && b >= limit) return null;
+    const cj = Math.floor(b / ST.every) % list.length;
+    const vj = cj === ci ? v : pnpVoice(list[cj], cj === 0 ? null : v, p);
+    const nextChord = list[Math.floor((b + 1) / ST.every) % list.length];
+    const notes = pnpNotes(p, j, vj, nextChord).filter((x) => (sel === 'b' || sel === 'both' || x.hand === sel) && (!hand || x.hand === hand));
+    if (notes.length) return { notes, ci: cj, d, i: j, bar: b };
+  }
+  return null;
+}
+// What comes next, measured against the keys that are down now and the last stroke of each hand.
+function pkClassify(p, att, ahead) {
+  if (!ahead) return [];
+  const out = [];
+  for (const n of ahead.notes) {
+    const last = att[n.hand];
+    const stay = last && pkTies(p, last.notes, last.ci, [n], ahead.ci).has(n.m);
+    out.push({ m: n.m, hand: n.hand, kind: stay ? 'stay' : skLive.has(n.m) ? 'again' : 'next' });
+  }
+  return out;
+}
+// one step of a sequence (psSteps): strike, hold, next. linked = the player came from the step before.
+function pkGuideSeq(p, seq, pos, held, linked) {
+  const cur = seq[pos], len = seq.length;
+  const lastOf = (k, hand, inclusive) => {
+    for (let d = inclusive ? 0 : 1; d < len; d++) {
+      if (!linked && k - d < 0) return null;   // the player did not come from there
+      const s = seq[((k - d) % len + len) % len], own = s.notes.filter((x) => x.hand === hand);
+      if (own.length) return { notes: own, ci: s.ci };
+    }
+    return null;
+  };
+  const tie = new Set();
+  if (linked && len > 1) for (const hand of ['l', 'r']) {
+    const own = cur.notes.filter((x) => x.hand === hand), last = own.length && lastOf(pos, hand, false);
+    if (last) for (const m of pkTies(p, last.notes, last.ci, own, cur.ci)) tie.add(m);
+  }
+  const keys = [...held.map((x) => ({ m: x.m, hand: x.hand, st: 'hold' })),
+    ...cur.notes.map((x) => ({ m: x.m, hand: x.hand, st: tie.has(x.m) ? 'hold' : 'now' }))];
+  const nx = seq[(pos + 1) % len];
+  const att = { l: lastOf(pos, 'l', true), r: lastOf(pos, 'r', true) };
+  return { keys, ahead: { notes: nx.notes, ci: nx.ci }, att };
+}
+function stShowGuide(g) {
+  stKeysClear();
+  for (const k of g.keys) skLive.set(k.m, { m: k.m, hand: k.hand, t: -Infinity, end: Infinity, st: k.st });
+  skNext = pkClassify(stPat(), g.att, g.ahead);
+  pkPaint();
+}
+// manual step without a sequence: the player plays these notes, the other hand still holds `held`
+function stShowAttack(notes, held, ahead = null, att = null) {
+  stShowGuide({ keys: [...held.map((x) => ({ ...x, st: 'hold' })), ...notes.map((x) => ({ ...x, st: x.tie ? 'hold' : 'now' }))], ahead, att: att || {} });
+}
+const PK_CLS = ['hit', 'held', 'bass-key', 'g-now', 'g-hold', 'g-next', 'g-again', 'g-stay', 'g-wrong', 'g-lift'];
+function pkPaint() {
+  for (const r of skEls.values()) if (r.classList.length > 1) r.classList.remove(...PK_CLS);
+  const g = $('stKeysGd'), box = $('stKeys');
+  let h = '';
+  const at = (m) => { const r = skEls.get(m); if (!r) return null; const b = r.classList.contains('kb'); return { r, b, x: skX(m), y: SK_Y + (b ? SK_H * 0.6 - 5 : SK_H - 9.5) }; };
+  for (const k of skLive.values()) {
+    const a = at(k.m); if (!a) continue;
+    a.r.classList.add('hit', k.st === 'hold' ? 'g-hold' : 'g-now');
+    if (k.st === 'hold') a.r.classList.add('held');
+    a.r.classList.toggle('bass-key', k.hand === 'l');
+    h += k.st === 'hold'
+      ? `<rect class="gs hold${k.hand === 'l' ? ' lh' : ''}${a.b ? ' bk' : ''}" x="${a.x - 2.6}" y="${a.y - 0.9}" width="5.2" height="1.8" rx=".9"/>`
+      : `<circle class="gs now${a.b ? ' bk' : ''}" cx="${a.x}" cy="${a.y}" r="${a.b ? 1.9 : 2.2}"/><rect class="gs shade" x="${+a.r.getAttribute('x')}" y="${SK_Y + 0.5}" width="${a.r.getAttribute('width')}" height="2.6"/>`;
+  }
+  for (const k of skNext) {
+    const a = at(k.m); if (!a) continue;
+    const lh = k.hand === 'l' ? ' lh' : '', bk = a.b ? ' bk' : '';
+    if (k.kind === 'stay') { h += `<rect class="gs stay${lh}${bk}" x="${a.x - 2.6}" y="${a.y + (a.b ? 2.4 : 3)}" width="5.2" height="1.6" rx=".8"/>`; a.r.classList.add('g-stay'); continue; }
+    a.r.classList.add(k.kind === 'again' ? 'g-again' : 'g-next');
+    if (k.kind === 'next') a.r.classList.toggle('bass-key', k.hand === 'l');
+    const on = skLive.get(k.m), oh = on && on.st === 'hold' ? ' ohold' : '';
+    h += `<circle class="gs ${k.kind}${lh}${bk}${oh}" cx="${a.x}" cy="${a.y}" r="${k.kind === 'again' ? (a.b ? 2.9 : 3.3) : (a.b ? 2 : 2.4)}"/>`;
+  }
+  for (const m of skLift) {   // still down from the step before: let it come up
+    const a = at(m); if (!a) continue;
+    a.r.classList.add('g-lift');
+    h += `<path class="gs lift${a.b ? ' bk' : ''}" d="M${a.x - 1.9} ${a.y + 1}l1.9 -1.9l1.9 1.9"/>`;
+  }
+  for (const m of skWrong) {
+    const a = at(m); if (!a) continue;
+    a.r.classList.add('g-wrong');
+    h += `<path class="gs wrong" d="M${a.x - 1.8} ${a.y - 1.8}l3.6 3.6m0 -3.6l-3.6 3.6"/>`;
+  }
+  if (g) g.innerHTML = h;
+  if (box) box.classList.toggle('guiding', !!(skLive.size || skNext.length || skWrong.size || skLift.size));
+  stHands();
+}
+// the scheduler's keys sound now; a key struck again replaces the old picture of that key
+function stKeysHit(list) {
+  for (const k of list) { if (!skEls.has(k.m)) continue; k.st = k.tie ? 'hold' : 'now'; skLive.set(k.m, k); }
+  if (list.length) pkPaint();
+}
+// strike → hold once the attack is over, gone when the finger lifts (the pedal may ring on: that is not the finger)
+function stKeysTick(now) {
+  let ch = false;
+  for (const [m, k] of skLive) {
+    if (k.end <= now) { skLive.delete(m); ch = true; }
+    else if (k.st === 'now' && now >= k.t + Math.min(0.3, Math.max(0.12, (k.end - k.t) * 0.45))) { k.st = 'hold'; ch = true; }
+  }
+  if (ch) pkPaint();
+}
+function stKeysNext(list) { skNext = list || []; pkPaint(); }
+function stKeysClear() { skLive.clear(); skNext = []; skWrong.clear(); skLift.clear(); pkPaint(); }
 
 /* ---------- chords to practise ---------- */
 function stChordsOf(src, piano) {
@@ -13464,7 +13640,7 @@ function miniChord(svg, voicing) {
 }
 
 /* ---------- sound: a strummed guitar built from the plucked-string samples ---------- */
-const T = { on: false, nextT: 0, step: 0, bar: 0, count: 0, timer: null, preview: false, queue: [], pending: [], voices: [], bassAlt: 0, lastBar: -1, chords: [], pv: null, pci: -1, piano: false };
+const T = { att: {}, on: false, nextT: 0, step: 0, bar: 0, count: 0, timer: null, preview: false, queue: [], pending: [], voices: [], bassAlt: 0, lastBar: -1, chords: [], pv: null, pci: -1, piano: false };
 let tBus = null;
 function strumBus() {
   if (!tBus || tBus.context !== ctx) { tBus = ctx.createGain(); tBus.connect(master()); }
@@ -13560,7 +13736,7 @@ function stSchedule() {
     if (T.count > 0) {   // count-in: one bar of clicks
       const b = (compound ? 2 : beats) - T.count;
       if (!T.piano || click || ST.pianoTone) stClick(T.nextT, b === 0 ? 'accent' : 'beat');
-      T.queue.push({ t: T.nextT, count: b + 1 });
+      T.queue.push({ t: T.nextT, count: b + 1, ahead: T.piano && T.chords && T.chords.length ? pkAhead(p, T.chords, -1, 0, pnpVoice(T.chords[0], null, p), 0, stHandSel(), null, T.limit) : undefined, att: {} });
       T.count--; T.nextT += beatDur * (compound ? 3 : 1);
       continue;
     }
@@ -13586,16 +13762,28 @@ function stSchedule() {
       const b = i / p.grid;
       stClick(T.nextT, b === 0 ? 'accent' : (p.sig === '6/8' && b === 3) ? 'mid' : 'beat');
     }
-    let keys = null;
+    let keys = null, ahead;
     if (T.piano) {   // piano: the hands lie by "kurze Wege" from one chord to the next
       if (ci !== T.pci || !T.pv) { T.pv = pnpVoice(chord, ci === 0 ? null : T.pv, p); T.pci = ci; }
       keys = pnpStep(t, i, T.pv, stepDur, p, stVel(p, i), nextChord, stTone());
+      if (keys.length) {   // picture only: tied tones, how long a kept tone stays lit, and the next stroke
+        const sel = stHandSel();
+        for (const hand of ['l', 'r']) {
+          const own = keys.filter((k) => k.hand === hand), last = T.att[hand];
+          if (!own.length) continue;
+          if (last) { const tie = pkTies(p, last.notes, last.ci, own, ci); for (const k of own) k.tie = tie.has(k.m); }
+          const nh = pkAhead(p, T.chords, i, T.bar, T.pv, ci, sel, hand, T.limit);
+          if (nh) { const keep = pkTies(p, own, ci, nh.notes, nh.ci); for (const k of own) if (keep.has(k.m)) k.end = Math.max(k.end, t + nh.d * stepDur + 0.15); }
+          T.att[hand] = { notes: own, ci };
+        }
+        ahead = pkAhead(p, T.chords, i, T.bar, T.pv, ci, sel, null, T.limit);
+      }
     } else if (c !== '.' && (ST.guitar || T.preview) && !SN.run) {   // playing along: the hand strums, not the app
       const vel = stVel(p, i) * (stAcc(p, i) ? 1.04 : 1);
       const sc = (!T.preview && ST.gstage === 0 && !p.pick) ? (c === 'U' || c === 'x' ? 'x' : 'X') : c;
       stStrum(t, sc, chord, vel, stepDur, p);
     }
-    T.queue.push({ t, step: i, bar: T.bar, ci, c, keys, pv: T.piano ? T.pv : null, fing: T.piano ? pnpFingers(p, T.pv, i, nextChord) : null });
+    T.queue.push({ t, step: i, bar: T.bar, ci, c, keys, pv: T.piano ? T.pv : null, fing: T.piano ? pnpFingers(p, T.pv, i, nextChord) : null, ahead, att: ahead ? { l: T.att.l, r: T.att.r } : null });
     T.nextT += stepDur; T.step++;
   }
   while (T.pending.length && T.pending[0].t < ctx.currentTime - 0.3) T.pending.shift();
@@ -13623,7 +13811,7 @@ async function strumStart(preview) {
     // render the string samples before the clock starts, so the first bars don't stutter
     for (const ch of T.chords) for (const m of stMidi(ch.voicing)) if (m !== null) { const fr = A4 * Math.pow(2, (m - 69) / 12); stringBuf(fr, 3, 0.5); stringBuf(fr, 3, 0.62); stringBuf(fr, 3, 0.45); stringBuf(fr, 3, 0.25); }
   }
-  T.pv = null; T.pci = -1;
+  T.pv = null; T.pci = -1; T.att = {};
   T.on = true; T.step = 0; T.bar = 0; T.lastBar = -1; T.bassAlt = 0; T.queue.length = 0; T.voices = [];
   T.count = (!T.preview && ST.count) ? (T.piano && stPat().sig === '6/8' ? 2 : stBeats(stPat())) : 0;
   T.nextT = ctx.currentTime + 0.08;
@@ -13655,7 +13843,7 @@ function strumRestart() {
   if (T.piano) { pnSilence(); stKeysClear(); }
   for (const x of T.pending) if (x.t > now) { try { x.o.stop(0); } catch (e) {} }
   T.pending.length = 0; T.queue.length = 0;
-  T.step = 0; T.bar = 0; T.lastBar = -1; T.count = 0; T.nextT = now + 0.06; T.pv = null; T.pci = -1;
+  T.step = 0; T.bar = 0; T.lastBar = -1; T.count = 0; T.nextT = now + 0.06; T.pv = null; T.pci = -1; T.att = {};
   stSchedule();
 }
 function stRenderPlay() {
@@ -13866,7 +14054,11 @@ function strumVisual() {
   const now = ctx.currentTime;
   let ev = null;
   if (T.piano) stKeysTick(now);
-  while (T.queue.length && T.queue[0].t <= now) { ev = T.queue.shift(); if (ev.fing) stFing = ev.fing; if (ev.keys && ev.keys.length) stKeysHit(ev.keys); }
+  while (T.queue.length && T.queue[0].t <= now) {
+    ev = T.queue.shift(); if (ev.fing) stFing = ev.fing;
+    if (ev.keys && ev.keys.length) stKeysHit(ev.keys);
+    if (T.piano && ev.ahead !== undefined) stKeysNext(pkClassify(stPat(), ev.att || {}, ev.ahead));
+  }
   if (!ev) return;
   if (ev.count) { const c = $('stCount'); c.innerHTML = `<div>${ev.count}<small>EINZÄHLEN</small></div>`; c.classList.add('on'); if (stReading()) $('psCue').textContent = 'Einzählen · ' + ev.count; return; }
   $('stCount').classList.remove('on');
@@ -13931,7 +14123,7 @@ function psSizeStand() {
 }
 addEventListener('resize',()=>{ if ($('psDesk').open) psSizeStand(); });
 $('psDesk').addEventListener('close',()=>psResize?.disconnect());
-let psSteps = [], psPosition = -1, psLoop = null;
+let psSteps = [], psPosition = -1, psLoop = null, psShown = -1;   // psShown: the step drawn last (a tied tone needs the step before)
 $('psResume').onclick = () => {
   psSheet(); stShowChord(0,true);
   $('psStep').focus({preventScroll:true});
@@ -13985,7 +14177,9 @@ function psShowStep() {
   stFing = pnpFingers(stPat(),v,i,target);
   for (const cell of $('psPulse').querySelectorAll('[data-tick]')) cell.classList.toggle('current', +cell.dataset.tick === i);
   const held = pnpHeld(stPat(),i,v,target,psHand);
-  stShowAttack(notes,held);
+  const linked = psShown >= 0 && (psShown + 1) % psSteps.length === psPosition;
+  psShown = psPosition;
+  stShowGuide(pkGuideSeq(stPat(), psSteps, psPosition, held, linked));
   const beat = Math.floor(i / stPat().grid) + 1;
   const barLabel = psLoop || ST.every === 2 ? ' · Takt ' + bar : '';
   const count = (i % stPat().grid ? beat + ' ' : '') + stLabel(stPat(),i);
@@ -14084,10 +14278,10 @@ function psSheet(pair = null) {
   }
   psLoop = pair;
   $('psResume').hidden = !pair;
-  psSteps = []; psPosition = -1; $('psCue').textContent = ''; stKeysClear();
+  psSteps = []; psPosition = -1; psShown = -1; $('psCue').textContent = ''; stKeysClear();
   psGuide(p);
   $('psPulse').replaceChildren(psRhythm(p,psHand));
-  $('psMeaning').textContent = '● anschlagen   – halten   · Pause' + (p.s.some(t=>t.includes('K')) ? '   ○ kurz' : '');
+  $('psMeaning').textContent = '● Jetzt  – Halten  ◌ Danach  · Pause' + (p.s.some(t=>t.includes('K')) ? '  ○ kurz' : '');
   const sheet = $('psScore');
   sheet.replaceChildren();
   $('psDetails').hidden = !!pair || chords.length<2;
@@ -14352,7 +14546,7 @@ $('lsClick').onclick = () => {
   if (T.on) { strumStop(); return; }
   LS.started = true; LS.paused = false; lsTouch();
   stPlayOpt = { bars: lsStepNow().clickBars, silent: true };
-  psSoundReq++; psPosition = -1; strumStop(); strumStart(false);
+  psSoundReq++; psPosition = -1; psShown = -1; strumStop(); strumStart(false);
 };
 $('lsSong').onclick = () => {
   const id = $('lsSong').dataset.id; if (!LS.on || !id) return;
@@ -14799,7 +14993,7 @@ function psOpen(altar) {
 $('psOpen').onclick = () => {
   if (T.on && !T.preview) { strumStop(); return; }
   if (LS.on) stPlayOpt = { bars: lsStepNow().listenBars };   // the lesson's demo ends by itself
-  psSoundReq++; psPosition = -1; strumStop(); strumStart(false);
+  psSoundReq++; psPosition = -1; psShown = -1; strumStop(); strumStart(false);
 };
 $('pyStand').onclick = () => psOpen(true);
 $('psClose').onclick = () => $('psDesk').close();
@@ -15146,7 +15340,7 @@ function pnNote(midi, when = 0, vel = 0.8, ring = null, output = null) {
   if (strike) src.start(t, strike.offset, strike.duration);
   else { src.start(t); src.stop(t + b.duration / rate + 0.05); }
   const v = { src, g, midi, t, held: ring === null, release: Infinity };
-  src.onended = () => { pnAll = pnAll.filter((x) => x !== v); if (pnVoices.get(midi) === v) pnVoices.delete(midi); };
+  src.onended = () => { pnAll = pnAll.filter((x) => x !== v); if (pnVoices.get(midi) === v) { pnVoices.delete(midi); pnUnring(midi); } };
   pnVoices.set(midi, v); pnAll.push(v);
   if (ring !== null && midi < 89) pnDamp(v, t + ring, ring <= 0.21 ? 0.035 : 0.09);   // the top keys have no dampers
   // Count overlapping voices at this attack, not every note queued in advance.
@@ -15160,7 +15354,7 @@ function pnRelease(midi) {
   if (pnOpt('pedal') || midi >= 89) return;
   pnDamp(v, ctx.currentTime, 0.07);
 }
-function pnSilence() { if (!ctx) return; for (const v of pnAll) pnDamp(v, ctx.currentTime, 0.05); pnVoices.clear(); }
+function pnSilence() { pnUnringAll(); if (!ctx) return; for (const v of pnAll) pnDamp(v, ctx.currentTime, 0.05); pnVoices.clear(); }
 
 // ---- chords on the keys ----
 const pnIntervals = () => (CH_TYPES.find((x) => x[0] === CH.type) || CH_TYPES[0])[3];
@@ -15387,14 +15581,19 @@ function pnKeyAt(clientX, clientY) {
 const pnDown = new Map();   // pointer → key
 function pnPress(m, v = 0.82, sound = true) {
   if (sound) pnNote(m, 0, v);
-  pnEach(m, (k) => k.classList.add('down'));
+  pnEach(m, (k) => { k.classList.remove('ring'); k.classList.add('down'); });
   pnCheck(); pnHandsDraw();
 }
-function pnLift(m) {
+// The key always comes up when the finger lifts. With the pedal the sound rings on: shown apart from the key.
+// keep: a MIDI pedal holds the sound, the damper falls only when the pedal is lifted.
+function pnLift(m, keep = false) {
   if ([...pnDown.values()].includes(m)) return;   // another finger still holds it
-  pnRelease(m);
-  pnEach(m, (k) => k.classList.remove('down')); pnHandsDraw();
+  if (!keep) pnRelease(m);
+  const v = pnVoices.get(m), rings = keep || (!!v && v.release === Infinity && pnOpt('pedal'));
+  pnEach(m, (k) => { k.classList.remove('down'); k.classList.toggle('ring', rings); }); pnHandsDraw();
 }
+function pnUnring(m) { pnEach(m, (k) => k.classList.remove('ring')); }
+function pnUnringAll() { for (const k of document.querySelectorAll('#pnKb .pk.ring')) k.classList.remove('ring'); }
 (() => {
   const kb = $('pnKb');
   kb.addEventListener('pointerdown', (e) => {
@@ -15593,7 +15792,7 @@ $('pnAllInv').addEventListener('click', (e) => { const b = e.target.closest('but
 $('pnTHand').addEventListener('click', () => { PN.hand = !PN.hand; pnSave(); pnRender(); requestAnimationFrame(() => { pnLayout(); pnShowChord(false); }); });
 $('pnTPedal').addEventListener('click', () => {
   PN.pedal = !PN.pedal; pnSave(); pnRender();
-  if (!PN.pedal && ctx) { const held = new Set(pnDown.values()); for (const v of pnAll) if (!held.has(v.midi)) pnDamp(v, ctx.currentTime, 0.1); }
+  if (!PN.pedal && ctx) { const held = new Set(pnDown.values()); for (const v of pnAll) if (!held.has(v.midi)) pnDamp(v, ctx.currentTime, 0.1); pnUnringAll(); }
 });
 // Querformat: the app stays upright elsewhere; here a tap turns it (installed app on Android),
 // otherwise a hint to turn the phone. Leaving the piano turns it back.
@@ -23778,8 +23977,19 @@ function midiClear(port) {
   port.channels.clear(); port.status = 0; port.bytes = [];
 }
 function midiRelease(key) {
+  if (key.sus) {   // the key came up under the pedal earlier: now the damper falls
+    key.sus = false;
+    if (![...pnDown.values()].includes(key.note)) { pnRelease(key.note); pnUnring(key.note); }
+    return;
+  }
   if (!pnDown.delete(key)) return;
   pnLift(key.note); pnCheck();
+}
+// the keys a MIDI keyboard holds down right now (a pedal tail is not a key)
+function midiHeld() {
+  const held = new Set();
+  for (const port of midiPorts.values()) for (const c of port.channels.values()) for (const k of c.keys.values()) if (k.down) held.add(k.note);
+  return held;
 }
 function midiMessage(port, status, note, velocity, age) {
   const cmd = status & 240, id = status & 15;
@@ -23790,7 +24000,11 @@ function midiMessage(port, status, note, velocity, age) {
     const key = ch.keys.get(n);
     if (!key) return;
     key.down = false;
-    if (ch.pedal && !force) return;
+    if (LS.on && view === 'strum') pkMidiShow(midiHeld());
+    if (ch.pedal && !force) {   // under the pedal the key comes up, the sound rings on until the pedal is lifted
+      if (pnDown.delete(key)) { key.sus = true; pnLift(key.note, true); pnCheck(); }
+      return;
+    }
     ch.keys.delete(n); midiRelease(key);
   }
   if (cmd === 176) {
@@ -23804,7 +24018,7 @@ function midiMessage(port, status, note, velocity, age) {
   }
   if (cmd === 128 || !velocity) return lift(note);
   const key = ch.keys.get(note) || {note};
-  key.down = true; ch.keys.set(note,key);
+  key.down = true; key.sus = false; ch.keys.set(note,key);
   const sound = $('midiSound').checked;
   if (view === 'piano') {
     if (note < PN_LO || note > PN_HI) return;
@@ -23813,7 +24027,7 @@ function midiMessage(port, status, note, velocity, age) {
     // Pedal tails belong to the sound, not to the next chord.
     const held = new Set();
     for (const c of port.channels.values()) for (const k of c.keys.values()) if (k.down) held.add(k.note);
-    if (LS.on && view === 'strum') midiLesson(note,held,sound);
+    if (LS.on && view === 'strum') { midiLesson(note,held,sound); pkMidiShow(held); }
     else prMidiNote(note,true,held,sound,age);
   }
 }
@@ -23909,6 +24123,19 @@ function midiLesson(note,held,sound) {
   $('psCue').textContent = '✓ Weiter mit ' + $('psCue').textContent;
 }
 
+// MIDI in the lesson: the keys still to strike, the keys really held down and a key that does not belong.
+// The next step stays visible. Nothing is judged without a key from the player.
+function pkMidiShow(held) {
+  if (!LS.on || T.on || psPosition < 0 || !psSteps.length || !$('lsRate').hidden) return;
+  const target = new Set(psSteps[psPosition].notes.map((n) => n.m));
+  for (const [m, k] of skLive) if (target.has(m)) k.st = held.has(m) ? 'hold' : 'now';
+  // a key of the step before that is still down only has to come up; any other key does not belong
+  const before = psShown >= 0 && psSteps.length > 1 ? new Set(psSteps[(psPosition - 1 + psSteps.length) % psSteps.length].notes.map((n) => n.m)) : new Set();
+  const extra = [...held].filter((m) => !target.has(m) && !skLive.has(m));
+  skWrong = new Set(extra.filter((m) => !before.has(m)));
+  skLift = new Set(extra.filter((m) => before.has(m)));
+  pkPaint();
+}
 function interruptPractice({route=false}={}) {
   micGeneration++;
   for (const port of midiPorts.values()) midiClear(port);
@@ -23918,7 +24145,7 @@ function interruptPractice({route=false}={}) {
   if (view === 'songs') { sbStop(); sbaStop(); }
   if (view === 'piano') {
     pnDown.clear(); if (PN_READY) pnSilence();
-    for (const k of $('pnKb').querySelectorAll('.down')) k.classList.remove('down');
+    for (const k of $('pnKb').querySelectorAll('.down, .ring')) k.classList.remove('down', 'ring');
   }
   if (toolMic) endRange();
   if (stream) {

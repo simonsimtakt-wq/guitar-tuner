@@ -28,8 +28,12 @@ for(const native of [false,true]){
  const check=async(data,n)=>{const actual=await p.evaluate(d=>{send(d);return new Set([...document.querySelectorAll('#pnKb .down')].map(k=>k.offsetLeft)).size},data);assert.equal(actual,n,String(data))};
  await check([144,60,95],1);assert.match(await p.locator('#pnKb .down .nm').first().textContent(),/C4/);
  await check([144,60,100],1);await check([144,60,0],0);
- await check([144,60,85,64,100,67,90],3);await check([176,64,127,128,60,0,64,0,67,0],3);
- await check([176,64,0],0);await check([144,60,80,145,60,80,128,60,0],1);
+ await check([144,60,85,64,100,67,90],3);
+ // under the pedal the keys come up at once, the sound rings on (shown apart as .ring); lifting the pedal ends it
+ await check([176,64,127,128,60,0,64,0,67,0],0);
+ assert.equal(await p.locator('#pnKb .ring').evaluateAll(els=>new Set(els.map(k=>k.offsetLeft)).size),3,'pedal tails shown apart from the keys');
+ await check([176,64,0],0);
+ assert.equal(await p.locator('#pnKb .ring').count(),0,'pedal up: no tail left');await check([144,60,80,145,60,80,128,60,0],1);
  if(native){
    await p.evaluate(()=>pauseAudio());
    assert.equal(await p.locator('#pnKb .down').count(),0);
