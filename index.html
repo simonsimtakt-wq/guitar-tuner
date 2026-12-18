@@ -3399,12 +3399,78 @@ button, .tabs, .apphead { -webkit-touch-callout: none; }
 .ps-walk .segs { flex:1; min-width:0; }
 #psCtl { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
 #psCtl .st-tempo { gap:10px; }
-#viewStrum.reading #psHands { display:none; }
-#viewStrum.reading .ps-walk { justify-content:flex-end; }
-#viewStrum.reading #psStep { min-height:42px; padding:0 18px; }
-#psStep { background:var(--accent-soft); padding:0 12px; font-size:14px; font-weight:700; border-radius:12px; }
-#psCue:not(:empty) { text-align:center; font-weight:650; padding:6px; font-size:14px; }
-#viewStrum.reading #stKeys { min-height:110px; }
+#psStep { background:var(--accent-soft); padding:0 12px; font-size:15px; font-weight:700; border-radius:12px; }
+#psCue { flex:1; min-width:0; text-align:left; font-weight:650; padding:2px 4px; font-size:14px; line-height:1.25; }
+/* Klavier · Lernen (LERNPLAN B): one screen without scrolling. Pattern and chord on top, the keys take what is left,
+   then the grid and right at it hand, tempo, Vorspielen and Nächster Schlag. The rest waits behind „Mehr“. */
+body:has(#viewStrum.reading:not([hidden])) .storehint { display:none; }
+#psTop, #psMore[hidden] { display:none; }
+#viewStrum.piano.reading > :is(.st-top,.st-head,#psTools,#psKeyInfo,#stLearn,#stCustom) { display:none; }
+#viewStrum.piano.reading:not([hidden]) {
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(96px,1fr); grid-auto-rows:auto;
+  align-items:stretch; align-content:stretch; justify-items:stretch; gap:6px; width:100%; max-width:560px; overflow-y:auto;
+  padding:6px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));
+}
+#viewStrum.piano.reading > :not(.st-side) { grid-row:auto; grid-column:auto; }
+#viewStrum.piano.reading > #psMusic { display:contents; }
+#viewStrum.piano.reading > #psTop { display:flex; align-items:stretch; gap:6px; min-width:0; }
+#psTop #stBack { flex:none; min-width:44px; min-height:44px; justify-content:center; }
+#psTop #stBackLbl { display:none; }
+#psTop #stOpen { flex:1; min-width:0; min-height:44px; flex-direction:row; justify-content:center; gap:8px; padding:4px 10px; }
+#psTop #stOpen #stMore { display:none; }
+#psTop #stOpen .st-more { display:flex; padding:0; background:none; }
+#psTop #stOpen b { font-size:17px; }
+#psTop #stChordBtn { flex:none; width:auto; max-width:46%; min-height:44px; gap:8px; padding:4px 8px 4px 12px; }
+#psTop #stChordBtn .st-cname { flex-direction:column; align-items:flex-start; gap:0; }
+#psTop #stChordBtn .st-cname b { font-size:22px; }
+#psTop #stChordBtn .st-seq { display:none; }
+#psTop #stChordBtn #stCNext { font-size:11px; max-width:92px; }
+#psTop #stChordBtn .st-cbtn { padding:7px; font-size:0; gap:0; }
+#viewStrum.piano.reading > #stKeys { height:auto; min-height:96px; padding:4px 6px; contain:size; }   /* the row decides the height, not the drawing */
+#viewStrum.piano.reading .ps-meaning { margin:-2px 0 0; font-size:12px; }
+#viewStrum.piano.reading #psHands button { min-height:44px; font-size:15px; }
+#psTempo { display:flex; align-items:center; gap:6px; min-width:0; }
+#psTempo .st-tempo { width:auto; flex:none; gap:2px; }
+#viewStrum.piano.reading #psTempo .nudge { width:44px; height:44px; }
+#psTempo .st-bpm { min-width:58px; max-width:84px; }
+#psTempo .st-bpm small { font-size:10px; letter-spacing:0; text-align:center; line-height:1.1; }
+#psPace { flex:1; min-width:0; }
+#psPace button { min-height:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:3px 1px; font-size:13px; font-weight:700; line-height:1.1; letter-spacing:-.01em; }
+#psPace button small { font-size:11px; font-weight:600; opacity:.8; font-variant-numeric:tabular-nums; }
+#psAct { display:flex; gap:6px; min-width:0; }
+#psAct > button { flex:1; min-width:0; min-height:48px; justify-content:center; padding:0 6px; border-radius:12px; font-size:15px; font-weight:700; white-space:nowrap; }
+@media (max-width:359px) { #psAct > button { font-size:14px; letter-spacing:-.01em; } }
+#psAct #psOpen.going { background:var(--accent); color:var(--accent-ink, #fff); }
+#psFoot { display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px; min-height:44px; min-width:0; }
+#psFoot #psResume { width:auto; flex:none; }
+#psMoreBtn { flex:none; min-width:64px; min-height:44px; padding:0 14px; border-radius:12px; background:var(--soft); font-size:14px; font-weight:700; }
+#psMoreBtn[aria-expanded=true] { background:var(--fg); color:var(--bg); }
+#psMore:not([hidden]) { display:flex; flex-direction:column; gap:8px; min-width:0; }
+#psMore #psCtl { margin-top:0; gap:8px; }
+#psMore #psMode button, #psMore #stInst button { min-height:44px; }
+#psMore #psFingers { margin-left:0; min-height:44px; }
+#psMore #psGuide { margin-top:0; }
+@media (max-width:359px) { #psTop #stChordBtn #stCNext { display:none; } #psTop #stOpen b { font-size:15px; } }
+@media (orientation:portrait) and (max-height:600px) { #viewStrum.piano.reading:not([hidden]) { gap:4px; padding-top:4px; padding-bottom:4px; } }
+@media (orientation:landscape) and (max-height:520px) {
+  #viewStrum.piano.reading:not([hidden]) { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); grid-template-rows:auto auto minmax(44px,1fr) auto auto; column-gap:10px; max-width:940px; padding-top:4px; padding-bottom:4px; }
+  #viewStrum.piano.reading > #stKeys { grid-column:1; grid-row:1 / span 3; }
+  #viewStrum.piano.reading #psPulse { grid-column:1; grid-row:4; align-self:center; }
+  #viewStrum.piano.reading .ps-meaning { grid-column:1; grid-row:5; align-self:center; }
+  #viewStrum.piano.reading > #psTop { grid-column:2; grid-row:1; }
+  #viewStrum.piano.reading .ps-walk { grid-column:2; grid-row:2; }
+  #viewStrum.piano.reading #psTempo { grid-column:2; grid-row:3; align-self:center; }
+  #viewStrum.piano.reading #psAct { grid-column:2; grid-row:4; }
+  #viewStrum.piano.reading #psFoot { grid-column:2; grid-row:5; }
+  #viewStrum.piano.reading #psMore { grid-column:1 / -1; grid-row:6; }
+}
+@media (min-width:760px) and (min-height:600px) {
+  #viewStrum.piano.reading:not([hidden]) { grid-template-columns:270px minmax(0,1fr); grid-template-rows:auto auto; align-content:start; column-gap:18px; row-gap:6px; padding-top:4px; padding-bottom:4px; max-width:1100px; }   /* stKeysRange gives the keys their height here */
+  #viewStrum.piano.reading > :not(.st-side), #viewStrum.piano.reading > #psMusic > * { grid-column:2; }
+  #viewStrum.piano.reading > .st-side { grid-column:1; grid-row:1 / span 9; }
+  #psTop #stOpen b { font-size:20px; }
+  #psTop #stChordBtn .st-seq { display:flex; }
+}
 #psScore { display:flex; gap:6px; flex-wrap:wrap; }
 #psTiming[aria-pressed=true] { background:var(--fg); color:var(--bg); }
 #psTiming[hidden],#psCopy footer[hidden],#psDetails[hidden] { display:none; }
@@ -4362,6 +4428,7 @@ html.sbm .sb-secup button small { font-size: 11.5px; font-weight: 600; color: va
 </section>
 <section class="app" id="viewStrum" hidden aria-label="Schlagmuster">
   <aside class="st-side" id="stSide" hidden aria-label="Alle Begleitmuster und Tipps"><h3 class="st-side-h">Begleitmuster</h3><div class="st-list" id="stSideList"></div><div class="st-side-tips" id="stSideTips"></div></aside>
+  <div id="psTop"></div>
   <div class="st-top"><button class="pr-back st-back" id="stBack" type="button"><svg aria-hidden="true"><use href="#i-prev"/></svg><span id="stBackLbl">Üben</span></button>
   <div class="segs st-inst" id="stInst" role="radiogroup" aria-label="Instrument">
     <button type="button" role="radio" data-inst="guitar" aria-checked="true"><svg aria-hidden="true"><use href="#i-guitar"/></svg>Gitarre</button>
@@ -4380,7 +4447,7 @@ html.sbm .sb-secup button small { font-size: 11.5px; font-weight: 600; color: va
   </button>
   <div id="psTools" hidden>
     <div class="segs" id="psMode" role="radiogroup" aria-label="Klavier üben"></div>
-    <button id="psOpen" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Spielen</span></button>
+    <button id="psOpen" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Vorspielen</span></button>
   </div>
   <div class="st-card" id="stCard"><div class="st-count" id="stCount" aria-hidden="true"></div></div>
   <div class="st-keys" id="stKeys" hidden aria-hidden="true"><svg id="stKeysSvg"></svg></div>
@@ -4392,14 +4459,17 @@ html.sbm .sb-secup button small { font-size: 11.5px; font-weight: 600; color: va
   <div id="psMusic" hidden>
     <div id="psPulse"></div>
     <p class="ps-meaning" id="psMeaning"></p>
-    <div id="psCtl"></div>
-    <div class="ps-walk"><div class="segs" id="psHands" role="radiogroup" aria-label="Hände zum Üben"></div><button id="psStep" type="button">Schritt ›</button></div>
-    <div id="psCue" role="status"></div>
-    <button id="psResume" type="button" hidden>Wechsel beenden · ganze Folge</button>
-    <div id="psGuide"></div>
-    <details id="psDetails"><summary>Akkordwechsel üben</summary>
-      <div class="ps-sheet" id="psScore"></div>
-    </details>
+    <div class="ps-walk"><div class="segs" id="psHands" role="radiogroup" aria-label="Hände zum Üben"></div></div>
+    <div id="psTempo"><div class="segs" id="psPace" role="radiogroup" aria-label="Tempo"></div></div>
+    <div id="psAct"><button id="psStep" type="button">Nächster Schlag ›</button></div>
+    <div id="psFoot"><div id="psCue" role="status"></div><button id="psResume" type="button" hidden>Wechsel beenden · ganze Folge</button><button id="psMoreBtn" type="button" aria-expanded="false" aria-controls="psMore">Mehr</button></div>
+    <div id="psMore" hidden>
+      <div id="psCtl"></div>
+      <div id="psGuide"></div>
+      <details id="psDetails"><summary>Akkordwechsel üben</summary>
+        <div class="ps-sheet" id="psScore"></div>
+      </details>
+    </div>
   </div>
   <div class="st-learn" id="stLearn" role="radiogroup" aria-label="Lernweg: Schritt für Schritt vorspielen lassen" hidden></div>
   <div class="st-custom" id="stCustom" hidden>
@@ -12556,6 +12626,8 @@ if (ST.inst !== 'piano') ST.inst = 'guitar';
 if (![0, 1, 2, 3].includes(ST.pstage)) ST.pstage = 3;
 if (![0, 1, 2, 3].includes(ST.gstage)) ST.gstage = 3;
 if (!ST.best || typeof ST.best !== 'object' || Array.isArray(ST.best)) ST.best = {};
+if (!['both', 'l', 'r'].includes(ST.phand)) ST.phand = ['l', 'r'][ST.pstage] || 'both';
+if (typeof ST.pfast !== 'boolean') ST.pfast = ST.pstage === 3;
 // own: a tempo the player chose by hand, per pattern. Without one the Lernweg step decides.
 if (!ST.own || typeof ST.own !== 'object' || Array.isArray(ST.own)) ST.own = {};
 for (const k of Object.keys(ST.own)) if (!(Number.isInteger(ST.own[k]) && ST.own[k] >= 20 && ST.own[k] <= 300)) delete ST.own[k];
@@ -12677,7 +12749,8 @@ const stTone = () => ST.pianoTone;
 const pnpTarget = (p) => p.bpm || [80, 90, 76, 88, 96, 96, 112][p.lvl - 1] || 80;
 const pnpSlow = (p) => Math.max(50, Math.round(pnpTarget(p) * 0.65 / 2) * 2);
 // Tempo in Anschlag: the Lernweg step gives slow or target tempo, a tempo set by hand wins until a step is picked again.
-const stStageBpm = (p = stPat()) => (stPiano() ? ST.pstage : ST.gstage) === 3 ? pnpTarget(p) : pnpSlow(p);
+const stFast = () => !stPiano() ? ST.gstage === 3 : psListen ? ST.pstage === 3 : ST.pfast;   // Klavier · Lernen keeps hand and tempo apart
+const stStageBpm = (p = stPat()) => stFast() ? pnpTarget(p) : pnpSlow(p);
 const stOwnBpm = (p = stPat()) => { const own = ST.own[p.id]; return Number.isInteger(own) && own !== stStageBpm(p) ? own : null; };
 const stWantBpm = (p = stPat()) => stOwnBpm(p) ?? stStageBpm(p);
 function stTempoEnter() { if (stMetroBpm == null) stMetroBpm = M.bpm; setBpm(stWantBpm(), false); }
@@ -13100,7 +13173,7 @@ function stLearnPick(k) {
     return;
   }
   const loop = psLoop;
-  ST.pstage = k; saveST();
+  ST.pstage = k; ST.phand = ['l', 'r'][k] || 'both'; ST.pfast = k === 3; saveST();
   stTempoStage();
   stStepReset(); stSync();
   // Lernen: the stage picks the hand, a chosen change keeps practising
@@ -13410,7 +13483,8 @@ function stRenderPlay() {
   $('stPlay').querySelector('span').textContent = T.on && !T.preview ? 'Stopp' : 'Start';
   const ps = $('psOpen'), going = T.on && !T.preview;
   ps.querySelector('use').setAttribute('href', going ? '#i-stop' : '#i-play');
-  ps.querySelector('span').textContent = going ? 'Stopp' : 'Spielen';
+  ps.querySelector('span').textContent = going ? 'Stopp' : 'Vorspielen';
+  ps.classList.toggle('going', going);
   ps.setAttribute('aria-pressed', String(going));
   if (!going) for (const cell of $('psPulse').querySelectorAll('.now')) cell.classList.remove('now');
   const pb = $('chPattern');
@@ -13621,7 +13695,9 @@ function strumVisual() {
   if (ev.fing) stHands();
 }
 // Spielblatt: no timers, microphone or playback. Chord names can come from saved songs.
-let psListen = false, psHand = 'both';
+let psListen = false, psHand = 'both', psLaid = null;
+// Lernen stores hand and tempo apart. The four Lernweg steps of „Üben“ (ST.pstage) follow where they can.
+function psStageSync() { ST.pstage = ST.phand === 'l' ? 0 : ST.phand === 'r' ? 1 : ST.pfast ? 3 : 2; }
 // Adapt the key length to the available space without stretching the labels.
 const psKeyLayouts = new WeakMap();
 function psFitKeyboard(svg) {
@@ -13850,11 +13926,10 @@ function psSheet(pair = null) {
       button.textContent=c.name+' → '+next.name;
       button.setAttribute('aria-label', c.name+' nach '+next.name+' üben');
       button.onclick=()=>{
-        $('psDetails').open=false;
+        $('psDetails').open=false; psMoreSet(false);
         psSheet([i,(i+1)%chords.length]);
         $('psStep').click();
         $('psStep').focus({preventScroll:true});
-        $('stKeys').scrollIntoView({block:'center'});
       };
       sheet.append(button);
     }
@@ -13875,21 +13950,62 @@ function psSync() {
   $('viewStrum').classList.toggle('reading',reading);
   $('psTools').hidden = !piano; $('psMusic').hidden = !reading;
   $('psOpen').hidden = !reading;
-  // Lernen keeps the practice controls: Lernweg, tempo, sound, click, count-in, ramp.
-  const parts = [$('stLearn'), document.querySelector('#viewStrum .st-tempo'), document.querySelector('#viewStrum .st-togs')];
-  if (reading) $('psCtl').append(...parts);
-  else { $('stCustom').before(parts[0]); document.querySelector('#viewStrum .transport').before(parts[1], parts[2]); }
-  if (reading) psHand = ['l', 'r'][ST.pstage] || 'both';
-  $('psKeyInfo').hidden = !piano;
+  // Lernen is one screen without scrolling: pattern and chord on top, keys, grid, then hand, tempo,
+  // Vorspielen and Nächster Schlag at the grid. Everything else waits behind „Mehr“. The elements move, nothing is doubled.
+  if (psLaid !== reading) {
+    psLaid = reading;
+    const q = (sel) => document.querySelector('#viewStrum ' + sel);
+    const tempo = q('.st-tempo'), togs = q('.st-togs');
+    if (reading) {
+      $('psTop').append($('stBack'), $('stOpen'), $('stChordBtn'));
+      $('psTempo').prepend(tempo);
+      $('psAct').prepend($('psOpen'));
+      $('psCtl').append($('psMode'), $('stInst'), togs, $('psFingers'));
+    } else {
+      q('.st-top').append($('stBack'), $('stInst'));
+      $('stNext').before($('stOpen'));
+      q('.st-head').after($('stChordBtn'));
+      $('psTools').append($('psMode'), $('psOpen'));
+      $('psKeyInfo').append($('psFingers'));
+      q('.transport').before(tempo, togs);
+    }
+    psMoreSet(false);
+  }
+  if (reading) psHand = ST.phand;
+  $('psKeyInfo').hidden = !piano || reading;
   $('psSound').hidden = reading;
   psFingersSync();
+  psPaceSync();
   for (const b of $('psMode').children) b.setAttribute('aria-checked',String((b.dataset.v === 'listen') === psListen));
   if (reading) { psSheet(); stHands(); }
 }
-segButtons($('psHands'), {both:'Beide', l:'Links', r:'Rechts'}, key => {
-  psHand = key; psSheet(psLoop);
-  if (psLoop) $('psStep').click(); else stShowChord(0,true);
+// The hand is one choice, the tempo another. Picking a hand never changes the tempo.
+segButtons($('psHands'), {l:'Links', r:'Rechts', both:'Zusammen'}, key => {
+  psHand = ST.phand = key; psStageSync(); saveST(); psSheet(psLoop);
+  if (T.on) strumRestart();
+  else if (psLoop) $('psStep').click(); else stShowChord(0,true);
 });
+segButtons($('psPace'), {slow:'Langsam', target:'Zieltempo'}, key => {
+  ST.pfast = key === 'target'; psStageSync(); stTempoStage(); stSync();
+});
+for (const b of $('psPace').children) b.innerHTML = `<span>${b.textContent}</span><small></small>`;
+function psPaceSync() {
+  const p = stPat(), own = stOwnBpm(p);
+  for (const b of $('psPace').children) {
+    const fast = b.dataset.v === 'target';
+    b.querySelector('small').textContent = (fast ? pnpTarget(p) : pnpSlow(p)) + ' BPM';
+    b.setAttribute('aria-checked', String(!own && fast === ST.pfast));
+  }
+}
+// „Mehr“: view, sound, hints and single chord changes. Only this part may scroll.
+function psMoreSet(open) {
+  $('psMore').hidden = !open;
+  $('psMoreBtn').setAttribute('aria-expanded', String(open));
+  $('psMoreBtn').textContent = open ? 'Weniger' : 'Mehr';
+  const v = $('viewStrum');   // only the view scrolls, never the page behind it
+  v.scrollTop = open ? v.scrollTop + $('psFoot').getBoundingClientRect().top - v.getBoundingClientRect().top - 6 : 0;
+}
+$('psMoreBtn').onclick = () => psMoreSet($('psMore').hidden);
 function psFingersSync() {
   $('stKeys').classList.toggle('no-fingers',!ST.fingers);
   $('psFingers').setAttribute('aria-pressed',String(ST.fingers));
