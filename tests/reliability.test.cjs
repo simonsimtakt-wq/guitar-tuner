@@ -273,11 +273,14 @@ test('mix scales the three parts independently without shifting beats', () => {
 
 const practice = vm.runInNewContext(fs.readFileSync('practice.js', 'utf8') + '\nPractice');
 test('15-minute plans retain progress across three days and trim old entries', () => {
-  for (const inst of ['guitar','piano','voice']) {
+  for (const inst of ['guitar','piano','bass','voice','rhythm']) {
     let saved = {};
     for(let i=0; i<35; i++) {
       const now = new Date(2027, 2, 26 + i, 12);
       const plan = practice.coach(inst, saved, now);
+      // every plan holds 15 minutes and only targets the app registers (the metronome is 'metro', not an Üben entry)
+      assert.equal(plan.lessons.reduce((sum, [, minutes]) => sum + minutes, 0), 15, inst + ' day ' + i);
+      assert.ok(plan.lessons.every(([id]) => id !== 'pr:metro'), inst + ' day ' + i);
       assert.equal(plan.stage, i < 2 ? 0 : i < 5 ? 1 : 2);
       assert.equal(plan.done.length, 0);
       assert.equal(plan.previousMinutes, Math.min(6, i) * 15);

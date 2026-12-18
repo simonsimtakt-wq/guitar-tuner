@@ -41,13 +41,87 @@ await click('#gdBody [data-id=songs]');
 await click('[data-view=practice]');
 await click('#prList [data-go=strum]');
 const shot=async name=>{if(process.env.PS_SHOTS)await p.screenshot({path:process.env.PS_SHOTS+'/'+name+'.png'})};
+// Lernen keeps view, sound, hints and single chord changes behind „Mehr“
+const more=async open=>{if(await p.isVisible('#psMore')!==open)await click('#psMoreBtn')};
+// LERNPLAN B: keys and controls lie inside the usable area between header and tab bar, nothing covers a control
+const layout=async label=>{
+ const bad=await p.evaluate(()=>{
+  const out=[], view=document.getElementById('viewStrum'), W=innerWidth;
+  const top=document.querySelector('.apphead').getBoundingClientRect().bottom, bottom=document.querySelector('.tabs').getBoundingClientRect().top;
+  if(view.scrollTop||document.scrollingElement.scrollTop)out.push('scrolled: view '+view.scrollTop+', page '+document.scrollingElement.scrollTop+', content '+view.scrollHeight+' in '+view.clientHeight);
+  if(view.scrollHeight>view.clientHeight+1)out.push('needs scrolling '+view.scrollHeight+'>'+view.clientHeight);
+  if(document.documentElement.scrollWidth>W)out.push('wider than the screen');
+  const hint=document.getElementById('storeHint');
+  if(hint&&hint.getBoundingClientRect().height)out.push('store hint on the practice screen');
+  const box=sel=>{const el=document.querySelector(sel);if(!el)return out.push('missing '+sel),null;const r=el.getBoundingClientRect();
+   if(!r.width||!r.height)out.push('hidden '+sel);
+   if(r.top<top-1||r.bottom>bottom+1||r.left<-1||r.right>W+1)out.push('outside '+sel+' '+Math.round(r.top)+'–'+Math.round(r.bottom)+' of '+Math.round(top)+'–'+Math.round(bottom));
+   return {el,r}};
+  for(const sel of ['#stKeys','#stKeysSvg','#psPulse','#psCue'])box(sel);
+  if(document.getElementById('stKeys').getBoundingClientRect().height<90)out.push('keys too small');
+  const hit=document.querySelector('#stKeysSvg .hit');
+  if(!hit)out.push('no key lit');else{const r=hit.getBoundingClientRect();if(r.top<top||r.bottom>bottom)out.push('lit key outside')}
+  const buttons=['#stBack','#stOpen','#stChordBtn','#psStep','#psOpen','#psMoreBtn','#stMinus','#stPlus',
+   ...[...document.querySelectorAll('#psHands button,#psPace button')].map(b=>'#'+b.parentElement.id+' [data-v="'+b.dataset.v+'"]')];
+  for(const sel of buttons){const b=box(sel);if(!b)continue;
+   if(b.r.height<44||b.r.width<44)out.push('touch target '+sel+' '+Math.round(b.r.width)+'×'+Math.round(b.r.height));
+   const at=document.elementFromPoint(b.r.left+b.r.width/2,b.r.top+b.r.height/2);
+   if(!at||!b.el.contains(at))out.push('covered '+sel+' by '+(at&&(at.id||at.className)))}
+  return out;
+ });
+ assert.deepEqual(bad,[],label);
+};
+const storeHint=await p.evaluate(()=>!document.getElementById('storeHint').hidden);   // shown in this browser at all?
 await p.reload();
 await p.waitForSelector('#stKeysSvg');
+assert.equal(await p.isVisible('#storeHint'),false);
 await shot('start');
-assert.equal(await p.innerText('#psMode [data-v=read]'),'Lernen');
+assert.equal(await p.textContent('#psMode [data-v=read]'),'Lernen');
 assert.equal(await p.isVisible('#psScore'),false);
+await more(true);
 await click('#psFingers');assert.equal(await p.isVisible('#stHandsG .f'),false);
 await click('#psFingers');
+await more(false);
+// four steps on every size without scrolling, keys and controls in view; a turn keeps chord, beat, hand and tempo
+await click('#psPace [data-v=target]');await click('#psHands [data-v=l]');
+assert.equal(await p.innerText('#stBpm'),'80','a hand choice leaves the tempo alone');
+await click('#psHands [data-v=both]');
+assert.equal(await p.locator('#psPace [data-v=target]').getAttribute('aria-checked'),'true');
+for(const [width,height] of [[320,568],[375,667],[390,844],[667,375],[1024,768]]){
+ await p.setViewportSize({width,height});await p.waitForTimeout(170);
+ for(let n=1;n<=4;n++){await click('#psStep');await layout(width+'×'+height+' step '+n)}
+ await shot('lernen'+width);
+}
+await p.setViewportSize({width:375,height:667});await p.waitForTimeout(170);
+await click('#psHands [data-v=r]');await click('#psStep');await click('#psStep');
+const state=()=>p.evaluate(()=>[document.getElementById('psCue').textContent,document.getElementById('stBpm').textContent,
+ document.querySelector('#psHands [aria-checked=true]').dataset.v,document.getElementById('stCName').textContent,
+ [...document.querySelectorAll('#stKeysSvg rect.hit')].map(el=>el.dataset.m).join()]);
+const before=await state();
+await p.setViewportSize({width:667,height:375});await p.waitForTimeout(170);
+assert.deepEqual(await state(),before,'turned to landscape');await layout('turned');
+await p.setViewportSize({width:375,height:667});await p.waitForTimeout(170);
+assert.deepEqual(await state(),before,'turned back');
+// dark colours and a much larger text: nothing is covered, details may scroll, no control gets smaller
+await p.emulateMedia({colorScheme:'dark'});await click('#psStep');await layout('dark');await shot('lernen-dunkel');
+await p.emulateMedia({colorScheme:'light'});
+// like the text zoom of a WebView: every font 1.3 times as large, the layout width stays
+await p.evaluate(()=>{
+ const els=[...document.querySelectorAll('#viewStrum *,.tabs *,.apphead *')].filter(el=>el instanceof HTMLElement);
+ const sizes=els.map(el=>parseFloat(getComputedStyle(el).fontSize)*1.3);
+ els.forEach((el,i)=>{el.dataset.fs=el.style.fontSize;el.style.fontSize=sizes[i]+'px'});
+});
+await p.waitForTimeout(170);
+await click('#psStep');await click('#psHands [data-v=l]');await click('#psHands [data-v=both]');await click('#psOpen');await click('#psOpen');
+assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.getElementById('viewStrum').scrollWidth<=document.getElementById('viewStrum').clientWidth+1),'large text: no sideways scrolling');
+assert.ok(await p.evaluate(()=>parseFloat(getComputedStyle(document.getElementById('psStep')).fontSize)>=14*1.3),'large text: the font is not reduced');
+assert.ok(await p.evaluate(()=>document.getElementById('stKeys').getBoundingClientRect().height>=90),'large text: the keys keep their height');
+await shot('lernen-gross');
+await p.evaluate(()=>{for(const el of document.querySelectorAll('[data-fs]')){el.style.fontSize=el.dataset.fs;delete el.dataset.fs}});await p.waitForTimeout(170);
+await click('#psPace [data-v=slow]');
+assert.equal(await p.innerText('#stBpm'),'52');
+await click('#psStep');await layout('after large text');
+await click('#psHands [data-v=both]');   // a hand choice starts the pattern again at the first beat
 assert.ok(await p.isVisible('#stKeysSvg'));
 await click('#psStep');
 assert.ok(await p.locator('#stKeysSvg .hit').count()>0);
@@ -58,19 +132,21 @@ await click('#psStep');
 assert.match(await p.innerText('#psCue'), /Takt 2/);
 assert.equal(await p.isVisible('#stPlay'),false);
 // Spielen plays here: keys, hands and grid stay, the column moves, and it sounds.
-assert.equal(await p.innerText('#psOpen'),'Spielen');
+assert.equal(await p.innerText('#psOpen'),'Vorspielen');
 await click('#psOpen');
 await p.waitForSelector('#psPulse .now');
 await p.waitForFunction(()=>window.peak?.()>0.01);
 assert.equal(await p.locator('#psDesk[open]').count(),0);
 assert.ok(await p.isVisible('#stKeysSvg'));assert.ok(await p.isVisible('#psPulse'));
-assert.ok(await p.isVisible('#psCtl .st-tempo'));assert.ok(await p.isVisible('#psCtl #stLearn'));
-for(const id of ['stTGuitar','stTClick','stTCount','stTRamp'])assert.ok(await p.isVisible('#psCtl #'+id),id);
+assert.ok(await p.isVisible('#psTempo .st-tempo'));assert.ok(await p.isVisible('#psHands'));assert.ok(await p.isVisible('#psPace'));
+assert.equal(await p.isVisible('#stLearn'),false);
+for(const id of ['stTGuitar','stTClick','stTCount','stTRamp'])assert.equal(await p.locator('#psMore #psCtl #'+id).count(),1,id);
 assert.match(await p.innerText('#psCue'),/Takt \d+ · /);
 assert.equal(await p.innerText('#psOpen'),'Stopp');
+assert.equal(await p.locator('#psOpen.going use').getAttribute('href'),'#i-stop');
 await shot('spielen');
 await click('#psOpen');
-assert.equal(await p.innerText('#psOpen'),'Spielen');
+assert.equal(await p.innerText('#psOpen'),'Vorspielen');
 assert.equal(await p.locator('#psPulse .now').count(),0);
 await click('#stOpen');
 assert.equal(await p.locator('#stList .st-item').count(),14);
@@ -96,7 +172,8 @@ const choosePiano=async name=>{
 };
 await choosePiano('Glockenton');
 const keysOn=async cls=>p.locator('#stKeysSvg rect.'+cls).evaluateAll(els=>els.map(el=>Number(el.dataset.m)).sort((a,b)=>a-b));
-await click('#psDetails summary');await p.locator('#psScore .ps-repeat').nth(1).click();
+await more(true);await click('#psDetails summary');await p.locator('#psScore .ps-repeat').nth(1).click();
+assert.equal(await p.isVisible('#psMore'),false);
 assert.match(await p.innerText('#psCue'),/^Gadd9 · Takt 1/);
 assert.deepEqual(await keysOn('hit'),[43,59,62,67]);
 await click('#psStep');
@@ -110,14 +187,14 @@ assert.match(await p.innerText('#psCue'),/^Hm7 · Takt 2/);
 assert.deepEqual(await keysOn('hit'),[47,59,62,66]);
 for(let i=0;i<4;i++)await click('#psStep');
 assert.match(await p.innerText('#psCue'),/^Gadd9 · Takt 1/);
-await click('#stLearn [data-k="0"]');
+await click('#psHands [data-v=l]');
 assert.deepEqual(await keysOn('hit'),[43]);
 await click('#psStep');
 assert.deepEqual(await keysOn('hit'),[47]);
-await click('#stLearn [data-k="2"]');
+await click('#psHands [data-v=both]');
 await click('#psResume');
 assert.equal(await p.isVisible('#psResume'),false);
-await click('#psDetails summary');await p.locator('#psScore .ps-repeat').last().click();
+await more(true);await click('#psDetails summary');await p.locator('#psScore .ps-repeat').last().click();
 for(let i=0;i<4;i++)await click('#psStep');
 assert.match(await p.innerText('#psCue'),/^Dadd9 · Takt 2/);
 for(let i=0;i<4;i++)await click('#psStep');
@@ -129,10 +206,10 @@ assert.match(await p.innerText('#psCue'),/4 · Links halten$/);
 assert.deepEqual(await keysOn('held'),[50]);
 await click('#psStep');assert.match(await p.innerText('#psCue'),/6 · Links halten$/);
 assert.deepEqual(await keysOn('hit'),[50,69]);
-await click('#stLearn [data-k="1"]');await click('#psStep');
+await click('#psHands [data-v=r]');await click('#psStep');
 assert.deepEqual(await keysOn('held'),[]);
 assert.deepEqual(await keysOn('hit'),[62,64,66]);
-await click('#stLearn [data-k="2"]');
+await click('#psHands [data-v=both]');
 await click('#stChordBtn');await click('#stEvery [data-v="1"]');await click('#stChordClose');
 await click('#psStep');
 for(const [width,height] of [[320,568],[375,667],[667,375],[1024,768]]){
@@ -143,9 +220,9 @@ for(const [width,height] of [[320,568],[375,667],[667,375],[1024,768]]){
 }
 await p.setViewportSize({width:375,height:667});
 await choosePiano('Lobpreis · offene Quinte');
-await click('#stLearn [data-k="0"]');
+await click('#psHands [data-v=l]');
 assert.equal(await p.locator('#psPulse .ps-right').count(),0);
-await click('#stLearn [data-k="2"]');
+await click('#psHands [data-v=both]');
 const checkCards=async selector=>{
  const bad=await p.locator(selector).evaluateAll(cards=>cards.filter(card=>{
    const keys=card.querySelector('svg'), title=card.querySelector('h3');
@@ -168,8 +245,9 @@ await shot('tablet');
 await shot('side');
 assert.ok(await p.isVisible('#stSide'));
 await p.setViewportSize({width:375,height:667});
-await click('#psMode [data-v=listen]');
-assert.equal(await p.locator('#psCtl > *').count(),0);assert.ok(await p.isVisible('#stLearn'));assert.ok(await p.isVisible('#stPlay'));
+await more(true);await click('#psMode [data-v=listen]');
+assert.equal(await p.locator('#psCtl > *').count(),0);assert.equal(await p.locator('#psTop > *').count(),0);
+assert.ok(await p.isVisible('#storeHint')===storeHint,'the store hint only rests on the Lernen screen');assert.ok(await p.isVisible('#stLearn'));assert.ok(await p.isVisible('#stPlay'));
 await click('#stOpen');
 await p.locator('#stList .st-item').filter({hasText:'Popballade'}).click();
 assert.deepEqual(await p.locator('#stCard .rh text').allTextContents(),['D','E','F#','A','F#','E']);

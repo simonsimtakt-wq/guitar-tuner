@@ -226,3 +226,38 @@ test('bell keeps the same upper A throughout the praise progression, and four-no
     assert.deepEqual(grips,[[62,64,66,69],[59,62,67,69],[59,62,66,69],[62,64,69]]);
   }
 });
+
+test('a guided lesson fixes bass and right hand, free chords keep their own voicing', () => {
+  const p = PNP.find(p => p.id === 'p-whole');
+  const lesson = [{root:2,type:'maj',pianoBass:50,pianoRh:[62,66,69]},{root:7,type:'maj',pianoBass:55,pianoRh:[62,67,71]}];
+  const line = scope.pnpArrange(lesson,p);
+  let v = null;
+  const got = line.map(ch => { v = pnpVoice(ch,v,p); return [v.bass,Array.from(v.rh)]; });
+  assert.deepEqual(got,[[50,[62,66,69]],[55,[62,67,71]]]);
+  // the D stays under the right hand, and bar 1 sounds exactly these keys
+  const first = pnpVoice(line[0],null,p);
+  const notes = Array.from(pnpNotes(p,0,first,line[0])).map(n => n.m).sort((a,b) => a-b);
+  assert.deepEqual(notes,[50,62,66,69]);
+  const free = pnpVoice({root:2,type:'maj'},null,p);
+  assert.ok(free.rh.length >= 3);
+});
+
+test('a run with a bar limit ends on the next one, a silent run still clicks', () => {
+  const pattern = PNP.find(p => p.id === 'p-whole'), hits = [], timers = [];
+  const clock = {currentTime:0};
+  const T = {on:true,piano:true,count:0,nextT:0,queue:[],pending:[],step:0,bar:0,limit:2,silent:true,ending:false};
+  let stopped = 0;
+  const player = {T,ctx:clock,M:{bpm:120},ST:{pianoClick:false,pianoTone:true,every:1},pnpStep:()=>[],stVel:()=>1,stRequest:7,
+    stPat:()=>pattern, stBeats:()=>4, stClick:t=>hits.push(t), strumStop:()=>{stopped++;T.on=false;},
+    setTimeout:(f,ms)=>timers.push([f,ms]),
+    stChords:()=>[{root:2,type:'maj'},{root:7,type:'maj'}], pnpVoice:()=>({}),pnpFingers:()=>({}),stTone:()=>false};
+  vm.runInNewContext(section('function stSchedule()', 'let stRequest ='),player);
+  for (let t = 0; t <= 6 && !timers.length; t += 0.025) { clock.currentTime = t; player.stSchedule(); }
+  assert.equal(T.queue.filter(x => x.step === 0).length,2,'two bars were scheduled');
+  assert.equal(hits.length,8,'the click sounds although the click is switched off');
+  assert.equal(timers.length,1); assert.equal(T.ending,true);
+  const before = T.queue.length; clock.currentTime += 0.5; player.stSchedule();
+  assert.equal(T.queue.length,before,'nothing is scheduled after the end');
+  timers[0][0]();
+  assert.equal(stopped,1);
+});
