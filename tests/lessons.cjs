@@ -44,6 +44,7 @@ server.listen(0, '127.0.0.1', async () => {
       await page.evaluate(([news, plan, extra, keep]) => {
         if (!keep) localStorage.clear();
         const inst = plan === 'rhythm' ? 'guitar' : plan;
+        localStorage.setItem('app.startMode','last');
         localStorage.setItem('guide', JSON.stringify({ done: 1, inst, goal: 'learn', seen: [] }));
         localStorage.setItem('mw.tour', JSON.stringify({ done: 1, news }));
         localStorage.setItem('app.view', plan === 'rhythm' ? 'rhythm' : 'practice');

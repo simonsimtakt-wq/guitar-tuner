@@ -62,6 +62,7 @@ server.listen(0,'127.0.0.1',async () => {
     await p.context().setOffline(true);
     await p.reload();
     assert.equal(await p.evaluate(()=>typeof playBandStep),'function');
+    await p.click('#gdClose');
     assert.equal(await p.evaluate(()=>typeof Practice.coach),'function');
     await p.click('#sbBarMore'); await p.click('#sbAccBtn');
     for (const [width,height] of [[320,568],[375,667],[568,320],[667,375],[844,390],[932,430],[1024,768]]) {

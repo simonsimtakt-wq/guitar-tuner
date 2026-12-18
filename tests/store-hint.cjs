@@ -38,6 +38,7 @@ server.listen(0, '127.0.0.1', async () => {
     assert.ok((await p.locator('#storeLinks a').boundingBox()).height >= 40, 'badge at least 40 px high');
     await p.click('#storeHintX');
     assert.equal(await shown(p), false);
+    await p.evaluate(()=>localStorage.setItem('app.startMode','last'));
     await p.reload(); await p.waitForTimeout(400);
     assert.equal(await shown(p), false, 'stays closed');
     await p.click('#themeOpen');
