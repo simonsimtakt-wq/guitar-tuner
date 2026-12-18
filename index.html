@@ -3496,6 +3496,48 @@ body:has(#viewStrum.reading:not([hidden])) .storehint { display:none; }
 .ls-rates .bk-btn[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--accent); }
 #lsRateDone:not([hidden]) { display:grid; gap:10px; }
 #lsRateNext { margin:0; font-size:14.5px; line-height:1.4; white-space:pre-line; }
+.ls-card.skipped .ls-go { background:var(--soft); color:var(--fg); }
+.ls-card .ls-note { font-size:12.5px; }
+/* Lektion der weiteren Instrumente (LERNPLAN D): Takte aus Zellen auf dem Klick */
+#lxSheet .sheet { max-height:96%; gap:10px; padding-bottom:0; }
+#lxSheet .sheet > * { flex-shrink:0; }
+#lxSheet .lx-foot { position:sticky; bottom:0; margin:0 -16px; padding:8px 16px calc(env(safe-area-inset-bottom) + 12px); background:var(--bg); }   /* „Weiter“ stays in reach on a short phone */
+#lxSheet p { margin:0; }
+#lxClose { flex:none; min-height:44px; display:inline-flex; align-items:center; gap:2px; padding:0 10px 0 6px; border-radius:12px; background:var(--soft); font-size:13.5px; font-weight:700; }
+#lxClose svg { width:18px; height:18px; }
+#lxTime { flex:none; min-height:44px; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; padding:0 10px; border-radius:12px; background:var(--soft); font-size:13.5px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.15; }
+#lxTime small { font-size:10.5px; font-weight:600; color:var(--muted); }
+#lxTime[aria-pressed=true] { background:var(--accent-soft); }
+#lxTask { font-size:15px; line-height:1.35; font-weight:550; }
+#lxGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#lxGrid.wide { grid-template-columns:minmax(0,1fr); }
+.lx-bar { display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); gap:3px; padding:8px; border-radius:14px; background:var(--card); box-shadow:var(--shadow); }
+.lx-bar > b { grid-column:1 / -1; min-height:17px; font-size:13px; line-height:1.3; }
+.lx-bar.quiet > b::after { content:' · du'; font-weight:500; color:var(--muted); }
+.lx-bar > i { font-style:normal; text-align:center; font-size:11.5px; font-weight:700; color:var(--muted); }
+.lx-bar > span { min-height:40px; display:grid; place-items:center; border-radius:9px; background:var(--soft); font-size:15px; font-weight:800; overflow:hidden; }
+.lx-bar > span.hit { background:color-mix(in srgb, var(--accent) 18%, var(--card)); }
+.lx-bar > span.hold { color:var(--muted); font-weight:500; }
+.lx-bar > span.now { outline:3px solid var(--accent); outline-offset:-3px; }
+.lx-bar.mute > i { text-decoration:line-through; }
+#lxLegend { font-size:13px; }
+#lxTone:not([hidden]), .lx-row { display:flex; align-items:center; justify-content:center; gap:8px; }
+#lxTone b { min-width:64px; text-align:center; font-size:17px; }
+#lxTone button, #lxDemo, #lxClick, #lxPrev, #lxNext { min-height:48px; padding:0 14px; border-radius:12px; background:var(--soft); font-size:15px; font-weight:750; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+#lxDemo, #lxClick { flex:1; min-width:0; }
+#lxDemo svg, #lxClick svg { width:17px; height:17px; flex:none; }
+#lxDemo { background:var(--fg); color:var(--bg); }
+#lxDemo[hidden] { display:none; }
+#lxClick[aria-pressed=true], #lxDemo[aria-pressed=true] { background:var(--accent); color:var(--accent-ink, #fff); }
+#lxSheet .nudge { width:48px; height:48px; background:var(--card); box-shadow:var(--shadow); }
+#lxSheet .st-bpm { min-width:96px; }
+#lxCue { min-height:19px; text-align:center; font-size:14px; font-weight:650; }
+#lxHelpBox { display:grid; gap:6px; padding:10px 12px; border-radius:14px; background:var(--card); font-size:14px; line-height:1.4; }
+#lxGoal { color:var(--muted); }
+.lx-foot { justify-content:flex-end; }
+#lxPrev { min-width:48px; padding:0; }
+#lxPrev[hidden] { display:none; }
+#lxNext { background:var(--fg); color:var(--bg); min-width:120px; }
 @media (max-width:359px) { #psTop #stChordBtn #stCNext { display:none; } #psTop #stOpen b { font-size:15px; } }
 @media (orientation:portrait) and (max-height:600px) { #viewStrum.piano.reading:not([hidden]) { gap:4px; padding-top:4px; padding-bottom:4px; } }
 @media (orientation:landscape) and (max-height:520px) {
@@ -5432,6 +5474,20 @@ html.sbm .sb-secup button small { font-size: 11.5px; font-weight: 600; color: va
     <div id="coachLessons"></div>
     <p id="coachWeek" class="hint-sm"></p>
     <p class="hint-sm">Hake fertige Übungen ab. Die Minuten sind Planzeiten. Nach zwei und fünf vollständigen Tagen in den letzten vier Wochen ändert sich dein Übungsziel.</p>
+  </div>
+</div>
+<div class="sheet-bg mw-tools" id="lxSheet" hidden>
+  <div class="sheet lx" role="dialog" aria-modal="true" aria-labelledby="lxTitle">
+    <div class="ls-head"><button type="button" id="lxClose" aria-label="Zum Tagesplan"><svg aria-hidden="true"><use href="#i-prev"/></svg><span>Plan</span></button><b id="lxTitle"></b><button type="button" id="lxTime" aria-pressed="false"></button></div>
+    <p id="lxTask"></p>
+    <div id="lxGrid"></div>
+    <p class="hint-sm" id="lxLegend"></p>
+    <div id="lxTone" hidden><button type="button" id="lxLow">Ton tiefer</button><b id="lxToneName" role="status"></b><button type="button" id="lxHigh">Ton höher</button></div>
+    <div class="lx-row"><button class="nudge" id="lxMinus" type="button" aria-label="Langsamer">−</button><div class="st-bpm" role="status" aria-live="off"><b id="lxBpm">60</b><small>BPM</small></div><button class="nudge" id="lxPlus" type="button" aria-label="Schneller">+</button></div>
+    <div class="lx-row"><button type="button" id="lxDemo" aria-pressed="false"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Vorspielen</span></button><button type="button" id="lxClick" aria-pressed="false"><svg aria-hidden="true"><use href="#i-metro"/></svg><span>Mit Klick</span></button></div>
+    <p id="lxCue" role="status"></p>
+    <div id="lxHelpBox"><p id="lxHelp"></p><p id="lxGoal"></p></div>
+    <div class="lx-row lx-foot"><button type="button" id="lxPrev" aria-label="Voriger Schritt der Lektion">‹</button><button type="button" id="lxNext">Weiter ›</button></div>
   </div>
 </div>
 <div class="sheet-bg mw-tools" id="lsRate" hidden>
@@ -10378,6 +10434,7 @@ function showView(v) {
   const prev = view;
   if (LS && LS.on && (v !== 'strum' || LS.back)) lsLeave();   // a guided lesson ends with its screen
   if (LS && v !== 'strum' && v !== 'songs') LS.back = null;   // only the song of the lesson leads back into it
+  if (LX && LX.on && prev !== v) lxLeave();
   if (v !== 'strum') stTempoLeave();
   view = v;
   $('viewTuner').hidden = v !== 'tuner';
@@ -12041,6 +12098,8 @@ function validBackupEntry(key, value) {
     return data.bpm === undefined || (Number.isInteger(data.bpm) && ((cajon && data.bpm === 0) ||
       (data.bpm >= 40 && data.bpm <= (cajon ? 200 : 160))));
   }
+  // Lernstand (LERNPLAN D): the known format is checked completely. A later format has its own key and passes untouched.
+  if (key.startsWith('practice.skills.v1.')) return /^practice\.skills\.v1\.[a-z]{2,12}$/.test(key) && Practice.validSkills(JSON.parse(value));
   if (!key.startsWith('songbook.') && key !== 'guide' && !key.startsWith('practice.coach.') && key !== 'practice.voiceRange') return true;
   const data = JSON.parse(value);
   const ids = (a) => Array.isArray(a) && a.every(id => typeof id === 'string');
@@ -14038,7 +14097,7 @@ function psSync() {
   const piano = stPiano(), reading = piano && !psListen;
   $('viewStrum').classList.toggle('reading',reading);
   $('psTools').hidden = !piano; $('psMusic').hidden = !reading;
-  $('psOpen').hidden = !reading || (LS.on && LS.item.aids.demo === false);
+  $('psOpen').hidden = !reading || (LS.on && !LS.demo);
   // Lernen is one screen without scrolling: pattern and chord on top, keys, grid, then hand, tempo,
   // Vorspielen and Nächster Schlag at the grid. Everything else waits behind „Mehr“. The elements move, nothing is doubled.
   if (psLaid !== reading) {
@@ -14103,11 +14162,19 @@ $('psMoreBtn').onclick = () => psMoreSet($('psMore').hidden);
 const LS_HAND = { left: 'l', right: 'r', both: 'both' };
 const LS_KEEP = ['inst', 'ppat', 'src', 'every', 'phand', 'pfast', 'pstage', 'fullPiano', 'pianoTone', 'pianoClick', 'count', 'ramp'];
 const lsKey = (lesson) => Practice.SKILL_KEY + lesson.instrument;
-function lsRead(lesson) { let raw = null; try { raw = localStorage.getItem(lsKey(lesson)); } catch (e) {} return Practice.skillsRead(raw); }
+function lsRaw(lesson) { try { return localStorage.getItem(lsKey(lesson)); } catch (e) { return null; } }
+const lsRead = (lesson) => Practice.skillsRead(lsRaw(lesson));
 const lsItem = (lesson) => Practice.skillItem(lsRead(lesson), lesson);
-// Read again before writing: another tab may have saved meanwhile. false = the device refused (full storage).
+const lsNewer = (lesson) => Practice.skillsNewer(lsRaw(lesson), lesson);   // saved by a later app version: shown, never overwritten
+// Read again before writing: another tab may have saved meanwhile, its attempts are kept.
+// false = not written (full storage, or the record belongs to a newer version).
 function lsWrite(lesson, item) {
-  const state = lsRead(lesson);
+  if (lsNewer(lesson)) return false;
+  const state = lsRead(lesson), stored = state.items[lesson.id];
+  if (stored && stored.rev === item.rev) {
+    const mine = new Set(item.attempts.map((a) => a.t)), other = stored.attempts.filter((a) => !mine.has(a.t));
+    if (other.length) item = { ...item, attempts: [...other, ...item.attempts].sort((a, b) => a.t - b.t).slice(-20) };
+  }
   state.items[lesson.id] = item;
   return saveEntries([[lsKey(lesson), JSON.stringify(state)]]);
 }
@@ -14117,22 +14184,25 @@ const lsClock = (sec) => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60
 function lsStart(id, entry) {
   const lesson = Practice.lesson(id); if (!lesson) return;
   $('coachSheet').hidden = true; $('lsRate').hidden = true;
-  LS.back = { id, step: entry.step, beat: entry.beat || 0, bpm: entry.bpm };
+  if (lesson.kind !== 'piano') { lxStart(lesson, entry); return; }
+  LS.back = { id, step: entry.step, beat: entry.beat || 0, bpm: entry.bpm, demo: entry.demo !== false, single: entry.voices === 'single' };
   if (view === 'strum') showView('strum'); else goView('strum');
 }
 function lsBegin(back) {
   const lesson = Practice.lesson(back.id); if (!lesson) return;
   LS.prev = {}; for (const k of LS_KEEP) LS.prev[k] = ST[k];
   LS.lesson = lesson; LS.item = lsItem(lesson);
+  LS.demo = back.demo !== false; LS.single = !!back.single;
   LS.chords = prParse(lesson.chords.join(' ')).map((c, i) => {
     const v = lesson.voicing && lesson.voicing[lesson.chords[i]];
-    return { root: c.root, type: c.type, v: 0, bass: null, pianoBass: v ? v.left[0] : undefined, pianoRh: v ? v.right : undefined };
+    // „Noch unsicher“ at a slow tempo: fewer voices, the right hand keeps the lying tone and the moving one
+    return { root: c.root, type: c.type, v: 0, bass: null, pianoBass: v ? v.left[0] : undefined, pianoRh: v ? (LS.single ? v.right.slice(0, 2) : v.right) : undefined };
   });
   LS.on = true;   // from here saveST keeps its hands off
   Object.assign(ST, { inst: 'piano', ppat: lesson.pattern, src: 'lesson', every: lesson.barsPerChord, pfast: false, pianoTone: true, pianoClick: true, count: true, ramp: false });
   LS.step = Math.max(0, Math.min(lesson.steps.length - 1, back.step | 0));
   LS.bpm = Math.max(20, Math.min(300, back.bpm || LS.item.bpm));
-  LS.sec = 0; LS.booked = 0; LS.started = false; LS.paused = false; LS.touched = Date.now(); LS.beat = back.beat || 0;
+  LS.sec = 0; LS.booked = 0; LS.started = false; LS.paused = false; LS.rated = false; LS.touched = Date.now(); LS.beat = back.beat || 0;
   ST.phand = LS_HAND[lsStepNow().hand];
   $('viewStrum').classList.add('lesson');
   clearInterval(LS.timer); LS.timer = setInterval(lsTick, 1000);
@@ -14153,7 +14223,12 @@ function lsShow() {
   if (song) { $('lsSong').textContent = `Im Lied anwenden · ${song.name}`; $('lsSong').dataset.id = song.sbId; }
   else if (step.song) $('lsHelp').textContent = step.help + ' In deiner Sammlung passt noch kein Lied genau zu D und G. Bleib bei der Schleife.';
   $('lsNext').textContent = step.rate ? 'Einschätzen ›' : 'Weiter ›';
-  $('psOpen').hidden = LS.item.aids.demo === false;   // one aid less after „Mit Hilfe“ (LERNPLAN D)
+  $('psOpen').hidden = !LS.demo;   // one aid less after „Mit Hilfe“ (LERNPLAN D): no demo, the click stays
+  const notes = [];
+  if (!LS.demo) notes.push('Diesmal ohne Hörbeispiel. Der Klick bleibt.');
+  if (LS.single) notes.push('Vereinfacht: rechts nur zwei Töne.');
+  if (lsNewer(lesson)) notes.push('Dein Lernstand stammt aus einer neueren App-Version. Er bleibt unverändert, dieser Durchgang wird nicht gespeichert.');
+  if (notes.length) $('lsHelp').textContent = notes.join(' ') + ' ' + $('lsHelp').textContent;
   lsTimeShow();
   if (LS.beat > 0 && psSteps.length) { psPosition = Math.min(LS.beat, psSteps.length - 1); psShowStep(); }
   LS.beat = 0;
@@ -14174,7 +14249,7 @@ $('viewStrum').addEventListener('pointerdown', (e) => {
 // Active practice time: only after the player started, not while the app demonstrates, not in the background, not in a pause.
 function lsTick() {
   if (!LS.on) return;
-  if (!LS.paused && LS.started && !T.on && Date.now() - LS.touched > 120000) { LS.paused = 'idle'; lsTimeShow(); }   // nobody at the phone for two minutes
+  if (!LS.paused && LS.started && !T.on && Date.now() - LS.touched > 300000) { LS.paused = 'idle'; lsTimeShow(); }   // nobody at the phone for five minutes (a step at a real piano lasts up to four)
   const demo = T.on && !T.silent;
   if (LS.paused || !LS.started || document.hidden || demo || !$('lsRate').hidden) return;
   LS.sec++; lsTimeShow();
@@ -14182,7 +14257,7 @@ function lsTick() {
 }
 // keep step, beat, hand, tempo and the active seconds, so a restart can go on there
 function lsRemember() {
-  if (!LS.on) return true;
+  if (!LS.on || LS.rated) return true;   // a rated run is finished: nothing to continue
   const add = LS.sec - LS.booked;
   const item = Practice.skillResume(lsItem(LS.lesson), LS.lesson, { step: LS.step, beat: Math.max(0, psPosition), bpm: M.bpm, sec: add }, new Date());
   if (!lsWrite(LS.lesson, item)) return false;
@@ -14193,7 +14268,7 @@ function lsGo(step) {
   if (!LS.on) return;
   strumStop(); stStepReset(); if (PN_READY) pnSilence();
   LS.step = Math.max(0, Math.min(LS.lesson.steps.length - 1, step));
-  LS.sec = 0; LS.booked = 0; LS.started = false; LS.paused = false; lsTouch();
+  LS.sec = 0; LS.booked = 0; LS.started = false; LS.paused = false; LS.rated = false; lsTouch();
   ST.phand = LS_HAND[lsStepNow().hand];
   psMoreSet(false);
   stSync(); stShownChord = -1; stShowChord(0, true);
@@ -14233,8 +14308,7 @@ $('lsNext').onclick = () => {
   if (!LS.on) return;
   if (!lsStepNow().rate) { lsGo(LS.step + 1); return; }
   strumStop(); if (PN_READY) pnSilence();
-  for (const b of $('lsRates').children) b.setAttribute('aria-pressed', 'false');
-  $('lsRates').hidden = false; $('lsRateDone').hidden = true; $('lsRate').hidden = false;
+  lsRateOpen(LS);
 };
 $('lsClick').onclick = () => {
   if (!LS.on) return;
@@ -14245,26 +14319,260 @@ $('lsClick').onclick = () => {
 };
 $('lsSong').onclick = () => {
   const id = $('lsSong').dataset.id; if (!LS.on || !id) return;
-  LS.back = { id: LS.lesson.id, step: LS.step, beat: 0, bpm: M.bpm };   // the way back from the song leads into this step
+  LS.back = { id: LS.lesson.id, step: LS.step, beat: 0, bpm: M.bpm, demo: LS.demo, single: LS.single };   // the way back from the song leads into this step
   goView('songs'); sbOpen(id);
 };
+// the lesson that is open right now: the piano screen (LS) or the sheet of the other instruments (LX)
+const lsOpen = () => (LX.on ? LX : LS.on ? LS : null);
 $('lsRates').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-rate]'); if (!b || !LS.on) return;
-  const lesson = LS.lesson, now = new Date();
-  const item = Practice.skillAssess(lsItem(lesson), lesson, b.dataset.rate, now, { step: LS.step, bpm: M.bpm, sec: LS.sec, add: LS.sec - LS.booked });
+  const b = e.target.closest('[data-rate]'), S = lsOpen(); if (!b || !S) return;
+  const lesson = S.lesson, now = new Date(), bpm = S === LX ? LX.bpm : M.bpm;
+  const item = Practice.skillAssess(lsItem(lesson), lesson, b.dataset.rate, now, { step: S.step, bpm, sec: S.sec, add: S.sec - S.booked });
   for (const x of $('lsRates').children) x.setAttribute('aria-pressed', String(x === b));
-  const saved = lsWrite(lesson, item);
-  if (saved) { LS.item = item; LS.booked = LS.sec; }
+  const newer = lsNewer(lesson), saved = lsWrite(lesson, item);
+  if (saved) { S.item = item; S.booked = S.sec; S.rated = true; }
   const entry = Practice.skillEntry(item, lesson, now);
   $('lsRateNext').textContent = saved
     ? `Gespeichert als Selbsteinschätzung: ${b.querySelector('span').textContent}.\nNächster Einstieg: ${entry.text}`
+    : newer ? 'Nicht gespeichert: Dein Lernstand stammt aus einer neueren App-Version und bleibt unverändert.'
     : 'Nicht gespeichert, der Gerätespeicher ist voll. Deine Einschätzung gilt nur bis zum Schließen der App.';
   $('lsRateDone').hidden = false;
 });
+function lsRateOpen(S) {
+  const piano = S === LS;
+  $('lsRateT').textContent = piano ? 'Wie lief der Wechsel?' : 'Wie lief es?';
+  $('lsRateHint').textContent = 'Deine Selbsteinschätzung. Die App hört hier nicht zu' + (piano ? ' und bewertet weder Fingersatz noch Hand.' : ' und bewertet dein Spiel nicht.');
+  const small = { unsure: 'Ich stocke noch', help: piano ? 'Es klappt mit Hörbeispiel oder Blick auf die Tasten' : 'Es klappt mit Hörbeispiel', solo: 'Es klappt im Puls ohne Hilfe' };
+  for (const b of $('lsRates').children) { b.setAttribute('aria-pressed', 'false'); b.querySelector('small').textContent = small[b.dataset.rate]; }
+  $('lsRates').hidden = false; $('lsRateDone').hidden = true; $('lsRate').hidden = false;
+}
 $('lsRateClose').onclick = () => { $('lsRate').hidden = true; };
-$('lsRatePlan').onclick = () => { $('lsRate').hidden = false; lsToPlan(); };
-addEventListener('pagehide', () => { if (LS.on) lsRemember(); });
-document.addEventListener('visibilitychange', () => { if (LS.on && document.hidden) { strumStop(); lsRemember(); } });
+$('lsRatePlan').onclick = () => { if (LX.on) { $('lsRate').hidden = true; lxToPlan(); } else { $('lsRate').hidden = false; lsToPlan(); } };
+addEventListener('pagehide', () => { if (LS.on) lsRemember(); if (LX.on) lxRemember(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  if (LS.on) { strumStop(); lsRemember(); }
+  if (LX.on) { lxStop(); lxRemember(); }
+});
+
+/* ---------- Lektionen der weiteren Instrumente (LERNPLAN D) ----------
+   One sheet for Keys, Gitarre, Bass, Rhythmus, Cajón and Gesang: bars of cells on a click.
+   „Vorspielen“ lets the app play, „Mit Klick“ leaves the sound to the player. No microphone, the rating is the player's own. */
+var LX = { on: false, lesson: null, item: null, step: 0, bpm: 60, sec: 0, booked: 0, started: false, paused: false, touched: 0, timer: 0,
+  rated: false, demo: true, cells: [], run: null, req: 0, base: 0, shift: 0 };
+const lxStepNow = () => LX.lesson.steps[LX.step];
+const LX_SHOW = { guitar: { x: '✕' }, clap: { x: '●', X: '●' } };
+// the comfortable tone of a singer: a third up from the lowest measured note, else A below middle C
+function lxComfort() {
+  try {
+    const r = JSON.parse(localStorage.getItem('practice.voiceRange') || 'null');
+    if (r && Number.isInteger(r.voiceLow) && Number.isInteger(r.voiceHigh) && r.voiceLow >= 24 && r.voiceHigh <= 96 && r.voiceLow <= r.voiceHigh) return r.voiceLow + Math.round((r.voiceHigh - r.voiceLow) / 3);
+  } catch (e) {}
+  return 57;
+}
+function lxStart(lesson, entry) {
+  strumStop(); metroStop(); stopTone(); chStopSound();
+  LX.lesson = lesson; LX.item = lsItem(lesson); LX.on = true;
+  LX.step = Math.max(0, Math.min(lesson.steps.length - 1, entry.step | 0));
+  LX.bpm = Math.max(20, Math.min(300, entry.bpm || LX.item.bpm));
+  LX.demo = entry.demo !== false;
+  LX.sec = 0; LX.booked = 0; LX.started = false; LX.paused = false; LX.touched = Date.now(); LX.rated = false;
+  if (!LX.base) LX.base = lxComfort();
+  $('lxSheet').hidden = false;
+  lxShow();
+  clearInterval(LX.timer); LX.timer = setInterval(lxTick, 1000);
+  if (lesson.sound === 'cajon' || lesson.sound === 'clap') loadKit();
+}
+function lxShow() {
+  const lesson = LX.lesson, step = lxStepNow(), n = lesson.steps.length, beats = lesson.meter[0], show = LX_SHOW[lesson.sound] || {};
+  $('lxTitle').textContent = `${LX.step + 1}/${n} · ${step.title}`;
+  $('lxTask').textContent = step.task;
+  $('lxLegend').textContent = step.legend || '';
+  const tone = lesson.sound === 'voice';
+  $('lxTone').hidden = !tone;
+  const name = CH_NOTE[((LX.base + LX.shift) % 12 + 12) % 12];
+  if (tone) $('lxToneName').textContent = 'Ton ' + name;
+  const word = (tok) => tone ? name : lesson.sound === 'keys' ? '●' : show[tok] || tok;   // Keys: the chord name stands above its bar
+  const grid = $('lxGrid'); grid.replaceChildren(); LX.cells = [];
+  grid.classList.toggle('wide', beats * step.div > 4 || step.bars.length === 1);
+  step.bars.forEach((bar, bi) => {
+    const box = document.createElement('div'), toks = bar.cells.split(' ');
+    box.className = 'lx-bar' + (bar.quiet ? ' quiet' : '') + (bar.mute ? ' mute' : '');
+    box.style.setProperty('--n', toks.length);
+    const head = document.createElement('b'); head.textContent = bar.label || 'Takt ' + (bi + 1); box.append(head);
+    toks.forEach((_, i) => { const c = document.createElement('i'); c.textContent = i % step.div ? '+' : String(i / step.div + 1); box.append(c); });
+    toks.forEach((tok, i) => {
+      const el = document.createElement('span');
+      el.className = tok === '.' ? '' : tok === '-' ? 'hold' : 'hit';
+      el.textContent = tok === '.' ? '' : tok === '-' ? '–' : word(tok);
+      let len = 1; while (toks[i + len] === '-') len++;
+      LX.cells.push({ bar: bi, i, tok, len, quiet: !!bar.quiet, mute: !!bar.mute, chord: bar.chord, el });
+      box.append(el);
+    });
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', (bar.label ? bar.label + ': ' : 'Takt ' + (bi + 1) + ': ') + toks.map((t, i) => (i % step.div ? 'und' : i / step.div + 1) + ' ' + (t === '.' ? 'Pause' : t === '-' ? 'halten' : lesson.sound === 'keys' ? 'anschlagen' : word(t))).join(', '));
+    grid.append(box);
+  });
+  $('lxBpm').textContent = LX.bpm;
+  $('lxDemo').hidden = !LX.demo;
+  const notes = [];
+  if (!LX.demo) notes.push('Diesmal ohne Hörbeispiel. Der Klick bleibt.');
+  if (LX.item.voices === 'single') notes.push('Nimm dir nur einen Baustein vor und bleib beim langsamen Tempo.');
+  if (lsNewer(lesson)) notes.push('Dein Lernstand stammt aus einer neueren App-Version. Er bleibt unverändert, dieser Durchgang wird nicht gespeichert.');
+  $('lxHelp').textContent = (notes.length ? notes.join(' ') + ' ' : '') + step.help;
+  $('lxGoal').textContent = (step.success ? 'Geschafft, wenn: ' + step.success + ' ' : '') + `Planzeit ${step.minutes} Min.`;
+  $('lxPrev').hidden = LX.step === 0;
+  $('lxNext').textContent = step.rate ? 'Einschätzen ›' : 'Weiter ›';
+  $('lxCue').textContent = '';
+  lxTimeShow(); lxRenderPlay();
+}
+function lxTimeShow() {
+  const step = lxStepNow(), b = $('lxTime');
+  b.innerHTML = `<span>${lsClock(LX.sec)}</span><small>${LX.paused ? 'Pause' : 'von ' + step.minutes + ' Min.'}</small>`;
+  b.setAttribute('aria-pressed', String(!!LX.paused));
+  b.setAttribute('aria-label', `Aktive Übungszeit ${lsClock(LX.sec)}, Planzeit ${step.minutes} Minuten. ${LX.paused ? 'Pause beenden' : 'Pausieren'}`);
+}
+function lxRenderPlay() {
+  for (const [id, mode, idle] of [['lxDemo', 'demo', 'Vorspielen'], ['lxClick', 'click', 'Mit Klick']]) {
+    const on = !!LX.run && LX.run.mode === mode, b = $(id);
+    b.setAttribute('aria-pressed', String(on));
+    b.querySelector('span').textContent = on ? 'Stopp' : idle;
+    b.querySelector('use').setAttribute('href', on ? '#i-stop' : mode === 'demo' ? '#i-play' : '#i-metro');
+  }
+}
+// Active time as in the piano lesson: after the player started, not during the demo, a pause or in the background.
+function lxTick() {
+  if (!LX.on) return;
+  if (!LX.paused && LX.started && !LX.run && Date.now() - LX.touched > 300000) { LX.paused = 'idle'; lxTimeShow(); }
+  const demo = LX.run && LX.run.mode === 'demo';
+  if (LX.paused || !LX.started || document.hidden || demo || !$('lsRate').hidden) return;
+  LX.sec++; lxTimeShow();
+  if (LX.sec % 10 === 0) lxRemember();
+}
+function lxRemember() {
+  if (!LX.on || LX.rated) return true;
+  const item = Practice.skillResume(lsItem(LX.lesson), LX.lesson, { step: LX.step, beat: 0, bpm: LX.bpm, sec: LX.sec - LX.booked }, new Date());
+  if (!lsWrite(LX.lesson, item)) return false;
+  LX.booked = LX.sec; LX.item = item;
+  return true;
+}
+function lxGo(step) {
+  if (!LX.on) return;
+  lxStop();
+  LX.step = Math.max(0, Math.min(LX.lesson.steps.length - 1, step));
+  LX.sec = 0; LX.booked = 0; LX.started = false; LX.paused = false; LX.touched = Date.now(); LX.rated = false;
+  lxShow(); lxRemember();
+  $('lxSheet').querySelector('.sheet').scrollTop = 0;
+}
+function lxLeave() {
+  if (!LX.on) return;
+  lxStop(); clearInterval(LX.timer); LX.timer = 0;
+  lxRemember();
+  LX.on = false;
+  $('lxSheet').hidden = true; $('lsRate').hidden = true;
+}
+function lxToPlan() { lxLeave(); if (isPrV(view)) showCoach(); }
+// ---- sound: one clock, a click on every beat, the instrument's tone only in „Vorspielen“
+async function lxLoad(sound) {
+  const wait = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise((r) => setTimeout(r, ms))]);
+  if (sound === 'keys' || sound === 'voice') { const ld = loadPiano(); if (ld && Object.keys(pnBufs).length < PIANO_SAMPLES.length) await wait(ld, 5000); }
+  else if (sound === 'bass') await wait(BassAudio.loadSamples(ctx), 3000);
+  else if (sound === 'cajon' || sound === 'clap') await wait(loadKit(), 3000);
+}
+async function lxPlay(mode) {
+  if (!LX.on) return;
+  const same = LX.run && LX.run.mode === mode;
+  lxStop();
+  if (same || !audioContext()) return;
+  const req = ++LX.req;
+  if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))]); } catch (e) {} }
+  if (mode === 'demo') await lxLoad(LX.lesson.sound);
+  if (req !== LX.req || !LX.on) return;
+  strumStop(); metroStop(); stopTone();
+  const step = lxStepNow();
+  LX.run = { mode, loops: mode === 'demo' ? step.listen : step.click, count: LX.lesson.meter[0], k: 0, loop: 0, nextT: ctx.currentTime + 0.1, end: 0, queue: [], timer: 0 };
+  LX.run.timer = setInterval(lxSchedule, 25);
+  lxSchedule(); lockScreen(); lxRenderPlay();
+}
+function lxSchedule() {
+  const R = LX.run; if (!R) return;
+  const step = lxStepNow(), beats = LX.lesson.meter[0], beat = 60 / LX.bpm, dur = beat / step.div, cells = LX.cells;
+  while (!R.end && R.nextT < ctx.currentTime + 0.12) {
+    if (R.count > 0) {   // one bar is counted in
+      stClick(R.nextT, R.count === beats ? 'accent' : 'beat');
+      R.queue.push({ t: R.nextT, count: beats - R.count + 1 });
+      R.count--; R.nextT += beat; continue;
+    }
+    if (R.k >= cells.length) { R.k = 0; R.loop++; }
+    if (R.loop >= R.loops) { R.end = R.nextT; break; }   // a run of a fixed length ends on the next 1
+    const c = cells[R.k];
+    if (c.i % step.div === 0 && !c.mute) stClick(R.nextT, c.i === 0 ? 'accent' : 'beat');
+    if (R.mode === 'demo' && !c.quiet && c.tok !== '.' && c.tok !== '-') lxSound(c, R.nextT, dur);
+    R.queue.push({ t: R.nextT, k: R.k });
+    R.nextT += dur; R.k++;
+  }
+  while (R.queue.length && R.queue[0].t <= ctx.currentTime + 0.02) lxMark(R.queue.shift());
+  if (R.end && ctx.currentTime >= R.end) lxStop();
+}
+function lxSound(c, t, dur) {
+  const L = LX.lesson, len = c.len * dur, delay = Math.max(0, t - ctx.currentTime);
+  if (L.sound === 'guitar') {
+    if (c.tok === 'x' || !c.chord) { stChuck(t, 0.9, false); return; }
+    const v = chVoicings(c.chord[0], c.chord[1])[0]; if (v) stStrum(t, 'D', { voicing: v }, 0.9, dur, {});
+  } else if (L.sound === 'bass') {
+    for (const m of L.tones[c.tok] || []) BassAudio.playNote(ctx, m, t, { dur: len * 0.92, vel: 0.9, mono: true });
+  } else if (L.sound === 'cajon') drumHit(c.tok === 'S' ? 'rim' : 'kick', t, c.tok === 'S' ? 1 : 0.9);
+  else if (L.sound === 'clap') drumHit('rim', t, 0.9);
+  else if (L.sound === 'voice') pnNote(LX.base + LX.shift + (L.tones[c.tok] || [0])[0], delay, 0.7, len * 0.95);
+  else for (const m of L.tones[c.tok] || []) pnNote(m, delay, 0.55, len + 0.4);
+}
+function lxMark(e) {
+  for (const c of LX.cells) c.el.classList.remove('now');
+  if (e.count) { $('lxCue').textContent = 'Einzählen · ' + e.count; return; }
+  const c = LX.cells[e.k], step = lxStepNow(); if (!c) return;
+  c.el.classList.add('now');
+  $('lxCue').textContent = `Takt ${c.bar + 1} · ${c.i % step.div ? 'und' : 'Schlag ' + (c.i / step.div + 1)}` + (c.quiet ? ' · du' : '') + (c.mute ? ' · ohne Klick' : '');
+}
+function lxStop() {
+  LX.req++;
+  const R = LX.run; if (!R) return;
+  clearInterval(R.timer); LX.run = null;
+  for (const c of LX.cells) c.el.classList.remove('now');
+  if (ctx) {
+    const now = ctx.currentTime;
+    for (const x of T.pending) if (x.t > now) { try { x.o.stop(0); } catch (e) {} }
+    if (!T.on) T.pending.length = 0;
+    const s = LX.lesson.sound;
+    if ((s === 'keys' || s === 'voice') && PN_READY) pnSilence();
+    if (s === 'bass') BassAudio.stopAll(now);
+  }
+  $('lxCue').textContent = '';
+  if (!keepAwake) unlockScreen();
+  lxRenderPlay();
+}
+$('lxSheet').addEventListener('pointerdown', () => { if (!LX.on) return; LX.touched = Date.now(); if (LX.paused === 'idle') { LX.paused = false; lxTimeShow(); } }, true);
+$('lxDemo').onclick = () => lxPlay('demo');
+$('lxClick').onclick = () => { if (!LX.run || LX.run.mode !== 'click') { LX.started = true; LX.paused = false; } lxPlay('click'); };
+$('lxTime').onclick = () => { LX.paused = !LX.paused; LX.started = true; lxTimeShow(); };
+$('lxPrev').onclick = () => lxGo(LX.step - 1);
+$('lxNext').onclick = () => {
+  if (!LX.on) return;
+  if (!lxStepNow().rate) { lxGo(LX.step + 1); return; }
+  lxStop(); lsRateOpen(LX);
+};
+$('lxClose').addEventListener('click', lxToPlan);
+for (const [id, d] of [['lxMinus', -1], ['lxPlus', 1]]) {
+  const b = $(id); let tm = null;
+  const step = (by) => { LX.bpm = Math.max(40, Math.min(200, LX.bpm + by)); $('lxBpm').textContent = LX.bpm; };
+  const stop = () => { clearTimeout(tm); tm = null; };
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); let n = 0; step(d); const go = () => { n++; step(d * (n > 8 ? 5 : 1)); tm = setTimeout(go, n > 8 ? 160 : 110); }; tm = setTimeout(go, 420); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+  b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); step(d); } });
+}
+for (const [id, d] of [['lxLow', -1], ['lxHigh', 1]]) $(id).onclick = () => {
+  LX.shift = Math.max(-12, Math.min(12, LX.shift + d));
+  const was = LX.run && LX.run.mode; lxStop(); lxShow(); if (was === 'demo') lxPlay('demo');
+};
 // the lesson cards on top of the day's plan
 function lsCards(inst) {
   const box = $('coachLesson'), list = Practice.lessonsOf(inst), now = new Date();
@@ -14272,19 +14580,33 @@ function lsCards(inst) {
   $('coachFree').hidden = !list.length;
   for (const lesson of list) {
     const item = lsItem(lesson), entry = Practice.skillEntry(item, lesson, now), last = item.attempts[item.attempts.length - 1];
+    const newer = lsNewer(lesson);
     const card = document.createElement('section');
-    card.className = 'ls-card'; card.dataset.lesson = lesson.id;
+    card.className = 'ls-card' + (entry.skipped ? ' skipped' : ''); card.dataset.lesson = lesson.id; card.dataset.kind = entry.kind;
     const rated = { unsure: 'Noch unsicher', help: 'Mit Hilfe', solo: 'Selbstständig' };
     const plan = lesson.steps.reduce((n, s) => n + s.minutes, 0);
+    const go = entry.skipped ? 'Trotzdem üben' : { resume: 'Weiter bei Schritt ' + (entry.step + 1), return: 'Wiedereinstieg starten', review: 'Kurz wiederholen', start: 'Lektion starten' }[entry.kind] || 'Lektion noch einmal';
+    const alt = [];
+    if (entry.kind === 'resume') alt.push('<button type="button" data-ls="first">Von vorn beginnen</button>');
+    if (entry.kind === 'offer') alt.push('<button type="button" data-ls="faster">4 BPM schneller</button>', '<button type="button" data-ls="pattern">Neues Muster</button>', '<button type="button" data-ls="keep">So lassen</button>');
+    if (item.pattern === 'next' && lesson.nextGo && gdFind(lesson.nextGo)) alt.push(`<button type="button" data-ls="next">Neues Muster üben · ${gdEsc(lesson.nextPattern)}</button>`);
+    if (entry.due && !entry.skipped && !newer) alt.push('<button type="button" data-ls="skip">Heute überspringen</button>');
     card.innerHTML = `<h3><small>Lektion</small>${gdEsc(lesson.title)}</h3><p>${gdEsc(lesson.goal)}</p>
-      <p class="ls-entry">${gdEsc(entry.text)}</p>
+      <p class="ls-entry">${entry.skipped ? 'Für heute übersprungen. ' : ''}${gdEsc(entry.text)}</p>
+      ${newer ? '<p class="ls-note" role="note">Dein Lernstand stammt aus einer neueren App-Version. Er bleibt unverändert. Du kannst üben, gespeichert wird hier nichts.</p>' : ''}
       <dl><dt>Planzeit</dt><dd>${plan} Min.</dd><dt>Aktiv geübt</dt><dd>${Math.floor(item.sec / 60)} Min. ${item.sec % 60} Sek.</dd>
       <dt>Selbsteinschätzung</dt><dd>${last ? gdEsc(rated[last.rating] + ' · ' + last.date.split('-').reverse().join('.')) : 'noch keine'}</dd></dl>
-      <button type="button" class="ls-go">${entry.kind === 'resume' ? 'Weiter bei Schritt ' + (entry.step + 1) : entry.kind === 'again' ? 'Lektion noch einmal' : 'Lektion starten'}</button>
-      <div class="ls-alt">${entry.kind === 'resume' ? '<button type="button" data-ls="first">Von vorn beginnen</button>' : ''}</div>`;
+      <button type="button" class="ls-go">${go}</button>
+      <div class="ls-alt">${alt.join('')}</div>`;
     card.querySelector('.ls-go').onclick = () => lsStart(lesson.id, entry);
-    const first = card.querySelector('[data-ls="first"]');
-    if (first) first.onclick = () => lsStart(lesson.id, { step: 0, beat: 0, bpm: item.bpm });
+    card.querySelector('.ls-alt').onclick = (e) => {
+      const b = e.target.closest('[data-ls]'); if (!b) return;
+      const what = b.dataset.ls, fresh = lsItem(lesson);
+      if (what === 'first') lsStart(lesson.id, { ...entry, step: 0, beat: 0, bpm: item.bpm });
+      else if (what === 'next') { $('coachSheet').hidden = true; gdGo(gdFind(lesson.nextGo)); }
+      else if (what === 'skip') { if (lsWrite(lesson, Practice.skillSkip(fresh, new Date()))) lsCards(inst); }
+      else if (lsWrite(lesson, Practice.skillChoose(fresh, lesson, what))) lsCards(inst);   // faster | pattern | keep: the player decides, nothing rises by itself
+    };
     box.appendChild(card);
   }
 }
@@ -15436,7 +15758,7 @@ function prShow(s) {
 var PRF = 'guitar';   // filter in Üben: guitar | piano | bass | voice
 try { const f = localStorage.getItem('practice.filter'); if (f === 'guitar' || f === 'piano' || f === 'bass' || f === 'voice') PRF = f; } catch (e) {}
 // which list an entry belongs to: g Gitarre, p Klavier, b Bass, v Singen & Gehör, r Rhythmus
-const PR_GRP = { coach: 'gpbv', detect: 'g', bass: 'b', strum: 'gp', play: 'gpb', memo: 'gpb', pray: 'gpb', impro: 'gb', egit: 'g', quiz: 'gpb', ear: 'gpbv', draw: 'gpb', sing: 'v', rhythm: 'rb', cajon: 'r', metro: 'rb' };
+const PR_GRP = { coach: 'gpbvr', detect: 'g', bass: 'b', strum: 'gp', play: 'gpb', memo: 'gpb', pray: 'gpb', impro: 'gb', egit: 'g', quiz: 'gpb', ear: 'gpbv', draw: 'gpb', sing: 'v', rhythm: 'rb', cajon: 'r', metro: 'rb' };
 const PR_RSCR = ['rhythm', 'cajon'];   // screens that belong to Rhythmus
 function prGrpOf(go) { return PR_GRP[go] || 'gp'; }
 function prFilter() {
@@ -22532,9 +22854,10 @@ for (const sheet of document.querySelectorAll('.mw-tools')) {
 
 // A day is counted in the musician's local time, including after a restart.
 function showCoach() {
-  const key = 'practice.coach.' + PRF;
+  const inst = view === 'rhythm' ? 'rhythm' : PRF;   // Rhythmus and Cajón have a plan of their own
+  const key = 'practice.coach.' + inst;
   const saved = loadSaved(key, { day: '', done: [], history: [], legacy: false });
-  const plan = Practice.coach(PRF, saved, new Date());
+  const plan = Practice.coach(inst, saved, new Date());
   const { lessons } = plan;
   const list = $('coachLessons');
   list.replaceChildren();
@@ -22586,7 +22909,7 @@ function showCoach() {
     list.appendChild(row);
   }
   progress();
-  lsCards(PRF);
+  lsCards(inst);
   $('coachSheet').hidden = false;
 }
 

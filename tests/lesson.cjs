@@ -12,7 +12,7 @@ const server = http.createServer((req, res) => {
   res.setHeader('content-type', path.endsWith('.js') ? 'application/javascript' : path.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream');
   res.end(fs.readFileSync(path));
 });
-const KEY = 'practice.skills.v1.piano', ID = 'piano.d-g.01';
+const KEY = 'practice.skills.v1.piano', ID = 'piano.d-g.01', CARD = '.ls-card[data-lesson="piano.d-g.01"]';
 const FREE = { inst: 'piano', src: 'd', ppat: 'p-altbass', phand: 'r', pstage: 1, pfast: true, every: 2, own: {} };
 
 server.listen(0, '127.0.0.1', async () => {
@@ -69,11 +69,12 @@ server.listen(0, '127.0.0.1', async () => {
 
     // --- start from the day's plan: one card with one button, the free choice stays below
     await coach();
-    assert.equal(await p.locator('#coachLesson .ls-card').count(), 1, 'one lesson card for piano');
+    assert.equal(await p.locator(CARD).count(), 1, 'the piano lesson has its card');
+    assert.equal(await p.locator('#coachLesson .ls-card').first().getAttribute('data-lesson'), ID, 'the piano lesson comes first');
     assert.equal(await p.locator('#coachFree').isVisible(), true, 'free choice keeps its heading');
     assert.ok(await p.locator('#coachLessons .lesson').count() >= 3, 'free plan still listed');
-    assert.match(await p.locator('.ls-card .ls-go').textContent(), /Lektion starten/);
-    await p.click('.ls-card .ls-go'); await p.waitForTimeout(500);
+    assert.match(await p.locator(CARD + ' .ls-go').textContent(), /Lektion starten/);
+    await p.click(CARD + ' .ls-go'); await p.waitForTimeout(500);
     let s = await state();
     let freeName = '';
     assert.deepEqual([s.on, s.view, s.hand, s.bpm, s.chord], [true, 'strum', 'l', 52, 'D'], 'step 1: left hand, D, 52 BPM');
@@ -160,10 +161,10 @@ server.listen(0, '127.0.0.1', async () => {
     assert.equal(await p.evaluate(() => ['lsBar', 'lsClick', 'lsNext', 'lsPrev', 'lsMore'].every((id) => document.getElementById(id).hidden)), true, 'no lesson parts on the free screen');
     assert.equal(await p.evaluate(() => localStorage.getItem('strum.state')), freeBefore, 'free settings survive the restart');
     await toPractice(); await coach();
-    assert.match(await p.locator('.ls-card .ls-entry').textContent(), /Weiter bei Schritt 3 von 5 · Beide Hände · 60 BPM · Anschlag 2/);
-    assert.match(await p.locator('.ls-card .ls-go').textContent(), /Weiter bei Schritt 3/);
-    assert.equal(await p.locator('.ls-card [data-ls="first"]').count(), 1, 'starting over stays possible');
-    await p.click('.ls-card .ls-go'); await p.waitForTimeout(500);
+    assert.match(await p.locator(CARD + ' .ls-entry').textContent(), /Weiter bei Schritt 3 von 5 · Beide Hände · 60 BPM · Anschlag 2/);
+    assert.match(await p.locator(CARD + ' .ls-go').textContent(), /Weiter bei Schritt 3/);
+    assert.equal(await p.locator(CARD + ' [data-ls="first"]').count(), 1, 'starting over stays possible');
+    await p.click(CARD + ' .ls-go'); await p.waitForTimeout(500);
     s = await state();
     assert.match(s.title, /^3\/5/);
     assert.deepEqual([s.on, s.hand, s.bpm, s.demo, s.click, s.tick], [true, 'both', 60, false, false, tick], 'resumes at step 3, same beat, without sound');
@@ -197,7 +198,7 @@ server.listen(0, '127.0.0.1', async () => {
     s = await state();
     assert.deepEqual([s.on, s.view], [false, 'practice']);
     assert.equal(await p.isVisible('#coachSheet'), true, '„Plan“ opens the day\'s plan');
-    assert.match(await p.locator('.ls-card .ls-entry').textContent(), /Weiter bei Schritt 4 von 5/);
+    assert.match(await p.locator(CARD + ' .ls-entry').textContent(), /Weiter bei Schritt 4 von 5/);
     assert.equal(await stored(), allBefore, 'nothing but the lesson record changed: free pattern, metronome and plan ticks are as before');
     // the free piano screen opens with its own values (first free row that leads there)
     const rows = await p.locator('#coachLessons .lesson:not(.missing) button').count();
@@ -219,7 +220,7 @@ server.listen(0, '127.0.0.1', async () => {
       { id: 'tl2', src: '{title: Testlied mit A}\n{key: D}\n[D]Eins [A]zwei [G]drei' },
     ] })));
     await p.reload(); await p.waitForTimeout(700);
-    await coach(); await p.click('.ls-card .ls-go'); await p.waitForTimeout(500);
+    await coach(); await p.click(CARD + ' .ls-go'); await p.waitForTimeout(500);
     s = await state();
     assert.match(s.title, /^4\/5/);
     await p.click('#psMoreBtn');
@@ -251,14 +252,20 @@ server.listen(0, '127.0.0.1', async () => {
     await p.click('#lsRatePlan'); await p.waitForTimeout(500);
     s = await state();
     assert.deepEqual([s.on, s.view], [false, 'practice']);
-    const card = await p.locator('.ls-card').innerText();
+    const card = await p.locator(CARD).innerText();
     assert.match(card, /Planzeit\s*15 Min\./); assert.match(card, /Aktiv geübt/); assert.match(card, /Selbsteinschätzung\s*Mit Hilfe/);
-    assert.match(await p.locator('.ls-card .ls-go').textContent(), /noch einmal/);
+    assert.match(await p.locator(CARD + ' .ls-go').textContent(), /noch einmal/);
     assert.equal(await p.evaluate(() => localStorage.getItem('practice.coach.piano')), null, 'the 15-minute ticks stay their own record');
 
     // --- full storage: the rating is reported as not saved, the stored record stays
-    await p.click('.ls-card .ls-go'); await p.waitForTimeout(400);
-    for (let i = 0; i < 4; i++) { await p.click('#lsNext'); await p.waitForTimeout(150); }
+    await p.click(CARD + ' .ls-go'); await p.waitForTimeout(400);
+    // „Mit Hilfe“: the next run opens at the change itself, same tempo, without the demo, the click stays
+    s = await state();
+    assert.match(s.title, /^3\/5/, 'the next run opens at the change');
+    assert.equal(s.bpm, 60, 'the tempo stays after „Mit Hilfe“');
+    assert.equal(await p.isVisible('#psOpen'), false, 'exactly one aid is gone: the demo');
+    assert.equal(await p.isVisible('#lsClick'), true, 'the click stays');
+    for (let i = 0; i < 6 && !/Einschätzen/.test(await p.locator('#lsNext').textContent()); i++) { await p.click('#lsNext'); await p.waitForTimeout(150); }
     await p.evaluate(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); }; });
     await p.click('#lsNext'); await p.waitForSelector('#lsRate:not([hidden])');
     await p.click('#lsRates [data-rate="solo"]');
@@ -271,7 +278,27 @@ server.listen(0, '127.0.0.1', async () => {
     await toPractice();
     await p.evaluate((k) => localStorage.setItem(k, '{"v":1,"items":{"piano.d-g.01":{"rev":"x"}}}'), KEY);
     await coach();
-    assert.match(await p.locator('.ls-card .ls-go').textContent(), /Lektion starten/);
+    assert.match(await p.locator(CARD + ' .ls-go').textContent(), /Lektion starten/);
+    // --- „Noch unsicher“ at the slowest tempo: fewer voices, the same change, the tempo stays (LERNPLAN D)
+    await p.evaluate((k) => {
+      const l = Practice.lesson('piano.d-g.01');
+      let item = { ...Practice.skillBlank(l), bpm: 40 };
+      item = Practice.skillAssess(item, l, 'unsure', new Date(), { step: 4, bpm: 40, sec: 10, add: 10 });
+      localStorage.setItem(k, JSON.stringify({ v: 1, items: { [l.id]: item } }));
+    }, KEY);
+    await p.click('#coachClose'); await p.waitForSelector('#coachSheet', { state: 'hidden' });
+    await coach();
+    assert.match(await p.locator(CARD + ' .ls-entry').textContent(), /Noch einmal mit weniger auf einmal · 40 BPM/);
+    assert.equal(await p.locator(CARD + ' [data-ls="skip"]').count(), 1, '„Heute überspringen“ stays possible');
+    await p.click(CARD + ' .ls-go'); await p.waitForTimeout(500);
+    s = await state();
+    assert.match(s.title, /^1\/5/, 'the movements are isolated from the first step');
+    assert.equal(s.bpm, 40);
+    await p.click('#psMoreBtn');
+    assert.match(await p.locator('#lsHelp').textContent(), /Vereinfacht: rechts nur zwei Töne/);
+    await p.click('#psMoreBtn');
+    await p.click('#lsNext'); await p.waitForTimeout(300);
+    await p.click('#lsPlan'); await p.waitForTimeout(400);
     assert.equal(await p.evaluate(() => sessionStorage.getItem('mic')), null, 'no microphone request in the whole run');
     assert.deepEqual(errors, [], 'no page errors');
     console.log('lesson.cjs OK · piano.d-g.01: 5 Schritte, Neustart, Lied, ohne Lieder, Selbsteinschätzung, voller Speicher');

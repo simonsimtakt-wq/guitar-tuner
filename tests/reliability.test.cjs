@@ -273,7 +273,7 @@ test('mix scales the three parts independently without shifting beats', () => {
 
 const practice = vm.runInNewContext(fs.readFileSync('practice.js', 'utf8') + '\nPractice');
 test('15-minute plans retain progress across three days and trim old entries', () => {
-  for (const inst of ['guitar','piano','bass','voice']) {
+  for (const inst of ['guitar','piano','bass','voice','rhythm']) {
     let saved = {};
     for(let i=0; i<35; i++) {
       const now = new Date(2027, 2, 26 + i, 12);

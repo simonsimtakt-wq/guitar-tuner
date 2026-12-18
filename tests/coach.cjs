@@ -1,5 +1,5 @@
 // Tagesplan „15 Minuten üben“ with real navigation. Run from the repository root: node tests/coach.cjs
-// 4 instruments x 3 stages = 12 plans. Every plan must hold 15 plan minutes and every target must open
+// 4 instruments and the Rhythmus list x 3 stages = 15 plans. Every plan must hold 15 plan minutes and every target must open
 // the right place for the instrument. Each target starts again from the seeded state.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -11,7 +11,8 @@ const server = http.createServer((req, res) => {
   res.setHeader('content-type', path.endsWith('.js') ? 'application/javascript' : path.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream');
   res.end(fs.readFileSync(path));
 });
-const INSTS = ['guitar', 'piano', 'bass', 'voice'], DAYS = [0, 2, 5];
+const INSTS = ['guitar', 'piano', 'bass', 'voice', 'rhythm'], DAYS = [0, 2, 5];   // Rhythmus: the plan of its own list (LERNPLAN D)
+const filterOf = (inst) => (inst === 'rhythm' ? 'guitar' : inst);   // Rhythmus is a list, the instrument of Üben stays behind it
 // where a plan target has to arrive: [visible element, checked radio or '']
 function target(id, inst) {
   const filter = `#prInst [data-inst="${inst}"][aria-checked="true"]`;
@@ -22,7 +23,7 @@ function target(id, inst) {
     songs: ['#viewSongs', ''], metro: ['#viewMetro', ''],
     'pr:play': ['#prPlay', filter], 'pr:quiz': ['#prDrill', filter], 'pr:ear': ['#prDrill', filter],
     'pr:strum': ['#viewStrum', `#stInst [data-inst="${inst}"][aria-checked="true"]`],
-    'pr:sing': ['#prSing', filter], 'pr:bass': ['#prBass', filter], 'pr:rhythm': ['#prRhythm', ''],
+    'pr:sing': ['#prSing', filter], 'pr:bass': ['#prBass', filter], 'pr:rhythm': ['#prRhythm', ''], 'pr:cajon': ['#prCajon', ''],
   };
   assert.ok(map[id], 'unknown plan target ' + id);
   return map[id];
@@ -49,8 +50,8 @@ server.listen(0, '127.0.0.1', async () => {
         localStorage.clear(); sessionStorage.clear();
         localStorage.setItem('guide', JSON.stringify({ done: 1, inst, goal: 'learn', seen: [] }));
         localStorage.setItem('mw.tour', JSON.stringify({ done: 1, news }));
-        localStorage.setItem('app.view', 'practice');
-        localStorage.setItem('practice.filter', inst);
+        localStorage.setItem('app.view', inst === 'rhythm' ? 'rhythm' : 'practice');
+        localStorage.setItem('practice.filter', inst === 'rhythm' ? 'guitar' : inst);
         if (inst === 'guitar' || inst === 'piano') localStorage.setItem('practice.prefs', JSON.stringify({ inst }));
         const history = [];
         for (let i = days; i >= 1; i--) history.push({ date: Practice.dateKey(new Date(), -i), minutes: 15 });
@@ -92,8 +93,8 @@ server.listen(0, '127.0.0.1', async () => {
         assert.equal(await p.isVisible('#coachSheet'), false);
         if (radio) assert.equal(await p.locator(radio).count(), 1, `${name}: ${id} at the wrong instrument (${radio})`);
         // the instrument of Üben stays what it was, also after a visit to Rhythmus
-        assert.equal(await p.evaluate(() => localStorage.getItem('practice.filter')), inst, `${name}: ${id} changed the instrument`);
-        if (id === 'pr:rhythm') {
+        assert.equal(await p.evaluate(() => localStorage.getItem('practice.filter')), filterOf(inst), `${name}: ${id} changed the instrument`);
+        if (id === 'pr:rhythm' && inst !== 'rhythm') {
           // Rhythmus is a list of its own (tab bar leads back) or, for Bass, an exercise inside Üben (back button)
           await p.click('.tabs [data-view="practice"]');
           if (await p.isHidden('#prHome')) await p.click('#prRhythm .pr-back');
@@ -227,6 +228,6 @@ server.listen(0, '127.0.0.1', async () => {
 
     assert.deepEqual(errors, []);
     assert.ok(checked >= 50, 'targets checked: ' + checked);
-    console.log('coach OK ·', checked, 'targets in 12 plans');
+    console.log('coach OK ·', checked, 'targets in', INSTS.length * DAYS.length, 'plans');
   } catch (e) { console.error(e); if (errors.length) console.error(errors); process.exitCode = 1; } finally { await browser.close(); server.close(); }
 });
