@@ -175,7 +175,7 @@ server.listen(0, '127.0.0.1', async () => {
     await p.setViewportSize({ width: 375, height: 667 });
     await p.emulateMedia({ reducedMotion: 'reduce' });
     k = await step();
-    const still = await p.evaluate(() => { const r = document.querySelector('#stKeysSvg rect.g-now'); const s = getComputedStyle(r); return [s.transform !== 'none', /transform|all/.test(s.transitionProperty), document.querySelector('#stKeysGd .shade') ? getComputedStyle(document.querySelector('#stKeysGd .shade')).animationName : 'none']; });
+    const still = await p.evaluate(() => { const r = document.querySelector('#stKeysSvg rect.g-now').closest('.kk'); const s = getComputedStyle(r); return [s.transform !== 'none', /transform|all/.test(s.transitionProperty), document.querySelector('#stKeysGd .shade') ? getComputedStyle(document.querySelector('#stKeysGd .shade')).animationName : 'none']; });
     assert.deepEqual(still, [true, false, 'none'], 'reduced motion: the key sits lower without moving, the signs stay');
     assert.ok(k.sym > 0 && k.now.length && k.next.length, 'reduced motion: static signs');
     await p.emulateMedia({ reducedMotion: 'no-preference' });
