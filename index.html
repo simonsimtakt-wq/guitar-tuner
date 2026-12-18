@@ -15149,9 +15149,9 @@ function pnNote(midi, when = 0, vel = 0.8, ring = null, output = null) {
   src.onended = () => { pnAll = pnAll.filter((x) => x !== v); if (pnVoices.get(midi) === v) pnVoices.delete(midi); };
   pnVoices.set(midi, v); pnAll.push(v);
   if (ring !== null && midi < 89) pnDamp(v, t + ring, ring <= 0.21 ? 0.035 : 0.09);   // the top keys have no dampers
-  // at most 28 voices: the oldest fade out
-  const live = pnAll.filter((x) => x.release > ctx.currentTime);
-  if (live.length > 28) pnDamp(live[0], ctx.currentTime, 0.05);
+  // Count overlapping voices at this attack, not every note queued in advance.
+  const live = pnAll.filter(x => x.t <= t && x.release > t);
+  if (live.length > 28) pnDamp(live.reduce((a,b) => a.t <= b.t ? a : b), t, 0.05);
   return v;
 }
 function pnRelease(midi) {
