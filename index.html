@@ -5464,7 +5464,7 @@ html.sbm .sb-secup button small { font-size: 11.5px; font-weight: 600; color: va
     <div class="sheet-title"><b>Einstellungen</b><button class="icon-btn" id="themeClose" type="button" aria-label="Schließen"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="group"><label>Hilfe</label><div class="bk-row"><button type="button" class="bk-btn" id="gdSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-compass"/></svg>Wegweiser</button><button type="button" class="bk-btn" id="ovSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-list"/></svg>Wo finde ich was?</button><button type="button" class="bk-btn" id="mtSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-practice"/></svg>Einführung</button><button type="button" class="bk-btn" id="mtNewsSettings"><svg aria-hidden="true" width="16" height="16"><use href="#i-next"/></svg>Was ist neu?</button><button type="button" class="bk-btn" data-bug-report><svg aria-hidden="true" width="16" height="16"><use href="#i-mail"/></svg>Fehler melden</button><button type="button" class="bk-btn" id="tunerDiag"><svg aria-hidden="true" width="16" height="16"><use href="#i-mic"/></svg>Stimmgerät-Messung</button></div></div>
     <div class="group" id="storeGroup" hidden><label>App</label><div class="bk-row" id="storeLinksSet"></div><p class="hint-sm" id="storeSetNote"></p></div>
-    <div class="group"><label>Rechtliches</label><div class="bk-row"><a class="bk-btn" href="https://simonsimtakt-wq.github.io/guitar-tuner/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a><a class="bk-btn" href="https://simonsimtakt-wq.github.io/guitar-tuner/hilfe.html" target="_blank" rel="noopener">Hilfe und Kontakt</a></div></div>
+    <div class="group"><label>Rechtliches</label><div class="bk-row"><a class="bk-btn" href="https://simonsimtakt-wq.github.io/guitar-tuner/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a><a class="bk-btn" href="https://simonsimtakt-wq.github.io/guitar-tuner/hilfe.html" target="_blank" rel="noopener">Hilfe und Kontakt</a></div><p class="tip">Flügel · bitKlavier Grand / Open Grand, Lune II · <a href="sounds/grand/NOTICE.txt" target="_blank" rel="noopener">Aufnahmen und Bearbeitung (CC BY 4.0)</a></p></div>
     <div class="group"><label>Farbschema</label><div class="themes" data-themes role="radiogroup" aria-label="Farbschema"></div></div>
     <div class="group"><label>Lesehilfe</label><div class="segs" id="readSeg" role="radiogroup" aria-label="Lesehilfe"><button type="button" role="radio" data-read="0">Aus</button><button type="button" role="radio" data-read="1">Größer</button><button type="button" role="radio" data-read="2">Am größten</button></div><p class="tip" style="margin-top:6px">Schrift und Knöpfe werden größer, graue Texte kräftiger, Akkorde im Lied leichter zu treffen. Dafür passt etwas weniger auf den Bildschirm.</p></div>
     <div class="group"><label>Kammerton</label><div class="refctl" data-refctl></div></div>
@@ -15036,8 +15036,64 @@ const pnSave = () => { try { localStorage.setItem('piano.state', JSON.stringify(
 // ---- sound ----
 const pnBufs = {};
 let pnLoad = null;
+// Compact Open Grand / Lune II, see sounds/grand/NOTICE.txt.
+// The original upright remains playable during download and on offline first use.
+let grandBank = null, grandLoading = null, grandRetry = 0;
+async function grandFile(name) {
+  const r = await fetch('sounds/grand/v1' + name);
+  if (!fileOk(r)) throw Error('Grand: ' + name);
+  return r;
+}
+async function grandBuild() {
+  const meta = await (await grandFile('.json')).json();
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const decoder = new OC(2, 1, 24000);
+  const bank = {};
+  // Decode serially to limit transient allocations on mobile devices.
+  for (const layer of [68, 18, 115]) {
+    const keys = meta[layer];
+    if (keys.length !== 33) throw Error('Grand: key count');
+    const data = await (await grandFile('-' + layer + '.mp3')).arrayBuffer();
+    const buffer = await decoder.decodeAudioData(data);
+    // Some mobile MP3 decoders leave the LAME encoder delay in the PCM.
+    const expected = keys[32].offset + keys[32].duration + .06;
+    if (buffer.duration - expected > .022) for (const key of keys) key.offset += 1105/48000;
+    const channels = Array.from({length:buffer.numberOfChannels}, (_,i)=>buffer.getChannelData(i));
+    for (const key of keys) {
+      if (!(key.offset >= 0 && key.duration > 0 && key.offset + key.duration <= buffer.duration + .001)) throw Error('Grand: bounds');
+      // Match the first 600 ms to the existing accompaniment mix. Preserve the
+      // recorded attack and decay; the velocity curve controls dynamics within a layer.
+      const first = Math.round(key.offset * buffer.sampleRate);
+      const n = Math.round(Math.min(.6,key.duration)*buffer.sampleRate);
+      let energy = 0;
+      for (const ch of channels) for (let i=first;i<first+n;i++) energy += ch[i]*ch[i];
+      key.rms = Math.sqrt(energy/(n*channels.length));
+      if (!(key.rms > 0 && key.levels.length === 127)) throw Error('Grand: invalid key');
+    }
+    bank[layer] = {buffer,keys};
+  }
+  return bank;
+}
+function grandLoad() {
+  if (grandBank || grandLoading || Date.now()<grandRetry) return;
+  grandLoading = grandBuild().then(bank=>{grandBank=bank;}).catch(()=>{
+    grandRetry = Date.now()+30000;
+  }).finally(()=>{grandLoading=null;});
+}
+function grandStrike(midi,vel) {
+  if (!grandBank || midi < 33 || midi > 97) return null;
+  const velocity = Math.max(1,Math.min(127,Math.round(vel*127)));
+  const layer = velocity <= 43 ? 18 : velocity <= 91 ? 68 : 115;
+  const index = Math.round((midi-33)/2), {buffer,keys} = grandBank[layer], key = keys[index];
+  const relative = 10 ** ((key.levels[velocity-1]-key.levels[layer-1])/20);
+  const target = .09 * (layer/127) * relative;
+  // Blend the original dynamic curve with the app's linear mixer.
+  const gain = Math.min(1.5, (.25*target + .75*.09*vel)/key.rms);
+  return {buffer, note:33+2*index, offset:key.offset, duration:key.duration, gain};
+}
 function loadPiano() {
-  if (pnLoad) return pnLoad;
+  grandLoad();
+  if (pnLoad) return NATIVE && grandLoading ? Promise.all([pnLoad,grandLoading]) : pnLoad;
   let dc = null;
   try { const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (OC) dc = new OC(1, 1, 44100); } catch (e) {}
   const decode = (ab) => new Promise((res, rej) => {
@@ -15051,7 +15107,7 @@ function loadPiano() {
     if (!fileOk(r)) throw new Error('missing piano ' + n);
     pnBufs[n] = await decode(await r.arrayBuffer());
   })).catch(() => { pnLoad = null; });
-  return pnLoad;
+  return NATIVE && grandLoading ? Promise.all([pnLoad,grandLoading]) : pnLoad;
 }
 let pnBus = null;
 function pnOut() {
@@ -15072,21 +15128,23 @@ function pnNote(midi, when = 0, vel = 0.8, ring = null, output = null) {
   if (ctx.state !== 'running') ctx.resume();
   let s = PIANO_SAMPLES[0];
   for (const n of PIANO_SAMPLES) if (Math.abs(n - midi) < Math.abs(s - midi)) s = n;
-  const b = pnBufs[s];
+  const strike = grandStrike(midi,vel);
+  const b = strike ? strike.buffer : pnBufs[s];
   if (!b) { loadPiano(); return null; }
   const t = ctx.currentTime + 0.005 + when;
   const old = pnVoices.get(midi); if (old) pnDamp(old, t, 0.02);   // the same key again: the old note stops
   const src = ctx.createBufferSource(); src.buffer = b;
-  const rate = Math.pow(2, (midi - s - PIANO_CENTS[s] / 100) / 12);
+  const rate = 2 ** ((midi - (strike ? strike.note : s + PIANO_CENTS[s]/100))/12);
   src.playbackRate.value = rate * A4 / 440;   // follows the reference pitch (Kammerton)
-  const g = ctx.createGain(); g.gain.value = vel;
+  const g = ctx.createGain(); g.gain.value = strike ? strike.gain : vel;
   let node = src;
-  if (vel < 0.7 && ctx.createBiquadFilter) {   // softer = darker, as on a real piano
+  if (!strike && vel < 0.7 && ctx.createBiquadFilter) {   // softer = darker, as on a real piano
     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1500 + 7000 * vel; src.connect(f); node = f;
   }
   node.connect(g);
-  if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.35, Math.min(0.35, (midi - 64) / 70)); g.connect(p); p.connect(output || pnOut()); } else g.connect(output || pnOut());
-  src.start(t); src.stop(t + b.duration / rate + 0.05);
+  if (!strike && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.35, Math.min(0.35, (midi - 64) / 70)); g.connect(p); p.connect(output || pnOut()); } else g.connect(output || pnOut());
+  if (strike) src.start(t, strike.offset, strike.duration);
+  else { src.start(t); src.stop(t + b.duration / rate + 0.05); }
   const v = { src, g, midi, t, held: ring === null, release: Infinity };
   src.onended = () => { pnAll = pnAll.filter((x) => x !== v); if (pnVoices.get(midi) === v) pnVoices.delete(midi); };
   pnVoices.set(midi, v); pnAll.push(v);

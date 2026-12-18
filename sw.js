@@ -1,7 +1,7 @@
 // Tuner service worker: offline-first.
 // RELEASE RULE: bump VERSION whenever any file below changes. The page is served
 // from this cache, so a new version only reaches people through a new VERSION.
-const VERSION = 'app-v194';
+const VERSION = 'app-v195';
 const SOUNDS_VERSION = 'sounds-v3';
 
 // App shell (re-fetched on every VERSION bump) and audio shell (cached separately in SOUNDS_VERSION
@@ -182,6 +182,7 @@ const LITE = /[?&]lite=1\b/.test(self.location.search);
 const PREFIX = 'musikwerkzeug:' + encodeURIComponent(self.registration.scope) + ':';
 const CACHE = PREFIX + VERSION + (LITE ? ':lite' : ':full');
 const SOUNDS_CACHE = PREFIX + SOUNDS_VERSION;
+const GRAND_CACHE = PREFIX + 'grand-v1';
 const LITE_SHELL = ['./', './index.html', './music.js', './practice.js', './band.js', './manifest.webmanifest', './icons/icon-192.png', './icons/favicon-32.png'];
 
 self.addEventListener('install', (event) => {
@@ -200,7 +201,7 @@ self.addEventListener('install', (event) => {
 
 async function removeOldCache(name) {
   if (name.startsWith(PREFIX)) {
-    if (name !== CACHE && (LITE || name !== SOUNDS_CACHE)) await caches.delete(name);
+    if (name !== CACHE && name !== GRAND_CACHE && (LITE || name !== SOUNDS_CACHE)) await caches.delete(name);
     return;
   }
   // Older releases used generic names shared by all projects on this origin.
@@ -265,6 +266,21 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;   // Live sessions always use the network
+
+  // The optional grand is fetched only by the piano player, never during installation.
+  if (url.href.startsWith(new URL('sounds/grand/', self.registration.scope).href)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(GRAND_CACHE);
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      const res = await fetchWithTimeout(req, 30000);
+      if (res.ok && res.status === 200) {
+        try { await cache.put(req, res.clone()); } catch {} // storage full: still play
+      }
+      return res;
+    })());
+    return;
+  }
 
   // The presentation demo/ is its own page (not the app): network first, a saved copy only when offline.
   if (req.mode === 'navigate' && /\/demo\/(index\.html)?$/.test(url.pathname)) {
