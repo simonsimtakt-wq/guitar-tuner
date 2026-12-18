@@ -22,7 +22,7 @@ try {
      localStorage.clear();sessionStorage.clear();
      localStorage.guide=JSON.stringify({done:1,inst,goal:'learn',seen:[]});
      localStorage['mw.tour']=JSON.stringify({done:1,news});
-     if(mode!=='start')localStorage['app.startMode']='home';
+     localStorage['app.startMode']='home';
      localStorage['app.view']='practice';
      localStorage['practice.filter']=inst==='cajon'?'guitar':inst;
      const l=Practice.lesson('piano.d-g.01'),now=new Date(),y=new Date();
@@ -38,21 +38,30 @@ try {
    assert.equal(await p.evaluate(()=>sessionStorage.mic),undefined);
    console.log(inst,mode,(await p.innerText('#homeLearn')).replace(/\s+/g,' '));
  };
- await open();
- assert.equal(await p.getAttribute('#startMode [data-mode=home]','aria-checked'),'true');
- assert.equal(await p.evaluate(()=>localStorage.getItem('app.startMode')),null);
- await p.click('#gdClose');
- await p.click('#themeOpen');
- await p.click('#startMode [data-mode=last]');
- await p.reload();
+ // without a choice the app opens where it was left, Mein Start only when chosen in the settings
+ await p.goto(url+'?seed');
+ await p.evaluate((news)=>{
+   localStorage.clear();sessionStorage.clear();
+   localStorage.guide=JSON.stringify({done:1,inst:'piano',goal:'learn',seen:[]});
+   localStorage['mw.tour']=JSON.stringify({done:1,news});
+   localStorage['app.view']='practice';localStorage['practice.filter']='piano';
+ },news);
+ await p.goto(url);
  await p.waitForSelector('#prHome');
- assert.ok(await p.isHidden('#gdSheet'));
+ assert.ok(await p.isHidden('#gdSheet'),'no Mein Start sheet by default');
+ assert.equal(await p.getAttribute('#startMode [data-mode=last]','aria-checked'),'true');
+ assert.equal(await p.evaluate(()=>localStorage.getItem('app.startMode')),null);
+ await p.click('#themeOpen');
+ await p.click('#startMode [data-mode=home]');
+ await p.reload();
+ await p.waitForSelector('#homeLearn');
+ await p.click('#gdClose');
  await open();
  for(const [width,height] of [[320,568],[375,667],[667,375],[1024,768]]){
    await p.setViewportSize({width,height});
    await p.emulateMedia({colorScheme:width%2?'light':'dark'});
    await p.waitForTimeout(300);
-   if(width===375)await p.screenshot({path:'/private/tmp/home192.png'});
+   if(width===375)await p.screenshot({path:require('os').tmpdir()+'/home192.png'});
    assert.ok(await p.evaluate(()=>homeLearn.scrollWidth<=homeLearn.clientWidth+1),String(width));
    for(const id of ['homeContinue','homePlan']){
      const b=p.locator('#'+id);await b.scrollIntoViewIfNeeded();
