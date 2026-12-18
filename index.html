@@ -2921,10 +2921,15 @@ html.sing body > :not(#sing):not(svg) { display: none !important; }
 @media (orientation: landscape) and (max-height: 500px) { .cj-stage, .cj-wrap:has(.cj-grooves:not([hidden])) .cj-stage { height: calc(100vh - 120px); min-height: 220px; } .cj-drag { display: none; } }
 #prList .pr-off { display: none; }
 #prInst[hidden] { display: none; }
-#prInst button { white-space: nowrap; font-size: 14px; padding: 10px 4px; }
-#prInst [data-inst="voice"] { flex: 1.55; }
-#prInst [data-inst="bass"] { flex: 0.85; }
-@media (max-width: 380px) { #prInst button { font-size: 12.5px; padding: 10px 2px; } }
+#prInst button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  flex: 1 0 auto; gap: 4px; min-width: 44px; min-height: 56px; padding: 7px 2px;
+  white-space: nowrap; font-size: clamp(12px, 3.35vw, 14px); line-height: 1.2;
+}
+#prInst svg { width: 23px; height: 23px; pointer-events: none; }
+#prInst button[aria-checked="true"] { font-weight: 700; }
+#prInst button[aria-checked="true"] svg { color: var(--accent); }
+#prInst { flex-wrap: wrap; }
 /* ---- Üben › E-Gitarre ---- */
 #viewPractice:has(#prEgit:not([hidden])) { max-width: 1100px; }
 .eg-mode { width: 100%; }
@@ -4832,11 +4837,11 @@ html.sbm .sb-secup button small { font-size: 11.5px; font-weight: 600; color: va
   <div class="pr-panel" id="prHome">
     <h2 class="pr-h">Üben</h2>
     <div class="segs pr-inst" id="prInst" role="radiogroup" aria-label="Instrument">
-      <button type="button" role="radio" data-inst="guitar" aria-checked="true">Gitarre</button>
-      <button type="button" role="radio" data-inst="piano" aria-checked="false">Klavier</button>
-      <button type="button" role="radio" data-inst="bass" aria-checked="false">Bass</button>
-      <button type="button" role="radio" data-inst="voice" aria-checked="false">Singen</button>
-      <button type="button" role="radio" data-inst="rhythm" aria-checked="false">Rhythmus</button>
+      <button type="button" role="radio" data-inst="guitar" aria-checked="true"><svg aria-hidden="true"><use href="#i-guitar"/></svg>Gitarre</button>
+      <button type="button" role="radio" data-inst="piano" aria-checked="false"><svg aria-hidden="true"><use href="#i-piano"/></svg>Klavier</button>
+      <button type="button" role="radio" data-inst="bass" aria-checked="false"><svg aria-hidden="true"><use href="#i-bass"/></svg>Bass</button>
+      <button type="button" role="radio" data-inst="voice" aria-checked="false"><svg aria-hidden="true"><use href="#i-mic"/></svg>Singen</button>
+      <button type="button" role="radio" data-inst="rhythm" aria-checked="false"><svg aria-hidden="true"><use href="#i-drum"/></svg>Rhythmus</button>
     </div>
     <div class="pr-recentbox" id="prRecent" hidden><h3 class="pr-sec">Zuletzt</h3><div class="pr-recent" id="prRecentList"></div></div>
     <div class="pr-list" id="prList">
