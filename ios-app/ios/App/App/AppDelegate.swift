@@ -1,4 +1,5 @@
 import UIKit
+import CoreMIDI
 import AVFoundation
 import Capacitor
 
@@ -33,6 +34,7 @@ class MainViewController: CAPBridgeViewController {
 
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(AwakePlugin())
+        bridge?.registerPluginInstance(MusicMidiPlugin())
     }
 }
 
@@ -54,4 +56,112 @@ public class AwakePlugin: CAPPlugin, CAPBridgedPlugin {
             call.resolve()
         }
     }
+}
+
+/// MIDI 1.0 bytes. Core MIDI timestamps are mach_absolute_time ticks.
+/// Only elapsed milliseconds are passed to JavaScript, never wall time.
+@objc(MusicMidiPlugin)
+public final class MusicMidiPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "MusicMidiPlugin"
+    public let jsName = "MusicMidi"
+    public let pluginMethods: [CAPPluginMethod] = ["connect", "disconnect"].compactMap {
+        CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)
+    }
+    private var client = MIDIClientRef()
+    private var port = MIDIPortRef()
+    private var sources = Set<MIDIEndpointRef>()
+    private var generation = 0
+
+    public override func load() {
+        let center = NotificationCenter.default
+        for name in [AVAudioSession.interruptionNotification, AVAudioSession.routeChangeNotification,
+                     UIApplication.didEnterBackgroundNotification] {
+            center.addObserver(self, selector: #selector(audioEvent(_:)), name: name, object: nil)
+        }
+    }
+
+    @objc private func audioEvent(_ notification: Notification) {
+        let route = notification.name == AVAudioSession.routeChangeNotification
+        if route {
+            let code = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+            guard code == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue ||
+                  code == AVAudioSession.RouteChangeReason.newDeviceAvailable.rawValue else { return }
+        } else if notification.name == AVAudioSession.interruptionNotification {
+            guard notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt ==
+                    AVAudioSession.InterruptionType.began.rawValue else { return }
+        }
+        DispatchQueue.main.async { self.notifyListeners("pause", data: ["route": route]) }
+    }
+
+    @objc func connect(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            self.close()
+            let session = self.generation
+            let err = MIDIClientCreateWithBlock("Musikwerkzeug" as CFString, &self.client) { [weak self] event in
+                let type = event.pointee.messageID
+                guard type == .msgObjectAdded || type == .msgObjectRemoved || type == .msgSetupChanged else { return }
+                DispatchQueue.main.async {
+                    guard let self, self.port != 0, self.generation == session else { return }
+                    self.notifyListeners("devices", data: self.refresh())
+                }
+            }
+            guard err == noErr else { call.reject("Core MIDI unavailable"); return }
+            var scale = mach_timebase_info_data_t()
+            mach_timebase_info(&scale)
+            let ms = Double(scale.numer) / Double(scale.denom) / 1_000_000
+            let result = MIDIInputPortCreateWithBlock(self.client, "Keyboard" as CFString, &self.port) { [weak self] list, ref in
+                guard let ref else { return }
+                let source = MIDIEndpointRef(UInt(bitPattern: ref))
+                let raw = UnsafeRawPointer(list)
+                var packet = raw.advanced(by: MemoryLayout<MIDIPacketList>.offset(of: \.packet)!)
+                    .assumingMemoryBound(to: MIDIPacket.self)
+                for _ in 0..<list.pointee.numPackets {
+                    let time = packet.pointee.timeStamp
+                    let count = Int(packet.pointee.length)
+                    let data = UnsafeRawPointer(packet).advanced(by: MemoryLayout<MIDIPacket>.offset(of: \.data)!)
+                    let bytes = Array(UnsafeRawBufferPointer(start: data, count: count))
+                    DispatchQueue.main.async {
+                        guard let self, self.generation == session, self.sources.contains(source) else { return }
+                        let now = mach_absolute_time()
+                        let age = time > 0 && time <= now ? Double(now - time) * ms : -1
+                        self.notifyListeners("packet", data: ["id": String(source), "data": bytes, "age": age])
+                    }
+                    packet = UnsafePointer(MIDIPacketNext(packet))
+                }
+            }
+            guard result == noErr else { self.close(); call.reject("MIDI input unavailable"); return }
+            call.resolve(self.refresh())
+        }
+    }
+
+    private func refresh() -> JSObject {
+        let available = Set((0..<MIDIGetNumberOfSources()).map { MIDIGetSource($0) }.filter { $0 != 0 })
+        for source in sources.subtracting(available) {
+            MIDIPortDisconnectSource(port, source)
+            sources.remove(source)
+        }
+        for source in available.subtracting(sources) {
+            if MIDIPortConnectSource(port, source, UnsafeMutableRawPointer(bitPattern: UInt(source))) == noErr {
+                sources.insert(source)
+            }
+        }
+        let devices: [JSObject] = sources.sorted().map { source in
+            var name: Unmanaged<CFString>?
+            MIDIObjectGetStringProperty(source, kMIDIPropertyDisplayName, &name)
+            return ["id": String(source), "name": (name?.takeRetainedValue() as String?) ?? "Keyboard"]
+        }
+        return ["devices": devices]
+    }
+
+    @objc func disconnect(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { self.close(); call.resolve() }
+    }
+
+    private func close() {
+        generation += 1
+        if port != 0 { MIDIPortDispose(port); port = 0 }
+        if client != 0 { MIDIClientDispose(client); client = 0 }
+        sources.removeAll()
+    }
+    deinit { close() }
 }
