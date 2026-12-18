@@ -261,3 +261,19 @@ test('a run with a bar limit ends on the next one, a silent run still clicks', (
   timers[0][0]();
   assert.equal(stopped,1);
 });
+
+test('Grand: a queued progression preserves its opening, 29 overlapping notes still trigger damping', () => {
+  const player = {
+    ctx: { state:'running', currentTime:0,
+      createBufferSource:()=>({playbackRate:{},connect(){},start(){}}),
+      createGain:()=>({gain:{},connect(){}}) },
+    audioContext:()=>true, pnOut:()=>({}), A4:440, PIANO_SAMPLES:[61],
+    grandStrike:note=>({note,buffer:{},duration:5,offset:0,gain:.1})
+  };
+  vm.runInNewContext(section('const pnVoices = new Map()', 'function pnRelease('),player);
+  const queued = Array.from({length:54},(_,i)=>player.pnNote(50+i%4,Math.floor(i/4)*1.65,.5,1.46));
+  for (const voice of queued) assert.equal(voice.release,voice.t+1.46);
+  const together = Array.from({length:29},(_,i)=>player.pnNote(40+i,30+i*.001));
+  assert.equal(together[0].release,together[28].t);
+  assert.equal(together[1].release,Infinity);
+});
