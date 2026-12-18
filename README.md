@@ -9,6 +9,14 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 
 **Vorführung:** https://simonsimtakt-wq.github.io/guitar-tuner/demo/ zeigt die echte App als ablaufende, klickbare Präsentation mit Texten und Klängen, dazu alle Funktionen nach Bereichen. Mit [Übungsweg](https://simonsimtakt-wq.github.io/guitar-tuner/demo/#weg) direkt in den 15-Minuten-Plan springen. Die App läuft dort im Demo-Modus (`index.html?demo`): Speicher nur im Arbeitsspeicher, kein Service Worker, simuliertes Mikrofon. Die Szenen stehen in `demo/index.html` (`SCENES`); fehlt ein Element nach einer Änderung der App, wird der Schritt übersprungen.
 
+## Geführt üben ab v191
+
+Unter **Üben → Tagesplan** stehen die geführten Lektionen für Klavier, Keys, Gitarre, Bass, Rhythmus, Cajón und Gesang. Bei der Klavierlektion „Ruhige Begleitung in D-Dur“ zuerst links spielen, dann rechts und anschließend mit beiden Händen. „Mit Klick“ zählt ein. Die Einschätzung am Ende bestimmt den nächsten Übungsvorschlag. Der Lernstand bleibt lokal und ist im Backup enthalten.
+
+**MIDI-Keyboard** in den Einstellungen verbinden. In der Klavierlektion folgt die Anzeige dem gezeigten Griff in der vorgesehenen Oktave. Ohne Klick bestimmt der Spieler das Tempo. Beim freien Mitspielen sind Umkehrungen möglich. Mit eigenem Keyboardklang den App-Ton ausgeschaltet lassen. „Trennen“ beendet die Eingabe. Touch funktioniert auch ohne MIDI.
+
+Die Webversion benötigt einen Browser mit Web MIDI. Die nativen Anschlüsse sind erst in einem neu gebauten Store-Paket enthalten. Für die Abnahme je Gerät USB anschließen, D und G mit gemeinsamem D wechseln, das Pedal testen, während eines Akkords abziehen, einen Kopfhörerwechsel prüfen und nach einer Unterbrechung mit Klick wieder einsteigen.
+
 ## Funktionen
 
 ### Stimmgerät

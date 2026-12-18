@@ -7,11 +7,16 @@ const { execFileSync } = require('node:child_process');
 const previous = Object.fromEntries(['index.html','sw.js','music.js'].map(file => [
   file, execFileSync('git',['show','673286b:'+file],{maxBuffer:3000000})
 ]));
+// The v131 drum kit was replaced in v190. Serve the historical samples
+// from that revision just like its HTML, so the old cache can install.
+for (const [,path] of previous['sw.js'].toString().matchAll(/'\.\/(sounds\/[\w.-]+)'/g)) {
+  if (!fs.existsSync(path)) previous[path] = execFileSync('git',['show','673286b:'+path]);
+}
 let release = 'old';
 const server = http.createServer((req,res) => {
   const path = new URL(req.url,'http://localhost').pathname.slice(1) || 'index.html';
   if (!/^(index.html|music.js|practice.js|band.js|bass-theory.js|bass-data.js|bass-audio.js|sw.js|manifest.webmanifest|liederbuch.webmanifest|(?:icons|sounds|lazy)\/[\w.-]+)$/.test(path)
-      || !fs.existsSync(path) || (path === 'band.js' && release === 'broken')) {
+      || (!fs.existsSync(path) && !(release==='old' && previous[path])) || (path === 'band.js' && release === 'broken')) {
     res.writeHead(404); res.end(); return;
   }
   res.setHeader('content-type',path.endsWith('.js')?'application/javascript':path.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream');
