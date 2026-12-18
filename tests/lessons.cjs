@@ -87,7 +87,7 @@ server.listen(0, '127.0.0.1', async () => {
       assert.equal(await p.locator(card(id) + ' [data-ls="skip"]').count(), 0, id + ': nothing to skip before the first run');
       await p.click(card(id) + ' .ls-go');
       await p.waitForSelector('#lxSheet:not([hidden])');
-      assert.equal(await p.isVisible('#coachSheet'), false);
+      await p.waitForSelector('#coachSheet', {state:'hidden',timeout:2000});
       assert.match(await p.textContent('#lxTitle'), /^1\/4 · /, id);
       assert.ok((await p.textContent('#lxTask')).length > 20, id + ': a task is written out');
       assert.match(await p.textContent('#lxGoal'), /Geschafft, wenn: .+ Planzeit \d Min\./, id + ': success criterion and plan time');

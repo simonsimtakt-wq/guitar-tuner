@@ -252,6 +252,7 @@ const Practice = (() => {
     if (!Array.isArray(x.attempts) || x.attempts.length > MAX_ATTEMPTS) return false;
     if (!x.attempts.every((a) => a && isDate(a.date) && Number.isFinite(a.t) && int(a.step, 0, 30) &&
       RATINGS.includes(a.rating) && int(a.bpm, 20, 300) && int(a.sec, 0, 86400))) return false;
+    if (x.day !== undefined && (!x.day || !isDate(x.day.date) || !int(x.day.sec, 0, 86400))) return false;
     const r = x.resume;
     return r === null || (!!r && typeof r === 'object' && int(r.step, 0, 30) && int(r.beat, 0, 999) &&
       ['left', 'right', 'both'].includes(r.hand) && int(r.bpm, 20, 300) && isDate(r.date));
@@ -327,7 +328,7 @@ const Practice = (() => {
       text: `Gleiches Tempo ${item.bpm} BPM · ${item.aids.demo ? 'mit' : 'ohne'} Hörbeispiel, mit Klick` };
   }
   function skillResume(item, l, at, now) {
-    return { ...item, rev: l.revision, step: Math.max(item.step, at.step), sec: item.sec + (at.sec || 0),
+    return { ...item, rev: l.revision, step: Math.max(item.step, at.step), sec: item.sec + (at.sec || 0), day: dayAdd(item, now, at.sec),
       resume: { step: at.step, beat: Math.max(0, Math.min(999, at.beat | 0)), hand: l.steps[at.step].hand || 'both', bpm: clampBpm(at.bpm), date: dateKey(now) } };
   }
   // The rating is the player's own. It closes the run and changes exactly one thing for the next one.
@@ -336,7 +337,7 @@ const Practice = (() => {
     if (!RATINGS.includes(rating)) return item;
     const today = dateKey(now), bpm = clampBpm(at.bpm);
     const attempt = { date: today, t: now.getTime(), step: at.step, rating, bpm, sec: Math.min(86400, Math.max(0, at.sec | 0)) };
-    const next = { ...item, rev: l.revision, step: 0, bpm, level: rating, source: 'self', sec: item.sec + (at.add || 0), skip: '',
+    const next = { ...item, rev: l.revision, step: 0, bpm, level: rating, source: 'self', sec: item.sec + (at.add || 0), day: dayAdd(item, now, at.add), skip: '',
       attempts: [...item.attempts, attempt].slice(-MAX_ATTEMPTS), resume: null };
     if (rating === 'unsure') {
       // 4 BPM slower. At a very slow tempo the tempo stays and the task gets fewer voices instead.
@@ -368,28 +369,14 @@ const Practice = (() => {
     return next;
   }
   const skillSkip = (item, now) => ({ ...item, skip: dateKey(now) });
-  // Active lesson seconds of one local day, one key for all plans: practice.active.v1 = { date, sec: { <plan>: n } }.
-  // Fed with the growth of the lesson's sec at each write, so every active second counts once.
-  const ACTIVE_KEY = 'practice.active.v1';
-  function activeRead(raw, now) {
-    try {
-      const d = typeof raw === 'string' ? JSON.parse(raw) : raw;
-      if (d && d.date === dateKey(now) && d.sec && typeof d.sec === 'object' && !Array.isArray(d.sec)) {
-        const sec = {};
-        for (const [k, v] of Object.entries(d.sec)) if (/^[a-z]{2,12}$/.test(k) && int(v, 0, 86400)) sec[k] = v;
-        return { date: d.date, sec };
-      }
-    } catch (e) {}
-    return { date: dateKey(now), sec: {} };
-  }
-  function activeAdd(raw, plan, add, now) {
-    const d = activeRead(raw, now);
-    d.sec[plan] = Math.min(86400, (d.sec[plan] || 0) + Math.max(0, Math.min(86400, add | 0)));
-    return d;
+  // The day total travels with the lesson in backups. Do not infer prior days from lifetime seconds.
+  function dayAdd(item, now, delta) {
+    return { date: dateKey(now), sec: Math.min(86400, skillToday(item, now) + Math.max(0, delta || 0)) };
   }
   // Without a day record (data from before it): the rated runs of today, a lower bound.
   function skillToday(item, now) {
     const today = dateKey(now);
+    if (item.day) return item.day.date === today ? item.day.sec : 0;
     return item.attempts.filter((a) => a.date === today).reduce((n, a) => n + a.sec, 0);
   }
   // Rated today and nothing left open: finished for today.
@@ -400,19 +387,18 @@ const Practice = (() => {
   // Mein Start: the day of one plan (Tagesplan instrument). itemOf(lesson) reads the stored state.
   // Ticked plan minutes and active lesson time are separate sources: the day goal counts the larger one, never the sum.
   const GOAL_MIN = 15;
-  function learnDay(inst, saved, itemOf, now, activeRaw) {
+  function learnDay(inst, saved, itemOf, now, preferred) {
     const plan = coach(inst, saved, now);
-    const ticked = plan.record(plan.done).history[plan.record(plan.done).history.length - 1].minutes;
+    const ticked = plan.record(plan.done).history.at(-1).minutes;
     const rows = lessonsOf(inst).map((l) => {
       const item = itemOf(l), entry = skillEntry(item, l, now);
       return { lesson: l, item, entry, done: skillDoneToday(item, now), sec: skillToday(item, now) };
     });
-    const logged = activeRead(activeRaw, now).sec[inst];
-    const activeSec = Number.isInteger(logged) ? logged : rows.reduce((n, r) => n + r.sec, 0), activeMin = Math.floor(activeSec / 60);
+    const activeSec = rows.reduce((n, r) => n + r.sec, 0), activeMin = Math.floor(activeSec / 60);
     const open = rows.filter((r) => !r.entry.skipped && !r.done);
     const rank = { resume: 0, review: 1, return: 1, offer: 2, again: 2 };
     const going = open.filter((r) => r.entry.due && r.entry.kind in rank).sort((a, b) => rank[a.entry.kind] - rank[b.entry.kind]);
-    const fresh = open.find((r) => r.entry.kind === 'start');
+    const fresh = open.find(r => r.entry.kind === 'start' && r.lesson.instrument === preferred) || open.find(r => r.entry.kind === 'start');
     const primary = going[0] ? { ...going[0], mode: 'continue' } : fresh ? { ...fresh, mode: 'start' } : null;
     const due = open.filter((r) => r.entry.kind === 'review' || r.entry.kind === 'return');
     return { goal: GOAL_MIN, ticked, activeSec, activeMin, counted: Math.min(GOAL_MIN, Math.max(ticked, activeMin)),
@@ -433,5 +419,5 @@ const Practice = (() => {
   }
   return { coach, dateKey, validHistory, capture, LESSONS, lesson, lessonsOf, HAND_WORD, SKILL_KEY, RATINGS,
     skillBlank, validSkills, skillsRead, skillsNewer, skillItem, skillEntry, skillResume, skillAssess, skillChoose, skillSkip,
-    skillToday, skillDoneToday, learnDay, ACTIVE_KEY, activeRead, activeAdd };
+    skillToday, skillDoneToday, learnDay };
 })();

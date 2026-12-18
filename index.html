@@ -14205,15 +14205,8 @@ function lsWrite(lesson, item) {
     const mine = new Set(item.attempts.map((a) => a.t)), other = stored.attempts.filter((a) => !mine.has(a.t));
     if (other.length) item = { ...item, attempts: [...other, ...item.attempts].sort((a, b) => a.t - b.t).slice(-20) };
   }
-  // the growth of the active seconds also goes into today's total for Mein Start (practice.active.v1), in the same write
-  const add = item.sec - (stored && stored.rev === item.rev ? stored.sec : 0), out = [];
   state.items[lesson.id] = item;
-  out.push([lsKey(lesson), JSON.stringify(state)]);
-  if (add > 0) {
-    let raw = null; try { raw = localStorage.getItem(Practice.ACTIVE_KEY); } catch (e) {}
-    out.push([Practice.ACTIVE_KEY, JSON.stringify(Practice.activeAdd(raw, lesson.plan || lesson.instrument, add, new Date()))]);
-  }
-  return saveEntries(out);
+  return saveEntries([[lsKey(lesson), JSON.stringify(state)]]);
 }
 const lsStepNow = () => LS.lesson.steps[LS.step];
 const lsClock = (sec) => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
@@ -14304,6 +14297,7 @@ function lsRemember() {
 function lsGo(step) {
   if (!LS.on) return;
   strumStop(); stStepReset(); if (PN_READY) pnSilence();
+  if (LS.sec > LS.booked) lsRemember();
   LS.step = Math.max(0, Math.min(LS.lesson.steps.length - 1, step));
   LS.sec = 0; LS.booked = 0; LS.started = false; LS.paused = false; LS.rated = false; lsTouch();
   ST.phand = LS_HAND[lsStepNow().hand];
@@ -14327,7 +14321,8 @@ function lsLeave() {
 function lsToPlan() {
   LS.back = null;
   if (view === 'strum') { if (NAV_STACK.length) navReturn(NAV_STACK.length - 1); else navTab('practice'); }
-  if (isPrV(view)) { if (prScreen !== 'home') prShow('home'); showCoach(); }
+  if (isPrV(view) && prScreen !== 'home') prShow('home');
+  showCoach('piano');
 }
 // A song fits only when it uses exactly the chords of the lesson in the same metre.
 function lsSongMatch(lesson) {
@@ -14492,6 +14487,7 @@ function lxRemember() {
 function lxGo(step) {
   if (!LX.on) return;
   lxStop();
+  if (LX.sec > LX.booked) lxRemember();
   LX.step = Math.max(0, Math.min(LX.lesson.steps.length - 1, step));
   LX.sec = 0; LX.booked = 0; LX.started = false; LX.paused = false; LX.touched = Date.now(); LX.rated = false;
   lxShow(); lxRemember();
@@ -14504,7 +14500,7 @@ function lxLeave() {
   LX.on = false;
   $('lxSheet').hidden = true; $('lsRate').hidden = true;
 }
-function lxToPlan() { lxLeave(); if (isPrV(view)) showCoach(); }
+function lxToPlan() { const l = LX.lesson; lxLeave(); showCoach(l.plan || l.instrument); }
 // ---- sound: one clock, a click on every beat, the instrument's tone only in „Vorspielen“
 async function lxLoad(sound) {
   const wait = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise((r) => setTimeout(r, ms))]);
@@ -22789,8 +22785,7 @@ function homeLearn() {
   const inst = known || (view === 'rhythm' ? 'rhythm' : PRF);
   let day;
   try {
-    let active = null; try { active = localStorage.getItem(Practice.ACTIVE_KEY); } catch (e) {}
-    day = Practice.learnDay(inst, loadSaved('practice.coach.' + inst, { day: '', done: [], history: [], legacy: false }), lsItem, new Date(), active);
+    day = Practice.learnDay(inst, loadSaved('practice.coach.' + inst, { day: '', done: [], history: [], legacy: false }), lsItem, new Date(), GD.inst);
   } catch (e) { HL = { inst, rows: [] }; return ''; }
   const rows = known ? day.rows : [];   // an unknown profile gets the day's plan, no lesson of a guessed instrument
   HL = { inst, rows };
@@ -22798,9 +22793,9 @@ function homeLearn() {
   const primary = known ? day.primary : null;
   const full = day.counted >= day.goal;
   const sum = full ? 'Tagesziel geschafft' : `Heute ${day.counted} von ${day.goal} Min.`;
-  const src = `Aktiv in Lektionen ${day.activeMin} Min. · im Tagesplan abgehakt ${day.ticked} Min. Planzeit. Es zählt der größere Wert, nichts doppelt.`;
+  const src = `Aktiv geübt ${lsClock(day.activeSec)} · Abgehakt ${day.ticked} Min.${day.activeSec && day.ticked ? " Der höhere Wert zählt." : ""}`;
   const main = primary
-    ? `<button type="button" class="hl-go" id="homeContinue" data-hl="${at(rows.find((r) => r.lesson.id === primary.lesson.id))}">${primary.mode === 'continue' ? 'Weiterüben' : 'Lektion starten'}<small>${gdEsc(primary.lesson.title)} · ${gdEsc(primary.entry.text)}</small></button>`
+    ? `<button type="button" class="hl-go" id="homeContinue" data-hl="${at(rows.find((r) => r.lesson.id === primary.lesson.id))}">${day.due.some(r=>r.lesson.id===primary.lesson.id) ? 'Heute wiederholen' : primary.mode === 'continue' ? 'Weiterüben' : 'Lektion starten'}<small>${gdEsc(primary.lesson.title)} · ${gdEsc(primary.entry.text)}</small></button>`
     : `<button type="button" class="hl-go" id="homeContinue" data-gd="plan">Tagesplan öffnen<small>${known ? (rows.length ? 'Die Lektionen sind für heute erledigt oder übersprungen. Weitere Übungen im Plan.' : 'Übungen für heute') : 'Kurze Übungen für Gehör, Rhythmus und Singen'}</small></button>`;
   const due = rows.filter((r) => day.due.includes(r) && (!primary || r.lesson.id !== primary.lesson.id));
   const dueHtml = due.length ? `<h4 class="hl-h">Fällige Wiederholungen</h4><div class="hl-due">${due.map((r) =>
@@ -22813,7 +22808,7 @@ function homeLearn() {
     <p class="hl-sum"><b>${sum}</b> · ${gdEsc(HL_NAME[inst] || '')}</p>
     <p class="hl-src">${src}</p>
     ${main}${dueHtml}${note ? `<p class="hl-src">${note}</p>` : ''}
-    <button type="button" class="hl-plan" id="homePlan" data-gd="plan">${gdIc('i-list')}<span>Tagesplan · ${day.ticked} von ${day.goal} Min. abgehakt<small>${known ? 'Alle Übungen und Lektionen für heute' : 'Wähle unten „Instrument und Ziel ändern“ für passende Lektionen'}</small></span></button>
+    ${primary ? `<button type="button" class="hl-plan" id="homePlan" data-gd="plan">${gdIc('i-list')}<span>Tagesplan<small>${known ? 'Alle Übungen und Lektionen für heute' : 'Wähle unten „Instrument und Ziel ändern“ für passende Lektionen'}</small></span></button>` : ''}
   </section>`;
 }
 function homeLearnGo(t) {
