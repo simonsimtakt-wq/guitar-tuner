@@ -22,7 +22,7 @@ try {
      localStorage.clear();sessionStorage.clear();
      localStorage.guide=JSON.stringify({done:1,inst,goal:'learn',seen:[]});
      localStorage['mw.tour']=JSON.stringify({done:1,news});
-     localStorage['app.startMode']='home';
+     if(mode!=='start')localStorage['app.startMode']='home';
      localStorage['app.view']='practice';
      localStorage['practice.filter']=inst==='cajon'?'guitar':inst;
      const l=Practice.lesson('piano.d-g.01'),now=new Date(),y=new Date();
@@ -38,6 +38,15 @@ try {
    assert.equal(await p.evaluate(()=>sessionStorage.mic),undefined);
    console.log(inst,mode,(await p.innerText('#homeLearn')).replace(/\s+/g,' '));
  };
+ await open();
+ assert.equal(await p.getAttribute('#startMode [data-mode=home]','aria-checked'),'true');
+ assert.equal(await p.evaluate(()=>localStorage.getItem('app.startMode')),null);
+ await p.click('#gdClose');
+ await p.click('#themeOpen');
+ await p.click('#startMode [data-mode=last]');
+ await p.reload();
+ await p.waitForSelector('#prHome');
+ assert.ok(await p.isHidden('#gdSheet'));
  await open();
  for(const [width,height] of [[320,568],[375,667],[667,375],[1024,768]]){
    await p.setViewportSize({width,height});

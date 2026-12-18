@@ -123,6 +123,7 @@ server.listen(0,'127.0.0.1',async () => {
     assert.equal(await p.evaluate(()=>!!window.fakeStream),false);
     await p.click('#gateBtn');
     await p.waitForFunction(()=>!!window.fakeStream);
+    await p.evaluate(()=>localStorage.setItem('app.startMode','last'));
     await p.click('#gdOpen');
     await p.click('#gdBody [data-inst=guitar]');
     await p.click('#gdBody [data-goal=church]');

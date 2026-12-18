@@ -22750,7 +22750,11 @@ function gdApplyInst(k) {
 }
 // ---- the guide (3 short steps) ----
 function startMode() {
-  try { return localStorage.getItem('app.startMode') || 'last'; } catch { return 'last'; }
+  try {
+    const mode = localStorage.getItem('app.startMode');
+    if (mode === 'last' || mode === 'book') return mode;
+  } catch {}
+  return 'home';
 }
 function startAtHome() { return startMode()==='home'; }
 function syncStartMode() {

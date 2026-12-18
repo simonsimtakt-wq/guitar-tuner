@@ -48,6 +48,7 @@ server.listen(0, '127.0.0.1', async () => {
     const seed = async (inst, days, extra = {}) => {
       await p.evaluate(([inst, days, news, extra]) => {
         localStorage.clear(); sessionStorage.clear();
+        localStorage.setItem('app.startMode','last');
         localStorage.setItem('guide', JSON.stringify({ done: 1, inst, goal: 'learn', seen: [] }));
         localStorage.setItem('mw.tour', JSON.stringify({ done: 1, news }));
         localStorage.setItem('app.view', inst === 'rhythm' ? 'rhythm' : 'practice');

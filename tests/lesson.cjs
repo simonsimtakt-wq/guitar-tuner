@@ -31,6 +31,7 @@ server.listen(0, '127.0.0.1', async () => {
     await p.goto(url);
     await p.evaluate(([news, free]) => {
       localStorage.clear();
+      localStorage.setItem('app.startMode','last');
       localStorage.setItem('guide', JSON.stringify({ done: 1, inst: 'piano', goal: 'learn', seen: [] }));
       localStorage.setItem('mw.tour', JSON.stringify({ done: 1, news }));
       localStorage.setItem('app.view', 'practice');

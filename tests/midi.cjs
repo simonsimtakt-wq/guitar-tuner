@@ -39,6 +39,7 @@ for(const native of [false,true]){
  await check([144,60,100],0);
  await p.evaluate(()=>{
    localStorage.clear();
+   localStorage.setItem('app.startMode','last');
    localStorage.setItem('guide', JSON.stringify({done:1,inst:'piano',goal:'learn',seen:[]}));
    localStorage.setItem('app.view','practice');
    localStorage.setItem('practice.filter','piano');
