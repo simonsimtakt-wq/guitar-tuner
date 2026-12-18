@@ -180,7 +180,7 @@ test('resume keeps step, beat, hand and tempo, a rating ends the run, at most 20
   assert.equal(item.sec, 40 + 25 * 30, 'active seconds add up, plan minutes are not involved');
   assert.ok(Practice.validSkills({ v: 1, items: { [piano.id]: item } }));
   assert.equal(JSON.stringify(item).includes('audio'), false);
-  assert.deepEqual(Object.keys(item).sort(), ['aids', 'attempts', 'bpm', 'level', 'next', 'offer', 'passes', 'pattern', 'resume', 'rev', 'reviews', 'sec', 'skip', 'source', 'step', 'voices']);
+  assert.deepEqual(Object.keys(item).sort(), ['aids', 'attempts', 'bpm', 'day', 'level', 'next', 'offer', 'passes', 'pattern', 'resume', 'rev', 'reviews', 'sec', 'skip', 'source', 'step', 'voices']);
   assert.equal(rate(item, piano, 'great', day(2027, 3, 11)), item, 'an unknown rating changes nothing');
 });
 
@@ -232,4 +232,18 @@ test('backup: the learning record is validated, old backups and later formats pa
   assert.equal(ctx.validBackupEntry('practice.filter', 'piano'), true);
   // the backup collects and restores the key
   assert.match(html, /const rx = \/\^\(\?:guide\$\|\(\?:cajon\|rhythm\)\\\.prefs\$\|\(\?:app\|tuner\|metro\|chords\|strum\|piano\|practice\|pray\|songbook\)\\\.\)\//);
+});
+
+test('Mein Start counts current-day practice once, even after rating and ticking the plan', () => {
+  const now = day(2027,3,10), next = day(2027,3,11);
+  const resume = Practice.skillResume(Practice.skillBlank(piano), piano, {step:2,beat:1,bpm:64,sec:135}, now);
+  const item = rate(resume,piano,'solo',now,64);
+  assert.equal(Practice.skillToday(item,now),165);
+  assert.equal(Practice.skillToday(item,next),0);
+  const plan = Practice.coach('piano',{},now);
+  const saved = plan.record([plan.lessons[0][0]]);
+  const result = Practice.learnDay('piano',saved,l=>l.id===piano.id?item:Practice.skillBlank(l),now);
+  assert.equal(result.activeMin,2);
+  assert.equal(result.counted,Math.max(2,plan.lessons[0][1]));
+  assert.notEqual(result.primary?.lesson.id,piano.id);
 });
