@@ -3778,6 +3778,11 @@ body:has(#viewStrum.reading:not([hidden])) .storehint { display:none; }
 #mtHelp { font-size:16px; line-height:1.42; margin-top:6px; color:var(--muted); }
 .mt-demo { margin:16px 0 10px; border-radius:18px; padding:14px; background:var(--card); box-shadow:var(--shadow); display:flex; flex-direction:column; align-items:center; gap:10px; }
 .mt-demo svg { display:block; }
+.mt-demo:empty { display:none; }
+.mt-news { list-style:none; margin:0; padding:0; width:100%; display:flex; flex-direction:column; gap:12px; text-align:left; }
+.mt-news li { display:flex; flex-direction:column; gap:3px; }
+.mt-news b { font-size:16px; }
+.mt-news span { font-size:15px; line-height:1.4; color:var(--muted); }
 .mt-row { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; width:100%; }
 .mt-row button { background:var(--soft); min-width:52px; }
 .mt-row button[aria-pressed="true"] { background:var(--accent); color:var(--accent-ink) !important; }
@@ -22815,9 +22820,9 @@ function gdApplyInst(k) {
 function startMode() {
   try {
     const mode = localStorage.getItem('app.startMode');
-    if (mode === 'last' || mode === 'book') return mode;
+    if (mode === 'home' || mode === 'book') return mode;
   } catch {}
-  return 'home';
+  return 'last';   // Mein Start only when chosen in the settings (DimSim, 18.12.)
 }
 function startAtHome() { return startMode()==='home'; }
 function syncStartMode() {
@@ -23430,7 +23435,20 @@ const MT_NEWS = [
   { id:'2026-12-schlagzeug', steps:[
     { t:'Neues Schlagzeug', help:'Alle Begleit-Grooves spielen jetzt ein einziges, echt aufgenommenes Schlagzeug. Das Rasseln und der Besen-Wischer sind weg, Ballade und Worship sind ruhiger, der Swing ist leise mit Besen auf dem Becken.' },
   ] },
+  { id:'2026-12-lektionen', steps:[
+    { t:'Geführte Lektionen', help:'In Üben gibt es für jedes Instrument eine Lektion Schritt für Schritt, etwa „Ruhige Begleitung in D-Dur“ am Klavier. Die App merkt sich, wo du stehst, und bietet Wiederholungen an, wenn sie fällig sind.' },
+  ] },
+  { id:'2026-12-mein-start', steps:[
+    { t:'Mein Start', help:'Über den Kompass oben links: dein Tagesziel, die nächste Lektion und der Tagesplan. Soll die App immer damit starten, stell es unter Einstellungen › Beim Öffnen ein.' },
+  ] },
+  { id:'2026-12-midi', steps:[
+    { t:'USB-Keyboard anschließen', help:'Ein MIDI-Keyboard spielt das Klavier und die Lektionen mit, auch mit Pedal. Verbinden unter Einstellungen › MIDI-Keyboard.' },
+  ] },
+  { id:'2026-12-fluegel', steps:[
+    { t:'Klavier mit Flügel-Klang', help:'Das Klavier klingt jetzt wie ein Konzertflügel, leise und kräftig gespielt mit eigenem Klang. Der Flügel wird beim ersten Spielen geladen und danach auch ohne Netz genutzt.' },
+  ] },
 ];
+const MT_NEWS_MAX = 6;   // after a long break only the latest entries, the list stays short
 const MT = loadSaved(MT_KEY, { done: 0, news: [] });
 if (!Array.isArray(MT.news)) MT.news = [];
 function mtSave() { try { localStorage.setItem(MT_KEY, JSON.stringify(MT)); } catch (e) {} }
@@ -23476,6 +23494,8 @@ const MT_HEAD = {
 function mtDemo(st) {
   clearInterval(mtTimer);
   const d = $('mtDemo'), open = '';
+  d.textContent = '';   // a step without a demo must not keep the previous step's demo
+  if (st.list) { d.innerHTML = `<ul class="mt-news">${st.list.map(x => `<li><b>${gdEsc(x.t)}</b><span>${gdEsc(x.help)}</span></li>`).join('')}</ul>`; return; }
   if (st.demo === 'tune') { d.dataset.c = '-1'; mtTune(d); }
   else if (st.demo === 'chord') d.innerHTML = mtFret('G') + mtSel(Object.keys(MT_CHORDS), 'G', 'chord');
   else if (st.demo === 'piano') d.innerHTML = mtKeys('C') + mtSel(Object.keys(MT_PIANO), 'C', 'piano');
@@ -23526,7 +23546,7 @@ function mtShow(n) {
   const st = mtSteps[n], end = n === mtSteps.length - 1;
   $('mtStep').innerHTML = mtSteps.length > 1 ? mtSteps.map((_, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('') : '';
   $('mtTitle').textContent = st.t;
-  $('mtHelp').textContent = st.help;
+  $('mtHelp').textContent = st.help; $('mtHelp').hidden = !st.help;
   mtDemo(st);
   if (mtMode === 'tour') mtWhere(st); else $('mtWhere').innerHTML = '';
   $('mtWhere').hidden = mtMode !== 'tour';
@@ -23544,8 +23564,9 @@ function mtStart(mode, after) {
   if (toastEl) toastEl.remove();
   mtMode = mode; mtAfter = after || null;
   if (mode === 'news') {
-    const list = mtPending();
-    mtSteps = (list.length ? list : MT_NEWS.slice(-1)).flatMap(n => n.steps);
+    // everything new on one page, newest first, so nobody has to click through each item
+    const items = (mtPending().length ? mtPending() : MT_NEWS).slice(-MT_NEWS_MAX).reverse().flatMap(n => n.steps);
+    mtSteps = [{ t: 'Das ist neu', help: '', list: items }];
   } else mtSteps = MT_STEPS;
   $('mtHead').textContent = mode === 'news' ? 'Neu in dieser Version' : 'Einführung';
   $('mwTour').querySelector('.sheet').setAttribute('aria-label', mode === 'news' ? 'Neu in dieser Version' : 'Einführung in das Musikwerkzeug');
@@ -23909,10 +23930,10 @@ function midiLesson(note,held,sound) {
   $('psCue').textContent = '✓ Weiter mit ' + $('psCue').textContent;
 }
 
-function interruptPractice({route=false}={}) {
+function interruptPractice({route=false, background=false}={}) {
   micGeneration++;
   for (const port of midiPorts.values()) midiClear(port);
-  stopTone(); chStopSound(); metroStop(); psSoundReq++;
+  stopTone(); chStopSound(); if (!background) metroStop(); psSoundReq++;
   if (view === 'strum') strumStop();
   if (isPrV(view)) prLeave();
   if (view === 'songs') { sbStop(); sbaStop(); }
@@ -23943,8 +23964,10 @@ function interruptPractice({route=false}={}) {
     toast('Audioausgabe gewechselt. Bitte Rhythmus neu einmessen.');
   }
 }
-document.addEventListener('visibilitychange',()=>{ if (document.hidden) interruptPractice(); });
-if (midiNative) midiCap.nativeCallback('MusicMidi','addListener',{eventName:'pause'},interruptPractice);
+// Going to the background is not an interruption for the metronome: it keeps
+// counting with the screen off (app-v176). Calls and audio route changes still stop it.
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) interruptPractice({background:true}); });
+if (midiNative) midiCap.nativeCallback('MusicMidi','addListener',{eventName:'pause'},(data={})=>interruptPractice({route:!!data.route, background:!data.route && document.hidden}));
 
 showView(view);
 if (BOOK) lbInitTour();
