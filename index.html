@@ -3630,8 +3630,17 @@ body:has(#viewStrum.reading:not([hidden])) .storehint { display:none; }
 /* Tastenführung (ab v197): ● jetzt anschlagen = kräftige Fläche, die Taste kippt um die hintere Kante;
    – halten = helle Fläche mit Rand und Haltestrich; ◌ danach = gestrichelte Kontur ohne Füllung.
    Rechts blau, links orange. Nur die Zeichnung bewegt sich. */
-#stKeys rect.kw, #stKeys rect.kb { transform-box:fill-box; transform-origin:50% 0; transition:transform .24s cubic-bezier(.3,1.7,.5,1), fill .12s; }
-#stKeys rect.g-now, #stKeys rect.g-hold { transform:scaleY(.972); transition-duration:.06s,.06s; }
+/* 3D: each key has a front edge (.kl). Pressed, the top sinks by most of the edge and tilts a little at the back,
+   the edge shrinks; let go, the key springs back up. Symbols on a pressed key move with it. */
+#stKeys .kl { fill:#c9c7c0; stroke:rgba(0,0,0,.25); stroke-width:.6; transform-box:fill-box; transform-origin:50% 100%; transition:transform .26s cubic-bezier(.3,1.6,.5,1), fill .12s; }
+#stKeys .kl.kbl { fill:#4b4b51; stroke:none; }
+#stKeys .kl.dn { transform:scaleY(.25); transition-duration:.07s,.07s; }
+#stKeys .kl.dn.l-now { fill:#0d3d73; } #stKeys .kl.dn.l-now.l-left { fill:#6b2e00; }
+#stKeys .kl.dn.l-hold { fill:#86b2e4; } #stKeys .kl.dn.l-hold.l-left { fill:#e0a865; }
+#stKeys rect.kw, #stKeys rect.kb, #stKeys .gs.dn { transform-box:view-box; transition:transform .26s cubic-bezier(.3,1.6,.5,1), fill .12s; }
+#stKeys rect.kw.g-now, #stKeys rect.kw.g-hold, #stKeys .gs.dn { transform:translateY(4.3px); transition-duration:.07s,.07s; }
+#stKeys rect.kb.g-now, #stKeys rect.kb.g-hold { transform:translateY(2.4px); transition-duration:.07s,.07s; }
+#stKeys .kb ~ .gs.dn.bk, #stKeys .gs.dn.bk { transform:translateY(2.4px); }
 #stKeys .kw.g-now { fill:#1561b3; stroke:#0d3d73; stroke-dasharray:none; }
 #stKeys .kw.g-now.bass-key { fill:#ae4900; stroke:#6b2e00; }
 #stKeys .kb.g-now { fill:#4b97f0; stroke:none; }
@@ -3665,8 +3674,7 @@ body:has(#viewStrum.reading:not([hidden])) .storehint { display:none; }
 .pk-legend { display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:650; color:var(--muted); white-space:nowrap; }
 .pk-legend i { font-style:normal; font-weight:800; color:var(--fg); }
 @media (prefers-reduced-motion: reduce) {
-  #stKeys rect.kw, #stKeys rect.kb { transition:none; }
-  #stKeys rect.g-now, #stKeys rect.g-hold { transform:none; }
+  #stKeys rect.kw, #stKeys rect.kb, #stKeys .kl, #stKeys .gs.dn { transition:none; }
   #stKeys .gs.shade { animation:none; }
 }
 #psGuide { background:var(--card); padding:12px 14px; border-radius:14px; line-height:1.45; font-size:15px; margin-top:10px; }
@@ -13156,7 +13164,7 @@ const pnpGlyph = (tok) => {
 
 /* the little keyboard under the pattern: where the hands lie, and which keys sound now */
 const SK_WHITE = [0, 2, 4, 5, 7, 9, 11], SK_Y = 0, SK_H = 34, SK_T = SK_H + 44;   // keys on top, the hands come from below
-let skEls = new Map(), skLive = new Map(), stFing = null, skLo = 0, skHi = 0, skNext = [], skWrong = new Set(), skLift = new Set();
+let skEls = new Map(), skLive = new Map(), stFing = null, skLo = 0, skHi = 0, skNext = [], skWrong = new Set(), skLift = new Set(), skLip = new Map();
 const skWhite = (m) => SK_WHITE.includes(((m % 12) + 12) % 12);
 // only the keys the pattern needs, so the keys and the hands are big enough to read
 function stKeysRange(p, list) {
@@ -13196,14 +13204,16 @@ function stKeysBuild(lo, hi) {
   let w = '', b = '', x = 0; const pos = {};
   for (let m = lo; m <= hi; m++) if (skWhite(m)) {
     pos[m] = x;
-    w += `<rect class="kw" data-m="${m}" x="${x * 10 + 0.5}" y="${SK_Y + 0.5}" width="9" height="${SK_H - 1}" rx="1.6"/>`;
-    if (m % 12 === 0) w += `<text class="kc" x="${x * 10 + 5}" y="${SK_Y + SK_H - 2.6}" text-anchor="middle">C${m / 12 - 1}</text>`;
+    // seen a little from the front: the top of the key and its front edge; a pressed key sinks into its edge
+    w += `<rect class="kl" data-l="${m}" x="${x * 10 + 0.5}" y="${SK_Y + SK_H - 6.5}" width="9" height="6" rx="1.6"/><rect class="kw" data-m="${m}" x="${x * 10 + 0.5}" y="${SK_Y + 0.5}" width="9" height="${SK_H - 5.5}" rx="1.2"/>`;
+    if (m % 12 === 0) w += `<text class="kc" x="${x * 10 + 5}" y="${SK_Y + SK_H - 7.4}" text-anchor="middle">C${m / 12 - 1}</text>`;
     x++;
   }
-  for (let m = lo + 1; m <= hi; m++) if (!skWhite(m)) b += `<rect class="kb" data-m="${m}" x="${pos[m - 1] * 10 + 6.8}" y="${SK_Y + 0.5}" width="6.4" height="${SK_H * 0.6}" rx="1.2"/>`;
+  for (let m = lo + 1; m <= hi; m++) if (!skWhite(m)) b += `<rect class="kl kbl" data-l="${m}" x="${pos[m - 1] * 10 + 6.8}" y="${SK_Y + SK_H * 0.6 - 3}" width="6.4" height="3.5" rx="1.2"/><rect class="kb" data-m="${m}" x="${pos[m - 1] * 10 + 6.8}" y="${SK_Y + 0.5}" width="6.4" height="${SK_H * 0.6 - 3}" rx="1"/>`;
   svg.setAttribute('viewBox', `0 0 ${x * 10} ${SK_T}`);
   svg.innerHTML = w + b + '<g id="stKeysGd"></g><g id="stKeysMk"></g><g id="stHandsG"></g>';   // the fingertips lie on the keys
-  skEls = new Map([...svg.querySelectorAll('rect')].map((r) => [+r.dataset.m, r]));
+  skEls = new Map([...svg.querySelectorAll('rect.kw, rect.kb')].map((r) => [+r.dataset.m, r]));
+  skLip = new Map([...svg.querySelectorAll('rect.kl')].map((r) => [+r.dataset.l, r]));
 }
 const skX = (m) => { const r = skEls.get(Math.max(skLo, Math.min(skHi, m))); return r ? +r.getAttribute('x') + +r.getAttribute('width') / 2 : 0; };
 const skBig = matchMedia('(min-width: 760px) and (min-height: 600px)');
@@ -13549,6 +13559,7 @@ function stShowAttack(notes, held, ahead = null, att = null) {
 const PK_CLS = ['hit', 'held', 'bass-key', 'g-now', 'g-hold', 'g-next', 'g-again', 'g-stay', 'g-wrong', 'g-lift'];
 function pkPaint() {
   for (const r of skEls.values()) if (r.classList.length > 1) r.classList.remove(...PK_CLS);
+  for (const r of skLip.values()) if (r.classList.contains('dn')) r.classList.remove('dn', 'l-now', 'l-hold', 'l-left');
   const g = $('stKeysGd'), box = $('stKeys');
   let h = '';
   const at = (m) => { const r = skEls.get(m); if (!r) return null; const b = r.classList.contains('kb'); return { r, b, x: skX(m), y: SK_Y + (b ? SK_H * 0.6 - 5 : SK_H - 9.5) }; };
@@ -13557,18 +13568,20 @@ function pkPaint() {
     a.r.classList.add('hit', k.st === 'hold' ? 'g-hold' : 'g-now');
     if (k.st === 'hold') a.r.classList.add('held');
     a.r.classList.toggle('bass-key', k.hand === 'l');
+    const lip = skLip.get(k.m);   // the front edge shrinks: the key is down
+    if (lip) lip.classList.add('dn', k.st === 'hold' ? 'l-hold' : 'l-now', ...(k.hand === 'l' ? ['l-left'] : []));
     h += k.st === 'hold'
-      ? `<rect class="gs hold${k.hand === 'l' ? ' lh' : ''}${a.b ? ' bk' : ''}" x="${a.x - 2.6}" y="${a.y - 0.9}" width="5.2" height="1.8" rx=".9"/>`
-      : `<circle class="gs now${a.b ? ' bk' : ''}" cx="${a.x}" cy="${a.y}" r="${a.b ? 1.9 : 2.2}"/><rect class="gs shade" x="${+a.r.getAttribute('x')}" y="${SK_Y + 0.5}" width="${a.r.getAttribute('width')}" height="2.6"/>`;
+      ? `<rect class="gs dn hold${k.hand === 'l' ? ' lh' : ''}${a.b ? ' bk' : ''}" x="${a.x - 2.6}" y="${a.y - 0.9}" width="5.2" height="1.8" rx=".9"/>`
+      : `<circle class="gs dn now${a.b ? ' bk' : ''}" cx="${a.x}" cy="${a.y}" r="${a.b ? 1.9 : 2.2}"/><rect class="gs dn shade" x="${+a.r.getAttribute('x')}" y="${SK_Y + 0.5}" width="${a.r.getAttribute('width')}" height="2.6"/>`;
   }
   for (const k of skNext) {
     const a = at(k.m); if (!a) continue;
     const lh = k.hand === 'l' ? ' lh' : '', bk = a.b ? ' bk' : '';
-    if (k.kind === 'stay') { h += `<rect class="gs stay${lh}${bk}" x="${a.x - 2.6}" y="${a.y + (a.b ? 2.4 : 3)}" width="5.2" height="1.6" rx=".8"/>`; a.r.classList.add('g-stay'); continue; }
+    if (k.kind === 'stay') { h += `<rect class="gs dn stay${lh}${bk}" x="${a.x - 2.6}" y="${a.y + (a.b ? 2.4 : 3)}" width="5.2" height="1.6" rx=".8"/>`; a.r.classList.add('g-stay'); continue; }
     a.r.classList.add(k.kind === 'again' ? 'g-again' : 'g-next');
     if (k.kind === 'next') a.r.classList.toggle('bass-key', k.hand === 'l');
     const on = skLive.get(k.m), oh = on && on.st === 'hold' ? ' ohold' : '';
-    h += `<circle class="gs ${k.kind}${lh}${bk}${oh}" cx="${a.x}" cy="${a.y}" r="${k.kind === 'again' ? (a.b ? 2.9 : 3.3) : (a.b ? 2 : 2.4)}"/>`;
+    h += `<circle class="gs ${k.kind}${on ? ' dn' : ''}${lh}${bk}${oh}" cx="${a.x}" cy="${a.y}" r="${k.kind === 'again' ? (a.b ? 2.9 : 3.3) : (a.b ? 2 : 2.4)}"/>`;
   }
   for (const m of skLift) {   // still down from the step before: let it come up
     const a = at(m); if (!a) continue;
