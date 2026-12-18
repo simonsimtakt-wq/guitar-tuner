@@ -5283,7 +5283,7 @@ html.sbm .sb-secup button small { font-size: 11.5px; font-weight: 600; color: va
     <div class="group"><label>Hinweise</label><div class="segs" id="hintSeg" role="radiogroup" aria-label="Hinweise im Lied"><button type="button" role="radio" data-on="1">An</button><button type="button" role="radio" data-on="0">Aus</button></div><p class="tip" style="margin-top:6px">Kurze Vorschläge im Lied, etwa Favorit, Kapo oder „Passen die Akkorde?“. Gezählt wird nur auf diesem Gerät.</p></div>
     <div class="group"><label>Offline</label><p class="offline" id="offState"><i></i><span>Wird geprüft …</span></p></div>
     <div class="group"><label>Untere Leiste</label><div class="rows" id="tabOrder" aria-label="Reihenfolge der unteren Leiste"></div></div>
-    <div class="group" id="midiGroup" hidden><label>MIDI-Keyboard</label><div class="bk-row"><button type="button" class="bk-btn" id="midiBtn">Verbinden</button></div><p class="tip" id="midiTxt" style="margin-top:6px">Ein angeschlossenes Keyboard spielt im Klavier und beim Mitspielen mit. Der Browser fragt dabei einmal um Erlaubnis.</p></div>
+    <div class="group" id="midiGroup" hidden><label>MIDI-Keyboard</label><div class="bk-row"><button type="button" class="bk-btn" id="midiBtn">Verbinden</button></div><p class="tip" id="midiTxt" style="margin-top:6px">USB-Keyboard zum Spielen und Üben verbinden.</p><label><input id="midiSound" type="checkbox"> App-Ton beim Tastendruck</label><label><input id="midiExact" type="checkbox"> Im Klavier nur die gezeigte Lage gelten lassen</label></div>
     <div class="group"><label>Daten sichern</label><div class="bk-row"><button type="button" class="bk-btn" id="appBackup"><svg aria-hidden="true" width="16" height="16"><use href="#i-share"/></svg>Sichern</button><button type="button" class="bk-btn" id="appRestore"><svg aria-hidden="true" width="16" height="16"><use href="#i-import"/></svg>Wiederherstellen</button></div><input type="file" id="appRestoreFile" accept=".json,application/json" hidden></div>
     <div class="brand"><svg aria-hidden="true"><use href="#i-ds"/></svg><span>Musikwerkzeug · <b>DSolutions</b></span></div>
   </div>
@@ -14557,8 +14557,8 @@ function pnKeyAt(clientX, clientY) {
   return PNK.whites[i];
 }
 const pnDown = new Map();   // pointer → key
-function pnPress(m, v = 0.82) {
-  pnNote(m, 0, v);
+function pnPress(m, v = 0.82, sound = true) {
+  if (sound) pnNote(m, 0, v);
   pnEach(m, (k) => k.classList.add('down'));
   pnCheck(); pnHandsDraw();
 }
@@ -14618,6 +14618,17 @@ function pnStatusText() {
 function pnCheck() {
   const held = [...new Set(pnDown.values())].filter((m) => m !== null).sort((a, b) => a - b);
   const st = $('pnStatus');
+  if ($('midiExact').checked && [...pnDown.keys()].some(k=>typeof k === 'object')) {
+    const target = new Set(pnCur.notes);
+    if (pnCur.bass !== null) target.add(pnCur.bass);
+    const missing = [...target].find(m=>!held.includes(m)), extra = held.find(m=>!target.has(m));
+    if (missing !== undefined || extra !== undefined) {
+      clearTimeout(pnOkTimer); st.classList.remove('ok');
+      const m = missing ?? extra;
+      st.textContent = pnNoteName(m) + pnOct(m) + (missing !== undefined ? ' fehlt' : ' loslassen');
+      return;
+    }
+  }
   const want = new Set(pnIntervals().map((x) => (CH.root + x) % 12)), slash = chBassOf(CH);
   if (slash !== null) {   // slash chord: the lowest key is the bass, above it the chord
     if (held.length < want.size + 1 || held[0] % 12 !== slash) return;
@@ -15354,7 +15365,7 @@ function prWaitAdvance() {
     if (nextPos === 0 && P.stats.n >= idxs.length) {
       $('prPlayStatus').className = 'pr-status';
       $('prPlayStatus').textContent = `Runde geschafft (${P.stats.n} Akkorde) · weiter mit ` + prLabel(s.chords[prIdx]);
-      if (!prLoop && !s.id.startsWith('m:') && PR.listen) { PR.songBest[s.id] = Math.max(PR.songBest[s.id] || 0, PR.bpm); prSave(); }
+      // Untimed wait mode does not establish a tempo record.
     } else {
       $('prPlayStatus').className = 'pr-status';
       $('prPlayStatus').textContent = 'Warte auf ' + prLabel(s.chords[prIdx]) + ' …';
@@ -15366,7 +15377,9 @@ async function prStart() {
   if (!audioContext()) return;
   if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
   const st = $('prPlayStatus'); st.className = 'pr-status';
-  if ((PR.listen || PR.wait) && !(await prMic())) { if (!PR.wait) prMicFail(st); }
+  P.midi = midiPorts.size > 0 && !prBassMode();
+  for (const port of midiPorts.values()) midiClear(port);
+  if (!P.midi && (PR.listen || PR.wait) && !(await prMic())) { if (!PR.wait) prMicFail(st); }
   if (PR.drums && !PR.wait) loadKit();
   if (PR.piano && !PR.wait) loadPiano();
   stopTone(); metroStop(); chStopSound();
@@ -15378,9 +15391,9 @@ async function prStart() {
   if (!PR.wait) {
     prSchedule();
     P.timer = setInterval(prSchedule, 25);
-    if (PR.listen && !running) prMicOff(st); else st.textContent = PR.listen ? 'Ich höre zu …' : '';
+    if (P.midi) st.textContent = "Keyboard verbunden"; else if (PR.listen && !running) prMicOff(st); else st.textContent = PR.listen ? 'Ich höre zu …' : '';
   } else {
-    st.textContent = running ? 'Warte auf ' + prLabel(s.chords[prIdx]) + ' …' : 'Schalte das Mikrofon ein oder spiel auf dem Keyboard.';
+    st.textContent = running || P.midi ? 'Warte auf ' + prLabel(s.chords[prIdx]) + ' …' : 'Schalte das Mikrofon ein oder spiel auf dem Keyboard.';
   }
   $('prStart').classList.add('on'); $('prStart').querySelector('span').textContent = 'Stopp'; $('prStart').querySelector('use').setAttribute('href', '#i-stop');
   lockScreen();
@@ -15407,7 +15420,7 @@ $('prFaster').addEventListener('click', () => prTempo(4));
 $('prTListen').addEventListener('click', () => {
   PR.listen = !PR.listen;
   if (PR.listen && PR.piano) { PR.piano = false; toast('Klavier stumm, solange das Mikrofon zuhört'); }
-  prSave(); prPlayRender(); if (PR.listen && P.on) prMic();
+  prSave(); prPlayRender(); if (PR.listen && P.on && !P.midi) prMic();
 });
 $('prTDrums').addEventListener('click', () => { PR.drums = !PR.drums; prSave(); prPlayRender(); if (PR.drums) loadKit(); });
 $('prTPiano').addEventListener('click', () => {
@@ -15479,8 +15492,8 @@ function prFinish(sl) {
   else if (sl.loud >= 3) res = 'bad';
   if (b) { b.classList.remove('ok', 'late', 'bad'); if (res) b.classList.add(res); }
   if (res) { P.stats.n++; P.stats[res]++; }
-  else if (PR.listen && running) P.stats.n++;
-  if ((res === 'bad' || res === 'late' || (!res && PR.listen && running)) && idxs.length >= 2) {
+  else if (!P.midi && PR.listen && running) P.stats.n++;
+  if ((res === 'bad' || res === 'late' || (!res && !P.midi && PR.listen && running)) && idxs.length >= 2) {
     const prevIdx = idxs[(sl.step - 1 + idxs.length) % idxs.length];
     if (prevIdx !== sl.i) P.badTrans.push({ a: prevIdx, b: sl.i });
   }
@@ -15531,14 +15544,14 @@ function prPlayFrame(t) {
   const s = prSong();
   if (PR.wait) {
     const now = ctx ? ctx.currentTime : 0;
-    if (PR.listen && running && analyser && now >= P.waitCD && t - prLastT >= 50 && prBassMode()) {
+    if (!P.midi && PR.listen && running && analyser && now >= P.waitCD && t - prLastT >= 50 && prBassMode()) {
       prLastT = t;
       const h = prBassHear(), c = s.chords[prIdx];
       if (h) {
         if (h.pc === prBassPc(c)) { P.waitHold++; if (P.waitHold >= 2) prWaitAdvance(); }
         else { P.waitHold = 0; $('prNowMark').textContent = 'gehört: ' + BassTheory.noteName(h.pc) + ' · gesucht: ' + BassTheory.noteName(prBassPc(c)); }
       }
-    } else if (PR.listen && running && analyser && now >= P.waitCD && t - prLastT >= 50) {
+    } else if (!P.midi && PR.listen && running && analyser && now >= P.waitCD && t - prLastT >= 50) {
       prLastT = t;
       const an = prListen(), c = s.chords[prIdx];
       if (an.loud && an.notes >= 2) {
@@ -15569,7 +15582,7 @@ function prPlayFrame(t) {
     }
   }
   // listen: which slot is sounding now (a little grace at both ends for slow hands and audio delay)
-  if (PR.listen && running && analyser && t - prLastT >= 50 && prBassMode()) {
+  if (!P.midi && PR.listen && running && analyser && t - prLastT >= 50 && prBassMode()) {
     prLastT = t;
     const h = prBassHear();
     let sl = null;
@@ -15587,7 +15600,7 @@ function prPlayFrame(t) {
         $('prNowMark').textContent = hh && hh[1] >= 3 ? `gehört: ${hh[0]} · gesucht: ${BassTheory.noteName(want)}` : 'noch nicht ganz';
       }
     }
-  } else if (PR.listen && running && analyser && t - prLastT >= 50) {
+  } else if (!P.midi && PR.listen && running && analyser && t - prLastT >= 50) {
     prLastT = t;
     const an = prListen();
     let sl = null;   // the newest slot that is sounding (the old one keeps a little grace while the new one starts)
@@ -15643,18 +15656,18 @@ function prTunerFrame(t) {
 function prTHintHide() { const el = $('prTHint'); el.classList.remove('on'); setTimeout(() => { if (!el.classList.contains('on')) el.hidden = true; }, 300); }
 $('prTHintX').addEventListener('click', () => { prTHintHide(); prTOffer.t = performance.now() + 60000; });
 
-function prMidiNote(note, isDown, held) {
+function prMidiNote(note, isDown, held, sound, age) {
   if (!isPrV(view)) return;
   if (prScreen === 'draw' && PR.inst === 'piano' && !DR.done && isDown) {
     let k = note - 48;
     while (k < 0) k += 12;
     while (k >= 24) k -= 12;
     DR.keys.has(k) ? DR.keys.delete(k) : DR.keys.add(k);
-    if (DR.keys.has(k)) prHearNotes([48 + k]);
+    if (sound && DR.keys.has(k)) prHearNotes([48 + k]);
     prDrawBoard();
     return;
   }
-  if (prScreen === 'play' && P.on && isDown) {
+  if (prScreen === 'play' && P.on && P.midi && isDown) {
     const s = prSong(), c = s.chords[prIdx];
     if (!c) return;
     const iv = (CH_TYPES.find((x) => x[0] === c.type) || CH_TYPES[0])[3];
@@ -15662,17 +15675,24 @@ function prMidiNote(note, isDown, held) {
     const need = want.filter((_, idx) => !(iv[idx] === 7 && iv.length > 3));
     const pcs = new Set([...held].map((m) => m % 12));
     const ok = need.every((p) => pcs.has(p)) && [...pcs].every((p) => want.includes(p));
-    if (!ok) return;
+    if (!ok) {
+      const wrong = [...pcs].find(p=>!want.includes(p));
+      const missing = need.find(p=>!pcs.has(p));
+      if (!$('prNow').classList.contains('ok')) $('prNowMark').textContent =
+        wrong !== undefined ? pnNoteName(wrong)+' loslassen' : pnNoteName(missing)+' fehlt';
+      return;
+    }
     if (PR.wait) {
       if ((ctx ? ctx.currentTime : 0) >= P.waitCD) prWaitAdvance();
       return;
     }
-    const now = ctx ? ctx.currentTime : 0;
+    const timed = Number.isFinite(age) && age >= 0 && age < 250;
+    const now = ctx.currentTime - (timed ? age/1000 : 0);
     let sl = null;
     for (const x of P.slots) if (!x.done && now >= x.t0 - 0.12 && now < x.t1 + 0.12) sl = x;
     if (sl && sl.i === prIdx) {
       sl.loud = Math.max(sl.loud, 2); sl.fit = Math.max(sl.fit + 2, 2);
-      if (sl.first === null) sl.first = Math.max(0, now - sl.t0);
+      if (timed && sl.first === null) sl.first = Math.max(0, now - sl.t0);
       $('prNow').classList.add('ok'); $('prNow').classList.remove('bad');
       $('prNowMark').textContent = '✓ richtig (MIDI)';
     }
@@ -22855,6 +22875,124 @@ const STORE = {
 
 if (BOOK) view = 'songs';
 if (view === 'strum') NAV_STACK.push({ v: 'practice', sb: '', arr: '' });   // Anschlag lives in Üben
+// One receiver for Core MIDI, Android MIDI and Web MIDI. Each port owns
+// running status and sixteen independent pedal/key states.
+const midiPorts = new Map();
+const midiCap = window.Capacitor;
+const midiNative = !!(midiCap?.isNativePlatform?.() && midiCap.nativeCallback);
+let midiAccess, midiActive = false;
+function midiClear(port) {
+  for (const channel of port.channels.values()) {
+    for (const key of channel.keys.values()) midiRelease(key);
+  }
+  port.channels.clear(); port.status = 0; port.bytes = [];
+}
+function midiRelease(key) {
+  if (!pnDown.delete(key)) return;
+  pnLift(key.note); pnCheck();
+}
+function midiMessage(port, status, note, velocity, age) {
+  const cmd = status & 240, id = status & 15;
+  if (![128,144,176].includes(cmd)) return;
+  if (!port.channels.has(id)) port.channels.set(id,{pedal:false,keys:new Map()});
+  const ch = port.channels.get(id);
+  function lift(n, force) {
+    const key = ch.keys.get(n);
+    if (!key) return;
+    key.down = false;
+    if (ch.pedal && !force) return;
+    ch.keys.delete(n); midiRelease(key);
+  }
+  if (cmd === 176) {
+    if (note === 64 || note === 121) {
+      ch.pedal = note === 64 && velocity >= 64;
+      if (!ch.pedal) for (const [n,k] of ch.keys) if (!k.down) lift(n);
+    } else if (note === 120 || note === 123) {
+      for (const n of ch.keys.keys()) lift(n,true);
+    }
+    return;
+  }
+  if (cmd === 128 || !velocity) return lift(note);
+  const key = ch.keys.get(note) || {note};
+  key.down = true; ch.keys.set(note,key);
+  const sound = $('midiSound').checked;
+  if (view === 'piano') {
+    pnDown.set(key,note); pnPress(note,Math.max(0.2,velocity/127),sound);
+  } else {
+    // Pedal tails belong to the sound, not to the next chord.
+    const held = new Set();
+    for (const c of port.channels.values()) for (const k of c.keys.values()) if (k.down) held.add(k.note);
+    prMidiNote(note,true,held,sound,age);
+  }
+}
+function midiPacket({id,data,age}) {
+  const port = midiPorts.get(id);
+  if (!port || document.hidden) return;
+  for (const b of data) {
+    if (b >= 248) { if (b === 255) midiClear(port); continue; }
+    if (b >= 128) {
+      port.status = b < 240 ? b : 0; port.bytes = []; continue;
+    }
+    if (!port.status) continue;
+    port.bytes.push(b);
+    if (port.bytes.length === ((port.status & 224) === 192 ? 1 : 2)) {
+      midiMessage(port,port.status,...port.bytes,age); port.bytes = [];
+    }
+  }
+}
+function midiDevices({devices}) {
+  if (!midiActive) return;
+  for (const [id,p] of midiPorts) {
+    if (devices.some(d=>d.id===id && d.input===p.input)) continue;
+    p.input?.removeEventListener('midimessage',p.receive);
+    midiClear(p); midiPorts.delete(id);
+    if (P.on && P.midi) {
+      prStop(); $('prPlayStatus').textContent = 'Keyboard getrennt. Neu verbinden oder mit Mikrofon starten.';
+    }
+  }
+  for (const {id,input} of devices) {
+    if (midiPorts.has(id)) continue;
+    const receive = e=>midiPacket({id,data:e.data,age:performance.now()-e.timeStamp});
+    midiPorts.set(id,{channels:new Map(),input,receive});
+    input?.addEventListener('midimessage',receive);
+  }
+  $('midiTxt').textContent = devices.length ? 'Verbunden: ' + devices.map(d=>d.name || 'Keyboard').join(', ') : 'Kein Keyboard verbunden. USB-Keyboard anschließen oder per Touch weiterspielen.';
+}
+function midiRefresh() {
+  if (midiAccess) midiDevices({devices:[...midiAccess.inputs.values()].filter(i=>i.state!=='disconnected').map(input=>({id:input.id,name:input.name,input}))});
+}
+if (midiNative || navigator.requestMIDIAccess) {
+  $('midiGroup').hidden = false;
+  if (midiNative) {
+    for (const [eventName,fn] of Object.entries({packet:midiPacket,devices:midiDevices})) {
+      midiCap.nativeCallback('MusicMidi','addListener',{eventName},data=>{if(data)fn(data)});
+    }
+  }
+  const button = $('midiBtn');
+  button.addEventListener('click',async()=>{
+    button.disabled = true;
+    try {
+      if (midiActive) {
+        midiDevices({devices:[]}); midiActive = false;
+        midiAccess?.removeEventListener('statechange',midiRefresh); midiAccess = null;
+        if (midiNative) await midiCap.nativePromise('MusicMidi','disconnect',{});
+        $('midiTxt').textContent = 'MIDI ist ausgeschaltet.';
+      } else if (midiNative) {
+        const result = await midiCap.nativePromise('MusicMidi','connect',{});
+        midiActive = true; midiDevices(result);
+      } else {
+        midiAccess = await navigator.requestMIDIAccess({sysex:false});
+        midiAccess.addEventListener('statechange',midiRefresh);
+        midiActive = true; midiRefresh();
+      }
+    } catch {
+      $('midiTxt').textContent = 'MIDI nicht verfügbar. Bitte Verbindung und Berechtigung prüfen.';
+    } finally {
+      button.disabled = false; button.textContent = midiActive ? 'Trennen' : 'Verbinden';
+    }
+  });
+}
+
 showView(view);
 if (BOOK) lbInitTour();
 navSync();
@@ -23074,70 +23212,6 @@ function fadeEdges(el) {
 }
 for (const id of ['chTypes', 'sbChords', 'sbLists']) { const el = document.getElementById(id); if (el) fadeEdges(el); }
 
-// Progressive Web MIDI input: feeds Klavier keys, Mitspielen/Wait Mode, and Piano Draw
-(() => {
-  if (typeof navigator === 'undefined' || typeof navigator.requestMIDIAccess !== 'function') return;
-  const held = new Set();
-  const bindInput = (inp) => {
-    if (!inp || inp._mwBound) return;
-    inp._mwBound = true;
-    inp.addEventListener('midimessage', (e) => {
-      const d = e.data;
-      if (!d || d.length < 2) return;
-      const st = d[0], cmd = st & 0xF0, note = d[1], vel = d.length > 2 ? d[2] : 0;
-      if (st >= 0xF0) return;
-      if (cmd === 0x90 && vel > 0) {
-        held.add(note);
-        if (typeof view !== 'undefined' && view === 'piano' && typeof pnPress === 'function') {
-          if (typeof pnDown !== 'undefined') pnDown.set('midi:' + note, note);
-          pnPress(note, Math.max(0.2, Math.min(1, vel / 127)));
-        } else if (typeof prMidiNote === 'function') {
-          prMidiNote(note, true, held);
-        }
-      } else if (cmd === 0x80 || (cmd === 0x90 && vel === 0)) {
-        held.delete(note);
-        if (typeof pnDown !== 'undefined' && pnDown.has('midi:' + note)) {
-          pnDown.delete('midi:' + note);
-          if (typeof pnLift === 'function') pnLift(note);
-          if (typeof pnCheck === 'function') pnCheck();
-        } else if (typeof prMidiNote === 'function') {
-          prMidiNote(note, false, held);
-        }
-      }
-    });
-  };
-  // Chrome asks for permission on every requestMIDIAccess, so ask only when the person taps
-  // "Verbinden" in the settings; once allowed, connect quietly at each start.
-  const grp = document.getElementById('midiGroup'), btn = document.getElementById('midiBtn'), txt = document.getElementById('midiTxt');
-  const names = (acc) => [...acc.inputs.values()].map((i) => i.name).filter(Boolean);
-  const show = (acc) => {
-    const n = names(acc);
-    btn.textContent = 'Verbunden';
-    txt.textContent = n.length ? 'Verbunden: ' + n.join(', ') : 'Erlaubt, aber kein Keyboard gefunden. Anstecken genügt, es wird dann erkannt.';
-  };
-  let access = null;
-  const connect = (quiet) => {
-    try {
-      navigator.requestMIDIAccess({ sysex: false }).then((acc) => {
-        if (!acc) return;
-        access = acc;
-        for (const inp of acc.inputs.values()) bindInput(inp);
-        acc.addEventListener('statechange', (e) => {
-          if (e.port && e.port.type === 'input' && e.port.state === 'connected') bindInput(e.port);
-          show(acc);
-        });
-        show(acc);
-      }, () => { if (!quiet) txt.textContent = 'Nicht erlaubt. In den Website-Einstellungen des Browsers lässt sich MIDI wieder erlauben.'; }).catch(() => {});
-    } catch (e) {}
-  };
-  if (grp) grp.hidden = false;
-  if (btn) btn.addEventListener('click', () => { if (access) show(access); else connect(false); });
-  try {
-    if (navigator.permissions && navigator.permissions.query) {
-      navigator.permissions.query({ name: 'midi', sysex: false }).then((st) => { if (st.state === 'granted') connect(true); }, () => {});
-    }
-  } catch (e) {}
-})();
 </script>
 </body>
 </html>
