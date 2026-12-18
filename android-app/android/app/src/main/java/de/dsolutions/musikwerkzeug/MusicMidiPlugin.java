@@ -140,7 +140,7 @@ public class MusicMidiPlugin extends Plugin {
     @PluginMethod public void disconnect(PluginCall call) {
         main.post(() -> { close(); call.resolve(); });
     }
-    @Override protected void handleOnPause() { notifyListeners("pause", new JSObject()); }
+    @Override protected void handleOnStop() { notifyListeners("pause", new JSObject()); }
     @Override protected void handleOnDestroy() {
         if (audio != null) audio.unregisterAudioDeviceCallback(routes);
         main.post(this::close);

@@ -9249,7 +9249,9 @@ function audioContext() {
 let micTail = null;
 try { localStorage.removeItem('tuner.mic'); } catch (e) {}
 const micAudio = () => ({ echoCancellation: false, noiseSuppression: false, autoGainControl: false });
+let micGeneration = 0;
 async function start() {
+  const generation = micGeneration;
   try {
     // Safari 17+: keep playback on the loudspeaker while the microphone is open
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
@@ -9264,7 +9266,9 @@ async function start() {
 
     if (!stream || !stream.active || stream.getAudioTracks().every(t => t.readyState === 'ended')) {
       setHint('Warte auf die Mikrofon-Freigabe …');
-      stream = await navigator.mediaDevices.getUserMedia({ audio: micAudio(), video: false });
+      const input = await navigator.mediaDevices.getUserMedia({ audio: micAudio(), video: false });
+      if (generation !== micGeneration || document.hidden) { input.getTracks().forEach(t=>t.stop()); return; }
+      stream = input;
       stream.getAudioTracks().forEach(t => { t.onended = () => { running = false; showGate('Mikrofon getrennt.', 'Mikrofon starten'); }; });
       micBt = stream.getAudioTracks().some((t) => btMic(t.label)); micZero = -1;
       if (analyser) { try { analyser.disconnect(); } catch (e) {} }
@@ -9288,6 +9292,7 @@ async function start() {
     if (resumed) await brief(resumed);
     if (ctx.state !== 'running') await brief(ctx.resume());
 
+    if (generation !== micGeneration || !stream) return;
     if (ctx.state === 'running') {
       running = true;
       prewarmBow();
@@ -10435,6 +10440,7 @@ function showView(v) {
   if (LS && LS.on && (v !== 'strum' || LS.back)) lsLeave();   // a guided lesson ends with its screen
   if (LS && v !== 'strum' && v !== 'songs') LS.back = null;   // only the song of the lesson leads back into it
   if (LX && LX.on && prev !== v) lxLeave();
+  if (prev !== v) for (const port of midiPorts.values()) midiClear(port);
   if (v !== 'strum') stTempoLeave();
   view = v;
   $('viewTuner').hidden = v !== 'tuner';
@@ -14349,11 +14355,7 @@ function lsRateOpen(S) {
 $('lsRateClose').onclick = () => { $('lsRate').hidden = true; };
 $('lsRatePlan').onclick = () => { if (LX.on) { $('lsRate').hidden = true; lxToPlan(); } else { $('lsRate').hidden = false; lsToPlan(); } };
 addEventListener('pagehide', () => { if (LS.on) lsRemember(); if (LX.on) lxRemember(); });
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) return;
-  if (LS.on) { strumStop(); lsRemember(); }
-  if (LX.on) { lxStop(); lxRemember(); }
-});
+
 
 /* ---------- Lektionen der weiteren Instrumente (LERNPLAN D) ----------
    One sheet for Keys, Gitarre, Bass, Rhythmus, Cajón and Gesang: bars of cells on a click.
@@ -16113,9 +16115,11 @@ async function prStart() {
   if (!audioContext()) return;
   if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
   const st = $('prPlayStatus'); st.className = 'pr-status';
+  const generation = micGeneration;
   P.midi = midiPorts.size > 0 && !prBassMode();
   for (const port of midiPorts.values()) midiClear(port);
   if (!P.midi && (PR.listen || PR.wait) && !(await prMic())) { if (!PR.wait) prMicFail(st); }
+  if (generation !== micGeneration || document.hidden) return;
   if (PR.drums && !PR.wait) loadKit();
   if (PR.piano && !PR.wait) loadPiano();
   stopTone(); metroStop(); chStopSound();
@@ -23657,12 +23661,14 @@ function midiMessage(port, status, note, velocity, age) {
   key.down = true; ch.keys.set(note,key);
   const sound = $('midiSound').checked;
   if (view === 'piano') {
+    if (note < PN_LO || note > PN_HI) return;
     pnDown.set(key,note); pnPress(note,Math.max(0.2,velocity/127),sound);
   } else {
     // Pedal tails belong to the sound, not to the next chord.
     const held = new Set();
     for (const c of port.channels.values()) for (const k of c.keys.values()) if (k.down) held.add(k.note);
-    prMidiNote(note,true,held,sound,age);
+    if (LS.on && view === 'strum') midiLesson(note,held,sound);
+    else prMidiNote(note,true,held,sound,age);
   }
 }
 function midiPacket({id,data,age}) {
@@ -23686,6 +23692,10 @@ function midiDevices({devices}) {
     if (devices.some(d=>d.id===id && d.input===p.input)) continue;
     p.input?.removeEventListener('midimessage',p.receive);
     midiClear(p); midiPorts.delete(id);
+    if (LS.on) {
+      strumStop(); lsRemember(); LS.paused = true; lsTimeShow();
+      $('psCue').textContent = 'Keyboard getrennt · Mit Klick fortsetzen';
+    }
     if (P.on && P.midi) {
       prStop(); $('prPlayStatus').textContent = 'Keyboard getrennt. Neu verbinden oder mit Mikrofon starten.';
     }
@@ -23732,6 +23742,63 @@ if (midiNative || navigator.requestMIDIAccess) {
     }
   });
 }
+
+// Follow the displayed voicing in the untimed piano lesson. A common
+// finger can remain down, but a pedal tail cannot supply a missing key.
+function midiLesson(note,held,sound) {
+  if (T.on || !$('lsRate').hidden || !psSteps.length || LS.paused === true) return;
+  if (psPosition < 0) { psPosition = 0; psShowStep(); }
+  lsTouch(); LS.started = true;
+  if (sound) pnNote(note,0,0.7,1.4);
+  const target = new Set(psSteps[psPosition].notes.map(n=>n.m));
+  const missing = [...target].find(m=>!held.has(m));
+  const extra = [...held].find(m=>!target.has(m));
+  if (missing !== undefined || extra !== undefined) {
+    const m = extra ?? missing;
+    $('psCue').textContent = pnNoteName(m)+pnOct(m)+(extra !== undefined ? ' loslassen' : ' fehlt');
+    return;
+  }
+  psPosition = (psPosition+1)%psSteps.length;
+  psShowStep();
+  $('psCue').textContent = '✓ Weiter mit ' + $('psCue').textContent;
+}
+
+function interruptPractice({route=false}={}) {
+  micGeneration++;
+  for (const port of midiPorts.values()) midiClear(port);
+  stopTone(); chStopSound(); metroStop(); psSoundReq++;
+  if (view === 'strum') strumStop();
+  if (isPrV(view)) prLeave();
+  if (view === 'songs') { sbStop(); sbaStop(); }
+  if (view === 'piano') {
+    pnDown.clear(); if (PN_READY) pnSilence();
+    for (const k of $('pnKb').querySelectorAll('.down')) k.classList.remove('down');
+  }
+  if (toolMic) endRange();
+  if (stream) {
+    running = false;
+    for (const track of stream.getTracks()) { track.onended = null; track.stop(); }
+    stream = null;
+    if (view === 'tuner') showGate('Pausiert. Zum Zuhören erneut starten.', 'Fortsetzen');
+  }
+  if (LS.on) {
+    lsRemember();
+    if (LS.started) { LS.paused = true; lsTimeShow(); $('psCue').textContent = 'Pausiert · Mit Klick fortsetzen'; }
+  }
+  if (LX.on) {
+    lxStop(); lxRemember();
+    if (LX.started) { LX.paused = true; lxTimeShow(); $('lxClick').querySelector('span').textContent = 'Fortsetzen'; }
+  }
+  if (route) {
+    if (!RH_OK) saveEntries([['rhythm.device', JSON.stringify({ms:0})]]);
+    rhTiming.ms = 0;
+    $('rhOffset').value = 0;
+    $('rhOffset').dispatchEvent(new Event('input'));
+    toast('Audioausgabe gewechselt. Bitte Rhythmus neu einmessen.');
+  }
+}
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) interruptPractice(); });
+if (midiNative) midiCap.nativeCallback('MusicMidi','addListener',{eventName:'pause'},interruptPractice);
 
 showView(view);
 if (BOOK) lbInitTour();

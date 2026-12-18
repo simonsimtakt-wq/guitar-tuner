@@ -90,7 +90,7 @@ server.listen(0, '127.0.0.1', async () => {
         const id = list[i].id, [place, radio] = target(id, inst);
         await p.locator('#coachLessons .lesson button').nth(i).click();
         await p.waitForSelector(place, { state: 'visible' }).catch(() => { throw Error(`${name}: ${id} did not open ${place}`); });
-        assert.equal(await p.isVisible('#coachSheet'), false);
+        await p.waitForSelector('#coachSheet', {state:'hidden',timeout:2000}).catch(() => { throw Error(name+' '+id+' Tagesplan bleibt offen'); });
         if (radio) assert.equal(await p.locator(radio).count(), 1, `${name}: ${id} at the wrong instrument (${radio})`);
         // the instrument of Üben stays what it was, also after a visit to Rhythmus
         assert.equal(await p.evaluate(() => localStorage.getItem('practice.filter')), filterOf(inst), `${name}: ${id} changed the instrument`);
