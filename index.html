@@ -3649,11 +3649,6 @@ body:has(#viewStrum.reading:not([hidden])) .storehint { display:none; }
 #stKeys .kw.g-hold.bass-key { fill:#ffdcae; stroke:#ae4900; }
 #stKeys .kb.g-hold { fill:#1d4a7e; stroke:#9cc8ff; stroke-width:1; stroke-dasharray:none; }
 #stKeys .kb.g-hold.bass-key { fill:#74380a; stroke:#ffbd7a; }
-#stKeys rect.g-next { stroke:#1561b3; stroke-width:1.6; stroke-dasharray:2.4 1.3; }
-#stKeys rect.g-next.bass-key { stroke:#ae4900; }
-#stKeys .kw.g-next { fill:#fbfaf7; }
-#stKeys .kb.g-next { stroke:#8cc4ff; stroke-width:1.3; }
-#stKeys .kb.g-next.bass-key { stroke:#ffb46b; }
 #stKeys .kw.g-wrong { fill:#f6c4c1; stroke:#a3302c; stroke-width:1.3; stroke-dasharray:none; }
 #stKeys .kb.g-wrong { fill:#a3302c; }
 #stKeys .kw.g-lift { fill:#e2e2de; stroke:#77777c; stroke-width:1.1; stroke-dasharray:1.6 1; }
@@ -3665,9 +3660,9 @@ body:has(#viewStrum.reading:not([hidden])) .storehint { display:none; }
 @keyframes skPress { from { opacity:1; } }
 #stKeys .gs.hold { fill:#0d3d73; } #stKeys .gs.hold.lh { fill:#6b2e00; } #stKeys .gs.hold.bk { fill:#fff; }
 #stKeys .gs.stay { fill:none; stroke:#fff; stroke-width:.8; }
-#stKeys .gs.next { fill:none; stroke:#1561b3; stroke-width:1.2; stroke-dasharray:1.3 .9; }
+#stKeys .gs.next { fill:none; stroke:#1561b3; stroke-width:1.1; }
 #stKeys .gs.next.lh { stroke:#ae4900; } #stKeys .gs.next.bk { stroke:#8cc4ff; } #stKeys .gs.next.bk.lh { stroke:#ffb46b; }
-#stKeys .gs.again { fill:none; stroke:#fff; stroke-width:1.1; stroke-dasharray:1.3 .9; }
+#stKeys .gs.again { fill:none; stroke:#fff; stroke-width:1; }
 #stKeys .gs.again.ohold { stroke:#0d3d73; } #stKeys .gs.again.ohold.lh { stroke:#6b2e00; } #stKeys .gs.again.ohold.bk { stroke:#fff; }
 #stKeys .gs.wrong { fill:none; stroke:#7a1f1b; stroke-width:1.2; stroke-linecap:round; } #stKeys .kb ~ .gs.wrong.bk { stroke:#fff; }
 #stKeys.guiding .mk, #stKeys.guiding .nm { display:none; }
@@ -4637,7 +4632,7 @@ html.sbm .sb-secup button small { font-size: 11.5px; font-weight: 600; color: va
   <div class="st-card" id="stCard"><div class="st-count" id="stCount" aria-hidden="true"></div></div>
   <div class="st-keys" id="stKeys" hidden aria-hidden="true"><svg id="stKeysSvg"></svg></div>
   <div id="psKeyInfo" hidden>
-    <span class="ps-left">L Links</span><span class="ps-right">R Rechts</span><span class="pk-legend" aria-hidden="true"><i>●</i>Jetzt <i>–</i>Halten <i>◌</i>Danach</span>
+    <span class="ps-left">L Links</span><span class="ps-right">R Rechts</span><span class="pk-legend" aria-hidden="true"><i>●</i>Jetzt <i>–</i>Halten <i>○</i>Danach</span>
     <span id="psSound"></span>
     <button id="psFingers" type="button" aria-pressed="true">Fingersatz</button>
   </div>
@@ -13164,7 +13159,7 @@ const pnpGlyph = (tok) => {
 
 /* the little keyboard under the pattern: where the hands lie, and which keys sound now */
 const SK_WHITE = [0, 2, 4, 5, 7, 9, 11], SK_Y = 0, SK_H = 34, SK_T = SK_H + 44;   // keys on top, the hands come from below
-let skEls = new Map(), skLive = new Map(), stFing = null, skLo = 0, skHi = 0, skNext = [], skWrong = new Set(), skLift = new Set(), skLip = new Map();
+let skEls = new Map(), skLive = new Map(), stFing = null, skLo = 0, skHi = 0, skNext = [], skWrong = new Set(), skLift = new Set(), skLip = new Map(), skPend = null;
 const skWhite = (m) => SK_WHITE.includes(((m % 12) + 12) % 12);
 // only the keys the pattern needs, so the keys and the hands are big enough to read
 function stKeysRange(p, list) {
@@ -13577,11 +13572,12 @@ function pkPaint() {
   for (const k of skNext) {
     const a = at(k.m); if (!a) continue;
     const lh = k.hand === 'l' ? ' lh' : '', bk = a.b ? ' bk' : '';
-    if (k.kind === 'stay') { h += `<rect class="gs dn stay${lh}${bk}" x="${a.x - 2.6}" y="${a.y + (a.b ? 2.4 : 3)}" width="5.2" height="1.6" rx=".8"/>`; a.r.classList.add('g-stay'); continue; }
+    // calm: a key that stays down needs no extra sign; the next keys get one small ring on their front edge
+    if (k.kind === 'stay') { a.r.classList.add('g-stay'); continue; }
     a.r.classList.add(k.kind === 'again' ? 'g-again' : 'g-next');
-    if (k.kind === 'next') a.r.classList.toggle('bass-key', k.hand === 'l');
     const on = skLive.get(k.m), oh = on && on.st === 'hold' ? ' ohold' : '';
-    h += `<circle class="gs ${k.kind}${on ? ' dn' : ''}${lh}${bk}${oh}" cx="${a.x}" cy="${a.y}" r="${k.kind === 'again' ? (a.b ? 2.9 : 3.3) : (a.b ? 2 : 2.4)}"/>`;
+    const ey = on ? a.y + (a.b ? 2.6 : 3.4) : SK_Y + (a.b ? SK_H * 0.6 - 1.2 : SK_H - 2.6);
+    h += `<circle class="gs ${k.kind}${on ? ' dn' : ''}${lh}${bk}${oh}" cx="${a.x}" cy="${ey}" r="${a.b ? 1.3 : 1.6}"/>`;
   }
   for (const m of skLift) {   // still down from the step before: let it come up
     const a = at(m); if (!a) continue;
@@ -13605,6 +13601,7 @@ function stKeysHit(list) {
 // strike → hold once the attack is over, gone when the finger lifts (the pedal may ring on: that is not the finger)
 function stKeysTick(now) {
   let ch = false;
+  if (skPend && now >= skPend.at) { skNext = pkClassify(stPat(), skPend.att, skPend.ahead); skPend = null; ch = true; }
   for (const [m, k] of skLive) {
     if (k.end <= now) { skLive.delete(m); ch = true; }
     else if (k.st === 'now' && now >= k.t + Math.min(0.3, Math.max(0.12, (k.end - k.t) * 0.45))) { k.st = 'hold'; ch = true; }
@@ -13612,7 +13609,7 @@ function stKeysTick(now) {
   if (ch) pkPaint();
 }
 function stKeysNext(list) { skNext = list || []; pkPaint(); }
-function stKeysClear() { skLive.clear(); skNext = []; skWrong.clear(); skLift.clear(); pkPaint(); }
+function stKeysClear() { skPend = null; skLive.clear(); skNext = []; skWrong.clear(); skLift.clear(); pkPaint(); }
 
 /* ---------- chords to practise ---------- */
 function stChordsOf(src, piano) {
@@ -13754,7 +13751,7 @@ function stSchedule() {
     if (T.count > 0) {   // count-in: one bar of clicks
       const b = (compound ? 2 : beats) - T.count;
       if (!T.piano || click || ST.pianoTone) stClick(T.nextT, b === 0 ? 'accent' : 'beat');
-      T.queue.push({ t: T.nextT, count: b + 1, ahead: T.piano && T.chords && T.chords.length ? pkAhead(p, T.chords, -1, 0, pnpVoice(T.chords[0], null, p), 0, stHandSel(), null, T.limit) : undefined, att: {} });
+      T.queue.push({ t: T.nextT, count: b + 1, show: T.count === 1, ahead: T.piano && T.chords && T.chords.length ? pkAhead(p, T.chords, -1, 0, pnpVoice(T.chords[0], null, p), 0, stHandSel(), null, T.limit) : undefined, att: {} });
       T.count--; T.nextT += beatDur * (compound ? 3 : 1);
       continue;
     }
@@ -13795,6 +13792,7 @@ function stSchedule() {
           T.att[hand] = { notes: own, ci };
         }
         ahead = pkAhead(p, T.chords, i, T.bar, T.pv, ci, sel, null, T.limit);
+        if (ahead) ahead.show = t + Math.max(0, ahead.d * stepDur - beatDur * (compound ? 3 : 1) * 0.9);   // last beat before it
       }
     } else if (c !== '.' && (ST.guitar || T.preview) && !SN.run) {   // playing along: the hand strums, not the app
       const vel = stVel(p, i) * (stAcc(p, i) ? 1.04 : 1);
@@ -14075,7 +14073,11 @@ function strumVisual() {
   while (T.queue.length && T.queue[0].t <= now) {
     ev = T.queue.shift(); if (ev.fing) stFing = ev.fing;
     if (ev.keys && ev.keys.length) stKeysHit(ev.keys);
-    if (T.piano && ev.ahead !== undefined) stKeysNext(pkClassify(stPat(), ev.att || {}, ev.ahead));
+    if (T.piano && ev.ahead !== undefined) {   // the next keys appear in the last beat before they are played
+      if (ev.count && !ev.show) continue;
+      stKeysNext([]);
+      skPend = ev.ahead && { at: ev.ahead.show ?? 0, ahead: ev.ahead, att: ev.att || {} };
+    }
   }
   if (!ev) return;
   if (ev.count) { const c = $('stCount'); c.innerHTML = `<div>${ev.count}<small>EINZÄHLEN</small></div>`; c.classList.add('on'); if (stReading()) $('psCue').textContent = 'Einzählen · ' + ev.count; return; }
@@ -14299,7 +14301,7 @@ function psSheet(pair = null) {
   psSteps = []; psPosition = -1; psShown = -1; $('psCue').textContent = ''; stKeysClear();
   psGuide(p);
   $('psPulse').replaceChildren(psRhythm(p,psHand));
-  $('psMeaning').textContent = '● Jetzt  – Halten  ◌ Danach  · Pause' + (p.s.some(t=>t.includes('K')) ? '  ○ kurz' : '');
+  $('psMeaning').textContent = '● Jetzt  – Halten  ○ Danach  · Pause' + (p.s.some(t=>t.includes('K')) ? '  ○ kurz' : '');
   const sheet = $('psScore');
   sheet.replaceChildren();
   $('psDetails').hidden = !!pair || chords.length<2;

@@ -126,6 +126,8 @@ server.listen(0, '127.0.0.1', async () => {
     const after = log.slice(first);
     const g = after.findIndex((x) => x.now.includes('67'));
     assert.ok(g > 0, 'G arrives');
+    const early = after.slice(0, g).filter((x) => x.next).length / g;
+    assert.ok(after[0].next === '' && early < 0.4, 'the next keys appear only in the last beat of the bar: ' + early.toFixed(2));
     const gap = after.slice(0, g + 20).filter((x) => !(x.now + ',' + x.hold).split(',').includes('62'));
     assert.equal(gap.length, 0, 'D4 stays lit across the bar line (no flicker): ' + JSON.stringify(gap.slice(0, 3)));
     assert.ok(!after.slice(g, g + 20).some((x) => x.now.split(',').includes('62')), 'D4 is never shown as struck again at the change');
