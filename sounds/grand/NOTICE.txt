@@ -1,0 +1,49 @@
+Flügel-Klangbänke v1 · Musikwerkzeug
+sounds/grand/v1-18.mp3, v1-68.mp3, v1-115.mp3 und v1.json
+
+Lizenz: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Diese Dateien sind bearbeitete Fassungen (siehe „Änderungen“). Sie stehen
+unter derselben Lizenz. Eine Billigung durch die Urheber ist damit nicht
+verbunden. Es werden keine Rechte an Namen, Logos oder Marken Dritter
+eingeräumt.
+
+Aufnahme (Original)
+
+  The bitKlavier Grand, September 2021, Taplin Auditorium, Princeton.
+  https://bitklavier.com/the-bitklavier-grand/
+  Creative Commons Attribution 4.0 International
+
+  Matt Wang played the piano. Andrés Villalta recorded it and Dan Trueman
+  produced the collection. Jeff Gordon, Katie Chou, Christien Ayers,
+  Matt Wang and Dan Trueman edited and denoised it. The Department of Music
+  and the Council for the Humanities at Princeton supported the recording.
+
+Bearbeitete Zwischenfassung (unmittelbare Quelle)
+
+  Open Grand, Instrument „Lune II“, https://github.com/o-zhu/open_grand
+  Dateien keys-18.mp3, keys-68.mp3, keys-115.mp3 und layers.json.
+  Creative Commons Attribution 4.0 International
+
+  Laut Open Grand verwendet Lune II bearbeitete und neu intonierte
+  bitKlavier-Aufnahmen. Dortige Änderungen umfassen Tasten- und
+  Anschlagsauswahl, Obertonformung, Ausklang, Stereobearbeitung und
+  Kodierung. Pegel- und Anschlagsdaten (gain, levels) stammen aus
+  layers.json von Open Grand. Den Raumhall (Detmold Spatial Room Impulse
+  Responses, concert.f32) fügt der Open-Grand-Player erst bei der Wiedergabe
+  hinzu. Er ist in diesen Bänken nicht enthalten und wurde nicht verwendet.
+
+Änderungen in Musikwerkzeug (Dezember 2026)
+
+  - Auswahl der Anschlagsschichten 18, 68 und 115 von fünf Schichten.
+  - Auswahl jedes zweiten Tons, MIDI 33 bis 97 (33 Töne je Schicht).
+  - Neu zusammengesetzt: jeder Ton samplegenau mit vollständigem Ausklang,
+    getrennt durch 60 ms digitale Stille.
+  - Dekodiert und neu kodiert als MP3, 48 kHz Stereo, CBR 128 kbit/s
+    (ffmpeg/LAME). Konstanter Pegelausgleich von +0,446 dB für alle Töne,
+    der nur den gemessenen Pegelverlust des Encoders ausgleicht. Keine
+    Normalisierung, keine Filter, keine Fades.
+  - v1.json: Zeitpositionen auf die neuen Dateien umgerechnet. gain und
+    levels unverändert aus layers.json übernommen.
+
+  Reproduzierbar mit tools/build-grand.py.

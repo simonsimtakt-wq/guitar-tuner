@@ -9,6 +9,12 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 
 **Vorführung:** https://simonsimtakt-wq.github.io/guitar-tuner/demo/ zeigt die echte App als ablaufende, klickbare Präsentation mit Texten und Klängen, dazu alle Funktionen nach Bereichen. Mit [Übungsweg](https://simonsimtakt-wq.github.io/guitar-tuner/demo/#weg) direkt in den 15-Minuten-Plan springen. Die App läuft dort im Demo-Modus (`index.html?demo`): Speicher nur im Arbeitsspeicher, kein Service Worker, simuliertes Mikrofon. Die Szenen stehen in `demo/index.html` (`SCENES`); fehlt ein Element nach einer Änderung der App, wird der Schritt übersprungen.
 
+## Flügel ab v195
+
+Klavier, Begleitung und Übungen nutzen 33 aufgenommene Töne in drei Anschlagstärken. Auf dem Smartphone sind die Aufnahmen im nativen Paket enthalten. Die Webversion lädt beim ersten Klaviereinsatz rund 8,25 MB und speichert sie bei verfügbarem Platz für die Offline-Nutzung. Während des Ladens oder ohne verfügbare Aufnahme spielt das bisherige Klavier. Der Browser kann den Zwischenspeicher leeren.
+
+Die bearbeiteten Aufnahmen stammen aus Open Grand (Lune II) und dem bitKlavier Grand aus Princeton. [Mitwirkende, Änderungen und Lizenz](sounds/grand/NOTICE.txt) · [Klangpaket bauen](tools/build-grand.py). Der Browsertest läuft mit `node tests/grand.cjs`.
+
 ## Geführt üben ab v191
 
 Unter **Üben → Tagesplan** stehen die geführten Lektionen für Klavier, Keys, Gitarre, Bass, Rhythmus, Cajón und Gesang. Bei der Klavierlektion „Ruhige Begleitung in D-Dur“ zuerst links spielen, dann rechts und anschließend mit beiden Händen. „Mit Klick“ zählt ein. Die Einschätzung am Ende bestimmt den nächsten Übungsvorschlag. Der Lernstand bleibt lokal und ist im Backup enthalten.
