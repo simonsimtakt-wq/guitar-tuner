@@ -24,13 +24,15 @@ server.listen(0,'127.0.0.1',async()=>{
       window.layers=[];
       OfflineAudioContext.prototype.decodeAudioData=function(bytes,...args){
         const size=bytes.byteLength,result=decode.call(this,bytes,...args);
-        if(size>1000000)result.then(b=>layers.push(b));
+        if(size>1000000 && this.sampleRate===24000)result.then(b=>layers.push(b));
+        if(size>1000000 && this.sampleRate!==24000)result.then(b=>{window.hallReady=b.numberOfChannels===4});
         return result;
       };
       const start=AudioBufferSourceNode.prototype.start;
       window.notes=[];
       const connect=AudioNode.prototype.connect;
       AudioNode.prototype.connect=function(destination,...args){
+        if(destination instanceof ConvolverNode) window.roomActive=destination.buffer?.numberOfChannels===4 && destination.buffer.sampleRate===this.context.sampleRate;
         if(this instanceof AudioBufferSourceNode && destination instanceof GainNode)this.testGain=destination;
         return connect.call(this,destination,...args);
       };
@@ -44,7 +46,7 @@ server.listen(0,'127.0.0.1',async()=>{
     assert.deepEqual(requests,[],'no grand during startup or service worker installation');
     await p.click('#gdBody [data-inst=piano]');
     for(let i=0;i<2;i++){
-      await p.waitForFunction(()=>layers.length===3);
+      await p.waitForFunction(()=>layers.length===3 && window.hallReady);
       await p.evaluate(()=>{midiBtn.click();midiSound.checked=true});
       await p.waitForFunction(()=>midiTxt.textContent.includes('Grand'));
       const played=await p.evaluate(()=>{for(const v of [30,70,110])press(v);return notes});
@@ -56,7 +58,8 @@ server.listen(0,'127.0.0.1',async()=>{
         return Math.sqrt(rms)*gain;
       }));
       assert.ok(levels[0]>0 && levels[0]<levels[1] && levels[1]<levels[2],String(levels));
-      assert.equal(requests.length,4);
+      assert.equal(await p.evaluate(()=>window.roomActive),true);
+      assert.equal(requests.length,5);
       console.log(i?'offline':'online',played);
       if(!i){
         await p.evaluate(()=>localStorage.setItem('app.startMode','last'));
