@@ -9332,9 +9332,49 @@ function audioContext() {
   // iPhone/iPad: Web Audio counts as "ambient" and goes silent with the ring/silent switch. As a music
   // app every sound (chords, piano, songs) plays like the metronome, also in silent mode. With the
   // microphone open the session stays play-and-record (also not silenced).
-  try { if (navigator.audioSession && !(stream && stream.active) && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
+  // Never while a microphone is opening or open: WebKit then refuses or drops the recording
+  // ("AudioSession category is not compatible with audio capture", iOS 1.2).
+  const busy = micBusy();
+  try { if (navigator.audioSession && !busy && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
   if (!ctx || ctx.state === 'closed') { ctx = new AC({ latencyHint: 'interactive' }); nowPlaying(); }
+  if (!busy) soundAnchor(true);
   return ctx;
+}
+// A microphone is opening (micOpening) or open (tuner stream, or a practice tool's own stream).
+let micOpening = 0;
+function micBusy() {
+  if (micOpening > 0 || (stream && stream.active)) return true;
+  try { return !!(toolMic && toolMic.owned && toolMic.owned.active); } catch (e) { return false; }
+}
+// iPhone/iPad: recording needs the play-and-record session, set right before getUserMedia
+// (after audioContext(), which would otherwise put it back to playback).
+function recordSession() {
+  soundAnchor(false);
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'play-and-record') navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+}
+// iPhone/iPad (Safari and the App Store app): Web Audio alone counts as "ambient" whenever the
+// audioSession setting does not take (older iOS, app web view): the ring/silent switch mutes it and
+// iOS stops it in the background. A silent looping <audio> element makes WebKit treat the page as
+// media playback, like a music player: sound with the silent switch on, metronome with the screen off.
+// It only runs while the app is used; going to the background without a metronome stops it.
+let anchorEl = null;
+const ANCHOR_IOS = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function soundAnchor(on) {
+  if (!ANCHOR_IOS) return;
+  if (!on) { if (anchorEl && !anchorEl.paused) anchorEl.pause(); return; }
+  if (document.visibilityState !== 'visible') return;
+  if (!anchorEl) {
+    // 1 s of digital silence, 8 kHz 8 bit mono WAV, built here instead of shipping a file
+    const n = 8000, b = new ArrayBuffer(44 + n), v = new DataView(b), s = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true);
+    new Uint8Array(b, 44).fill(128);
+    anchorEl = document.createElement('audio');
+    anchorEl.src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+    anchorEl.loop = true; anchorEl.preload = 'auto';
+    anchorEl.setAttribute('playsinline', ''); anchorEl.setAttribute('aria-hidden', 'true');
+  }
+  if (anchorEl.paused) { const p = anchorEl.play(); if (p) p.catch(() => {}); }
 }
 
 // The microphone is opened without echo canceller, noise filter or level control. (A switch to the phone's
@@ -9346,9 +9386,8 @@ const micAudio = () => ({ echoCancellation: false, noiseSuppression: false, auto
 let micGeneration = 0;
 async function start() {
   const generation = micGeneration;
+  micOpening++;
   try {
-    // Safari 17+: keep playback on the loudspeaker while the microphone is open
-    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     micAsked = true;
     if (!audioContext() || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setHint('Mikrofon braucht https', 'warn');
@@ -9360,6 +9399,7 @@ async function start() {
 
     if (!stream || !stream.active || stream.getAudioTracks().every(t => t.readyState === 'ended')) {
       setHint('Warte auf die Mikrofon-Freigabe …');
+      recordSession();
       const input = await navigator.mediaDevices.getUserMedia({ audio: micAudio(), video: false });
       if (generation !== micGeneration || document.hidden) { input.getTracks().forEach(t=>t.stop()); return; }
       stream = input;
@@ -9407,7 +9447,7 @@ async function start() {
     } else {
       setHint('Mikrofon startet nicht', 'warn'); showGate('Schließ andere Apps, die das Mikrofon nutzen.', 'Mikrofon starten');
     }
-  }
+  } finally { micOpening--; }
 }
 
 // keep the display on while the app is in front (tuning several strings, metronome, practising).
@@ -9470,7 +9510,7 @@ document.addEventListener('pointerdown', () => { if (keepAwake && (!wake || (wak
 
 $('gateBtn').addEventListener('click', start);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') { stopTone(); if (mOn) schedule(); return; }
+  if (document.visibilityState !== 'visible') { stopTone(); if (mOn) schedule(); else soundAnchor(false); return; }
   if (view === 'metro' && mOn) lockScreen();
   lockScreen();
   if (ctx && ctx.state !== 'running' && stream) {
@@ -11829,7 +11869,7 @@ function cancelScheduled() {
 }
 async function metroStart() {
   if (!audioContext()) return;
-  try { if (navigator.audioSession && !(stream && stream.active)) navigator.audioSession.type = 'playback'; } catch (e) {}
+  try { if (navigator.audioSession && !micBusy()) navigator.audioSession.type = 'playback'; } catch (e) {}
   if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))]); } catch (e) {} }
   strumStop();
   { const G = groove(); if (G.tracks) { await Promise.race([loadKit(), new Promise((r) => setTimeout(r, 1500))]); for (const k in G.tracks) if (!kitBufs[k]) drumBuf(k); } }   // recordings first, synth only as fallback
@@ -11845,6 +11885,7 @@ function metroStop() {
   if (ctx) cancelScheduled();
   $('beats').classList.remove('gap');
   lightDot(null); renderPlay();
+  if (document.hidden) soundAnchor(false);
 }
 function restartBar() {     // "Auf 1": the next click is beat one, right now
   if (!mOn) { metroStart(); return; }
@@ -14220,7 +14261,7 @@ async function strumStart(preview) {
   const request = ++stRequest, opt = stPlayOpt;
   stPlayOpt = null; T.limit = (opt && opt.bars) || 0; T.silent = !!(opt && opt.silent); T.ending = false;
   if (!audioContext()) return;
-  try { if (navigator.audioSession && !(stream && stream.active)) navigator.audioSession.type = 'playback'; } catch (e) {}
+  try { if (navigator.audioSession && !micBusy()) navigator.audioSession.type = 'playback'; } catch (e) {}
   if (ctx.state !== 'running') { try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))]); } catch (e) {} }
   if (request !== stRequest) return;
   metroStop(); stopTone(); chStopSound();
@@ -23900,8 +23941,12 @@ async function listenTool(button, sheet, status, interval, onFrame, stop) {
     if (session !== toolMic) return;
     let input = running && stream?.active && analyser;
     if (!input) {
-      const owned = await navigator.mediaDevices.getUserMedia({ audio: {
-        echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      recordSession();
+      let owned;
+      micOpening++;
+      try { owned = await navigator.mediaDevices.getUserMedia({ audio: {
+        echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+      finally { micOpening--; }
       if (session !== toolMic) { owned.getTracks().forEach(track => track.stop()); return; }
       session.owned = owned;
       input = ac.createAnalyser();
@@ -24783,7 +24828,9 @@ function interruptPractice({route=false, background=false}={}) {
 // Going to the background is not an interruption for the metronome: it keeps
 // counting with the screen off (app-v176). Calls and audio route changes still stop it.
 document.addEventListener('visibilitychange',()=>{ if (document.hidden) interruptPractice({background:true}); });
-if (midiNative) midiCap.nativeCallback('MusicMidi','addListener',{eventName:'pause'},(data={})=>interruptPractice({route:!!data.route, background:!data.route && document.hidden}));
+// data.background: the app went to the background (sent before the page itself is hidden, so
+// document.hidden can still be false here). Only calls and route changes stop the metronome.
+if (midiNative) midiCap.nativeCallback('MusicMidi','addListener',{eventName:'pause'},(data={})=>interruptPractice({route:!!data.route, background:!data.route && (!!data.background || document.hidden)}));
 
 showView(view);
 if (BOOK) lbInitTour();
