@@ -9,9 +9,11 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 
 **Vorführung:** https://simonsimtakt-wq.github.io/guitar-tuner/demo/ zeigt die echte App als ablaufende, klickbare Präsentation mit Texten und Klängen, dazu alle Funktionen nach Bereichen. Mit [Übungsweg](https://simonsimtakt-wq.github.io/guitar-tuner/demo/#weg) direkt in den 15-Minuten-Plan springen. Die App läuft dort im Demo-Modus (`index.html?demo`): Speicher nur im Arbeitsspeicher, kein Service Worker, simuliertes Mikrofon. Die Szenen stehen in `demo/index.html` (`SCENES`); fehlt ein Element nach einer Änderung der App, wird der Schritt übersprungen.
 
-## Flügel ab v195
+## Flügel ab v199
 
-Klavier, Begleitung und Übungen nutzen 33 aufgenommene Töne in drei Anschlagstärken. Auf dem Smartphone sind die Aufnahmen im nativen Paket enthalten. Die Webversion lädt beim ersten Klaviereinsatz rund 10,83 MB inklusive Konzertsaal und speichert sie bei verfügbarem Platz für die Offline-Nutzung. Während des Ladens oder ohne verfügbare Aufnahme spielt das bisherige Klavier. Der Browser kann den Zwischenspeicher leeren.
+Bei 440 Hz prüft die App beim ersten Klaviereinsatz Lune Physical aus [Open Grand](https://github.com/o-zhu/open_grand/tree/8aa6c99ad8cb01b16147bf3aa70ed3ee45daa76b/src/audio). Ein Worker misst vier Blöcke mit je 8192 Frames unter mehrstimmiger Last bei 44,1 oder 48 kHz. Bleibt jeder Block unter 45 % seiner Wiedergabezeit und liefert das Modell ein gültiges Signal, übernimmt ein AudioWorklet die Klangerzeugung. Modell und Rechenkern benötigen zusammen rund 3,18 MB. Der Browser lädt sie beim ersten Klaviereinsatz und speichert sie bei verfügbarem Platz für die Offline-Nutzung. Test mit `node tests/physical.cjs`.
+
+Bei fehlender Unterstützung, zu hoher Last, einem Fehler oder abweichender Stimmung nutzt die App Lune II mit 33 aufgenommenen Tönen in drei Anschlagstärken und Konzertsaal (rund 10,83 MB). Während des Ladens bleibt das kleinere Klavier verfügbar. Die nativen Pakete enthalten beide Flügel.
 
 Die bearbeiteten Aufnahmen stammen aus Open Grand (Lune II) und dem bitKlavier Grand aus Princeton. [Mitwirkende, Änderungen und Lizenz](sounds/grand/NOTICE.txt) · [Klangpaket bauen](tools/build-grand.py). Der Browsertest läuft mit `node tests/grand.cjs`.
 
@@ -94,7 +96,7 @@ Die Webversion benötigt einen Browser mit Web MIDI. Die nativen Anschlüsse sin
 **Startpaket (gemeinfrei):** seit app-v106 (07.12.2026) vorerst leer. Die 50 gemeinfreien Lieder werden nicht mehr mitgeliefert, sondern liegen als ZIP mit ChordPro-Dateien außerhalb der App und lassen sich in „Lieder“ › Importieren wieder einspielen; Favoriten, Listen, Transposition/Kapo und Griffe-Listen von früheren Startpaket-Liedern gehen dabei wieder auf das importierte Lied über. Der Block `#sbPack` in `index.html` bleibt bestehen: Lieder, die dort wieder eingetragen werden, erscheinen als „Startpaket · gemeinfrei“. Nur Lieder aufnehmen, deren Text und Melodie gemeinfrei sind, mit Texter, Komponist und Status in `{lyricist}`, `{composer}`, `{copyright}` und eigenen Akkordsätzen. Keine urheberrechtlich geschützten Lieder ausliefern und keine fremden Akkord-Seiten auslesen.
 
 ### Allgemein
-- Unter „Einstellungen → Beim Öffnen“ startet „Mein Start“ mit passenden Werkzeugen für Instrument und Ziel. Über den Kompass lässt sich das letzte Lied wieder öffnen. „Zuletzt geöffnet“ bleibt die Voreinstellung.
+- Standardmäßig öffnet sich „Mein Start“ mit passenden Werkzeugen für Instrument und Ziel. Über den Kompass lässt sich das letzte Lied wieder öffnen. „Zuletzt geöffnet“ bleibt die Voreinstellung.
 - 8 Farbschemata, heller und dunkler Modus
 - Schwebende untere Leiste, die Markierung federt unter den aktiven Bereich; Reihenfolge in den Einstellungen änderbar, einzelne Bereiche lassen sich dort aus- und wieder einblenden. Jeder Bereich ist auf dem Handy etwa 44 × 44 Punkte groß zum Antippen; auf sehr schmalen Bildschirmen wird die Schrift kleiner, statt dass die Leiste über den Rand läuft
 - Hinweise (unten, mit „Rückgängig“) suchen sich eine Stelle, an der sie möglichst keine Taste verdecken (Modulationstasten, Start, Leiste), auf breiten Bildschirmen auch links oder rechts. Tippen auf den Hinweistext geht zu dem durch, was darunter liegt; nur „Rückgängig“ fängt den Tipp. Schließt sich ein Fenster oder wechselt der Bereich, rückt der Hinweis neu

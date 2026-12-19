@@ -80,6 +80,8 @@ server.listen(0, '127.0.0.1', async () => {
     assert.ok(k.sym >= 5, 'every state has its own sign');
     assert.deepEqual(await p.locator('#stKeys .keep[data-m]').evaluateAll(rs => rs.map(r=>+r.dataset.m)),[62]);
     assert.equal(await p.locator('#stKeys image').count(),0);
+    await p.waitForSelector('#stKeys.modeled #pianoScene');
+    assert.ok(await p.evaluate(()=>stKeysSvg.clientWidth/(stKeysSvg.viewBox.baseVal.width/10)>38),'at least 38px per white key');
     for (const angle of [2,0,1]) {
       await p.click('#keyView');
       assert.equal(await p.evaluate(()=>localStorage.getItem('piano.angle')),String(angle));
@@ -98,6 +100,8 @@ server.listen(0, '127.0.0.1', async () => {
     // --- step 3, both hands: the bass changes D3 → G3, nothing tied in the left hand
     await toStep(3);
     k = await step();
+    await p.waitForTimeout(500);
+    if(SHOTS)await p.screenshot({path:SHOTS+'/beide.png'});
     assert.deepEqual([k.now, k.next, k.stay], [[50, 62, 66, 69], [55, 67, 71], [62]], 'both hands on D, G3 next');
     k = await step();
     assert.deepEqual([k.now, k.hold], [[55, 67, 71], [62]], 'both hands on G: bass and G4/B4 struck, D4 held');
