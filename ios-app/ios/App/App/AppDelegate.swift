@@ -90,7 +90,8 @@ public final class MusicMidiPlugin: CAPPlugin, CAPBridgedPlugin {
             guard notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt ==
                     AVAudioSession.InterruptionType.began.rawValue else { return }
         }
-        DispatchQueue.main.async { self.notifyListeners("pause", data: ["route": route]) }
+        let background = notification.name == UIApplication.didEnterBackgroundNotification
+        DispatchQueue.main.async { self.notifyListeners("pause", data: ["route": route, "background": background]) }
     }
 
     @objc func connect(_ call: CAPPluginCall) {
