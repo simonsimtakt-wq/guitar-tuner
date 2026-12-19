@@ -1891,6 +1891,8 @@ button.sb-ch::after { content: ""; position: absolute; left: -6px; right: -2px; 
 /* ================= Klavier auf dem Tablet (Dez. 2026) ================= */
 .pn-hands { position: relative; flex: none; width: calc(100% - 16px); max-width: 980px; overflow: hidden; margin-top: -8px; }
 .pn-hands[hidden] { display: none; }
+#pnKb.with-hand .pk .dot { position:absolute; top:12%; z-index:4; }
+#pnKb.with-hand .pk.w .dot { top:35%; }
 .pn-hands canvas { display: block; width: 100%; height: 100%; }
 #pnTHand { display: none; }
 .st-keys .nm { display: none; }
@@ -13199,6 +13201,199 @@ function stKeysRange(p, list) {
 const stWide = matchMedia('(min-width: 760px) and (min-height: 600px)');
 // a new box size (rotating, Lernen ↔ Üben, the tab bar) redraws the keys at the new length; lit keys stay lit
 if (window.ResizeObserver) { let skRz = 0; new ResizeObserver(() => { cancelAnimationFrame(skRz); skRz = requestAnimationFrame(() => { if (skEls.size && !$('stKeys').hidden && stPiano()) { skEls = new Map(); stKeysBuild(skLo, skHi); stKeysChord(stKeysPv); } }); }).observe(document.getElementById('stKeys')); }
+// Hand geometry in units of one white key, +y towards the wrist, +z above the keys.
+// Each digit bends in its own plane. Solve proximal flexion by bisection,
+// with coupled distal flexion. The thumb has a separate opposition joint.
+const handBones=[[1.24,1.04,.83],[1.68,1.05,.82],[1.84,1.16,.88],[1.71,1.10,.82],[1.34,.83,.71]];
+const handRoots=[[-1.09,1.13,1.01],[-1.04,0,1.55],[-.26,-.12,1.64],[.51,.02,1.57],[1.19,.33,1.41]];
+const handMix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+function fingerChain(root,tip,f){
+  const [a,b,c]=handBones[f], coupling=f===0?1.84:1.64;
+  const dx=tip[0]-root[0],dy=tip[1]-root[1],dz=tip[2]-root[2];
+  const flat=Math.max(.001,Math.hypot(dx,dy)), reach=Math.hypot(flat,dz);
+  let low=0,high=f===0?1.13:1.81;
+  for(let n=0;n<12;n++){
+    const v=(low+high)*.5;
+    const d=Math.hypot(a+b*Math.cos(v)+c*Math.cos(v*coupling),b*Math.sin(v)+c*Math.sin(v*coupling));
+    if(d>reach)low=v;else high=v;
+  }
+  const v=(low+high)/2, turn=Math.atan2(dz,flat)+Math.atan2(b*Math.sin(v)+c*Math.sin(v*coupling),a+b*Math.cos(v)+c*Math.cos(v*coupling));
+  const points=[root];
+  for(const [len,angle] of [[a,turn],[b,turn-v],[c,turn-v*coupling]]){
+    const p=points.at(-1), r=len*Math.cos(angle)/flat;
+    points.push([p[0]+dx*r,p[1]+dy*r,p[2]+len*Math.sin(angle)]);
+  }
+  return points;
+}
+// Software depth renderer. Rasterise tapered volumes into a shared depth
+// buffer, then shade the continuous surface from its normals.
+const handRaster={canvas:document.createElement('canvas')};
+function handSurface(g,W,H,dpr,u,project,cos,sin,length){
+  const layer=handRaster, scale=Math.min(dpr,74/u,850/W);
+  const w=Math.ceil(W*scale),h=Math.ceil(H*scale);
+  if(layer.w!==w||layer.h!==h){
+    layer.w=w;layer.h=h;layer.canvas.width=w;layer.canvas.height=h;
+    layer.ctx=layer.canvas.getContext('2d');
+    layer.depth=new Float32Array(w*h);layer.image=layer.ctx.createImageData(w,h);
+  }
+  const depth=layer.depth, pixels=layer.image.data;
+  depth.fill(-10000);pixels.fill(0);
+  const unit=u*scale, sy=Math.max(length/6,u*.91), nails=[];
+  function screen(p){
+    const [x,y,z]=p;
+    const elevation=z*Math.min(u,sy)*.56;
+    const xy=project(x*u,length+(y-6)*sy,elevation);
+    return [xy[0]*scale,xy[1]*scale,((y-6)*sy*sin+elevation*cos)*scale];
+  }
+  function volume(p,r,aspect=1){
+    const [cx,cy,cz]=screen(p);
+    const rx=r*unit,ry=rx*aspect, soft=unit*.20;
+    const start=Math.max(0,Math.floor(cy-ry)), end=Math.min(h-1,Math.ceil(cy+ry));
+    for(let y=start;y<=end;y++){
+      const dy=(y-cy)/ry, d=rx*rx*(1-dy*dy);
+      if(d<=0)continue;
+      const span=Math.sqrt(d),right=Math.min(w-1,Math.floor(cx+span));
+      for(let x=Math.max(0,Math.ceil(cx-span));x<=right;x++){
+        const i=y*w+x,dx=x-cx,z=cz+Math.sqrt(Math.max(0,d-dx*dx)),old=depth[i];
+        const diff=Math.max(0,soft-Math.abs(z-old));
+        depth[i]=Math.max(z,old)+diff*diff/(4*soft);
+      }
+    }
+  }
+  function bone(a,b,ra,rb){
+    const steps=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])*12);
+    for(let j=0;j<=steps;j++){const t=steps?j/steps:0;volume(handMix(a,b,t),ra+(rb-ra)*t);}
+  }
+  function nail(a,b,r,thumb){
+    const from=screen(a),to=screen(b);
+    const dx=(from[0]-to[0])*(thumb?1:.54),dy=Math.max((thumb?.13:.29)*unit,from[1]-to[1]),d=Math.hypot(dx,dy);
+    if(d<unit*.12||dy<0&&!thumb)return;
+    const angle=Math.atan2(-dx,dy),size=r*unit;
+    nails.push([to[0]+dx*.16,to[1]+dy*.16,angle,size*(thumb?.42:.57),Math.min(d*.5,size*.69)]);
+  }
+  function paint(){
+    for(let y=1;y<h;y++)for(let x=1;x<w-1;x++){
+      const i=y*w+x,z=depth[i];if(z< -9999)continue;
+      const nx=(depth[i-1]-depth[i+1])*.5,ny=(depth[i-w]-(y<h-1?depth[i+w]:z))*.5;
+      const len=Math.sqrt(nx*nx+ny*ny+1);
+      const light=Math.max(0,(.84-.38*nx-.36*ny)/len);
+      const shine=Math.pow(Math.max(0,(.956-.2*nx-.20*ny)/len),20)*12;
+      const k=.6+.4*light, j=i*4;
+      pixels[j]=235*k+shine;pixels[j+1]=184*k+shine;pixels[j+2]=160*k+shine;pixels[j+3]=255;
+    }
+    const surf=layer.ctx;
+    surf.putImageData(layer.image,0,0);
+    for(const [x,y,a,r,h] of nails){
+      surf.save();surf.translate(x,y);surf.rotate(a);
+      surf.beginPath();surf.moveTo(-r*.8,-h*.75);
+      surf.bezierCurveTo(-r*.48,-h*1.1,r*.48,-h*1.1,r*.8,-h*.75);
+      surf.bezierCurveTo(r*1.25,h*.3,r*.88,h,0,h);
+      surf.bezierCurveTo(-r*.88,h,-r*1.25,h*.3,-r*.8,-h*.75);
+      const polish=surf.createLinearGradient(-r,0,r,0);
+      polish.addColorStop(0,'#c68675');polish.addColorStop(.39,'#f5cabb');polish.addColorStop(1,'#da9a8b');
+      surf.fillStyle=polish;surf.fill();
+      surf.strokeStyle='#ffdfceaa';surf.lineWidth=Math.max(.6,r*.085);surf.stroke();surf.restore();
+    }
+    layer.blit=dest=>{
+      dest.save();dest.shadowColor='#080c1890';dest.shadowBlur=.24*u;dest.shadowOffsetY=.14*u;
+      dest.drawImage(layer.canvas,0,0,w/scale,h/scale);dest.restore();
+    };
+    layer.blit(g);
+  }
+  return {volume,bone,nail,paint,screen,scale};
+}
+const playingPoses=new Map();
+function playingHand(surface,hand,targets,dir,move,clock,instant,inside=-Infinity){
+  const pose=playingPoses.get(hand)||{};
+  const home=[-2.27,-.96,-.08,.76,1.61];
+  const pressed=targets.filter(t=>t.active);
+  const used=pressed.length?pressed:targets;
+  if(!used.length)return;
+  // Position the palm within the intersection of each finger's reach.
+  let center=used.reduce((v,t)=>v+t.x-dir*home[t.f],0)/used.length;
+  let left=-Infinity,right=Infinity;
+  for(const t of used){
+    const h=t.x-dir*handRoots[t.f][0],radius=[2.09,1.82,1.68,1.85,1.98][t.f];
+    left=Math.max(left,h-radius);right=Math.min(right,h+radius);
+  }
+  center=left<=right?Math.max(left,Math.min(right,center)):(left+right)/2;
+  const aim=[];
+  for(let f=0;f<5;f++){
+    const t=targets.find(a=>a.f===f);
+    const above=used.filter(a=>a.f>f).sort((a,b)=>a.f-b.f)[0],below=used.filter(a=>a.f<f).sort((a,b)=>b.f-a.f)[0];
+    let x=center+dir*home[f];
+    if(above&&below)x=below.x+(above.x-below.x)*(f-below.f)/(above.f-below.f);
+    else if(above)x=Math.min(dir*x,dir*above.x-(above.f-f)*.77)*dir;
+    else if(below)x=Math.max(dir*x,dir*below.x+(f-below.f)*.77)*dir;
+    // Curl unused fingers towards the palm when the other hand is close.
+    // The inside boundary is in mirrored hand coordinates. Keep played notes fixed.
+    let curl=0;
+    if(!t?.active && above && Number.isFinite(inside)){
+      const bound=Math.min(inside,dir*above.x-.63*above.f);
+      const safe=bound+(dir*above.x-bound)*f/above.f;
+      curl=Math.min(1,Math.max(0,safe-dir*x));
+      x=dir*Math.max(dir*x,safe);
+    }
+    const active=t?.active;
+    const reach=pressed.some(k=>k.z>.45) && f>0 && f<4?.36:0;
+    const dest=active?[t.x,t.y,t.z]:[x,[5.65,4.97,4.65,4.92,5.25][f]-reach+curl*(f===0?.85:.22),.85+curl*.16];
+    const prev=pose[f];
+    const id=active?t.m:'up'+Math.round(x*100)+'/'+reach;
+    if(!prev||instant)pose[f]={id,p:dest,from:dest,start:clock-1};
+    const state=pose[f];
+    if(state.id!==id){
+      state.from=state.p;state.id=id;state.start=clock;
+    }
+    const duration=t?.lead||.128;
+    const phase=Math.min(1,Math.max(0,(clock-state.start)/duration));
+    const b=phase*phase*(3-2*phase);
+    state.p=handMix(state.from,dest,b);
+    if(phase<1){state.p[2]+=Math.sin(Math.PI*phase)*.55;move();}
+    aim.push(state.p);
+  }
+  playingPoses.set(hand,pose);
+  const x0=aim.reduce((v,p,f)=>v+p[0]-dir*home[f],0)/5;
+  // Interpolate the metacarpals with the moving fingertips, not the next
+  // chord. A held fingertip is constrained independently of the wrist.
+  center=x0;
+  let min=-Infinity,max=Infinity;
+  for(let f=0;f<5;f++){
+    const axis=aim[f][0]-dir*handRoots[f][0];
+    const radius=[2.12,2.1,1.95,2,2.08][f];
+    min=Math.max(min,axis-radius);max=Math.min(max,axis+radius);
+  }
+  center=min<=max?Math.min(max,Math.max(min,x0)):(min+max)/2;
+  let base=7.36;
+  for(let f=0;f<5;f++){
+    const [dx,dy,z]=handRoots[f],p=aim[f],L=handBones[f].reduce((a,b)=>a+b)-.04;
+    const room=L*L-(center+dir*dx-p[0])**2-(z-p[2])**2;
+    base=Math.min(base,p[1]-dy+Math.sqrt(Math.max(.16,room)));
+  }
+  const at=(x,y,z)=>[center+dir*x,base+y,z];
+  const wrist=at(.08,3.54,.8);
+  const {bone,volume}=surface;
+  bone(wrist,at(.12,6,.83),1.03,1.12);
+  for(let j=-5;j<=5;j++){
+    const dx=j*.185;
+    bone(at(dx*.75,3.55,1.3-.22*dx*dx),at(dx,.51+.24*dx*dx,1.60-.23*dx*dx),.53,.52);
+  }
+  for(let f=1;f<=4;f++){
+    const [x,y,z]=handRoots[f];
+    bone(at(x*.52,3.25,1.16),at(x,y+.2,z-.085),.63,f===4?.448:.49);
+  }
+  bone(at(-.41,2.52,1.15),at(-1.04,1.35,1.02),.81,.59);
+  for(let f=0;f<5;f++){
+    const chain=fingerChain(at(...handRoots[f]),aim[f],f);
+    const r=[.365,.316,.333,.301,.266][f];
+    surface.nail(chain[2],chain[3],r,f===0);
+    for(let k=0;k<3;k++){
+      const a=chain[k],b=chain[k+1];
+      bone(a,b,r*[1.22,1,.91][k],r*[.99,.9,.82][k]);
+      if(k<2)volume(b,r*(k===0?1.009:.935));
+    }
+  }
+}
+
 // A key is a hinged solid in x (pitch), y (toward player), z (height).
 // Render only when something moves. The SVG stays as the low-capability fallback.
 let keyFrame=0, viewPitch=24;
@@ -13226,7 +13421,7 @@ function drawPiano(){
   const a=viewPitch*Math.PI/180, sin=Math.sin(a),cos=Math.cos(a);
   const n=svg.viewBox.baseVal.width/10, u=(W-4)/n;
   const fingers=ST.fingers && stFing;
-  const chartHeight=ST.fingers?Math.min(96,H*.335):0;
+  const chartHeight=ST.fingers?Math.min(H*.31,3.8*u):0;
   const depth=H-chartHeight-6;
   // The clock is shared with the audio scheduler. Release, strike and MIDI
   // feedback remain immediate. Only the approaching notes fade in.
@@ -13236,7 +13431,7 @@ function drawPiano(){
     if(k.kind==='stay')continue;
     const a=k.fade;
     const t=!a||reduced||!T.on||!a.duration?1:Math.max(0,Math.min(1,(previewTime-a.start)/a.duration));
-    if(t<1 && ctx?.state==='running')animate=true;
+    if(!reduced && (t<1 || k.at>previewTime) && ctx?.state==='running')animate=true;
     opacity.set(k.m,t*t*(3-2*t));
   }
   const zUnit=Math.min(u,depth/4.3);
@@ -13300,29 +13495,55 @@ function drawPiano(){
     poly([p3,p2,point(h-bevel,len-bevel),point(l+bevel,len-bevel)],'#ffffff55');
     const tip=point(0,len-(dark?.076:.098)*length);
     const preview=state.contains('g-next')&&!down;
-    const mark=point(0,preview ? (dark?.25:.35)*length : len-(dark?.29:.273)*length);
-    anchors.set(m,{tip,mark,keep,down,next,wrong,lift,dark,again:state.contains('g-again')});
+    const mark=point(0,fingers?(dark?.14:.24)*length:preview ? (dark?.25:.35)*length : len-(dark?.29:.273)*length);
+    const contact=(f)=>{const y=dark?3.29:[5.44,4.87,4.68,4.82,5.13][f];
+      return {x:x/u,y:6+(y-6)*length/Math.max(length,5.46*u),z:(high-(y*length/6+pivot)*Math.sin(angle))/u+[.345,.3,.31,.29,.25][f]};
+    };
+    anchors.set(m,{tip,mark,contact,keep,down,next,wrong,lift,dark,again:state.contains('g-again')});
   }
   // The felt sits above the hinges.
   const rear=project(2,0,zUnit*.51), right=project(W-2,0,zUnit*.51);
   g.fillStyle='#16171b';g.fillRect(0,0,W,rear[1]);
   g.fillStyle='#953938';g.fillRect(rear[0],rear[1],right[0]-rear[0],2);
-  if(fingers)for(const hand of ['l','r']){
-    const fm=stFing[hand];if(!fm)continue;
-    const notes=[];
-    for(const [f,m] of Object.entries(fm)){
-      const k=anchors.get(m);
-      if(!k || skLive.get(m)?.hand!==hand)continue;
-      notes.push([Number(f),k.keep]);
-      const [x,y]=k.tip,r=Math.max(5,Math.min(11,u*(k.dark?.24:.30),depth*.089));
-      dot(x,y,r,'#fff');
-      g.fillStyle='#182a37';g.font='bold '+Math.round(r*1.52)+'px system-ui';
-      g.textBaseline='middle';g.textAlign='center';g.fillText(f,x,y+.55);
+  const badges=[];
+  if(fingers){
+    const signature=[W,H,dpr,u,viewPitch,skLo,stHandSel(),stFing,[...skLive.keys()],
+      skNext.filter(k=>k.at>previewTime && k.at-previewTime<=.155).map(k=>k.m),
+      [...anchors.values()].filter(k=>k.down).map(k=>k.tip)];
+    const frameKey=JSON.stringify(signature);
+    const cached=handRaster.signature===frameKey;
+    let moving=false;
+    const surface=cached?null:handSurface(g,W,H,dpr,u,project,cos,sin,length);
+    for(const hand of ['l','r']){
+      const fm=stFing[hand];if(!fm||!(stHandSel()==='b'||stHandSel()===hand))continue;
+      const targets=[];
+      for(const [f,m] of Object.entries(fm)){
+        const key=anchors.get(m);if(!key)continue;
+        const active=skLive.get(m)?.hand===hand;
+        targets.push({...key.contact(+f-1),m,f:+f-1,active});
+        if(active)badges.push({key,f});
+      }
+      for(const next of skNext){
+        if(next.hand!==hand||!next.finger||!next.at||next.kind==='stay')continue;
+        const remaining=next.at-previewTime;
+        if(remaining>.155 || remaining<0)continue;
+        const f=next.finger-1,k=anchors.get(next.m);
+        if(!k)continue;
+        const old=targets.find(t=>t.f===f);
+        if(old?.active)continue;
+        const contact=k.contact(f);
+        const t={...contact,z:contact.z+.26,m:next.m,f,active:true,lead:.125};
+        if(old)Object.assign(old,t);else targets.push(t);
+      }
+      const dir=hand==='r'?1:-1;
+      let inside=-Infinity;
+      for(const [m,k] of skLive)if(k.hand!==hand && anchors.has(m))
+        inside=Math.max(inside,dir*anchors.get(m).contact(0).x+.98);
+      if(!cached)playingHand(surface,hand,targets,dir,()=>{moving=animate=true;},performance.now()/1000,reduced,inside);
     }
-    const sign=hand==='r'?1:-1;
-    const both=stHandSel()==='b';
-    if(both||stHandSel()===hand)drawHand(g,notes,W*(both?.5+sign*.23:.5),sign,H-chartHeight,chartHeight);
-  }
+    if(cached)handRaster.blit(g);
+    else {surface.paint();handRaster.signature=moving?null:frameKey;}
+  }else {playingPoses.clear();handRaster.signature=null;}
   g.textBaseline='alphabetic';
   // Marks always sit above the hand, never under a fingertip.
   for(const [m,k] of anchors){
@@ -13341,6 +13562,13 @@ function drawPiano(){
       g.beginPath();g.moveTo(x,cy-r);g.lineTo(x+r,cy);g.lineTo(x,cy+r);g.lineTo(x-r,cy);g.closePath();
       g.lineWidth=Math.max(1.7,r*.42);g.strokeStyle=k.dark||k.again?'#f4eaff':'#5833aa';g.stroke();g.globalAlpha=1;
     }
+  }
+  for(const {key:k,f} of badges){
+    const [x,y]=k.mark,r=Math.max(5,Math.min(10,u*.235,depth*.069));
+    const cy=y+r*2.08;
+    dot(x,cy,r,'#fff');
+    g.fillStyle='#182a37';g.font='bold '+Math.round(r*1.52)+'px system-ui';
+    g.textBaseline='middle';g.textAlign='center';g.fillText(f,x,cy+.55);
   }
   box.classList.add('modeled');
   if(animate)drawPianoSoon();
@@ -13683,7 +13911,7 @@ function pkAhead(p, list, i, bar, v, ci, sel, hand = null, limit = 0) {
     const vj = cj === ci ? v : pnpVoice(list[cj], cj === 0 ? null : v, p);
     const nextChord = list[Math.floor((b + 1) / ST.every) % list.length];
     const notes = pnpNotes(p, j, vj, nextChord).filter((x) => (sel === 'b' || sel === 'both' || x.hand === sel) && (!hand || x.hand === hand));
-    if (notes.length) return { notes, ci: cj, d, i: j, bar: b };
+    if (notes.length) return { notes, ci: cj, d, i: j, bar: b, fing:pnpFingers(p,vj,j,nextChord) };
   }
   return null;
 }
@@ -13694,7 +13922,7 @@ function pkClassify(p, att, ahead) {
   for (const n of ahead.notes) {
     const last = att[n.hand];
     const stay = last && pkTies(p, last.notes, last.ci, [n], ahead.ci).has(n.m);
-    out.push({ m: n.m, hand: n.hand, fade:ahead.fade, kind: stay ? 'stay' : skLive.has(n.m) ? 'again' : 'next' });
+    out.push({ m: n.m, hand: n.hand, at:ahead.at, finger:Number(Object.keys(ahead.fing?.[n.hand]||{}).find(f=>ahead.fing[n.hand][f]===n.m)), fade:ahead.fade, kind: stay ? 'stay' : skLive.has(n.m) ? 'again' : 'next' });
   }
   return out;
 }
@@ -13972,6 +14200,7 @@ function stSchedule() {
         ahead = pkAhead(p, T.chords, i, T.bar, T.pv, ci, sel, null, T.limit);
         if (ahead) {
           const until=ahead.d*stepDur;
+          ahead.at=t+until;
           ahead.show=t+Math.max(0,until-beatDur*(compound?3:1)*.9);
           ahead.fade={start:ahead.show,duration:Math.min(.42,(t+until-ahead.show)*.55)};
         }
@@ -14257,7 +14486,10 @@ function strumVisual() {
     if (ev.keys && ev.keys.length) stKeysHit(ev.keys);
     if (T.piano && ev.ahead !== undefined) {   // the next keys appear in the last beat before they are played
       if (ev.count && !ev.show) continue;
-      if(ev.count && ev.ahead) ev.ahead.fade={start:ev.t,duration:Math.min(.42,33/M.bpm)};
+      if(ev.count && ev.ahead) {
+        ev.ahead.fade={start:ev.t,duration:Math.min(.42,33/M.bpm)};
+        ev.ahead.at=ev.t+60/M.bpm;
+      }
       skPend = ev.ahead && { at: ev.ahead.show ?? 0, ahead: ev.ahead, att: ev.att || {} };
       // Keep common fingers stable from the attack, reveal new keys on the last beat.
       stKeysNext(skPend ? pkClassify(stPat(),skPend.att,skPend.ahead).filter(n=>n.kind==='stay') : []);
@@ -15810,18 +16042,56 @@ function pnMarks() {
 // tablet: the hands above the keys, fingertips on the chord (right hand) and the bass (left hand)
 const pnWide = matchMedia('(min-width: 760px) and (min-height: 600px)');
 const PN_FINGERS = { 1: [1], 2: [1, 3], 3: [1, 3, 5], 4: [1, 2, 3, 5], 5: [1, 2, 3, 4, 5] };
+let pnHandFrame=0;
 function pnHandsDraw() {
   const box = $('pnHands'); if (!box) return;
   const show = PN.hand !== false && pnWide.matches && view === 'piano' && pnCur.notes.length > 0 && PNK.kw > 0;
   if (box.hidden !== !show) box.hidden = !show;
-  if (!show) return;
+  if (!show) { $('pnKb').classList.remove('with-hand');return; }
   const H=Math.min(88,Math.round(innerHeight*.11));
+  const keyboard=$('pnKb'), over=Math.round(keyboard.clientHeight*.65);
+  box.style.overflow='visible';
+  box.style.pointerEvents='none';
+  box.style.zIndex='3';
   if (box.style.height !== H + 'px') box.style.height = H + 'px';
   const X = (m) => (pnIsBlack(m) ? pnWhiteIdx(m) + 1 : pnWhiteIdx(m) + 0.5) * PNK.kw - PNK.first * PNK.kw;
   const canvas=$('pnHandCanvas'), g=canvas.getContext('2d'), d=Math.min(devicePixelRatio||1,3);
   if(!g)return;
-  canvas.width=Math.round(box.clientWidth*d);canvas.height=Math.round(H*d);
+  const width=box.clientWidth;
+  if(!width)return;
+  const raised=pnCur.notes.some(m=>PNK.els.get(m)?.some(k=>k.classList.contains('down'))) ||
+    PNK.els.get(pnCur.bass)?.some(k=>k.classList.contains('down'));
+  if(raised && !box.dataset.wasDown)box.dataset.reach=String(performance.now()+175);
+  if(!raised && box.dataset.wasDown)box.dataset.reach=String(performance.now()+180);
+  box.dataset.wasDown=raised?'1':'';
+  const playing=raised || +box.dataset.reach>performance.now();
+  keyboard.classList.toggle('with-hand',playing);
+  const h=playing?H+over:H;
+  canvas.style.position='absolute';canvas.style.bottom='0';canvas.style.height=h+'px';
+  canvas.width=Math.round(width*d);canvas.height=Math.round(h*d);
   g.scale(d,d);
+  if(playing){
+    const len=keyboard.clientHeight,front=over+8;
+    const surface=handSurface(g,width,h,d,PNK.kw,(x,y,z)=>[x,front+y-len-z*.25],1,0,len);
+    handRaster.signature=null;
+    const play=(notes,fs,dir)=>{
+      const targets=notes.map((m,i)=>{
+        const black=pnIsBlack(m);
+        const active=PNK.els.get(m)?.some(k=>k.classList.contains('down'));
+        return {f:fs[i]-1,x:X(m)/PNK.kw,m,active,z:black?.66:.24,
+          y:6-(black?.45:.13)*len/Math.max(PNK.kw*.91,len/6)};
+      }).filter(t=>t.x>0 && t.x*PNK.kw<width);
+      const edge=dir<0 && pnCur.notes.length ? -X(pnCur.notes[0])/PNK.kw+.98 : -Infinity;
+      playingHand(surface,'tablet'+dir,targets,dir,()=>{},performance.now()/1000,reduceMotion,edge);
+    };
+    if(pnCur.bass!==null)play([pnCur.bass],[5],-1);
+    play(pnCur.notes.slice(0,5),PN_FINGERS[Math.min(5,pnCur.notes.length)],1);
+    surface.paint();
+    if(!pnHandFrame && (!raised || performance.now()<+box.dataset.reach)){
+      pnHandFrame=requestAnimationFrame(()=>{pnHandFrame=0;pnHandsDraw();});
+    }
+    return;
+  }
   const clamp=x=>Math.max(H*.75,Math.min(box.clientWidth-H*.75,x));
   const center=clamp(pnCur.notes.reduce((sum,m)=>sum+X(m),0)/pnCur.notes.length);
   if(pnCur.bass!==null && X(pnCur.bass)>=0)drawHand(g,[[5,false]],clamp(Math.min(center-H*1.5,X(pnCur.bass)+H*.45)),-1,0,H);
@@ -15896,7 +16166,7 @@ const pnDown = new Map();   // pointer → key
 function pnPress(m, v = 0.82, sound = true) {
   if (sound) pnNote(m, 0, v);
   pnEach(m, (k) => { k.classList.remove('ring'); k.classList.add('down'); });
-  pnCheck(); pnHandsDraw();
+  pnCheck(); pnRefreshHands();
 }
 // The key always comes up when the finger lifts. With the pedal the sound rings on: shown apart from the key.
 // keep: a MIDI pedal holds the sound, the damper falls only when the pedal is lifted.
@@ -15904,7 +16174,7 @@ function pnLift(m, keep = false) {
   if ([...pnDown.values()].includes(m)) return;   // another finger still holds it
   if (!keep) pnRelease(m);
   const v = pnVoices.get(m), rings = keep || (!!v && v.release === Infinity && pnOpt('pedal'));
-  pnEach(m, (k) => { k.classList.remove('down'); k.classList.toggle('ring', rings); }); pnHandsDraw();
+  pnEach(m, (k) => { k.classList.remove('down'); k.classList.toggle('ring', rings); }); pnRefreshHands();
 }
 function pnUnring(m) { pnEach(m, (k) => k.classList.remove('ring')); }
 function pnUnringAll() { for (const k of document.querySelectorAll('#pnKb .pk.ring')) k.classList.remove('ring'); }
@@ -15995,6 +16265,10 @@ function pnCheck() {
   }
 }
 // play the shown chord: all at once, or broken (bass first, then upwards)
+function pnRefreshHands(){
+  $('pnHands').dataset.reach=String(performance.now()+180);
+  pnHandsDraw();
+}
 function pnPlayChord(broken) {
   chAutoPick();
   if (!audioContext()) return;
@@ -16010,7 +16284,13 @@ function pnPlayChord(broken) {
   all.forEach((m, i) => {
     const el = { classList: { add: (c) => pnEach(m, (k) => k.classList.add(c)), remove: (c) => pnEach(m, (k) => k.classList.remove(c)) } };
     const d = broken ? (pnCur.bass !== null ? i : i) * gap * 1000 : 0;
-    setTimeout(() => { el.classList.add('down'); setTimeout(() => { if (![...pnDown.values()].includes(m)) el.classList.remove('down'); }, broken ? 260 : 380); }, d);
+    setTimeout(() => {
+      el.classList.add('down');pnRefreshHands();
+      setTimeout(() => {
+        if (![...pnDown.values()].includes(m)) el.classList.remove('down');
+        pnRefreshHands();
+      }, broken ? 260 : 380);
+    }, d);
   });
 }
 $('pnStrike').addEventListener('click', () => pnPlayChord(false));

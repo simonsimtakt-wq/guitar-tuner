@@ -277,3 +277,42 @@ test('Grand: a queued progression preserves its opening, 29 overlapping notes st
   assert.equal(together[0].release,together[28].t);
   assert.equal(together[1].release,Infinity);
 });
+function handModel(){
+  const env={document:{createElement:()=>({})}};
+  vm.runInNewContext(section('const handBones=', '// A key is a hinged')+'Object.assign(this,{handBones,handRoots});',env);
+  return env;
+}
+test('3D hand: fixed phalanges and anchored D across the D to G change',()=>{
+  const env=handModel();
+  let bones=[];
+  const surface={bone:(a,b)=>bones.push([a,b]),nail:()=>{},volume:()=>{}};
+  const dist=(p,q)=>Math.hypot(...p.map((x,i)=>x-q[i]));
+  for(const dir of [-1,1]){
+    for(let i=0;i<30;i++){
+      bones=[];
+      const d={f:0,x:0,y:5.54,z:.16,active:true,m:62};
+      const targets=[d,{f:2,x:dir*(i<9?2.5:3),y:i<9?3.6:4.84,z:i<9?.59:.16,active:true,m:i<9?66:67},
+        {f:4,x:dir*(i<9?4:5),y:5.16,z:.12,active:true,m:i<9?69:71}];
+      env.playingHand(surface,String(dir),targets,dir,()=>{},i/60,false);
+      const digits=bones.slice(-15);
+      for(let j=0;j<15;j++){
+        const [a,b]=digits[j];
+        assert.ok(Math.abs(dist(a,b)-env.handBones[Math.floor(j/3)][j%3])<1e-6);
+      }
+      for(const t of targets){
+        if(t.f && i>=9 && i<19)continue;
+        const err=dist(digits[3*t.f+2][1],[t.x,t.y,t.z]);
+        assert.ok(err<.01,'contact error '+err+' on finger '+t.f+' at '+i);
+      }
+    }
+  }
+});
+
+test('3D hand: tuck the idle left thumb when the right hand holds D above G',()=>{
+  const env=handModel(), bones=[];
+  env.playingHand({bone:(a,b)=>bones.push(b),nail:()=>{},volume:()=>{}},
+    'l',[{f:4,x:0,y:5.25,z:.12,active:true,m:55}],-1,()=>{},0,true,-4+.98);
+  const tips=bones.slice(-15);
+  assert.ok(tips[2][0]<3.1,'leave room for the right thumb');
+  assert.ok(Math.abs(tips[14][0])<.01,'left little finger on G');
+});
