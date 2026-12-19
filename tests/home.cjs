@@ -48,9 +48,15 @@ try {
  },news);
  await p.goto(url);
  await p.waitForSelector('#prHome');
- assert.ok(await p.isHidden('#gdSheet'),'no Mein Start sheet by default');
- assert.equal(await p.getAttribute('#startMode [data-mode=last]','aria-checked'),'true');
+ await p.waitForSelector('#homeLearn');
+ await p.click('#gdClose');
+ assert.equal(await p.getAttribute('#startMode [data-mode=home]','aria-checked'),'true');
  assert.equal(await p.evaluate(()=>localStorage.getItem('app.startMode')),null);
+ await p.click('#themeOpen');
+ await p.click('#startMode [data-mode=last]');
+ await p.reload();
+ await p.waitForSelector('#prHome');
+ assert.ok(await p.isHidden('#gdSheet'));
  await p.click('#themeOpen');
  await p.click('#startMode [data-mode=home]');
  await p.reload();

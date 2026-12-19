@@ -17,6 +17,7 @@ server.listen(0,'127.0.0.1',async()=>{
     p.setDefaultTimeout(12000);p.on("pageerror",e=>console.error(e.message));p.on("requestfailed",r=>console.error(r.url(),r.failure()));
     p.on('pageerror',e=>errors.push(e.message));
     await p.addInitScript(()=>{
+      window.Worker=undefined; // exercise the sample fallback
       const input=Object.assign(new EventTarget(),{name:'Grand',id:'keys',state:'connected'});
       navigator.requestMIDIAccess=async()=>Object.assign(new EventTarget(),{inputs:new Map([['keys',input]])});
       window.press=v=>input.dispatchEvent(Object.assign(new Event('midimessage'),{data:[144,60,v]}));
