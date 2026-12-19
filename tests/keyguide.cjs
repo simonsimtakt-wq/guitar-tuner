@@ -77,14 +77,23 @@ server.listen(0, '127.0.0.1', async () => {
     k = await step();
     assert.deepEqual([k.now, k.hold], [[62, 66, 69], []], 'D: strike D4 F#4 A4');
     assert.deepEqual([k.next, k.stay, k.again], [[67, 71], [62], []], 'D: G4 and B4 come next, D4 stays down');
-    assert.ok(k.sym >= 6, 'every state has its own sign');
+    assert.ok(k.sym >= 5, 'every state has its own sign');
+    assert.deepEqual(await p.locator('#stKeys .keep[data-m]').evaluateAll(rs => rs.map(r=>+r.dataset.m)),[62]);
+    assert.equal(await p.locator('#stKeys image').count(),0);
+    for (const angle of [2,0,1]) {
+      await p.click('#keyView');
+      assert.equal(await p.evaluate(()=>localStorage.getItem('piano.angle')),String(angle));
+      await p.waitForTimeout(320);
+      if (SHOTS) await p.screenshot({path:SHOTS+'/winkel-'+angle+'.png'});
+    }
+    await p.waitForTimeout(1650);
     if (SHOTS) await p.screenshot({ path: SHOTS + '/1-schritt-d.png' });
     k = await step();
     assert.deepEqual([k.now, k.hold], [[67, 71], [62]], 'G: D4 is held, not struck again; strike G4 and B4');
     assert.deepEqual([k.next, k.stay], [[66, 69], [62]], 'G: the way back is shown before');
     k = await step();
     assert.deepEqual([k.now, k.hold], [[66, 69], [62]], 'back to D: D4 still held, F#4 and A4 struck');
-    assert.match(await p.textContent('#psMeaning'), /Jetzt.*Halten.*Danach/, 'compact legend in the existing line');
+    assert.match(await p.textContent('#stKeys .keyBar'), /Jetzt.*Halten.*Danach/, 'compact legend in the existing line');
 
     // --- step 3, both hands: the bass changes D3 → G3, nothing tied in the left hand
     await toStep(3);
@@ -92,7 +101,7 @@ server.listen(0, '127.0.0.1', async () => {
     assert.deepEqual([k.now, k.next, k.stay], [[50, 62, 66, 69], [55, 67, 71], [62]], 'both hands on D, G3 next');
     k = await step();
     assert.deepEqual([k.now, k.hold], [[55, 67, 71], [62]], 'both hands on G: bass and G4/B4 struck, D4 held');
-    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#stKeysSvg rect.g-now.bass-key')].map((r) => +r.dataset.m)), [55], 'the left hand keeps its colour');
+    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#stKeysSvg rect.g-now.bass-key')].map((r) => +r.dataset.m)), [55], 'the bass keeps its left-hand assignment');
     // --- playback: the D4 is never struck again and never goes dark at the bar line, the next keys show during the bar
     await toStep(2);
     await p.evaluate(() => {
@@ -170,6 +179,7 @@ server.listen(0, '127.0.0.1', async () => {
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), w, w + '×' + h + ': no sideways scrolling');
       const fits = await p.evaluate(() => { const r = document.getElementById('stKeys').getBoundingClientRect(); return r.height >= 60 && r.right <= innerWidth + 1; });
       assert.ok(fits, w + '×' + h + ': the keys keep their size');
+      assert.ok(await p.evaluate(()=>document.querySelector('#stKeysSvg').getBoundingClientRect().bottom <= document.querySelector('.keyBar').getBoundingClientRect().top + 1),'legend clear of keys');
       if (SHOTS) await p.screenshot({ path: SHOTS + `/groesse-${w}x${h}.png` });
     }
     await p.setViewportSize({ width: 375, height: 667 });
@@ -220,7 +230,7 @@ server.listen(0, '127.0.0.1', async () => {
     await openFree('p-worship', 'praise');
     await p.click('#psMoreBtn'); await p.click('#psMode [data-v=listen]'); await p.waitForTimeout(200);
     for (let n = 0; n < 6; n++) { await p.click('#stStepBtn'); await p.waitForTimeout(120); k = await keys(); sound(k); assert.ok(k.next.length + k.again.length > 0, 'Üben step ' + n + ': next shown'); }
-    assert.equal(await p.locator('#psKeyInfo .pk-legend').isVisible(), true, 'Üben: compact legend beside L/R');
+    assert.equal(await p.locator('#stKeys .keyBar').isVisible(), true, 'Üben: visible legend below keyboard');
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
 
     // --- free keyboard: a key comes up when the finger lifts, the pedal tail is shown apart

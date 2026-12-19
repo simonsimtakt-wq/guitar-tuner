@@ -105,7 +105,7 @@ test('Stop can shorten a scheduled release without lengthening an earlier one', 
 
 test('all built-in progressions return smoothly, including the last-to-first change', () => {
   const presets=vm.runInNewContext(section('const ST_PRESETS =','const ST =')+'ST_PRESETS');
-  vm.runInNewContext(section('function pnpRightFingers(', '// a hand seen'),scope);
+  vm.runInNewContext(section('function pnpRightFingers(', 'function stHands('),scope);
   for(const p of PNP) for(const {name,chords} of Object.values(presets)) {
     const line=scope.pnpArrange(chords.map(([root,type])=>({root,type})),p);
     let prev=null;
@@ -267,7 +267,7 @@ test('Grand: a queued progression preserves its opening, 29 overlapping notes st
     ctx: { state:'running', currentTime:0,
       createBufferSource:()=>({playbackRate:{},connect(){},start(){}}),
       createGain:()=>({gain:{},connect(){}}) },
-    audioContext:()=>true, pnOut:()=>({}), A4:440, PIANO_SAMPLES:[61],
+    audioContext:()=>true, pnOut:()=>({}), master:()=>({}), grandRoom:x=>x, A4:440, PIANO_SAMPLES:[61],
     grandStrike:note=>({note,buffer:{},duration:5,offset:0,gain:.1})
   };
   vm.runInNewContext(section('const pnVoices = new Map()', 'function pnRelease('),player);

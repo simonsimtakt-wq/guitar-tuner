@@ -11,7 +11,7 @@ Läuft im Browser und lässt sich auf iPhone, iPad und Android wie eine App inst
 
 ## Flügel ab v195
 
-Klavier, Begleitung und Übungen nutzen 33 aufgenommene Töne in drei Anschlagstärken. Auf dem Smartphone sind die Aufnahmen im nativen Paket enthalten. Die Webversion lädt beim ersten Klaviereinsatz rund 8,25 MB und speichert sie bei verfügbarem Platz für die Offline-Nutzung. Während des Ladens oder ohne verfügbare Aufnahme spielt das bisherige Klavier. Der Browser kann den Zwischenspeicher leeren.
+Klavier, Begleitung und Übungen nutzen 33 aufgenommene Töne in drei Anschlagstärken. Auf dem Smartphone sind die Aufnahmen im nativen Paket enthalten. Die Webversion lädt beim ersten Klaviereinsatz rund 10,83 MB inklusive Konzertsaal und speichert sie bei verfügbarem Platz für die Offline-Nutzung. Während des Ladens oder ohne verfügbare Aufnahme spielt das bisherige Klavier. Der Browser kann den Zwischenspeicher leeren.
 
 Die bearbeiteten Aufnahmen stammen aus Open Grand (Lune II) und dem bitKlavier Grand aus Princeton. [Mitwirkende, Änderungen und Lizenz](sounds/grand/NOTICE.txt) · [Klangpaket bauen](tools/build-grand.py). Der Browsertest läuft mit `node tests/grand.cjs`.
 

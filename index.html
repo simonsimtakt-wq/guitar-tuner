@@ -2017,16 +2017,6 @@ body:has(#viewSongs:not([hidden]) #sbSongPane:not([hidden])):not(:has(.sheet-bg:
   #viewStrum.piano .st-card { min-height: 104px; max-height: 170px; }
 }
 /* hands from below, drawn as a rough silhouette */
-:is(.st-keys, .pn-hands) .hand2.off { opacity: .3; }
-:is(.st-keys, .pn-hands) .hand2 .f.idle { opacity: .6; }
-:is(.st-keys, .pn-hands) .hand2 .f:not(.on) .ft { fill: rgba(255,255,255,.92); stroke: rgba(0,0,0,.18); }
-:is(.st-keys, .pn-hands) .hand2 .f:not(.on) .fn { fill: #6b6258; }
-:is(.st-keys, .pn-hands) .hand2.off { opacity: 1; }
-:is(.st-keys, .pn-hands) .hand2.off > * { opacity: .32; }
-:is(.st-keys, .pn-hands) .hand2.off image { filter: grayscale(1); }
-:is(.st-keys, .pn-hands) .hand2 .ft { fill: var(--card); stroke: color-mix(in srgb, var(--fg) 30%, var(--card)); stroke-width: .8px; }
-:is(.st-keys, .pn-hands) .hand2 .f.on .ft { fill: var(--accent); stroke: var(--accent); }
-:is(.st-keys, .pn-hands) .hand2 .hl { fill: var(--muted); font-weight: 800; letter-spacing: .04em; }
 .st-seq { display: none; gap: 4px; flex-wrap: wrap; }
 .st-seq i { font-style: normal; font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--muted); }
 .st-seq i.cur { background: var(--accent); color: var(--accent-ink); }
@@ -3617,9 +3607,6 @@ body:has(#viewStrum.reading:not([hidden])) .storehint { display:none; }
 #psFingers { margin-left:auto; background:var(--soft); border-radius:10px; padding:6px 10px; min-height:40px; }
 #psFingers[aria-pressed=true] { background:var(--fg); color:var(--bg); }
 #stKeys.no-fingers .f { display:none; }
-#stKeys .hand2[data-hand=l] .f.on .ft { fill:#ae4900; stroke:#ae4900; }
-#stKeys .hand2[data-hand=r] .f.on .ft { fill:#1561b3; stroke:#1561b3; }
-#stKeys .hand2 .f.on .fn { fill:white; }
 #viewStrum.piano #stKeys { min-height:clamp(115px,20vh,170px); }
 #stKeys .mk { fill:#155eaf; }
 #stKeys .mk.lh { fill:#b34e00; }
@@ -3627,9 +3614,7 @@ body:has(#viewStrum.reading:not([hidden])) .storehint { display:none; }
 #stKeys .hit { fill:#75b9ff; }
 #stKeys .hit.bass-key { fill:#ffac42; }
 #stKeys .hit.held { stroke:#885000; stroke-width:1.6; stroke-dasharray:3 1; fill:#ffe4a4; }
-/* Tastenführung (ab v197): ● jetzt anschlagen = kräftige Fläche, die Taste kippt um die hintere Kante;
-   – halten = helle Fläche mit Rand und Haltestrich; ◌ danach = gestrichelte Kontur ohne Füllung.
-   Rechts blau, links orange. Nur die Zeichnung bewegt sich. */
+/* Colour indicates the action independently of the playing hand. */
 /* Keys like a real instrument (after Open Grand): ivory, ebony with gloss and shadow, fallboard with felt.
    Pressed, a key sinks a little, its front edge narrows and the back falls into shade; let go, it springs back. */
 #stKeys .kbed { fill:#0d0d0f; }
@@ -3644,7 +3629,7 @@ body:has(#viewStrum.reading:not([hidden])) .storehint { display:none; }
 #stKeys .kc { fill:#9c968a; }
 #stKeys .kk, #stKeys .gs.dn { transform-box:view-box; transition:transform .28s cubic-bezier(.3,1.5,.5,1); }
 #stKeys .kk.dn, #stKeys .gs.dn { transform:translateY(.9px); transition-duration:.07s; }
-#stKeys .kk.dn .kl { transform:scaleY(.35); transition-duration:.07s; }
+#stKeys .kk.dn .kl { transform-origin:50% 0; transform:scaleY(.75); transition-duration:.07s; }
 #stKeys .kk.dn .ks { opacity:1; transition-duration:.07s; }
 #stKeys .kk.dn .kg { opacity:.35; }
 #stKeys .kw.g-now { fill:#2f6fbf; stroke:none; }
@@ -3662,8 +3647,6 @@ body:has(#viewStrum.reading:not([hidden])) .storehint { display:none; }
 #stKeys .gs.lift { fill:none; stroke:#4a4a4f; stroke-width:1.1; stroke-linecap:round; stroke-linejoin:round; } #stKeys .gs.lift.bk { stroke:#fff; }
 #stKeys .gs { pointer-events:none; }
 #stKeys .gs.now { fill:#fff; }
-#stKeys .gs.shade { fill:rgba(0,0,0,.3); opacity:.55; animation:skPress .32s ease-out; }
-@keyframes skPress { from { opacity:1; } }
 #stKeys .gs.hold { fill:#0d3d73; } #stKeys .gs.hold.lh { fill:#6b2e00; } #stKeys .gs.hold.bk { fill:#fff; }
 #stKeys .gs.stay { fill:none; stroke:#fff; stroke-width:.8; }
 #stKeys .gs.next { fill:none; stroke:#1561b3; stroke-width:1.1; }
@@ -3672,8 +3655,6 @@ body:has(#viewStrum.reading:not([hidden])) .storehint { display:none; }
 #stKeys .gs.again.ohold { stroke:#0d3d73; } #stKeys .gs.again.ohold.lh { stroke:#6b2e00; } #stKeys .gs.again.ohold.bk { stroke:#fff; }
 #stKeys .gs.wrong { fill:none; stroke:#7a1f1b; stroke-width:1.2; stroke-linecap:round; } #stKeys .kb ~ .gs.wrong.bk { stroke:#fff; }
 #stKeys.guiding .mk, #stKeys.guiding .nm { display:none; }
-.pk-legend { display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:650; color:var(--muted); white-space:nowrap; }
-.pk-legend i { font-style:normal; font-weight:800; color:var(--fg); }
 @media (prefers-reduced-motion: reduce) {
   #stKeys .kk, #stKeys .kl, #stKeys .ks, #stKeys .gs.dn { transition:none; }
   #stKeys .gs.shade { animation:none; }
@@ -4375,6 +4356,24 @@ html.sbm .sb-secup button small { font-size: 11.5px; font-weight: 600; color: va
 /* where you went higher last time */
 .sbh-modmark { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin: 0 0 .3em; padding: 0 10px 0 6px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 700; }
 .sbh-modmark svg { width: 14px; height: 14px; }
+#viewStrum.piano .st-keys#stKeys { position:relative; background:linear-gradient(#191c22,#30343b 80%,#17191e); padding:5px 5px 36px; overflow:hidden; }
+#stKeys .keyBar { position:absolute; inset:auto 0 0; height:36px; display:flex; gap:clamp(5px,2vw,20px); justify-content:center; align-items:center; font-size:clamp(11px,3vw,14px); font-weight:650; color:#fff; }
+.keyBar b { font-size:1.28em; color:#59e4d6; vertical-align:middle; }
+.keyBar span:nth-child(2) b { color:#ffca57; }
+.keyBar span:nth-child(3) b { color:#bcadff; }
+#keyView { padding:0 9px; height:31px; border:1px solid #737882; border-radius:9px; background:#393e47; color:white; font:inherit; }
+#stKeys .kk .hit:not(.g-wrong,.g-lift) { fill:#007970; stroke:none; }
+#stKeys .kk .hit.keep:not(.g-wrong,.g-lift) { fill:#ffc455; }
+#stKeys .kk .kw.g-next { fill:#e6dfff; stroke:#6743c3; stroke-width:.8; }
+#stKeys .kk .kb.g-next { fill:#302353; stroke:#bfa5ff; stroke-width:.8; }
+#stKeys .gs.hold { fill:#352305; }
+#stKeys .gs.next { stroke:#5831aa; stroke-width:1; fill:white; }
+#stKeys .gs.next.bk { stroke:#e3ddff; fill:none; }
+#stKeys .gs.again { stroke:white; fill:none; }
+#stKeys .digit { font:bold 5.5px system-ui; fill:white; text-anchor:middle; }
+#stKeys .digit.keep { fill:#352305; }
+#stKeys.guiding .kc { display:none; }
+@media(prefers-reduced-motion:no-preference){#stKeysSvg{transition:transform .28s ease}}
 </style>
 </head>
 <body>
@@ -4636,15 +4635,15 @@ html.sbm .sb-secup button small { font-size: 11.5px; font-weight: 600; color: va
     <button id="psOpen" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Vorspielen</span></button>
   </div>
   <div class="st-card" id="stCard"><div class="st-count" id="stCount" aria-hidden="true"></div></div>
-  <div class="st-keys" id="stKeys" hidden aria-hidden="true"><svg id="stKeysSvg"></svg></div>
+  <div class="st-keys" id="stKeys" hidden><svg id="stKeysSvg" aria-hidden="true" preserveAspectRatio="none"></svg>
+    <div class="keyBar"><span><b>●</b> Jetzt</span><span><b>━</b> Halten</span><span><b>◇</b> Danach</span><button type="button" id="keyView">3D</button></div></div>
   <div id="psKeyInfo" hidden>
-    <span class="ps-left">L Links</span><span class="ps-right">R Rechts</span><span class="pk-legend" aria-hidden="true"><i>●</i>Jetzt <i>–</i>Halten <i>○</i>Danach</span>
     <span id="psSound"></span>
     <button id="psFingers" type="button" aria-pressed="true">Fingersatz</button>
   </div>
   <div id="psMusic" hidden>
     <div id="psPulse"></div>
-    <p class="ps-meaning" id="psMeaning"></p>
+
     <div class="ps-walk"><div class="segs" id="psHands" role="radiogroup" aria-label="Hände zum Üben"></div></div>
     <div id="psTempo"><div class="segs" id="psPace" role="radiogroup" aria-label="Tempo"></div><button type="button" id="lsClick" hidden aria-pressed="false"><svg aria-hidden="true"><use href="#i-metro"/></svg><span>Mit Klick</span></button></div>
     <div id="psAct"><button id="psStep" type="button">Nächster Schlag ›</button></div>
@@ -13164,7 +13163,7 @@ const pnpGlyph = (tok) => {
 };
 
 /* the little keyboard under the pattern: where the hands lie, and which keys sound now */
-const SK_WHITE = [0, 2, 4, 5, 7, 9, 11], SK_Y = 0, SK_HANDS = 36;   // keys on top, the hands come from below
+const SK_WHITE = [0, 2, 4, 5, 7, 9, 11], SK_Y = 0, SK_HANDS = 1;   // travel at the front edge
 let SK_H = 34, SK_T = SK_H + SK_HANDS;   // the keys grow into a tall box instead of leaving it empty
 let skEls = new Map(), skLive = new Map(), stFing = null, skLo = 0, skHi = 0, skNext = [], skWrong = new Set(), skLift = new Set(), skLip = new Map(), skGrp = new Map(), skPend = null;
 const skWhite = (m) => SK_WHITE.includes(((m % 12) + 12) % 12);
@@ -13175,8 +13174,11 @@ function stKeysRange(p, list) {
   const add = (m) => { lo = Math.min(lo, m); hi = Math.max(hi, m); };
   for (let k = 0; k < list.length * 2; k++) {
     v = pnpVoice(list[k % list.length], k % list.length === 0 ? null : v, p);
-    add(v.bass); v.rh.forEach(add);
+    const onlyRight = $('viewStrum').classList.contains('reading') && psHand === 'r';
+    if (!onlyRight) add(v.bass);
+    v.rh.forEach(add);
     for (const tok of p.s) for (const ch of tok) {
+      if (onlyRight && !(PNP_DIGIT[ch] && p.arp === 'R')) continue;
       if (ch === 'F') add(v.fifth); else if (ch === 'O') add(v.bass + 12);
       else if (ch === 'N') { add(v.bass - 1); add(v.bass + 1); }
       else if (PNP_DIGIT[ch]) add(p.arp === 'R' ? pnpRight(ch, v) : pnpLeft(ch, v));
@@ -13191,7 +13193,7 @@ function stKeysRange(p, list) {
   const wide = stWide.matches && box && box.clientWidth > 300;
   const innerW = box ? box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : 0;
   // tablet: a little larger than on the phone (about 24 px per white key), the extra width shows some more octaves, not all
-  const need = $('viewStrum').classList.contains('reading') ? (wide ? 23 : 18) :
+  const need = $('viewStrum').classList.contains('reading') ? (wide ? 20 : 13) :
     wide ? Math.min(36, Math.max(15, Math.floor(innerW / 24))) : Math.min(40, Math.max(15, Math.floor(asp * SK_T / 10)));
   for (let k = 0; whites < need; k++) { if (k % 2) { do lo--; while (!skWhite(lo)); } else { do hi++; while (!skWhite(hi)); } whites++; }
   stKeysBuild(lo, hi);
@@ -13200,13 +13202,32 @@ function stKeysRange(p, list) {
 const stWide = matchMedia('(min-width: 760px) and (min-height: 600px)');
 // a new box size (rotating, Lernen ↔ Üben, the tab bar) redraws the keys at the new length; lit keys stay lit
 if (window.ResizeObserver) { let skRz = 0; new ResizeObserver(() => { cancelAnimationFrame(skRz); skRz = requestAnimationFrame(() => { if (skEls.size && !$('stKeys').hidden && stPiano()) { skEls = new Map(); stKeysBuild(skLo, skHi); stKeysChord(stKeysPv); } }); }).observe(document.getElementById('stKeys')); }
+let keyAngle = 1;
+try { keyAngle = Number(localStorage.getItem('piano.angle') ?? 1); } catch {}
+if (![0,1,2].includes(keyAngle)) keyAngle = 1;
+function keyPerspective() {
+  const svg = $('stKeysSvg'), button = $('keyView');
+  const deg = [0,24,40][keyAngle], rad = deg * Math.PI / 180;
+  // Keep the front edge fixed and fit the back edge inside the available height.
+  const scale = 1 / (Math.cos(rad) - Math.sin(rad) / 5);
+  svg.style.transformOrigin = '50% 100%';
+  svg.style.transform = 'perspective(' + Math.max(1, svg.clientHeight * 5) + 'px) rotateX(' + deg + 'deg) scaleY(' + scale + ')';
+  button.textContent = ['2D ▾','3D Ⅰ ▾','3D Ⅱ ▾'][keyAngle];
+  button.setAttribute('aria-label', 'Blickwinkel wechseln, aktuell ' + deg + ' Grad');
+}
+$('keyView').onclick = () => {
+  keyAngle = (keyAngle + 1) % 3;
+  try { localStorage.setItem('piano.angle', keyAngle); } catch {}
+  keyPerspective();
+};
 function stKeysBuild(lo, hi) {
+  keyPerspective();
   const svg = $('stKeysSvg'); if (!svg) return;
   if (lo === undefined) { if (skEls.size) return; lo = 48; hi = 76; }
   // key length: fill the box (phone, Lernen); the tablet strip takes its height from the keys
   let whites = 0; for (let m = lo; m <= hi; m++) if (skWhite(m)) whites++;
   const box = $('stKeys'), wide = stWide.matches && box && box.clientWidth > 300;
-  let kh = 34;
+  let kh = wide ? 49 : 34;
   if (box && !wide && box.clientHeight > 40) {
     const cs = getComputedStyle(box), iw = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), ih = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     if (iw > 0) kh = Math.max(34, Math.min(72, Math.round(ih * whites * 10 / iw - SK_HANDS)));
@@ -13319,72 +13340,18 @@ function pnpFingers(p, v, i, nextChord) {
   else r = Object.fromEntries(pnpRightFingers(v.rh).map((finger,j)=>[finger,v.rh[j]]));
   return { l:pnpUses(p,'l') ? l : null, r:pnpUses(p,'r') ? r : null };
 }
-// a hand seen from above: palm, five fingers, the fingertips on their keys; pressed fingers light up
-// X(m) = x of key m, on(m) = key is down, k = size (1 = key width 10)
-// A hand seen from the player: wrist at the bottom, the fingers reach up to the keys.
-// X(m) = x of key m, on(m) = key is down, k = size (1 = key width 10), y0 = where the fingertips touch the keys
-// a hand seen from above, our own 3D model (built and rendered in Blender, docs/haende-blender.py):
-// the thumb is on the right, so it is the left hand; the right hand is the mirror image.
-// HAND_IMG: all fingers up. HAND_ATLAS (icons/hands-piano.webp): 32 pictures (8 x 4 of 256 px), picture i has finger f pressed
-// (bent down onto its key) when bit f - 1 of i is set. They are cut into HAND_FR once the atlas has loaded.
-const HAND_IMG = 'data:image/webp;base64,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';
-const HAND_ATLAS = './icons/hands-piano.webp';   // own file, so the start stays small (in the offline shell)
-const HAND_TIP = { 5: [57, 59], 4: [96, 38], 3: [141, 32], 2: [182, 44], 1: [220, 119] };   // fingertip centres in the 256 px picture
-const HAND_TIP_DN = { 5: [70, 85], 4: [102, 71], 3: [137, 67], 2: [170, 74], 1: [207, 126] };   // the same, finger pressed
-const HAND_FR = [], HAND_PICS = [];
-(function handFrames() {
-  const im = new Image();
-  im.onload = () => {
-    let n = 0;
-    for (let i = 0; i < 32; i++) {
-      const c = document.createElement('canvas'); c.width = c.height = 256;
-      c.getContext('2d').drawImage(im, (i % 8) * 256, (i >> 3) * 256, 256, 256, 0, 0, 256, 256);
-      const done = (url) => {   // decode every picture now, so a pressed finger never shows an empty frame
-        const pic = new Image(); pic.src = url; HAND_PICS[i] = pic;
-        const ready = () => { HAND_FR[i] = url; if (++n === 32) { try { stHands(); pnHandsDraw(); } catch (e) {} } };
-        (pic.decode ? pic.decode() : Promise.resolve()).then(ready, ready);
-      };
-      if (c.toBlob) c.toBlob((bl) => done(bl ? URL.createObjectURL(bl) : c.toDataURL()), 'image/webp', 0.9); else done(c.toDataURL());
-    }
-  };
-  im.src = HAND_ATLAS;
-})();
-let handSvgN = 0;
-function handSvg(fm, right, off, X, on, k = 1, y0 = 0) {
-  const r2 = (v) => Math.round(v * 10) / 10;
-  const ix = (f) => right ? 256 - HAND_TIP[f][0] : HAND_TIP[f][0];
-  const fs = Object.keys(fm).map(Number);
-  if (!fs.length) return '';
-  // scale and shift the picture so its fingertips land on the keys (least squares), within sensible sizes
-  let s = 0.215 * k;
-  if (fs.length > 1) {
-    const mx = fs.reduce((a, f) => a + ix(f), 0) / fs.length, my = fs.reduce((a, f) => a + X(fm[f]), 0) / fs.length;
-    let num = 0, den = 0; for (const f of fs) { num += (ix(f) - mx) * (X(fm[f]) - my); den += (ix(f) - mx) ** 2; }
-    if (den > 0 && num > 0) s = Math.max(0.17 * k, Math.min(0.27 * k, num / den));
-  }
-  const tx = fs.reduce((a, f) => a + X(fm[f]) - ix(f) * s, 0) / fs.length, ty = y0 + 1.5 * k - 19 * s;
-  let bits = 0;
-  for (const f of fs) if (on(fm[f]) && !off) bits |= 1 << (f - 1);
-  const href = (bits && HAND_FR[bits]) || HAND_IMG, dn = (f) => href !== HAND_IMG && (bits >> (f - 1)) & 1;
-  const img = right
-    ? `<image href="${href}" x="${r2(-tx - 256 * s)}" y="${r2(ty)}" width="${r2(256 * s)}" height="${r2(256 * s)}" transform="scale(-1 1)"/>`
-    : `<image href="${href}" x="${r2(tx)}" y="${r2(ty)}" width="${r2(256 * s)}" height="${r2(256 * s)}"/>`;
-  // only the fingers: the palm fades out below the knuckles
-  const id = 'hf' + (++handSvgN);                                  // unique per drawing: a mask inside a hidden view would not apply
-  const defs = `<defs><linearGradient id="${id}g" x1=".25" y1="0" x2="0" y2="1"><stop offset=".40" stop-color="#fff"/><stop offset=".54" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="${id}" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#${id}g)"/></mask></defs>`;
-  let h = `<g data-hand="${right ? 'r' : 'l'}" class="hand2${off ? ' off' : ''}">${defs}${img.replace('<image ', `<image mask="url(#${id})" `)}`;
-  for (let f = 1; f <= 5; f++) {
-    const T = dn(f) ? HAND_TIP_DN : HAND_TIP, x = tx + (right ? 256 - T[f][0] : T[f][0]) * s, y = ty + T[f][1] * s, use = fm[f] !== undefined, lit = use && on(fm[f]) && !off;
-    h += `<g class="f${lit ? ' on' : ''}${use ? '' : ' idle'}"><circle class="ft" cx="${r2(x)}" cy="${r2(y)}" r="${r2(2.6 * k)}"/><text class="fn" x="${r2(x)}" y="${r2(y + 1.4 * k)}" text-anchor="middle" style="font-size:${r2(3.8 * k)}px">${f}</text></g>`;
-  }
-  return h + '</g>';
-}
-const stHandSvg = (fm, right, off) => handSvg(fm, right, off, skX, (m) => skLive.has(m), 1, SK_H - 1);
+// Show the fingering where the player looks, anchored to each sounding key.
 function stHands() {
   const g = $('stHandsG'); if (!g) return;
-  if (!stFing || !stPiano()) { g.innerHTML = ''; return; }
-  const sel = $('viewStrum').classList.contains('reading') ? psHand : stHandSel();
-  g.innerHTML = (stFing.l ? stHandSvg(stFing.l, false, sel === 'r') : '') + (stFing.r ? stHandSvg(stFing.r, true, sel === 'l') : '');
+  let digits = '';
+  if (stFing && stPiano()) for (const hand of ['l','r']) {
+    for (const [finger,m] of Object.entries(stFing[hand] || {})) {
+      if (skLive.get(m)?.hand !== hand || !skEls.has(m)) continue;
+      const y = skWhite(m) ? SK_H - 5 : SK_H * .6 - 4;
+      digits += `<text class="digit f gs dn${skEls.get(m).classList.contains('keep') ? ' keep' : ''}" x="${skX(m)}" y="${y}">${finger}</text>`;
+    }
+  }
+  g.innerHTML = digits;
 }
 const pnpName = (m, v) => { const pc = ((m - v.root) % 12 + 12) % 12, x = v.iv.find((y) => y % 12 === pc); return chSpell(v.root, v.type, x ?? pc); };
 // the keys one hand plays in this pattern, as "5 auf C, 2 auf G"
@@ -13592,32 +13559,32 @@ function stShowGuide(g) {
 function stShowAttack(notes, held, ahead = null, att = null) {
   stShowGuide({ keys: [...held.map((x) => ({ ...x, st: 'hold' })), ...notes.map((x) => ({ ...x, st: x.tie ? 'hold' : 'now' }))], ahead, att: att || {} });
 }
-const PK_CLS = ['hit', 'held', 'bass-key', 'g-now', 'g-hold', 'g-next', 'g-again', 'g-stay', 'g-wrong', 'g-lift'];
+const PK_CLS = ['keep', 'hit', 'held', 'bass-key', 'g-now', 'g-hold', 'g-next', 'g-again', 'g-stay', 'g-wrong', 'g-lift'];
 function pkPaint() {
   for (const r of skEls.values()) if (r.classList.length > 1) r.classList.remove(...PK_CLS);
   for (const g of skGrp.values()) if (g.classList.contains('dn')) g.classList.remove('dn');
   const g = $('stKeysGd'), box = $('stKeys');
   let h = '';
-  const at = (m) => { const r = skEls.get(m); if (!r) return null; const b = r.classList.contains('kb'); return { r, b, x: skX(m), y: SK_Y + (b ? SK_H * 0.6 - 5 : SK_H - 9.5) }; };
+  const at = (m) => { const r = skEls.get(m); if (!r) return null; const b = r.classList.contains('kb'); return { r, b, x: skX(m), y: SK_Y + (b ? SK_H * 0.6 - 11 : SK_H - 12) }; };
   for (const k of skLive.values()) {
     const a = at(k.m); if (!a) continue;
     a.r.classList.add('hit', k.st === 'hold' ? 'g-hold' : 'g-now');
     if (k.st === 'hold') a.r.classList.add('held');
     a.r.classList.toggle('bass-key', k.hand === 'l');
     skGrp.get(k.m)?.classList.add('dn');   // the key is down
-    h += k.st === 'hold'
-      ? `<rect class="gs dn hold${k.hand === 'l' ? ' lh' : ''}${a.b ? ' bk' : ''}" x="${a.x - 2.6}" y="${a.y - 0.9}" width="5.2" height="1.8" rx=".9"/>`
-      : `<circle class="gs dn now${a.b ? ' bk' : ''}" cx="${a.x}" cy="${a.y}" r="${a.b ? 1.9 : 2.2}"/><rect class="gs dn shade" x="${+a.r.getAttribute('x')}" y="${SK_Y + 0.5}" width="${a.r.getAttribute('width')}" height="2.6"/>`;
+    const keep = skNext.some(n => n.m === k.m && n.kind === 'stay') || !!k.tie || (k.t === -Infinity && k.st === 'hold');
+    if (keep) a.r.classList.add('keep');
+    h += keep
+      ? `<rect class="gs dn hold" x="${a.x-2.5}" y="${a.y-1}" width="5" height="2" rx=".7"/>`
+      : `<circle class="gs dn now" cx="${a.x}" cy="${a.y}" r="2"/>`;
   }
   for (const k of skNext) {
     const a = at(k.m); if (!a) continue;
-    const lh = k.hand === 'l' ? ' lh' : '', bk = a.b ? ' bk' : '';
-    // calm: a key that stays down needs no extra sign; the next keys get one small ring on their front edge
     if (k.kind === 'stay') { a.r.classList.add('g-stay'); continue; }
     a.r.classList.add(k.kind === 'again' ? 'g-again' : 'g-next');
-    const on = skLive.get(k.m), oh = on && on.st === 'hold' ? ' ohold' : '';
-    const ey = on ? a.y + (a.b ? 2.6 : 3.4) : SK_Y + (a.b ? SK_H * 0.6 - 1.2 : SK_H - 2.6);
-    h += `<circle class="gs ${k.kind}${on ? ' dn' : ''}${lh}${bk}${oh}" cx="${a.x}" cy="${ey}" r="${a.b ? 1.3 : 1.6}"/>`;
+    const on = skLive.has(k.m), d = a.b ? 2.25 : 3;
+    const y = on ? a.y - 5 : a.y + 3;
+    h += `<path class="gs ${k.kind}${on ? ' dn' : ''}${a.b ? ' bk' : ''}" d="M${a.x} ${y-d}l${d} ${d}l-${d} ${d}l-${d} -${d}Z"/>`;
   }
   for (const m of skLift) {   // still down from the step before: let it come up
     const a = at(m); if (!a) continue;
@@ -14115,8 +14082,9 @@ function strumVisual() {
     if (ev.keys && ev.keys.length) stKeysHit(ev.keys);
     if (T.piano && ev.ahead !== undefined) {   // the next keys appear in the last beat before they are played
       if (ev.count && !ev.show) continue;
-      stKeysNext([]);
       skPend = ev.ahead && { at: ev.ahead.show ?? 0, ahead: ev.ahead, att: ev.att || {} };
+      // Keep common fingers stable from the attack, reveal new keys on the last beat.
+      stKeysNext(skPend ? pkClassify(stPat(),skPend.att,skPend.ahead).filter(n=>n.kind==='stay') : []);
     }
   }
   if (!ev) return;
@@ -14341,7 +14309,6 @@ function psSheet(pair = null) {
   psSteps = []; psPosition = -1; psShown = -1; $('psCue').textContent = ''; stKeysClear();
   psGuide(p);
   $('psPulse').replaceChildren(psRhythm(p,psHand));
-  $('psMeaning').textContent = '● Jetzt  – Halten  ○ Danach  · Pause' + (p.s.some(t=>t.includes('K')) ? '  ○ kurz' : '');
   const sheet = $('psScore');
   sheet.replaceChildren();
   $('psDetails').hidden = !!pair || chords.length<2;
@@ -15312,20 +15279,15 @@ async function grandBuild() {
     // Some mobile MP3 decoders leave the LAME encoder delay in the PCM.
     const expected = keys[32].offset + keys[32].duration + .06;
     if (buffer.duration - expected > .022) for (const key of keys) key.offset += 1105/48000;
-    const channels = Array.from({length:buffer.numberOfChannels}, (_,i)=>buffer.getChannelData(i));
-    for (const key of keys) {
-      if (!(key.offset >= 0 && key.duration > 0 && key.offset + key.duration <= buffer.duration + .001)) throw Error('Grand: bounds');
-      // Match the first 600 ms to the existing accompaniment mix. Preserve the
-      // recorded attack and decay; the velocity curve controls dynamics within a layer.
-      const first = Math.round(key.offset * buffer.sampleRate);
-      const n = Math.round(Math.min(.6,key.duration)*buffer.sampleRate);
-      let energy = 0;
-      for (const ch of channels) for (let i=first;i<first+n;i++) energy += ch[i]*ch[i];
-      key.rms = Math.sqrt(energy/(n*channels.length));
-      if (!(key.rms > 0 && key.levels.length === 127)) throw Error('Grand: invalid key');
-    }
+    if (!keys.every(k=>k.offset>=0 && k.duration>0 && k.offset+k.duration<=buffer.duration+.001 &&
+        k.gain>0 && k.levels.length===127)) throw Error('Grand: invalid key');
     bank[layer] = {buffer,keys};
   }
+  try {
+    const bytes = await (await grandFile('-hall.wav')).arrayBuffer();
+    const rate = ctx?.sampleRate || new OC(2,1,48000).sampleRate;
+    bank.ir = await new OC(2,1,rate).decodeAudioData(bytes);
+  } catch { /* A missing room must not disable the recorded piano. */ }
   return bank;
 }
 function grandLoad() {
@@ -15334,15 +15296,43 @@ function grandLoad() {
     grandRetry = Date.now()+30000;
   }).finally(()=>{grandLoading=null;});
 }
+// Lune II concert preset. Decode for the output rate, including 44.1 kHz phones.
+const grandRooms = new WeakMap();
+function grandRoom(destination) {
+  if (!grandBank.ir) return destination;
+  if (grandRooms.has(destination)) return grandRooms.get(destination);
+  const c = destination.context;
+  try {
+    const room = c.createConvolver(), echo = c.createDelay(.1), level = c.createGain();
+    room.normalize = false;
+    let ir = grandBank.ir;
+    if (ir.sampleRate !== c.sampleRate) {
+      const ratio = ir.sampleRate / c.sampleRate;
+      const converted = c.createBuffer(ir.numberOfChannels, Math.round(ir.length / ratio), c.sampleRate);
+      for (let ch = 0; ch < ir.numberOfChannels; ch++) {
+        const src = ir.getChannelData(ch), dst = converted.getChannelData(ch);
+        for (let i=0; i<dst.length; i++) {
+          const t=i*ratio, j=Math.floor(t);
+          dst[i] = ratio * (src[j] + ((src[j+1] ?? 0)-src[j])*(t-j));
+        }
+      }
+      ir = converted;
+    }
+    room.buffer = ir;
+    echo.delayTime.value = .043;
+    level.gain.value = (1 - .38) * .45;
+    room.connect(destination);
+    room.connect(echo).connect(level).connect(destination);
+    grandRooms.set(destination,room);
+    return room;
+  } catch { return destination; }
+}
 function grandStrike(midi,vel) {
   if (!grandBank || midi < 33 || midi > 97) return null;
   const velocity = Math.max(1,Math.min(127,Math.round(vel*127)));
   const layer = velocity <= 43 ? 18 : velocity <= 91 ? 68 : 115;
   const index = Math.round((midi-33)/2), {buffer,keys} = grandBank[layer], key = keys[index];
-  const relative = 10 ** ((key.levels[velocity-1]-key.levels[layer-1])/20);
-  const target = .09 * (layer/127) * relative;
-  // Blend the original dynamic curve with the app's linear mixer.
-  const gain = Math.min(1.5, (.25*target + .75*.09*vel)/key.rms);
+  const gain = key.gain * 10 ** (key.levels[velocity-1]/20);
   return {buffer, note:33+2*index, offset:key.offset, duration:key.duration, gain};
 }
 function loadPiano() {
@@ -15396,7 +15386,8 @@ function pnNote(midi, when = 0, vel = 0.8, ring = null, output = null) {
     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1500 + 7000 * vel; src.connect(f); node = f;
   }
   node.connect(g);
-  if (!strike && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.35, Math.min(0.35, (midi - 64) / 70)); g.connect(p); p.connect(output || pnOut()); } else g.connect(output || pnOut());
+  if (strike) g.connect(grandRoom(output || master()));
+  else if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.35, Math.min(0.35, (midi - 64) / 70)); g.connect(p); p.connect(output || pnOut()); } else g.connect(output || pnOut());
   if (strike) src.start(t, strike.offset, strike.duration);
   else { src.start(t); src.stop(t + b.duration / rate + 0.05); }
   const v = { src, g, midi, t, held: ring === null, release: Infinity };
@@ -15562,15 +15553,12 @@ function pnHandsDraw() {
   const show = PN.hand !== false && pnWide.matches && view === 'piano' && pnCur.notes.length > 0 && PNK.kw > 0;
   if (box.hidden !== !show) box.hidden = !show;
   if (!show) return;
-  const kw = PNK.kw, k = Math.max(1.6, Math.min(2.2, kw / 10)), H = Math.round(46 * k);   // the hand keeps a phone-like size
+  const kw = PNK.kw, k = Math.max(1.6, Math.min(2.2, kw / 10)), H = Math.round(14 * k);
   if (box.style.height !== H + 'px') box.style.height = H + 'px';
   const X = (m) => (pnIsBlack(m) ? pnWhiteIdx(m) + 1 : pnWhiteIdx(m) + 0.5) * kw - PNK.first * kw;
-  const down = new Set(pnDown.values()), on = (m) => down.has(m);
-  const fs = PN_FINGERS[Math.min(5, pnCur.notes.length)], r = {};
-  fs.forEach((f, i) => { r[f] = pnCur.notes[i]; });
-  let h = '';
-  if (pnCur.bass !== null) h += handSvg({ 5: pnCur.bass }, false, false, X, on, k);
-  h += handSvg(r, true, false, X, on, k);
+  const fs = PN_FINGERS[Math.min(5, pnCur.notes.length)];
+  const label = (m,f) => `<text x="${X(m)}" y="${H*.74}" text-anchor="middle" fill="var(--fg)" font-size="${H*.65}" font-weight="700">${f}</text>`;
+  const h = (pnCur.bass !== null ? label(pnCur.bass,5) : '') + fs.map((f,i)=>label(pnCur.notes[i],f)).join('');
   const svg = $('pnHandsSvg'); svg.setAttribute('viewBox', `0 0 ${box.clientWidth} ${H}`); svg.innerHTML = h;
 }
 // tablet: every inversion side by side, with the right-hand fingering; a tap picks it
