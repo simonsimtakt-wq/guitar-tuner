@@ -110,6 +110,14 @@ server.listen(0, '127.0.0.1', async () => {
     await toStep(2);
     await p.evaluate(() => {
       window.kgLog = [];
+      window.fadeLog = [];
+      const canvas=document.querySelector('#pianoScene').getContext('2d');
+      const stroke=canvas.stroke;
+      canvas.stroke=function(...args){
+        if(this.strokeStyle==='#5833aa' && document.querySelector('#stKeys [data-m="67"].g-next'))
+          window.fadeLog.push(this.globalAlpha);
+        return stroke.apply(this,args);
+      };
       const t0 = performance.now();
       const tick = () => {
         const get = (c) => [...document.querySelectorAll('#stKeysSvg rect.' + c)].map((r) => +r.dataset.m).sort((a, b) => a - b).join();
@@ -125,12 +133,15 @@ server.listen(0, '127.0.0.1', async () => {
     const deadline = Date.now() + 9000;
     while (Date.now() < deadline && shot < 3) {   // before, during and after the change D → G
       const s = await keys();
-      if (shot === 0 && s.hold.join() === '62,66,69' && s.next.join() === '67,71') { if (SHOTS) await p.screenshot({ path: SHOTS + '/2-vor-dem-wechsel.png' }); shot = 1; }
+      if (shot === 0 && s.hold.join() === '62,66,69' && s.next.join() === '67,71') { if (SHOTS) { await p.waitForTimeout(310); await p.screenshot({ path: SHOTS + '/2-vor-dem-wechsel.png' }); } shot = 1; }
       else if (shot === 1 && s.now.join() === '67,71' && s.hold.join() === '62') { if (SHOTS) await p.screenshot({ path: SHOTS + '/3-beim-wechsel.png' }); shot = 2; }
       else if (shot === 2 && s.hold.join() === '62,67,71') { if (SHOTS) await p.screenshot({ path: SHOTS + '/4-nach-dem-wechsel.png' }); shot = 3; }
       await p.waitForTimeout(25);
     }
     assert.equal(shot, 3, 'playback shows: D held with G next, then G4/B4 struck with D4 held, then G held');
+    const fade=await p.evaluate(()=>window.fadeLog);
+    assert.ok(fade.some(a=>a>0 && a<.9) && fade.includes(1),'next notes fade to full opacity before the change: '+fade);
+    console.log('Vorschau', [...new Set(fade.map(a=>a.toFixed(2)))].join(' '));
     const log = await p.evaluate(() => window.kgLog);
     const first = log.findIndex((x) => x.now.includes('62'));
     assert.ok(first >= 0, 'the first bar strikes D4');
